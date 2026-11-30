@@ -40,6 +40,7 @@ import '../widgets/marquee_text.dart';
 import '../widgets/options_menu.dart';
 import 'documents_screen.dart' show moveUnderFlow, trashDocumentFlow;
 import 'pdf_page.dart' show openPdfPage;
+import 'document_preview.dart';
 import 'quill_adapter.dart';
 import 'read_aloud.dart';
 import 'reader_bar.dart';
@@ -171,7 +172,7 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
       _state = SaveState.saved;
       if (!d.isUnreadable) {
         final c = q.QuillController(
-          document: quillDocumentOf(body),
+          document: quillDocumentOf(body, dark: Theme.of(context).brightness == Brightness.dark),
           selection: const TextSelection.collapsed(offset: 0),
           readOnly: _readOnly,
         );
@@ -377,6 +378,15 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     if (!mounted) return;
     switch (t?.state) {
       case LinkState.ok:
+        // P06e (ADR-0100): a preview first; the person opens it or reads on here.
+        final target = await _queries.document(id);
+        if (!mounted) return;
+        if (target == null) return showMessage(context, l.docLinkMissing);
+        final open = await showDocumentPreview(context,
+            title: t!.title ?? target.title,
+            body: target.body,
+            note: target.isUnreadable ? l.docUnreadable : null);
+        if (open != true || !mounted) return;
         await _save(); // switching documents saves this one (C7)
         if (mounted) await openDocumentPage(context, id);
       case LinkState.inTrash:
@@ -705,12 +715,102 @@ class _Toolbar extends StatelessWidget {
         b('underline', l.docToolUnderline, Icons.format_underlined, () => _toggle(q.Attribute.underline)),
         b('strike', l.docToolStrike, Icons.format_strikethrough, () => _toggle(q.Attribute.strikeThrough)),
         b('inline-code', l.docToolInlineCode, Icons.data_object, () => _toggle(q.Attribute.inlineCode)),
+        // P06e (ADR-0100): the colour of the text and a highlight behind it.
+        _ColourMenu<TextColor>(
+          key: const Key('doc-tool-color'),
+          tooltip: l.docToolColor,
+          icon: Icons.format_color_text,
+          noneLabel: l.docColorNone,
+          values: TextColor.values,
+          nameOf: (c) => colourName(l, c.name),
+          swatchOf: (c, dark) => Color(int.parse('FF${textColorHex(c, dark: dark).substring(1)}', radix: 16)),
+          onPick: (c, dark) => controller.formatSelection(c == null
+              ? q.Attribute.clone(q.Attribute.color, null)
+              : q.ColorAttribute(textColorHex(c, dark: dark))),
+        ),
+        _ColourMenu<Highlight>(
+          key: const Key('doc-tool-highlight'),
+          tooltip: l.docToolHighlight,
+          icon: Icons.format_color_fill,
+          noneLabel: l.docHighlightNone,
+          values: Highlight.values,
+          nameOf: (h) => colourName(l, h.name),
+          swatchOf: (h, dark) => Color(int.parse('FF${highlightHex(h, dark: dark).substring(1)}', radix: 16)),
+          onPick: (h, dark) => controller.formatSelection(h == null
+              ? q.Attribute.clone(q.Attribute.background, null)
+              : q.BackgroundAttribute(highlightHex(h, dark: dark))),
+        ),
         const SizedBox(width: 8),
         b('link', l.docToolLink, Icons.link, onLink),
         b('attach', l.docAttach, Icons.attach_file, onAttach),
         b('undo', l.docToolUndo, Icons.undo, controller.undo),
         b('redo', l.docToolRedo, Icons.redo, controller.redo),
       ]),
+    );
+  }
+}
+
+/// The name of a palette colour, in the language of the app.
+String colourName(AppLocalizations l, String name) => switch (name) {
+      'red' => l.colRed,
+      'orange' => l.colOrange,
+      'green' => l.colGreen,
+      'blue' => l.colBlue,
+      'purple' => l.colPurple,
+      'grey' => l.colGrey,
+      'yellow' => l.colYellow,
+      'pink' => l.colPink,
+      _ => name,
+    };
+
+/// A button that opens the palette of [values]: a swatch and the name of
+/// each (never colour alone), and a first entry that takes the colour away.
+class _ColourMenu<T extends Enum> extends StatelessWidget {
+  const _ColourMenu({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    required this.noneLabel,
+    required this.values,
+    required this.nameOf,
+    required this.swatchOf,
+    required this.onPick,
+  });
+  final String tooltip;
+  final IconData icon;
+  final String noneLabel;
+  final List<T> values;
+  final String Function(T) nameOf;
+  final Color Function(T, bool dark) swatchOf;
+  final void Function(T? value, bool dark) onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final outline = Theme.of(context).colorScheme.outline;
+    return PopupMenuButton<int>(
+      tooltip: tooltip,
+      icon: Icon(icon),
+      padding: EdgeInsets.zero,
+      onSelected: (i) => onPick(i < 0 ? null : values[i], dark),
+      itemBuilder: (_) => [
+        PopupMenuItem(value: -1, child: Text(noneLabel)),
+        for (var i = 0; i < values.length; i++)
+          PopupMenuItem(
+            key: ValueKey('doc-colour-${values[i].name}'),
+            value: i,
+            child: Row(children: [
+              Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                    color: swatchOf(values[i], dark), shape: BoxShape.circle, border: Border.all(color: outline)),
+              ),
+              const SizedBox(width: 12),
+              Text(nameOf(values[i])),
+            ]),
+          ),
+      ],
     );
   }
 }
@@ -1164,7 +1264,7 @@ class _RevisionPageState extends ConsumerState<RevisionPage> {
         _loaded = true;
         if (content != null) {
           _c = q.QuillController(
-            document: quillDocumentOf(content.$2),
+            document: quillDocumentOf(content.$2, dark: Theme.of(context).brightness == Brightness.dark),
             selection: const TextSelection.collapsed(offset: 0),
             readOnly: true,
           );
