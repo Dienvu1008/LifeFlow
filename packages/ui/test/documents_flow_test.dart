@@ -17,6 +17,7 @@ import 'package:flutter_quill/flutter_quill.dart' as q;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/src/documents/document_page.dart';
 import 'package:ui/src/documents/document_preview.dart' show showDocumentPreview;
+import 'package:ui/src/documents/pdf_import.dart' show looksLikePdf, pdfTitleOf;
 import 'package:ui/src/documents/quill_adapter.dart' show highlightHex, textColorHex;
 
 import 'fake_documents.dart';
@@ -79,7 +80,9 @@ void main() {
     await openDocuments(tester);
     expect(find.byKey(const Key('docs-empty')), findsOneWidget);
 
-    await tester.tap(find.byTooltip('New document'));
+    await tester.tap(find.byKey(const Key('docs-fab')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('fab-new-document')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Ghi chú họp');
     await tester.tap(find.text('Add'));
@@ -172,6 +175,131 @@ void main() {
     expect(find.byType(DocumentPage, skipOffstage: false), findsNWidgets(2));
   });
 
+  group('P06f: Add a PDF from the button', () {
+    Uint8List pdf([int extra = 0]) => Uint8List.fromList([...'%PDF-1.7\n%âãÏÓ\n'.codeUnits.map((c) => c & 0x7f), ...List.filled(extra, 0)]);
+
+    Future<void> menu(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('docs-fab')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the button offers a document and a PDF', (tester) async {
+      final w = world();
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      await menu(tester);
+      expect(find.text('New document'), findsOneWidget);
+      expect(find.text('Add a PDF'), findsOneWidget);
+      expect(w.calls.where((c) => c.startsWith('doc.')), isEmpty, reason: 'nothing is made by opening the menu');
+    });
+
+    testWidgets('a PDF: the file is kept, a document is made with its name, the file and a line under it, and opened', (tester) async {
+      final w = world();
+      final bytes = pdf(100);
+      w.pickFileResult = PickedFile(name: 'Hóa đơn điện.PDF', mime: 'application/octet-stream', bytes: bytes);
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(w.calls.where((c) => c == 'pickFile' || c.startsWith('file.') || c.startsWith('doc.')).toList(), [
+        'pickFile',
+        'file.add:Hóa đơn điện.PDF',
+        'doc.create:Hóa đơn điện:null',
+        startsWith('doc.save:d0:Hóa đơn điện:Hóa đơn điện.PDF'),
+      ]);
+      final body = w.documents.docs['d0']!.body;
+      expect([for (final b in body.blocks) b.type], [BlockType.attachment, BlockType.paragraph]);
+      expect(body.blocks.first.attachment!.mime, 'application/pdf', reason: 'by what the file is, not what the picker said');
+      expect(body.blocks.first.attachment!.size, bytes.length);
+      expect(find.byType(DocumentPage), findsOneWidget, reason: 'opened');
+      expect(find.byKey(const Key('doc-gone')), findsNothing);
+      expect(docStatus(tester), 'Saved');
+    });
+
+    testWidgets('a file that is not a PDF, however it is named, makes nothing', (tester) async {
+      final w = world();
+      w.pickFileResult = PickedFile(name: 'ghi chú.pdf', mime: 'application/pdf', bytes: Uint8List.fromList('chữ thường'.codeUnits));
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(find.text('ghi chú.pdf is not a PDF file.'), findsOneWidget);
+      expect(w.calls.where((c) => c.startsWith('file.') || c.startsWith('doc.')), isEmpty);
+      expect(find.byType(DocumentPage), findsNothing);
+    });
+
+    testWidgets('cancelled, or too large to pick: nothing is made', (tester) async {
+      final w = world();
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(w.calls.where((c) => c.startsWith('file.') || c.startsWith('doc.')), isEmpty);
+      w.pickTooLarge = true;
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('larger than'), findsOneWidget);
+      expect(w.calls.where((c) => c.startsWith('file.') || c.startsWith('doc.')), isEmpty);
+    });
+
+    testWidgets('a file the store will not keep: no document is made', (tester) async {
+      final w = world();
+      w.pickFileResult = PickedFile(name: 'lớn.pdf', mime: 'application/pdf', bytes: pdf(maxAttachmentBytes));
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('larger than'), findsOneWidget);
+      expect(w.calls.where((c) => c.startsWith('doc.')), isEmpty);
+    });
+
+    testWidgets('a refused create says why; a refused save still opens the document and says the PDF is not in it', (tester) async {
+      final w = world();
+      w.pickFileResult = PickedFile(name: 'a.pdf', mime: 'application/pdf', bytes: pdf());
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      w.documents.failNext = const CommandFailure(CommandFailureKind.validationFailed, reason: 'no room');
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('No room'), findsOneWidget);
+      expect(find.byType(DocumentPage), findsNothing);
+      await tester.pump(const Duration(seconds: 8)); // the message goes
+      await tester.pumpAndSettle();
+
+      w.documents.failSaveNext = const CommandFailure(CommandFailureKind.validationFailed, reason: 'full');
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(find.byType(DocumentPage), findsOneWidget);
+      expect(find.textContaining('could not be put in it'), findsOneWidget);
+    });
+
+    test('the title is the file name without .pdf, trimmed and kept within the limit', () {
+      expect(pdfTitleOf('Hóa đơn.pdf'), 'Hóa đơn');
+      expect(pdfTitleOf('  Báo cáo .PDF '), 'Báo cáo');
+      expect(pdfTitleOf('a.b.pdf'), 'a.b');
+      expect(pdfTitleOf('.pdf'), 'PDF');
+      expect(pdfTitleOf('   '), 'PDF');
+      expect(pdfTitleOf('x' * 300).length, maxDocumentTitleLength);
+      expect(pdfTitleOf('notpdf'), 'notpdf');
+    });
+
+    test('a PDF starts with %PDF- within the first kilobyte', () {
+      List<int> at(int n) => [...List.filled(n, 0x20), ...'%PDF-1.4'.codeUnits];
+      expect(looksLikePdf('%PDF-1.4'.codeUnits), isTrue);
+      expect(looksLikePdf(at(1000)), isTrue);
+      expect(looksLikePdf(at(1020)), isFalse, reason: 'the header must end within the first kilobyte');
+      expect(looksLikePdf(const [0x25, 0x50, 0x44, 0x46]), isFalse, reason: 'cut short');
+      expect(looksLikePdf('%PDX-1.4'.codeUnits), isFalse);
+      expect(looksLikePdf(const []), isFalse);
+    });
+  });
   group('P06e: the preview of a linked document', () {
     Future<(String, String)> twoDocs(FakeWorld w, {DocumentBody? target, String targetTitle = 'Sách hay'}) async {
       final other = w.documents.put(targetTitle, body: target ?? FakeDocuments.text('Một cuốn sách về nấu ăn.'));
@@ -659,7 +787,7 @@ void main() {
         id: family.id, shared: true, isShown: true, name: family.name, role: SpaceRole.viewer, members: family.members)]);
     await pumpApp(tester, w, spaces: s);
     await openDocuments(tester);
-    expect(find.byTooltip('New document'), findsNothing);
+    expect(find.byKey(const Key('docs-fab')), findsNothing);
     expect(find.byKey(ValueKey('doc-menu-$d')), findsNothing);
     await tester.tap(find.byKey(ValueKey('doc-$d')));
     await tester.pumpAndSettle();

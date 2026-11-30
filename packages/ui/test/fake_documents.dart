@@ -37,6 +37,9 @@ class FakeDocuments implements DocumentService, DocumentQueries, SearchQueries, 
   /// by search through the documents that name it).
   final pdfText = <String, List<String>>{};
   CommandFailure? failNext;
+
+  /// The next save (not a create) is refused.
+  CommandFailure? failSaveNext;
   final _changes = StreamController<void>.broadcast();
   var _n = 0;
   var _clock = 0;
@@ -91,6 +94,9 @@ class FakeDocuments implements DocumentService, DocumentQueries, SearchQueries, 
     final d = docs[id]!;
     if (title.trim() == d.title && body.encode() == d.body.encode()) return CommandOk(id, Version(d.version), const []);
     calls.add('doc.save:$id:${title.trim()}:${body.plainText()}');
+    final fs = failSaveNext;
+    failSaveNext = null;
+    if (fs != null) return fs;
     final f = _failure();
     if (f != null) return f;
     d

@@ -3333,6 +3333,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docKeepReading => 'Keep reading';
 
   @override
+  String get docAdd => 'Add';
+
+  @override
+  String get docAddPdf => 'Add a PDF';
+
+  @override
+  String get docAddPdfHint => 'A document with the file in it';
+
+  @override
+  String docNotPdf(String name) {
+    return '$name is not a PDF file.';
+  }
+
+  @override
+  String get docPdfNotAttached =>
+      'The document was made, but the PDF could not be put in it.';
+
+  @override
   String get docOpenLinked => 'Open';
 
   @override

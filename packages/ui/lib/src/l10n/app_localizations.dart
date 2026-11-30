@@ -5512,6 +5512,36 @@ abstract class AppLocalizations {
   /// **'Keep reading'**
   String get docKeepReading;
 
+  /// No description provided for @docAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get docAdd;
+
+  /// No description provided for @docAddPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a PDF'**
+  String get docAddPdf;
+
+  /// No description provided for @docAddPdfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A document with the file in it'**
+  String get docAddPdfHint;
+
+  /// No description provided for @docNotPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not a PDF file.'**
+  String docNotPdf(String name);
+
+  /// No description provided for @docPdfNotAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'The document was made, but the PDF could not be put in it.'**
+  String get docPdfNotAttached;
+
   /// No description provided for @docOpenLinked.
   ///
   /// In en, this message translates to:

@@ -128,7 +128,9 @@ void main() {
     w.files.nextFile = PickedFile(name: 'hóa đơn.pdf', mime: 'application/pdf', bytes: bytes);
     await tester.tap(find.text('Documents'));
     await settle(tester);
-    await tester.tap(find.byTooltip('New document'));
+    await tester.tap(find.byKey(const Key('docs-fab')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('fab-new-document')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Hóa đơn tháng 11');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
@@ -207,6 +209,40 @@ void main() {
         ]);
     expect(leaks2, isEmpty);
     await back(tester);
+    await finish(tester, w);
+  });
+
+  testWidgets('P06f: "Add a PDF" makes a document with the file in it; it opens in the app; no clear copy on disk',
+      (tester) async {
+    const secret = 'LifeFlowAddedDirectly';
+    final bytes = pdfWith(secret);
+    final w = await pumpApp(tester, StoragePlatform.windows);
+    w.files.nextFile = PickedFile(name: 'Báo cáo quý.pdf', mime: 'application/pdf', bytes: bytes);
+    await tester.tap(find.text('Documents'));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('docs-fab')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('fab-add-pdf')));
+    await tester.pump();
+    await settle(tester);
+    await tester.pumpAndSettle();
+    // The document page of the new document, with the file's tile (real I/O).
+    await until(tester, () => find.byType(DocumentPage).evaluate().isNotEmpty, rounds: 120);
+    expect(find.byType(DocumentPage), findsOneWidget);
+    await until(tester, () => find.textContaining('Báo cáo quý.pdf').evaluate().isNotEmpty, rounds: 40);
+    final open = find.byWidgetPredicate((x) => x.key is ValueKey<String> && (x.key! as ValueKey<String>).value.startsWith('doc-file-open-'));
+    expect(open, findsOneWidget);
+    await tester.ensureVisible(open);
+    await tester.tap(open);
+    await tester.pump();
+    await until(tester, () => find.byKey(const Key('pdf-page-of')).evaluate().isNotEmpty);
+    expect(tester.widget<Text>(find.byKey(const Key('pdf-page-of'))).data, 'Page 1 of 2');
+    final marker = utf8.encode(secret);
+    final leaks = await tester.runAsync(() async => [...filesContaining(w.base, marker), ...filesContaining(engineCache, marker)]);
+    expect(leaks, isEmpty, reason: 'LF-INV-FILE-001');
+    await back(tester); // to the document
+    await back(tester); // to the documents
+    expect(find.text('Báo cáo quý'), findsWidgets, reason: 'the document is named after the file');
     await finish(tester, w);
   });
 }

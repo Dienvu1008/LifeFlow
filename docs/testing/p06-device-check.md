@@ -4,7 +4,7 @@ The owner's check of P06 and P06b on real devices: Windows and Android, the same
 - Build: branch `p06b/device-check` = `main` at `3c397e8` (P06 T1–T7 and P06b W1–W6 merged) plus the provider terms links of T8. Build the Windows release and the APK from it.
 - Plan rows: [p06-plan.md](../roadmap/p06-plan.md) T8, [p06b-plan.md](../roadmap/p06b-plan.md).
 - Status: **to do**.
-- Parts: steps 1–31 are the assistant's settings, plans and answers (T1–T7). Steps 32–89 are the new screens (P06b): navigation and search, the document page, the Assistant tab and its chat, dragging documents, the Archive and the Trash. Steps 90–103 are P06c: other times of tasks and events, and "Schedule a task here" and "Schedule an event here" on the Calendar. Steps 104–114 are P06d: the Timeline calendar's animation, collapsing the spaces, and dragging blocks of the day and week grid. Steps 115–123 are P06e: colours and highlights in documents, and the preview of a linked document.
+- Parts: steps 1–31 are the assistant's settings, plans and answers (T1–T7). Steps 32–89 are the new screens (P06b): navigation and search, the document page, the Assistant tab and its chat, dragging documents, the Archive and the Trash. Steps 90–103 are P06c: other times of tasks and events, and "Schedule a task here" and "Schedule an event here" on the Calendar. Steps 104–114 are P06d: the Timeline calendar's animation, collapsing the spaces, and dragging blocks of the day and week grid. Steps 115–123 are P06e: colours and highlights in documents, and the preview of a linked document. Steps 124–128 are P06f: adding a PDF from the Documents button.
 
 What tests could not cover, and this check does:
 - the real models and their speed on each device (and how the chat reads and answers);
@@ -159,5 +159,10 @@ What tests could not cover, and this check does:
 | 121 | Both | Type something, tap the link, choose "Open" | This document is saved first, then the other one opens | |
 | 122 | Both | Link to a long document, to an empty one, to one in the trash, to one you deleted | Long: the start and "The document goes on."; empty: says so; trash or gone: only the message, no sheet | |
 | 123 | Both | Open a document of a shared space where you are a viewer; tap a link | The same sheet; no colour buttons in a viewer's toolbar | |
+| 124 | Both | Documents: tap the + button | A sheet with "New document" and "Add a PDF"; "New document" asks for a title as before | |
+| 125 | Both | "Add a PDF" and pick a PDF (try one with Vietnamese in its name) | A document named after the file opens with the PDF in it and an empty line under it; the file's tile opens it in the viewer | |
+| 126 | Both | Pick a file that is not a PDF (rename a text file to .pdf), then cancel the picker, then pick a file larger than 25 MB | A message for the first and the third; nothing is made in any of the three | |
+| 127 | Both | Search for a word that is inside the PDF, after a moment | The document is found "in file.pdf, page N" as for an attached PDF | |
+| 128 | Both | A shared space where you are a viewer | No + button | |
 ## Findings
 (Filled in from the owner's results.)
