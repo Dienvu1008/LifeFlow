@@ -4,7 +4,7 @@ The owner's check of P06 and P06b on real devices: Windows and Android, the same
 - Build: branch `p06b/device-check` = `main` at `3c397e8` (P06 T1–T7 and P06b W1–W6 merged) plus the provider terms links of T8. Build the Windows release and the APK from it.
 - Plan rows: [p06-plan.md](../roadmap/p06-plan.md) T8, [p06b-plan.md](../roadmap/p06b-plan.md).
 - Status: **to do**.
-- Parts: steps 1–31 are the assistant's settings, plans and answers (T1–T7). Steps 32–89 are the new screens (P06b): navigation and search, the document page, the Assistant tab and its chat, dragging documents, the Archive and the Trash.
+- Parts: steps 1–31 are the assistant's settings, plans and answers (T1–T7). Steps 32–89 are the new screens (P06b): navigation and search, the document page, the Assistant tab and its chat, dragging documents, the Archive and the Trash. Steps 90–103 are P06c: other times of tasks and events, and "Schedule a task here" and "Schedule an event here" on the Calendar.
 
 What tests could not cover, and this check does:
 - the real models and their speed on each device (and how the chat reads and answers);
@@ -125,5 +125,19 @@ What tests could not cover, and this check does:
 | 88 | Both | The assistant plans a day while some tasks are archived (Part 1 step 7) | Archived tasks are not placed | |
 | 89 | Both | Check the size of the app again and how fast a big profile opens | Nothing noticeably slower; the sizes of step 31 still hold | |
 
+| 90 | Both | P06c: open a task that repeats on weekdays (for example "Study" 9:00-11:00). On its page, under "Other times", choose "Add another time…"; pick a day, 13:00-15:00, Save | The time is listed under "Other times"; on that day the Calendar and the Timeline show a second block, "Another time"; the weekday series is unchanged | |
+| 91 | Both | Add another time that repeats: every Thursday 13:00-15:00, 4 times | Four Thursdays show beside the weekday series; the "Other times" list says it repeats | |
+| 92 | Both | On one of those Thursdays: "Skip this time", then on another "Move this time…" to another day | The first is gone, the second shows on its new day marked Moved; the weekday series and the other Thursdays do not change | |
+| 93 | Both | "Undo the change to this time" on the moved one | It is back on its Thursday | |
+| 94 | Both | Tick one Thursday time in the Timeline | Only that time is done; the weekday time of the same day (if any) and the task stay open | |
+| 95 | Both | Add a reminder to the task ("10 minutes before"); wait for a Thursday time (or set one a few minutes ahead) | A notification comes for the extra time too; a skipped or done time gives none | |
+| 96 | Both | Change the whole weekday repeat ("Edit the whole repeat…") | The other times do not move | |
+| 97 | Both | Do the same with an event: in its editor, "Other times", add one that repeats; then on one time use "Cancel this time", "Rename this time…", "Skip this time" | Each affects only that time; "Remove all of these times" removes the extra series and leaves the event | |
+| 98 | Both | Two other times of one task on the same day, overlapping | Both show; the overlap warning shows on them | |
+| 99 | Both | On the Calendar tap an empty slot: "Schedule a task here…" | Every task is listed with its schedule ("Not scheduled" or its time); a done task is struck through with "Done · scheduling it opens it again"; the filter narrows by title | |
+| 100 | Both | Pick a task with no schedule; then pick a task that already has one; then pick a done task | The first gets the schedule; the second gets another time at that slot (its own schedule stays); the third is open again and is scheduled | |
+| 101 | Both | Tap an empty slot: "Schedule an event here…"; pick an event; a cancelled event is in the list | The event gets another time there; the cancelled one is greyed ("un-cancel it first") and cannot be picked | |
+| 102 | Both | Sync, then look on the other device: the other times, a skipped/moved/ticked time, and after "Delete forever" of the task | They appear there the same; after deleting for good nothing of them is left | |
+| 103 | Both | Plan my day with the assistant on a day that has other times | The assistant places tasks around them | |
 ## Findings
 (Filled in from the owner's results.)

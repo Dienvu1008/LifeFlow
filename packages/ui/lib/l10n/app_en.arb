@@ -1295,5 +1295,13 @@
   "extraUndoChange": "Undo the change to this time",
   "aiTerms": "How {provider} uses your data (its terms)",
   "@aiTerms": {"placeholders": {"provider": {"type": "String"}}},
-  "aiTermsCopied": "Link copied: open it in your browser"
+  "aiTermsCopied": "Link copied: open it in your browser",
+  "calScheduleEvent": "Schedule an event here…",
+  "calPickEvent": "Schedule which event?",
+  "calFilterTitle": "Filter by title",
+  "calNoTasks": "There are no tasks yet.",
+  "calNoEvents": "There is no event to schedule. A cancelled event must be un-cancelled first.",
+  "calNoMatch": "Nothing matches.",
+  "calDoneReopens": "Done · scheduling it opens it again",
+  "calCancelledEvent": "Cancelled · un-cancel it first"
 }

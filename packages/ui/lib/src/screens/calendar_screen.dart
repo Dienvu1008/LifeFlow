@@ -391,6 +391,12 @@ Future<void> _slotActions(BuildContext context, WidgetRef ref, LocalDate day, in
           title: Text(l.calScheduleTask),
           onTap: () => Navigator.pop(context, 'schedule'),
         ),
+        ListTile(
+          key: const Key('slot-schedule-event'),
+          leading: const Icon(Icons.event_repeat_outlined),
+          title: Text(l.calScheduleEvent),
+          onTap: () => Navigator.pop(context, 'schedule-event'),
+        ),
       ]),
     ),
   );
@@ -406,31 +412,159 @@ Future<void> _slotActions(BuildContext context, WidgetRef ref, LocalDate day, in
       if (id == null || !context.mounted) return;
       await reportResult(context, ref.read(taskSchedulingProvider).setSchedule(id, start));
     case 'schedule':
-      final open = [
-        for (final t in ref.read(tasksProvider).valueOrNull ?? const <TaskView>[])
-          if (t.schedule == null && !t.isDone) t
-      ];
-      final picked = await showDialog<String>(
+      // P06c E4 (ADR-0098): every task; a task with a schedule gets another time.
+      final zone = ref.read(deviceZoneProvider);
+      final tasks = ref.read(tasksProvider).valueOrNull ?? const <TaskView>[];
+      final picked = await showDialog<TaskView>(
         context: context,
-        builder: (context) => SimpleDialog(
-          title: Text(l.calPickTask),
-          children: [
-            if (open.isEmpty)
-              Padding(padding: const EdgeInsets.all(16), child: Text(l.calNoUnscheduled)),
-            for (final t in open)
-              SimpleDialogOption(
-                key: ValueKey('pick-task-${t.id}'),
-                onPressed: () => Navigator.pop(context, t.id),
-                child: Text(t.title),
+        builder: (context) => _PickItem<TaskView>(
+          title: l.calPickTask,
+          empty: l.calNoTasks,
+          items: [
+            for (final t in tasks)
+              _Pickable(
+                value: t,
+                key: 'pick-task-${t.id}',
+                title: t.title,
+                subtitle: [
+                  t.schedule == null ? l.tpNotScheduled : describeSchedule(t.schedule!, today: today, deviceZone: zone),
+                  if (t.isDone) l.calDoneReopens,
+                ].join(' · '),
+                struck: t.isDone,
               ),
           ],
         ),
       );
       if (picked == null || !context.mounted) return;
-      await reportResult(context, ref.read(taskSchedulingProvider).setSchedule(picked, start));
+      // A done task is opened again first (the owner's Q5); if that fails, nothing else is done.
+      if (picked.isDone) {
+        final reopened = await reportResult(context, ref.read(taskServiceProvider).reopen(picked.id));
+        if (reopened is! CommandOk || !context.mounted) return;
+      }
+      if (picked.schedule == null) {
+        await reportResult(context, ref.read(taskSchedulingProvider).setSchedule(picked.id, start));
+      } else {
+        await reportResult(
+            context, ref.read(extraTimesProvider).add(ExtraTimeSubject.task, picked.id, _anHourFrom(day, time, ref)));
+      }
+    case 'schedule-event':
+      final zone = ref.read(deviceZoneProvider);
+      final events = ref.read(overviewEventsProvider).valueOrNull ?? const <OverviewEventView>[];
+      final picked = await showDialog<OverviewEventView>(
+        context: context,
+        builder: (context) => _PickItem<OverviewEventView>(
+          title: l.calPickEvent,
+          empty: l.calNoEvents,
+          items: [
+            for (final e in events)
+              _Pickable(
+                value: e,
+                key: 'pick-event-${e.id}',
+                title: e.title,
+                subtitle: [
+                  if (e.schedule != null) describeSchedule(e.schedule!, today: today, deviceZone: zone),
+                  if (e.isCancelled) l.calCancelledEvent,
+                ].join(' · '),
+                enabled: !e.isCancelled,
+              ),
+          ],
+        ),
+      );
+      if (picked == null || !context.mounted) return;
+      await reportResult(
+          context, ref.read(extraTimesProvider).add(ExtraTimeSubject.event, picked.id, _anHourFrom(day, time, ref)));
   }
 }
 
+/// A time of one hour from [time] on [day] (to 23:59 at the latest), in the
+/// device zone: what a new time defaults to.
+ExtraTimeInput _anHourFrom(LocalDate day, TimeOfDayValue time, WidgetRef ref) {
+  final zone = ref.read(deviceZoneProvider);
+  final end = (time.minuteOfDay + 60).clamp(0, 23 * 60 + 59);
+  return ExtraTimeInput(
+    start: SchedulePointInput.at(day, time, zone),
+    end: SchedulePointInput.at(day, TimeOfDayValue(end ~/ 60, end % 60), zone),
+  );
+}
+
+class _Pickable<T> {
+  const _Pickable({
+    required this.value,
+    required this.key,
+    required this.title,
+    required this.subtitle,
+    this.struck = false,
+    this.enabled = true,
+  });
+  final T value;
+  final String key;
+  final String title;
+  final String subtitle;
+  final bool struck;
+  final bool enabled;
+}
+
+/// A list of items to pick from, with a filter on the title (P06c E4).
+class _PickItem<T> extends StatefulWidget {
+  const _PickItem({required this.title, required this.empty, required this.items});
+  final String title;
+  final String empty;
+  final List<_Pickable<T>> items;
+
+  @override
+  State<_PickItem<T>> createState() => _PickItemState<T>();
+}
+
+class _PickItemState<T> extends State<_PickItem<T>> {
+  var _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final q = _query.trim().toLowerCase();
+    final shown = [for (final i in widget.items) if (q.isEmpty || i.title.toLowerCase().contains(q)) i];
+    return AlertDialog(
+      title: Text(widget.title),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.items.isNotEmpty)
+              TextField(
+                key: const Key('pick-filter'),
+                autofocus: true,
+                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.calFilterTitle),
+                onChanged: (v) => setState(() => _query = v),
+              ),
+            Flexible(
+              child: widget.items.isEmpty || shown.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(widget.items.isEmpty ? widget.empty : l.calNoMatch),
+                    )
+                  : ListView(
+                      shrinkWrap: true,
+                      children: [
+                        for (final i in shown)
+                          ListTile(
+                            key: ValueKey(i.key),
+                            enabled: i.enabled,
+                            title: Text(i.title,
+                                style: i.struck ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
+                            subtitle: i.subtitle.isEmpty ? null : Text(i.subtitle),
+                            onTap: i.enabled ? () => Navigator.pop(context, i.value) : null,
+                          ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel))],
+    );
+  }
+}
 /// A timed item's block in the grid; opens the full row in a sheet.
 class _GridBlock extends ConsumerWidget {
   const _GridBlock(this.e, this.v, {required this.height});

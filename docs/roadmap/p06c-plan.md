@@ -1,5 +1,5 @@
 # P06c plan: extra times ("Add another time")
-- Status: **Agreed by the owner 2026-11-04** (answers in §4). E1 merged ([ADR-0095](../adr/0095-extra-times.md)). E2 merged ([ADR-0096](../adr/0096-extra-times-shown.md)). E3 built ([ADR-0097](../adr/0097-repeating-extra-times.md)): an extra time may repeat (owner's choice B); the editor, Other times and the menus. Next: E4.
+- Status: **Agreed by the owner 2026-11-04** (answers in §4). E1 merged ([ADR-0095](../adr/0095-extra-times.md)). E2 merged ([ADR-0096](../adr/0096-extra-times-shown.md)). E3 merged ([ADR-0097](../adr/0097-repeating-extra-times.md)). E4 built ([ADR-0098](../adr/0098-schedule-here.md)): "Schedule a task here" for every task and "Schedule an event here". Steps 90–103 of the device checklist. Waiting for the device check.
 - Date: 2026-11-04
 - Why: before using the app on the devices, the owner found that planning a repeating task or event is too rigid. A series changes as a whole, and the only way to depart from it is "Skip this time" or "Move this time". He wants to add times outside the rule, and to schedule from the Calendar a task that already has a schedule, and an event.
 - Inputs:
