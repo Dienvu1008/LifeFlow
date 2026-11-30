@@ -19,6 +19,7 @@ import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../calendar_layout.dart' show weekStartOf;
+import '../widgets/animated_reveal.dart';
 import '../l10n.dart';
 import '../providers.dart';
 import '../schedule_text.dart';
@@ -370,8 +371,10 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
 
     return Column(
       children: [
-        if (open)
-          Material(
+        AnimatedReveal(
+          key: const Key('timeline-calendar-reveal'),
+          open: open,
+          child: Material(
             key: const Key('timeline-calendar'),
             color: Theme.of(context).colorScheme.surfaceContainerLow,
             child: TableCalendar<TimelineEntry>(
@@ -414,6 +417,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
               },
             ),
           ),
+        ),
         if (data.truncated)
           Card(
             key: const Key('agenda-truncated'),

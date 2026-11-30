@@ -6,7 +6,6 @@
 // wall clock resolved by the Time Kernel (deviceStart/deviceEnd).
 import 'dart:async';
 
-import 'package:application/application.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,9 +15,11 @@ import 'package:intl/intl.dart';
 
 import '../calendar_grid.dart';
 import '../calendar_layout.dart';
+import '../calendar_reschedule.dart' show Shift, shiftOf;
 import '../l10n.dart';
 import '../providers.dart';
 import '../schedule_text.dart';
+import '../theme/lifeflow_theme.dart' show isPointerPlatform;
 
 /// The height of one hour in the grid (zoom); kept while the app runs.
 final calendarHourHeightProvider =
@@ -39,14 +40,27 @@ String _hhmm(int minute) =>
 const _gutter = 52.0;
 const _bottomClearance = 80.0;
 
-/// The start and end of [e] on the device's wall clock (resolved by the
-/// Time Kernel); without them (a fake, or an old row), its own wall clock.
-SchedulePointInput _deviceStart(CalendarEntry e) =>
-    e.event?.deviceStart ?? e.task?.deviceStart ?? e.start;
-SchedulePointInput? _deviceEnd(CalendarEntry e) =>
-    (e.event?.deviceStart ?? e.task?.deviceStart) != null
-        ? (e.event?.deviceEnd ?? e.task?.deviceEnd)
-        : e.end;
+/// A block being dragged: the entry, and the part of it that is drawn on
+/// the day it is dragged from ([day], its first minute and length).
+class _BlockDrag {
+  const _BlockDrag(this.entry, this.day, this.minute, this.minutes);
+  final CalendarEntry entry;
+  final LocalDate day;
+  final int minute;
+  final int minutes;
+}
+
+/// Where a dragged block would land: shown as an outline while it is over a day.
+class _DropPreview {
+  const _DropPreview(this.day, this.minute, this.minutes);
+  final LocalDate day;
+  final int minute;
+  final int minutes;
+  @override
+  bool operator ==(Object o) => o is _DropPreview && o.day == day && o.minute == minute && o.minutes == minutes;
+  @override
+  int get hashCode => Object.hash(day, minute, minutes);
+}
 
 class TimeGridView extends ConsumerStatefulWidget {
   const TimeGridView({
@@ -58,6 +72,8 @@ class TimeGridView extends ConsumerStatefulWidget {
     required this.allDay,
     required this.onSlot,
     required this.onDay,
+    this.canDrag,
+    this.onMove,
   });
   final List<LocalDate> days;
   final Map<LocalDate, List<CalendarEntry>> byDay;
@@ -71,6 +87,11 @@ class TimeGridView extends ConsumerStatefulWidget {
   final void Function(LocalDate day, int minute) onSlot;
   final ValueChanged<LocalDate> onDay;
 
+  /// P06d: whether a block can be dragged to another time or day, and what a
+  /// drop does (the entry moved by this much on the wall clock).
+  final bool Function(CalendarEntry entry)? canDrag;
+  final void Function(CalendarEntry entry, Shift shift)? onMove;
+
   @override
   ConsumerState<TimeGridView> createState() => _TimeGridViewState();
 }
@@ -81,6 +102,13 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
   final _pointers = <int, Offset>{};
   double? _pinchStart;
   double? _pinchHeight;
+
+  // P06d: dragging a block.
+  final _viewKey = GlobalKey();
+  final _columnKeys = <LocalDate, GlobalKey>{};
+  _DropPreview? _preview;
+  Offset? _dragPointer;
+  Timer? _autoScroll;
 
   @override
   void initState() {
@@ -102,6 +130,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
   @override
   void dispose() {
     _tick?.cancel();
+    _autoScroll?.cancel();
     _scroll.dispose();
     super.dispose();
   }
@@ -127,6 +156,85 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
         : 7 * 60;
     final y = _scale().yOf(minute);
     _scroll.jumpTo(y.clamp(0.0, _scroll.position.maxScrollExtent));
+  }
+
+  // --- P06d: dragging a block to another time or day --------------------------
+
+  void _startDrag() {
+    _autoScroll?.cancel();
+    _autoScroll = Timer.periodic(const Duration(milliseconds: 16), (_) => _scrollNearEdge());
+  }
+
+  void _endDrag() {
+    _autoScroll?.cancel();
+    _autoScroll = null;
+    _dragPointer = null;
+    if (_preview != null && mounted) setState(() => _preview = null);
+  }
+
+  /// Near the top or bottom edge of the grid the dragged block scrolls it.
+  void _scrollNearEdge() {
+    final p = _dragPointer;
+    final box = _viewKey.currentContext?.findRenderObject() as RenderBox?;
+    if (p == null || box == null || !box.hasSize || !_scroll.hasClients) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final bottom = top + box.size.height;
+    const edge = 56.0, step = 14.0;
+    var dy = 0.0;
+    if (p.dy < top + edge) {
+      dy = -step * ((top + edge - p.dy) / edge).clamp(0.0, 1.0);
+    } else if (p.dy > bottom - edge) {
+      dy = step * ((p.dy - (bottom - edge)) / edge).clamp(0.0, 1.0);
+    }
+    if (dy == 0) return;
+    final to = (_scroll.offset + dy).clamp(0.0, _scroll.position.maxScrollExtent);
+    if (to != _scroll.offset) _scroll.jumpTo(to);
+  }
+
+  /// The minute (to the nearest [slotMinutes]) the top of a dragged block is
+  /// on in [day]'s column, or null over a folded night.
+  int? _dropMinute(LocalDate day, Offset blockTopLeft) {
+    final box = _columnKeys[day]?.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return null;
+    final scale = _scale();
+    final y = box.globalToLocal(blockTopLeft).dy.clamp(0.0, scale.height - 1);
+    if (scale.foldAt(y) != null) return null;
+    return scale.minuteAt(y + scale.hourHeight * slotMinutes / 120);
+  }
+
+  /// [block] that can be dragged: at once with a mouse, after a long press on
+  /// touch (so scrolling the grid still works).
+  Widget _draggable(BuildContext context, Widget block, _BlockDrag data, double width, double height) {
+    final feedback = Material(
+      key: const Key('block-drag-feedback'),
+      type: MaterialType.transparency,
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: Opacity(opacity: 0.9, child: Material(elevation: 6, borderRadius: BorderRadius.circular(4), child: widget.block(data.entry, height))),
+      ),
+    );
+    final dragging = Opacity(opacity: 0.35, child: block);
+    void update(DragUpdateDetails u) => _dragPointer = u.globalPosition;
+    return isPointerPlatform(Theme.of(context).platform)
+        ? Draggable<_BlockDrag>(
+            data: data,
+            feedback: feedback,
+            childWhenDragging: dragging,
+            onDragStarted: _startDrag,
+            onDragUpdate: update,
+            onDragEnd: (_) => _endDrag(),
+            child: block,
+          )
+        : LongPressDraggable<_BlockDrag>(
+            data: data,
+            feedback: feedback,
+            childWhenDragging: dragging,
+            onDragStarted: _startDrag,
+            onDragUpdate: update,
+            onDragEnd: (_) => _endDrag(),
+            child: block,
+          );
   }
 
   void _onPointerDown(PointerDownEvent e) {
@@ -285,14 +393,33 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
           final byKey = <String, CalendarEntry>{};
           // By the DEVICE's date: an item elsewhere can fall on another day here.
           for (final e in timed) {
-            final s = daySpan(e.key, _deviceStart(e), _deviceEnd(e), d);
+            final s = daySpan(e.key, e.deviceStart, e.deviceEnd, d);
             if (s != null) {
               spans.add(s);
               byKey[e.key] = e;
             }
           }
           final placed = placeSpans(spans);
-          return SizedBox(
+          final canDrag = widget.canDrag;
+          return DragTarget<_BlockDrag>(
+            onWillAcceptWithDetails: (_) => true,
+            onMove: (det) {
+              final m = _dropMinute(d, det.offset);
+              final next = m == null ? null : _DropPreview(d, m, det.data.minutes);
+              if (next != _preview) setState(() => _preview = next);
+            },
+            onLeave: (_) {
+              if (_preview?.day == d) setState(() => _preview = null);
+            },
+            onAcceptWithDetails: (det) {
+              final m = _dropMinute(d, det.offset);
+              setState(() => _preview = null);
+              if (m == null) return;
+              widget.onMove?.call(
+                  det.data.entry, shiftOf(fromDay: det.data.day, fromMinute: det.data.minute, toDay: d, toMinute: m));
+            },
+            builder: (context, _, __) => SizedBox(
+            key: _columnKeys.putIfAbsent(d, GlobalKey.new),
             height: scale.height,
             child: Stack(children: [
               Positioned.fill(
@@ -342,12 +469,45 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                   final top = scale.yOf(p.span.start);
                   final height = (scale.yOf(p.span.end) - top - 1)
                       .clamp(8.0, double.infinity);
+                  final entry = byKey[p.span.key]!;
+                  final blockWidth = w / p.columns - 2;
+                  var block = widget.block(entry, height);
+                  if (canDrag != null && canDrag(entry)) {
+                    block = _draggable(context, block,
+                        _BlockDrag(entry, d, p.span.start, p.span.end - p.span.start), blockWidth, height);
+                  }
                   return Positioned(
                     top: top,
                     height: height,
                     left: w * p.column / p.columns + 1,
-                    width: w / p.columns - 2,
-                    child: widget.block(byKey[p.span.key]!, height),
+                    width: blockWidth,
+                    child: block,
+                  );
+                }(),
+              if (_preview case final pv? when pv.day == d)
+                () {
+                  final top = scale.yOf(pv.minute);
+                  final end = scale.yOf((pv.minute + pv.minutes).clamp(0, minutesPerDay));
+                  return Positioned(
+                    key: const Key('drop-preview'),
+                    top: top,
+                    height: (end - top).clamp(8.0, double.infinity),
+                    left: 1,
+                    right: 1,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary.withValues(alpha: 0.14),
+                          border: Border.all(color: theme.colorScheme.primary, width: 2),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(2),
+                          child: Text(_hhmm(pv.minute),
+                              style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.primary)),
+                        ),
+                      ),
+                    ),
                   );
                 }(),
               if (d == widget.today)
@@ -365,6 +525,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                   ),
                 ),
             ]),
+            ),
           );
         });
 
@@ -373,6 +534,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
       allDayRow,
       Expanded(
         child: Listener(
+          key: _viewKey,
           onPointerDown: _onPointerDown,
           onPointerMove: _onPointerMove,
           onPointerUp: _onPointerUp,
@@ -380,6 +542,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
           onPointerSignal: _onSignal,
           child: SingleChildScrollView(
             key: const Key('calendar-grid'),
+
             controller: _scroll,
             padding: const EdgeInsets.only(bottom: _bottomClearance),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

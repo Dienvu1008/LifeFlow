@@ -105,6 +105,48 @@ void main() {
     expect(find.text('Long ago'), findsOneWidget);
   });
 
+  testWidgets('P06d: the calendar slides down when it opens and back up when it closes (not at once)', (tester) async {
+    final w = world(tasks: [occurrence('c', 'Call the bank', today, hour: 9)]);
+    await pumpTimeline(tester, w);
+    final reveal = find.byKey(const Key('timeline-calendar-reveal'));
+    expect(tester.getSize(reveal).height, 0, reason: 'closed');
+    expect(find.byKey(const Key('timeline-calendar')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('timeline-month')));
+    await tester.pump(); // the first frame of the move
+    await tester.pump(const Duration(milliseconds: 90));
+    final midOpen = tester.getSize(reveal).height;
+    expect(tester.getTopLeft(reveal).dy, tester.getTopLeft(find.byKey(const Key('timeline-calendar'))).dy, reason: 'grows from its top edge, not its bottom');
+    await tester.pumpAndSettle();
+    final full = tester.getSize(reveal).height;
+    expect(midOpen, allOf(greaterThan(0), lessThan(full)), reason: 'on its way down');
+    expect(tester.getTopLeft(reveal).dy, tester.getTopLeft(find.byKey(const Key('timeline-calendar'))).dy, reason: 'grows from its top edge');
+
+    await tester.tap(find.byKey(const Key('timeline-month')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 90));
+    expect(find.byKey(const Key('timeline-calendar')), findsOneWidget, reason: 'still there while it closes');
+    final midClose = tester.getSize(reveal).height;
+    expect(midClose, allOf(greaterThan(0), lessThan(full)), reason: 'on its way up');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('timeline-calendar')), findsNothing);
+    expect(tester.getSize(reveal).height, 0);
+  });
+
+  testWidgets('P06d: with "reduce motion" the calendar opens and closes almost at once', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final w = world(tasks: [occurrence('c', 'Call the bank', today, hour: 9)]);
+    await pumpTimeline(tester, w);
+    await tester.tap(find.byKey(const Key('timeline-month')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(tester.getSize(find.byKey(const Key('timeline-calendar-reveal'))).height, greaterThan(100), reason: 'open in a frame or two');
+    await tester.tap(find.byKey(const Key('timeline-month')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(find.byKey(const Key('timeline-calendar')), findsNothing);
+  });
   testWidgets('the month and year open a month calendar; a day jumps there; Today comes back', (tester) async {
     final w = world(tasks: [occurrence('c', 'Call the bank', today, hour: 9)]);
     await pumpTimeline(tester, w);

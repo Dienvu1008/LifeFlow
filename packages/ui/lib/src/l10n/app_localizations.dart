@@ -5422,6 +5422,24 @@ abstract class AppLocalizations {
   /// **'Nothing matches.'**
   String get calNoMatch;
 
+  /// No description provided for @spSpaceNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Space: {name}'**
+  String spSpaceNow(String name);
+
+  /// No description provided for @spCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse the spaces'**
+  String get spCollapse;
+
+  /// No description provided for @spExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the spaces'**
+  String get spExpand;
+
   /// No description provided for @calDoneReopens.
   ///
   /// In en, this message translates to:

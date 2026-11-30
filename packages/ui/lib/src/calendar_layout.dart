@@ -94,6 +94,12 @@ class CalendarEntry {
   bool get isAllDay => !start.isTimed;
   bool get isCancelled => event?.isCancelled ?? false;
 
+  /// The start and end on the DEVICE's wall clock (resolved by the Time
+  /// Kernel); without them (a fake, or an old row), the item's own.
+  SchedulePointInput get deviceStart => event?.deviceStart ?? task?.deviceStart ?? start;
+  SchedulePointInput? get deviceEnd =>
+      (event?.deviceStart ?? task?.deviceStart) != null ? (event?.deviceEnd ?? task?.deviceEnd) : end;
+
   /// The last day it is on: an end at midnight belongs to the day before.
   LocalDate get lastDay {
     final e = end;

@@ -3286,6 +3286,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calNoMatch => 'Nothing matches.';
 
   @override
+  String spSpaceNow(String name) {
+    return 'Space: $name';
+  }
+
+  @override
+  String get spCollapse => 'Collapse the spaces';
+
+  @override
+  String get spExpand => 'Show the spaces';
+
+  @override
   String get calDoneReopens => 'Done · scheduling it opens it again';
 
   @override
