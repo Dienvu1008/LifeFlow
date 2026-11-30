@@ -4,7 +4,7 @@ The owner's check of P06 and P06b on real devices: Windows and Android, the same
 - Build: branch `p06b/device-check` = `main` at `3c397e8` (P06 T1–T7 and P06b W1–W6 merged) plus the provider terms links of T8. Build the Windows release and the APK from it.
 - Plan rows: [p06-plan.md](../roadmap/p06-plan.md) T8, [p06b-plan.md](../roadmap/p06b-plan.md).
 - Status: **to do**.
-- Parts: steps 1–31 are the assistant's settings, plans and answers (T1–T7). Steps 32–89 are the new screens (P06b): navigation and search, the document page, the Assistant tab and its chat, dragging documents, the Archive and the Trash. Steps 90–103 are P06c: other times of tasks and events, and "Schedule a task here" and "Schedule an event here" on the Calendar.
+- Parts: steps 1–31 are the assistant's settings, plans and answers (T1–T7). Steps 32–89 are the new screens (P06b): navigation and search, the document page, the Assistant tab and its chat, dragging documents, the Archive and the Trash. Steps 90–103 are P06c: other times of tasks and events, and "Schedule a task here" and "Schedule an event here" on the Calendar. Steps 104–114 are P06d: the Timeline calendar's animation, collapsing the spaces, and dragging blocks of the day and week grid.
 
 What tests could not cover, and this check does:
 - the real models and their speed on each device (and how the chat reads and answers);
@@ -139,5 +139,16 @@ What tests could not cover, and this check does:
 | 101 | Both | Tap an empty slot: "Schedule an event here…"; pick an event; a cancelled event is in the list | The event gets another time there; the cancelled one is greyed ("un-cancel it first") and cannot be picked | |
 | 102 | Both | Sync, then look on the other device: the other times, a skipped/moved/ticked time, and after "Delete forever" of the task | They appear there the same; after deleting for good nothing of them is left | |
 | 103 | Both | Plan my day with the assistant on a day that has other times | The assistant places tasks around them | |
+| 104 | Both | Timeline: tap the month name in the app bar to open the calendar; tap it again to close | The calendar slides down from the app bar and slides back up; it does not pop in or out. Try the two-week and week shapes too | |
+| 105 | Windows | Settings of Windows: turn off animations (Show animations in Windows); repeat step 104 | The calendar opens and closes at once | |
+| 106 | Both | Navigation drawer: look at the spaces. Tap the arrow beside "Space: Personal" (or tap the line) | The list of spaces slides closed, leaving "Space: Personal"; tap again and it opens. Close and open the drawer: it keeps its state | |
+| 107 | Both | Show a shared space, open the drawer | The line says "Space: <its name>", and with the list collapsed it still says so | |
+| 108 | Windows | Calendar, day view: drag a block (a task or an event with a time) with the mouse to 2 hours later | An outline with the time shows under the pointer; on release the block is at the new time with the same length | |
+| 109 | Windows | Week view: drag a block to another day | It moves to that day and time; the other occurrences of a repeating item do not move (only that one, marked "Moved") | |
+| 110 | Android | Day view: touch a block and hold, then drag | After a short hold it lifts; dragging moves it. A quick swipe on a block scrolls the grid | |
+| 111 | Both | Drag a block to the bottom or the top edge of the grid and hold there | The grid scrolls by itself; dropping works at the new place | |
+| 112 | Both | Drag a done task, a cancelled event; drop a block on the grey night hours; drop a block where it started | The first two do not lift; the others change nothing | |
+| 113 | Both | Drag one of the "other times" (step 90 to 94), and one time of a repeating one | The extra time moves; for a repeating one only that time moves | |
+| 114 | Both | Shared space where you are a viewer: drag a block | A message says it is not allowed; nothing moves | |
 ## Findings
 (Filled in from the owner's results.)

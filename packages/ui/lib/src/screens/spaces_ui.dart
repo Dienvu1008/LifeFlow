@@ -21,6 +21,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../l10n.dart';
 import '../providers.dart';
 import '../task_actions.dart' show showMessage;
+import '../widgets/animated_reveal.dart';
 import 'sync_screen.dart' show ReviewCard;
 import 'tasks_screen.dart' show showTextDialog;
 
@@ -200,7 +201,12 @@ class _JoinDialogState extends State<_JoinDialog> {
 
 // --- The switcher -------------------------------------------------------------
 
-/// The spaces in the drawer: one entry each, then New and Join.
+/// P06d: whether the spaces in the drawer are open (kept while the app runs;
+/// open by default, as the list always was).
+final drawerSpacesOpenProvider = StateProvider<bool>((ref) => true);
+
+/// The spaces in the drawer: a line with the space shown and a button to
+/// collapse or expand the list; the list is one entry each, then New and Join.
 class DrawerSpaces extends ConsumerWidget {
   const DrawerSpaces({super.key, required this.onDone});
 
@@ -214,11 +220,40 @@ class DrawerSpaces extends ConsumerWidget {
     final spaces = ref.watch(spacesProvider).valueOrNull ?? const <SpaceView>[];
     final canShare = ref.watch(sharingServiceProvider) != null;
     final scheme = Theme.of(context).colorScheme;
+    final open = ref.watch(drawerSpacesOpenProvider);
+    final shown = spaces.where((s) => s.isShown).firstOrNull;
+    final name = shown == null ? l.spPersonal : spaceNameOf(context, shown);
     return Column(key: const Key('drawer-spaces'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(28, 8, 16, 4),
-        child: Semantics(header: true, child: Text(l.spSpaces, style: Theme.of(context).textTheme.titleSmall)),
+      // "Space: Personal" (or the shared space shown), then the button.
+      InkWell(
+        key: const Key('drawer-spaces-toggle'),
+        onTap: () => ref.read(drawerSpacesOpenProvider.notifier).state = !open,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(28, 4, 12, 4),
+          child: Row(children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(l.spSpaceNow(name),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall),
+              ),
+            ),
+            IconButton(
+              tooltip: open ? l.spCollapse : l.spExpand,
+              onPressed: () => ref.read(drawerSpacesOpenProvider.notifier).state = !open,
+              icon: AnimatedRotation(
+                turns: open ? 0.5 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: const Icon(Icons.expand_more),
+              ),
+            ),
+          ]),
+        ),
       ),
+      AnimatedReveal(
+        key: const Key('drawer-spaces-list'),
+        open: open,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (final s in spaces)
         ListTile(
           key: ValueKey('space-${s.shared ? s.id : 'personal'}'),
@@ -258,6 +293,8 @@ class DrawerSpaces extends ConsumerWidget {
           },
         ),
       ],
+        ]),
+      ),
       const Divider(indent: 28, endIndent: 28),
     ]);
   }

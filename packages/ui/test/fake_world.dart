@@ -307,7 +307,7 @@ class FakeWorld
     final what = switch (change) {
       null => 'undo',
       SkipThisOccurrence() => 'skip',
-      MoveThisOccurrence(:final toDate) => 'move>$toDate',
+      MoveThisOccurrence(:final toDate, :final toTime) => 'move>$toDate${toTime == null ? '' : '@$toTime'}',
     };
     calls.add('change:$taskId@$originalDate:$what');
     final f = _failure();
@@ -1171,7 +1171,7 @@ class FakeCalendar implements EventService, CalendarQueries {
       null => 'undo',
       SkipEventOccurrence() => 'skip',
       CancelEventOccurrence() => 'cancel',
-      MoveEventOccurrence(:final toDate) => 'move>$toDate',
+      MoveEventOccurrence(:final toDate, :final toTime) => 'move>$toDate${toTime == null ? '' : '@$toTime'}',
       EditEventOccurrence(:final title) => 'edit>$title',
     };
     calls.add('event.change:$eventId@$originalDate:$what');
@@ -1440,7 +1440,7 @@ class FakeExtraTimes implements ExtraTimes {
     final what = switch (change) {
       null => 'undo',
       SkipThisOccurrence() => 'skip',
-      MoveThisOccurrence(:final toDate) => 'move>$toDate',
+      MoveThisOccurrence(:final toDate, :final toTime) => 'move>$toDate${toTime == null ? '' : '@$toTime'}',
     };
     calls.add('extra.change:$extraId@$originalDate:$what');
     return _ok(extraId);
@@ -1452,7 +1452,7 @@ class FakeExtraTimes implements ExtraTimes {
       null => 'undo',
       SkipEventOccurrence() => 'skip',
       CancelEventOccurrence() => 'cancel',
-      MoveEventOccurrence(:final toDate) => 'move>$toDate',
+      MoveEventOccurrence(:final toDate, :final toTime) => 'move>$toDate${toTime == null ? '' : '@$toTime'}',
       EditEventOccurrence(:final title) => 'edit>$title',
     };
     calls.add('extra.change:$extraId@$originalDate:$what');

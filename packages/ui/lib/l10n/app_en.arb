@@ -1302,6 +1302,10 @@
   "calNoTasks": "There are no tasks yet.",
   "calNoEvents": "There is no event to schedule. A cancelled event must be un-cancelled first.",
   "calNoMatch": "Nothing matches.",
+  "spSpaceNow": "Space: {name}",
+  "@spSpaceNow": {"placeholders": {"name": {"type": "String"}}},
+  "spCollapse": "Collapse the spaces",
+  "spExpand": "Show the spaces",
   "calDoneReopens": "Done · scheduling it opens it again",
   "calCancelledEvent": "Cancelled · un-cancel it first"
 }

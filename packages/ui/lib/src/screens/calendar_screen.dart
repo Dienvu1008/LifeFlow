@@ -13,6 +13,7 @@ import 'package:foundation/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../calendar_layout.dart';
+import '../calendar_reschedule.dart';
 import '../l10n.dart';
 import '../theme/lifeflow_theme.dart';
 import '../layout.dart';
@@ -320,6 +321,9 @@ class _CalendarPage extends ConsumerWidget {
                   allDay: (e) => _EntryChip(e, view),
                   onSlot: (d, m) => _slotActions(context, ref, d, m),
                   onDay: toDay,
+                  // P06d: drag a block to another time or day.
+                  canDrag: canDragEntry,
+                  onMove: (e, shift) => rescheduleEntry(context, ref, e, shift),
                 ),
               CalendarMode.month => _MonthView(view, anchor, onDay: toDay),
               CalendarMode.year => YearView(

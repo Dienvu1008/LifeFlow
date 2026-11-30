@@ -58,6 +58,45 @@ void main() {
     expect(find.textContaining('Owner · 2 people'), findsOneWidget);
   });
 
+  testWidgets('P06d: the drawer says "Space: <name>" with a button that collapses and expands the list', (tester) async {
+    final s = FakeSpaces(spaces: [personalShown, family]);
+    await pumpApp(tester, world(), s, size: const Size(400, 800));
+    await openDrawer(tester);
+    expect(find.text('Space: Personal'), findsOneWidget);
+    expect(find.byKey(const ValueKey('space-fam')), findsOneWidget, reason: 'open at first');
+
+    await tester.tap(find.byTooltip('Collapse the spaces'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(find.byKey(const ValueKey('space-fam')), findsOneWidget, reason: 'still closing');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('space-fam')), findsNothing);
+    expect(find.byKey(const Key('space-new')), findsNothing);
+    expect(find.text('Space: Personal'), findsOneWidget, reason: 'the line stays');
+    expect(find.byTooltip('Show the spaces'), findsOneWidget);
+
+    // The whole line is a button too; it opens the list again.
+    await tester.tap(find.text('Space: Personal'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('space-fam')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('space-fam')));
+    await tester.pumpAndSettle();
+    await openDrawer(tester);
+    expect(find.text('Space: Family'), findsOneWidget, reason: 'the shown space');
+  });
+
+  testWidgets('P06d: a collapsed list stays collapsed when the drawer is opened again', (tester) async {
+    final s = FakeSpaces(spaces: [personalShown, family]);
+    await pumpApp(tester, world(), s, size: const Size(400, 800));
+    await openDrawer(tester);
+    await tester.tap(find.byTooltip('Collapse the spaces'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(390, 400)); // outside the drawer
+    await tester.pumpAndSettle();
+    await openDrawer(tester);
+    expect(find.byKey(const ValueKey('space-fam')), findsNothing);
+    expect(find.byTooltip('Show the spaces'), findsOneWidget);
+  });
   testWidgets('in the rail the spaces are a menu under the profile', (tester) async {
     final s = FakeSpaces(spaces: [personalShown, family]);
     await pumpApp(tester, world(), s);
