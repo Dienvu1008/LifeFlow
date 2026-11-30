@@ -3265,4 +3265,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiTermsCopied => 'Link copied: open it in your browser';
+
+  @override
+  String get calScheduleEvent => 'Schedule an event here…';
+
+  @override
+  String get calPickEvent => 'Schedule which event?';
+
+  @override
+  String get calFilterTitle => 'Filter by title';
+
+  @override
+  String get calNoTasks => 'There are no tasks yet.';
+
+  @override
+  String get calNoEvents =>
+      'There is no event to schedule. A cancelled event must be un-cancelled first.';
+
+  @override
+  String get calNoMatch => 'Nothing matches.';
+
+  @override
+  String get calDoneReopens => 'Done · scheduling it opens it again';
+
+  @override
+  String get calCancelledEvent => 'Cancelled · un-cancel it first';
 }

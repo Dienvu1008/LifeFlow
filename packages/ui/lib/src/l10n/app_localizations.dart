@@ -5385,6 +5385,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link copied: open it in your browser'**
   String get aiTermsCopied;
+
+  /// No description provided for @calScheduleEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule an event here…'**
+  String get calScheduleEvent;
+
+  /// No description provided for @calPickEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule which event?'**
+  String get calPickEvent;
+
+  /// No description provided for @calFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by title'**
+  String get calFilterTitle;
+
+  /// No description provided for @calNoTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no tasks yet.'**
+  String get calNoTasks;
+
+  /// No description provided for @calNoEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no event to schedule. A cancelled event must be un-cancelled first.'**
+  String get calNoEvents;
+
+  /// No description provided for @calNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches.'**
+  String get calNoMatch;
+
+  /// No description provided for @calDoneReopens.
+  ///
+  /// In en, this message translates to:
+  /// **'Done · scheduling it opens it again'**
+  String get calDoneReopens;
+
+  /// No description provided for @calCancelledEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled · un-cancel it first'**
+  String get calCancelledEvent;
 }
 
 class _AppLocalizationsDelegate

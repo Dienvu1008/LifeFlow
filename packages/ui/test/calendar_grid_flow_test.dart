@@ -207,8 +207,12 @@ void main() {
     expect(w.calls.last, 'event.create:Review|2026-11-12T14:30[$testZone]|2026-11-12T15:30[$testZone]|-|-|-');
   });
 
-  testWidgets('an empty slot: a new task there, or an open task scheduled there', (tester) async {
-    final w = world(tasks: [task('t', 'Write report'), task('s', 'Planned', schedule: TaskScheduleInput(start: SchedulePointInput.date(mon)))]);
+  testWidgets('an empty slot: a new task there; every task can be scheduled there (P06c E4)', (tester) async {
+    final w = world(tasks: [
+      task('t', 'Write report'),
+      task('s', 'Planned', schedule: TaskScheduleInput(start: SchedulePointInput.date(mon))),
+      task('d', 'Old chore', status: 'done'),
+    ]);
     await pumpCalendar(tester, w);
     await openDay(tester, thu);
     await tapSlot(tester, thu, 9 * 60);
@@ -222,16 +226,119 @@ void main() {
       'setSchedule:new0:start=2026-11-12T09:00[$testZone];end=-;due=-;repeat=-',
     ]);
 
+    // An unscheduled task gets its schedule.
     await tapSlot(tester, thu, 16 * 60);
     await tester.tap(find.byKey(const Key('slot-schedule')));
     await tester.pumpAndSettle();
-    // Only open tasks without a schedule are offered.
-    expect(find.byKey(const ValueKey('pick-task-s')), findsNothing);
+    expect(find.byKey(const ValueKey('pick-task-s')), findsOneWidget, reason: 'a scheduled task is offered too');
+    expect(find.byKey(const ValueKey('pick-task-d')), findsOneWidget, reason: 'and a done one');
     await tester.tap(find.byKey(const ValueKey('pick-task-t')));
     await tester.pumpAndSettle();
     expect(w.calls.last, 'setSchedule:t:start=2026-11-12T16:00[$testZone];end=-;due=-;repeat=-');
   });
 
+  testWidgets('a task that has a schedule gets another time; the list says what each has; the filter narrows it', (tester) async {
+    final w = world(tasks: [
+      task('t', 'Write report'),
+      task('s', 'Planned', schedule: TaskScheduleInput(start: SchedulePointInput.date(mon))),
+    ]);
+    await pumpCalendar(tester, w);
+    await openDay(tester, thu);
+    await tapSlot(tester, thu, 16 * 60);
+    await tester.tap(find.byKey(const Key('slot-schedule')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byKey(const ValueKey('pick-task-t')), matching: find.textContaining('Not scheduled')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('pick-task-s')), matching: find.textContaining('Today')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('pick-filter')), 'plan');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pick-task-t')), findsNothing);
+    await tester.enterText(find.byKey(const Key('pick-filter')), 'zzz');
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing matches.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('pick-filter')), 'PLAN');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pick-task-s')));
+    await tester.pumpAndSettle();
+    expect(w.calls.last, 'extra.add:task:s:start=2026-11-12T16:00[$testZone];end=2026-11-12T17:00[$testZone];due=-;repeat=-');
+    expect(w.calls.where((c) => c.startsWith('setSchedule')), isEmpty);
+  });
+
+  testWidgets('a done task is struck through; scheduling it opens it again first, then schedules it', (tester) async {
+    final w = world(tasks: [
+      task('d', 'Old chore', status: 'done'),
+      task('e', 'Done and planned', status: 'done', schedule: TaskScheduleInput(start: SchedulePointInput.date(mon))),
+    ]);
+    await pumpCalendar(tester, w);
+    await openDay(tester, thu);
+    await tapSlot(tester, thu, 10 * 60);
+    await tester.tap(find.byKey(const Key('slot-schedule')));
+    await tester.pumpAndSettle();
+    final style = tester.widget<Text>(find.descendant(of: find.byKey(const ValueKey('pick-task-d')), matching: find.text('Old chore'))).style;
+    expect(style?.decoration, TextDecoration.lineThrough);
+    expect(find.textContaining('Done · scheduling it opens it again'), findsNWidgets(2));
+    await tester.tap(find.byKey(const ValueKey('pick-task-d')));
+    await tester.pumpAndSettle();
+    expect(w.calls.sublist(w.calls.length - 2), [
+      'reopen:d',
+      'setSchedule:d:start=2026-11-12T10:00[$testZone];end=-;due=-;repeat=-',
+    ]);
+
+    await tapSlot(tester, thu, 14 * 60);
+    await tester.tap(find.byKey(const Key('slot-schedule')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pick-task-e')));
+    await tester.pumpAndSettle();
+    expect(w.calls.sublist(w.calls.length - 2),
+        ['reopen:e', 'extra.add:task:e:start=2026-11-12T14:00[$testZone];end=2026-11-12T15:00[$testZone];due=-;repeat=-']);
+  });
+
+  testWidgets('a task that cannot be opened again is not scheduled', (tester) async {
+    final w = world(tasks: [task('d', 'Old chore', status: 'done')]);
+    await pumpCalendar(tester, w);
+    await openDay(tester, thu);
+    await tapSlot(tester, thu, 10 * 60);
+    await tester.tap(find.byKey(const Key('slot-schedule')));
+    await tester.pumpAndSettle();
+    w.failNext = const CommandFailure(CommandFailureKind.validationFailed, reason: 'no');
+    await tester.tap(find.byKey(const ValueKey('pick-task-d')));
+    await tester.pumpAndSettle();
+    expect(w.calls.where((c) => c.startsWith('setSchedule') || c.startsWith('extra.')), isEmpty);
+  });
+
+  testWidgets('"Schedule an event here": a live event gets another time; a cancelled one cannot be picked', (tester) async {
+    final w = world();
+    w.overview.events.addAll([
+      OverviewEventView(
+          id: 'e1',
+          title: 'Class',
+          orderKey: 'a1',
+          schedule: TaskScheduleInput(start: SchedulePointInput.at(mon, TimeOfDayValue(9, 0), testZone))),
+      const OverviewEventView(id: 'e2', title: 'Trip', orderKey: 'a2', isCancelled: true),
+    ]);
+    await pumpCalendar(tester, w);
+    await openDay(tester, thu);
+    await tapSlot(tester, thu, 13 * 60);
+    await tester.tap(find.byKey(const Key('slot-schedule-event')));
+    await tester.pumpAndSettle();
+    expect(find.text('Cancelled · un-cancel it first'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pick-event-e2')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pick-event-e2')), findsOneWidget, reason: 'still open: it cannot be picked');
+    await tester.tap(find.byKey(const ValueKey('pick-event-e1')));
+    await tester.pumpAndSettle();
+    expect(w.calls.last, 'extra.add:event:e1:start=2026-11-12T13:00[$testZone];end=2026-11-12T14:00[$testZone];due=-;repeat=-');
+  });
+
+  testWidgets('"Schedule an event here" with no event says so', (tester) async {
+    final w = world();
+    await pumpCalendar(tester, w);
+    await openDay(tester, thu);
+    await tapSlot(tester, thu, 13 * 60);
+    await tester.tap(find.byKey(const Key('slot-schedule-event')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('There is no event to schedule'), findsOneWidget);
+    expect(find.byKey(const Key('pick-filter')), findsNothing);
+  });
   testWidgets('phone: four separate view buttons fit, with a large font', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
