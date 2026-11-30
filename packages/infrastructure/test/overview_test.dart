@@ -322,7 +322,18 @@ void main() {
     expect(await s.collapsedItems(), isEmpty);
   });
 
-  test('P05b D7: the reading speed and the voice per language are device settings; bad values fall back', () async {
+  test('P06g: how Documents are shown is a device setting; the list is the default and a bad value is the list', () async {
+    final s = DirectorySettingsService(dir);
+    expect(await s.documentsLayout(), DocumentsLayout.list);
+    await s.setDocumentsLayout(DocumentsLayout.grid);
+    expect(await DirectorySettingsService(dir).documentsLayout(), DocumentsLayout.grid);
+    await s.setDocumentsLayout(DocumentsLayout.list);
+    expect(await s.documentsLayout(), DocumentsLayout.list);
+    await dir.writeSetting('ui.documents.layout', 'mosaic');
+    expect(await s.documentsLayout(), DocumentsLayout.list);
+    await dir.writeSetting('ui.documents.layout', 'grid');
+    expect(await s.documentsLayout(), DocumentsLayout.grid, reason: 'by its name');
+  });  test('P05b D7: the reading speed and the voice per language are device settings; bad values fall back', () async {
     final s = DirectorySettingsService(dir);
     expect(await s.readingSpeed(), 1.0);
     expect(await s.readingVoice('vi'), isNull);

@@ -3336,6 +3336,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docAdd => 'Add';
 
   @override
+  String get docViewAs => 'View as';
+
+  @override
+  String get docViewList => 'List';
+
+  @override
+  String get docViewGrid => 'Grid';
+
+  @override
+  String docSubCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subdocuments',
+      one: '1 subdocument',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docGridUp => 'Up one level';
+
+  @override
+  String get docGridFolderEmpty => 'There are no subdocuments here.';
+
+  @override
+  String docCardLabel(String title, String date) {
+    return '$title, $date';
+  }
+
+  @override
   String get docAddPdf => 'Add a PDF';
 
   @override

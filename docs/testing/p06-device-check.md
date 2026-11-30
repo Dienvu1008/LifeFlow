@@ -4,7 +4,7 @@ The owner's check of P06 and P06b on real devices: Windows and Android, the same
 - Build: branch `p06b/device-check` = `main` at `3c397e8` (P06 T1–T7 and P06b W1–W6 merged) plus the provider terms links of T8. Build the Windows release and the APK from it.
 - Plan rows: [p06-plan.md](../roadmap/p06-plan.md) T8, [p06b-plan.md](../roadmap/p06b-plan.md).
 - Status: **to do**.
-- Parts: steps 1–31 are the assistant's settings, plans and answers (T1–T7). Steps 32–89 are the new screens (P06b): navigation and search, the document page, the Assistant tab and its chat, dragging documents, the Archive and the Trash. Steps 90–103 are P06c: other times of tasks and events, and "Schedule a task here" and "Schedule an event here" on the Calendar. Steps 104–114 are P06d: the Timeline calendar's animation, collapsing the spaces, and dragging blocks of the day and week grid. Steps 115–123 are P06e: colours and highlights in documents, and the preview of a linked document. Steps 124–128 are P06f: adding a PDF from the Documents button.
+- Parts: steps 1–31 are the assistant's settings, plans and answers (T1–T7). Steps 32–89 are the new screens (P06b): navigation and search, the document page, the Assistant tab and its chat, dragging documents, the Archive and the Trash. Steps 90–103 are P06c: other times of tasks and events, and "Schedule a task here" and "Schedule an event here" on the Calendar. Steps 104–114 are P06d: the Timeline calendar's animation, collapsing the spaces, and dragging blocks of the day and week grid. Steps 115–123 are P06e: colours and highlights in documents, and the preview of a linked document. Steps 124–128 are P06f: adding a PDF from the Documents button. Steps 129–137 are P06g: Documents as a grid.
 
 What tests could not cover, and this check does:
 - the real models and their speed on each device (and how the chat reads and answers);
@@ -164,5 +164,14 @@ What tests could not cover, and this check does:
 | 126 | Both | Pick a file that is not a PDF (rename a text file to .pdf), then cancel the picker, then pick a file larger than 25 MB | A message for the first and the third; nothing is made in any of the three | |
 | 127 | Both | Search for a word that is inside the PDF, after a moment | The document is found "in file.pdf, page N" as for an attached PDF | |
 | 128 | Both | A shared space where you are a viewer | No + button | |
+| 129 | Both | Documents: the icon in the app bar beside the trash; choose Grid | Cards in two or more columns (two on a phone): title, the start of the text, the date. The choice ticks Grid | |
+| 130 | Both | Close and open the app | It opens on Documents in the grid as you left it; List brings the tree back, with its folding and dragging | |
+| 131 | Both | Look at cards of: a document with bold, colours and a list; one with a PDF only; an empty one | The text shows with its look and fades at the bottom; the PDF one shows the file name with a PDF icon; the empty one says so | |
+| 132 | Both | A document that has subdocuments: tap the number chip on its card | The grid shows its subdocuments with its name on top; a tap on that name opens the document | |
+| 133 | Both | In that level: "Up one level"; go in two levels and press the phone's back button (Android) or the back of the window | Each goes up one level; at the top, back leaves as before | |
+| 134 | Both | In a level, use + to add a document and a PDF | They are made under that level, and show in it | |
+| 135 | Both | A card's menu (⋮): new subdocument, move under…, archive, move to trash | The same as in the list; a viewer in a shared space has no menu and no + | |
+| 136 | Both | Edit a document, leave it | Its card shows the new start of the text and date | |
+| 137 | Both | The phone with the biggest text size | Cards stay readable and nothing is cut off at the edges | |
 ## Findings
 (Filled in from the owner's results.)
