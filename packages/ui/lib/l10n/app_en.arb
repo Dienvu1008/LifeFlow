@@ -1292,5 +1292,8 @@
   "@extraRemoveTooltip": {"placeholders": {"what": {"type": "String"}}},
   "extraAnother": "Another time",
   "extraMove": "Move this time…",
-  "extraUndoChange": "Undo the change to this time"
+  "extraUndoChange": "Undo the change to this time",
+  "aiTerms": "How {provider} uses your data (its terms)",
+  "@aiTerms": {"placeholders": {"provider": {"type": "String"}}},
+  "aiTermsCopied": "Link copied: open it in your browser"
 }

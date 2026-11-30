@@ -3257,4 +3257,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get extraUndoChange => 'Undo the change to this time';
+
+  @override
+  String aiTerms(String provider) {
+    return 'How $provider uses your data (its terms)';
+  }
+
+  @override
+  String get aiTermsCopied => 'Link copied: open it in your browser';
 }
