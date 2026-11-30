@@ -31,6 +31,7 @@ DocumentBody sample() => DocumentBody([
     ]);
 
 void main() {
+  _previewTests();
   group('format', () {
     test('a body round-trips exactly, ids, marks, links, ticks, indents and files included', () {
       final s = sample().encode();
@@ -82,7 +83,10 @@ void main() {
         'not json',
         '[]',
         '{"blocks":[]}',
-        '{"v":2,"blocks":[]}',
+        '{"v":3,"blocks":[]}',
+        '{"v":2,"blocks":[{"id":"x","type":"paragraph","runs":[{"t":"a","c":"mauve"}]}]}',
+        '{"v":2,"blocks":[{"id":"x","type":"paragraph","runs":[{"t":"a","h":"red"}]}]}',
+        '{"v":2,"blocks":[{"id":"x","type":"paragraph","runs":[{"t":"a","c":1}]}]}',
         '{"v":1,"blocks":[{"id":"x"}]}',
         '{"v":1,"blocks":[{"id":"x","type":"table","runs":[]}]}',
         '{"v":1,"blocks":[{"id":"x","type":"paragraph"}]}',
@@ -95,6 +99,51 @@ void main() {
       }
     });
 
+    test('P06e: colours and highlights: a body without them is still version 1, byte for byte', () {
+      expect(sample().usesColours, isFalse);
+      expect(sample().encode(), startsWith('{"v":1,'));
+      final c = DocumentBody([
+        DocBlock('x', BlockType.paragraph, runs: [
+          TextRun('Ghi '),
+          TextRun('quan trọng', marks: {TextMark.bold}, color: TextColor.red, highlight: Highlight.yellow),
+          TextRun(' chú', highlight: Highlight.blue),
+        ])
+      ]);
+      expect(c.usesColours, isTrue);
+      expect(c.encode(),
+          '{"v":2,"blocks":[{"id":"x","type":"paragraph","runs":[{"t":"Ghi "},{"t":"quan trọng","m":["bold"],"c":"red","h":"yellow"},{"t":" chú","h":"blue"}]}]}');
+      final back = DocumentBody.decode(c.encode());
+      expect(back.blocks.single.runs, c.blocks.single.runs);
+      expect(back.blocks.single.runs[1].color, TextColor.red);
+      expect(back.blocks.single.runs[2].highlight, Highlight.blue);
+      // Taking the colours away makes it version 1 again.
+      final plain = DocumentBody([DocBlock('x', BlockType.paragraph, runs: [TextRun('Ghi quan trọng chú')])]);
+      expect(plain.encode(), startsWith('{"v":1,'));
+    });
+
+    test('P06e: runs of another colour or highlight are not merged; the same ones are', () {
+      final b = DocBlock('a', BlockType.paragraph, runs: [
+        TextRun('a', color: TextColor.red),
+        TextRun('b', color: TextColor.red),
+        TextRun('c', color: TextColor.blue),
+        TextRun('d', color: TextColor.blue, highlight: Highlight.pink),
+        TextRun('e', highlight: Highlight.pink),
+        TextRun('f', highlight: Highlight.pink),
+        TextRun('g'),
+      ]);
+      expect([for (final r in b.runs) r.text], ['ab', 'c', 'd', 'ef', 'g']);
+    });
+
+    test('P06e: a link keeps its colours when its text follows a rename', () {
+      final b = DocumentBody([
+        DocBlock('a', BlockType.paragraph, runs: [
+          TextRun('Họp cũ', doc: 'a', marks: {TextMark.bold}, color: TextColor.green, highlight: Highlight.yellow),
+        ])
+      ]);
+      final r = withLinkTitles(b, (id) => 'Họp mới').blocks.single.runs.single;
+      expect((r.text, r.color, r.highlight), ('Họp mới', TextColor.green, Highlight.yellow));
+      expect(r.marks, {TextMark.bold});
+    });
     test('the text a search indexes: every block, a file by its name', () {
       expect(sample().plainText(),
           'Chuyến đi Đà Nẵng\nĐi vào tháng Sáu. Xem Ghi chú họp và bản đồ.\nĐặt vé\nKem chống nắng\nvé máy bay.pdf\n');
@@ -302,6 +351,66 @@ void main() {
   });
 }
 
+void _previewTests() {
+  group('P06e: the preview of a document', () {
+    DocBlock p(String id, String text, {BlockType type = BlockType.paragraph}) =>
+        DocBlock(id, type, runs: [TextRun(text)]);
+    final file = DocBlock('f', BlockType.attachment,
+        attachment: const AttachmentRef(hash: 'sha256:0000000000000000000000000000000000000000000000000000000000000000', name: 'a.png', size: 1, mime: 'image/png'));
+
+    test('a short document is shown whole, without files or empty blocks', () {
+      final body = DocumentBody([p('1', 'Tiêu đề', type: BlockType.heading1), file, DocBlock('e', BlockType.paragraph), p('2', 'Nội dung.')]);
+      final r = documentPreview(body);
+      expect([for (final b in r.body.blocks) b.id], ['1', '2']);
+      expect(r.cut, isFalse);
+    });
+
+    test('at most the given number of blocks; more left means cut', () {
+      final body = DocumentBody([for (var i = 0; i < 5; i++) p('b$i', 'dòng $i')]);
+      final r = documentPreview(body, maxBlocks: 3);
+      expect([for (final b in r.body.blocks) b.id], ['b0', 'b1', 'b2']);
+      expect(r.cut, isTrue);
+      expect(documentPreview(body, maxBlocks: 5).cut, isFalse, reason: 'exactly all of them');
+    });
+
+    test('a long block is cut at the limit and ends with an ellipsis; its marks stay', () {
+      final body = DocumentBody([
+        DocBlock('a', BlockType.paragraph, runs: [TextRun('đầu ', marks: {TextMark.bold}), TextRun('x' * 50, color: TextColor.red), TextRun('sau', highlight: Highlight.pink)]),
+        p('b', 'không tới'),
+      ]);
+      final r = documentPreview(body, maxChars: 20);
+      final runs = r.body.blocks.single.runs;
+      expect(r.cut, isTrue);
+      expect(runs.first, TextRun('đầu ', marks: {TextMark.bold}));
+      expect(runs[1], TextRun('x' * 16, color: TextColor.red));
+      expect(runs.last.text, '…');
+      expect(r.body.blocks.single.text.length, 4 + 16 + 1, reason: 'the run after the cut one is left out');
+    });
+
+    test('a block that ends exactly at the limit leaves the next one out and says so', () {
+      final r = documentPreview(DocumentBody([p('a', 'x' * 20), p('b', 'sau')]), maxChars: 20);
+      expect([for (final b in r.body.blocks) b.id], ['a']);
+      expect(r.body.blocks.single.text, 'x' * 20, reason: 'no lone ellipsis block after it');
+      expect(r.cut, isTrue);
+    });
+
+    test('a cut that falls after a space does not leave the space before the ellipsis', () {
+      final r = documentPreview(DocumentBody([p('a', 'abc def ghi')]), maxChars: 4);
+      expect(r.body.blocks.single.text, 'abc…');
+    });
+    test('an empty document, or one of files only, has an empty preview and is not cut', () {
+      expect(documentPreview(DocumentBody.empty('a')).body.blocks, isEmpty);
+      final r = documentPreview(DocumentBody([file]));
+      expect(r.body.blocks, isEmpty);
+      expect(r.cut, isFalse);
+    });
+
+    test('a block that fits to the last character is not cut', () {
+      final r = documentPreview(DocumentBody([p('a', 'x' * 20)]), maxChars: 20);
+      expect((r.body.blocks.single.text.length, r.cut), (20, false));
+    });
+  });
+}
 DocumentBody _random(Random rnd) {
   const words = ['Ghi', 'chú', 'họp', 'Đà', 'Nẵng', 'ăn', 'sách', ' ', '. ', '', 'quan trọng'];
   final blocks = <DocBlock>[];
@@ -316,7 +425,9 @@ DocumentBody _random(Random rnd) {
       for (var j = 0; j < rnd.nextInt(6); j++)
         TextRun(words[rnd.nextInt(words.length)],
             marks: {for (final m in TextMark.values) if (rnd.nextInt(4) == 0) m},
-            doc: rnd.nextInt(5) == 0 ? 'd${rnd.nextInt(3)}' : null),
+            doc: rnd.nextInt(5) == 0 ? 'd${rnd.nextInt(3)}' : null,
+            color: rnd.nextInt(4) == 0 ? TextColor.values[rnd.nextInt(TextColor.values.length)] : null,
+            highlight: rnd.nextInt(4) == 0 ? Highlight.values[rnd.nextInt(Highlight.values.length)] : null),
     ];
     blocks.add(DocBlock('b$i', type, runs: runs, checked: rnd.nextBool(), indent: rnd.nextInt(3)));
   }

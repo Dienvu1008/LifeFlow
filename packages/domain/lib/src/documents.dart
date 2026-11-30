@@ -22,30 +22,58 @@ const maxBlockIndent = 5;
 /// The longest file name an attachment keeps.
 const maxAttachmentNameLength = 255;
 
-/// The version of the body format; a body names it, so a later app can read
-/// an older body.
-const documentFormatVersion = 1;
+/// The newest version of the body format this app reads; a body names its own,
+/// so a later app can read an older body. Version 1 has no colours; version 2
+/// (P06e, ADR-0100) adds a text colour and a highlight to a run. A body
+/// that uses neither is still written as version 1, byte for byte as before,
+/// so an older app keeps reading it and an unchanged body is never a change.
+const documentFormatVersion = 2;
 
 enum BlockType { paragraph, heading1, heading2, heading3, bullet, numbered, todo, quote, code, attachment }
 
 /// Inline marks a run of text may carry.
 enum TextMark { bold, italic, underline, strike, code }
 
+/// P06e (ADR-0100): the colour of a run's text. A name, not a value: the app
+/// draws each in a shade that reads on the light and on the dark theme.
+/// No colour is the theme's own text colour.
+enum TextColor { red, orange, green, blue, purple, grey }
+
+/// P06e (ADR-0100): the background of a run (a highlighter), by name as well.
+enum Highlight { yellow, green, blue, pink, orange, grey }
+
 /// A run of text with the same marks. It may link to a document of the same
 /// workspace ([doc], a `[[…]]` link) or to a web address ([url]), not both.
 class TextRun {
-  TextRun(this.text, {Set<TextMark> marks = const {}, this.doc, this.url}) : marks = Set.unmodifiable(marks);
+  TextRun(this.text,
+      {Set<TextMark> marks = const {}, this.doc, this.url, this.color, this.highlight})
+      : marks = Set.unmodifiable(marks);
   final String text;
   final Set<TextMark> marks;
   final String? doc;
   final String? url;
 
+  /// P06e: the text colour and the highlight, or null for none.
+  final TextColor? color;
+  final Highlight? highlight;
+
+  /// This run's style with another [text].
+  TextRun withText(String t) =>
+      TextRun(t, marks: marks, doc: doc, url: url, color: color, highlight: highlight);
+
   bool sameStyle(TextRun o) =>
-      doc == o.doc && url == o.url && marks.length == o.marks.length && marks.containsAll(o.marks);
+      doc == o.doc &&
+      url == o.url &&
+      color == o.color &&
+      highlight == o.highlight &&
+      marks.length == o.marks.length &&
+      marks.containsAll(o.marks);
 
   Map<String, Object?> toJson() => {
         't': text,
         if (marks.isNotEmpty) 'm': [for (final m in TextMark.values) if (marks.contains(m)) m.name],
+        if (color != null) 'c': color!.name,
+        if (highlight != null) 'h': highlight!.name,
         if (doc != null) 'doc': doc,
         if (url != null) 'url': url,
       };
@@ -53,7 +81,7 @@ class TextRun {
   @override
   bool operator ==(Object o) => o is TextRun && o.text == text && sameStyle(o);
   @override
-  int get hashCode => Object.hash(text, doc, url, Object.hashAllUnordered(marks));
+  int get hashCode => Object.hash(text, doc, url, color, highlight, Object.hashAllUnordered(marks));
 }
 
 /// A file kept by its content hash (p05-plan C3: the file stays on the
@@ -114,7 +142,7 @@ List<TextRun> normalizeRuns(List<TextRun> runs) {
     if (r.text.isEmpty) continue;
     if (out.isNotEmpty && out.last.sameStyle(r)) {
       final last = out.removeLast();
-      out.add(TextRun(last.text + r.text, marks: last.marks, doc: last.doc, url: last.url));
+      out.add(last.withText(last.text + r.text));
     } else {
       out.add(r);
     }
@@ -133,7 +161,11 @@ class DocumentBody {
 
   /// The stored form: one JSON text with a fixed key order, marks in a fixed
   /// order and runs merged, so the same content always gives the same bytes.
-  String encode() => jsonEncode({'v': documentFormatVersion, 'blocks': [for (final b in blocks) b.toJson()]});
+  String encode() => jsonEncode({'v': usesColours ? 2 : 1, 'blocks': [for (final b in blocks) b.toJson()]});
+
+  /// Whether a run has a text colour or a highlight: only such a body needs
+  /// format version 2.
+  bool get usesColours => blocks.any((b) => b.runs.any((r) => r.color != null || r.highlight != null));
 
   /// Reads a stored body; a [FormatException] for anything that is not one.
   static DocumentBody decode(String stored) {
@@ -221,7 +253,12 @@ TextRun _run(Object? r) {
   }
   final doc = r['doc'], url = r['url'];
   if ((doc != null && doc is! String) || (url != null && url is! String)) throw const FormatException('a link is text');
-  return TextRun(r['t'] as String, marks: marks, doc: doc as String?, url: url as String?);
+  final c = r['c'], h = r['h'];
+  final color = c == null ? null : TextColor.values.where((x) => x.name == c).firstOrNull;
+  final highlight = h == null ? null : Highlight.values.where((x) => x.name == h).firstOrNull;
+  if ((c != null && color == null) || (h != null && highlight == null)) throw FormatException('unknown colour  ');
+  return TextRun(r['t'] as String,
+      marks: marks, doc: doc as String?, url: url as String?, color: color, highlight: highlight);
 }
 
 /// Why a title cannot be used, or null.
@@ -281,7 +318,7 @@ DocumentBody withLinkTitles(DocumentBody body, String? Function(String id) title
   TextRun current(TextRun r) {
     final d = r.doc;
     final title = d == null ? null : titleOf(d);
-    return title == null || title == r.text ? r : TextRun(title, marks: r.marks, doc: d);
+    return title == null || title == r.text ? r : r.withText(title);
   }
 
   final blocks = [
@@ -293,6 +330,42 @@ DocumentBody withLinkTitles(DocumentBody body, String? Function(String id) title
   final out = DocumentBody(blocks);
   if (out.encode() == body.encode()) return body;
   return out.validate() == null ? out : body;
+}
+
+/// P06e (ADR-0100): the start of [body] for a preview of the document, as
+/// the reader of a link sees it before deciding to open it: text blocks only
+/// (a file or a picture is not shown), no empty block, at most [maxBlocks]
+/// blocks and [maxChars] characters; the last text is cut there and ends with
+/// "…". [cut] says whether anything was left out.
+({DocumentBody body, bool cut}) documentPreview(DocumentBody body, {int maxBlocks = 12, int maxChars = 700}) {
+  final out = <DocBlock>[];
+  var left = maxChars;
+  var cut = false;
+  for (final b in body.blocks) {
+    if (b.text.isEmpty) continue; // a file has no text, an empty block says nothing
+    if (out.length >= maxBlocks || left <= 0) {
+      cut = true;
+      break;
+    }
+    if (b.text.length <= left) {
+      out.add(b);
+      left -= b.text.length;
+      continue;
+    }
+    // Cut inside this block, run by run; the cut ends the preview.
+    final runs = <TextRun>[];
+    var room = left;
+    for (final r in b.runs) {
+      if (room <= 0) break;
+      runs.add(r.text.length <= room ? r : r.withText(r.text.substring(0, room).trimRight()));
+      room -= r.text.length;
+    }
+    runs.add(TextRun('…'));
+    out.add(DocBlock(b.id, b.type, runs: runs, checked: b.checked, indent: b.indent));
+    cut = true;
+    break;
+  }
+  return (body: DocumentBody(out), cut: cut);
 }
 
 /// The longest sentence a backlink shows; a longer one is cut around the link.

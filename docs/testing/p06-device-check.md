@@ -4,7 +4,7 @@ The owner's check of P06 and P06b on real devices: Windows and Android, the same
 - Build: branch `p06b/device-check` = `main` at `3c397e8` (P06 T1–T7 and P06b W1–W6 merged) plus the provider terms links of T8. Build the Windows release and the APK from it.
 - Plan rows: [p06-plan.md](../roadmap/p06-plan.md) T8, [p06b-plan.md](../roadmap/p06b-plan.md).
 - Status: **to do**.
-- Parts: steps 1–31 are the assistant's settings, plans and answers (T1–T7). Steps 32–89 are the new screens (P06b): navigation and search, the document page, the Assistant tab and its chat, dragging documents, the Archive and the Trash. Steps 90–103 are P06c: other times of tasks and events, and "Schedule a task here" and "Schedule an event here" on the Calendar. Steps 104–114 are P06d: the Timeline calendar's animation, collapsing the spaces, and dragging blocks of the day and week grid.
+- Parts: steps 1–31 are the assistant's settings, plans and answers (T1–T7). Steps 32–89 are the new screens (P06b): navigation and search, the document page, the Assistant tab and its chat, dragging documents, the Archive and the Trash. Steps 90–103 are P06c: other times of tasks and events, and "Schedule a task here" and "Schedule an event here" on the Calendar. Steps 104–114 are P06d: the Timeline calendar's animation, collapsing the spaces, and dragging blocks of the day and week grid. Steps 115–123 are P06e: colours and highlights in documents, and the preview of a linked document.
 
 What tests could not cover, and this check does:
 - the real models and their speed on each device (and how the chat reads and answers);
@@ -150,5 +150,14 @@ What tests could not cover, and this check does:
 | 112 | Both | Drag a done task, a cancelled event; drop a block on the grey night hours; drop a block where it started | The first two do not lift; the others change nothing | |
 | 113 | Both | Drag one of the "other times" (step 90 to 94), and one time of a repeating one | The extra time moves; for a repeating one only that time moves | |
 | 114 | Both | Shared space where you are a viewer: drag a block | A message says it is not allowed; nothing moves | |
+| 115 | Both | Open a document, select a few words, tap "Text colour" in the toolbar and pick Red; then "Highlight" and pick Yellow | The words are red on yellow; the menus show a swatch and the name of each colour, and "No colour" / "No highlight" take them away | |
+| 116 | Both | Leave the document and open it again (and on the other device after a sync) | The colours are still there | |
+| 117 | Both | Switch the app between the light and the dark theme, open the document again | The colours stay readable on both (lighter shades on dark) and are the same colours | |
+| 118 | Both | Select words with no colour, pick a colour, type; and paste text with colours from a web page | Typing after picking uses the colour; the pasted colours are not kept (the text is) | |
+| 119 | Both | In a document that links to another (`[[` or the link button), tap the link text | A sheet comes up from the bottom with the other document's title and the start of its text, with its bold, colours and lists; buttons "Keep reading" and "Open" | |
+| 120 | Both | In the sheet choose "Keep reading", then tap the link again and swipe the sheet down or tap outside it | Both leave you on the document you were writing, with what you had typed, and nothing is saved by it | |
+| 121 | Both | Type something, tap the link, choose "Open" | This document is saved first, then the other one opens | |
+| 122 | Both | Link to a long document, to an empty one, to one in the trash, to one you deleted | Long: the start and "The document goes on."; empty: says so; trash or gone: only the message, no sheet | |
+| 123 | Both | Open a document of a shared space where you are a viewer; tap a link | The same sheet; no colour buttons in a viewer's toolbar | |
 ## Findings
 (Filled in from the owner's results.)

@@ -5434,6 +5434,108 @@ abstract class AppLocalizations {
   /// **'Collapse the spaces'**
   String get spCollapse;
 
+  /// No description provided for @docToolColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Text colour'**
+  String get docToolColor;
+
+  /// No description provided for @docToolHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get docToolHighlight;
+
+  /// No description provided for @docColorNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No colour'**
+  String get docColorNone;
+
+  /// No description provided for @docHighlightNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No highlight'**
+  String get docHighlightNone;
+
+  /// No description provided for @colRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get colRed;
+
+  /// No description provided for @colOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get colOrange;
+
+  /// No description provided for @colGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get colGreen;
+
+  /// No description provided for @colBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get colBlue;
+
+  /// No description provided for @colPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get colPurple;
+
+  /// No description provided for @colGrey.
+  ///
+  /// In en, this message translates to:
+  /// **'Grey'**
+  String get colGrey;
+
+  /// No description provided for @colYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get colYellow;
+
+  /// No description provided for @colPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get colPink;
+
+  /// No description provided for @docKeepReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep reading'**
+  String get docKeepReading;
+
+  /// No description provided for @docOpenLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get docOpenLinked;
+
+  /// No description provided for @docPreviewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This document is empty.'**
+  String get docPreviewEmpty;
+
+  /// No description provided for @docPreviewMore.
+  ///
+  /// In en, this message translates to:
+  /// **'The document goes on.'**
+  String get docPreviewMore;
+
+  /// No description provided for @docPreviewOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it to read all of it, or keep reading here.'**
+  String get docPreviewOpenHint;
+
   /// No description provided for @spExpand.
   ///
   /// In en, this message translates to:
