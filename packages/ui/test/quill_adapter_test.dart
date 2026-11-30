@@ -51,6 +51,68 @@ void main() {
     expect(back.encode(), body.encode());
   });
 
+  test('P06e: every text colour and highlight survives the editor and back, on either theme', () {
+    final body = DocumentBody([
+      DocBlock('c', BlockType.paragraph, runs: [
+        for (final c in TextColor.values) TextRun('${c.name} ', color: c),
+        for (final h in Highlight.values) TextRun('${h.name} ', highlight: h),
+        TextRun('both', color: TextColor.blue, highlight: Highlight.yellow, marks: {TextMark.bold}),
+      ]),
+    ]);
+    for (final dark in [false, true]) {
+      final back = bodyOf(deltaOf(body, dark: dark), ids: blockIdsOf(body));
+      expect(back.encode(), body.encode(), reason: dark ? 'dark' : 'light');
+      expect(back.encode(), startsWith('{"v":2,'));
+      final viaQuill = bodyOf(quillDocumentOf(body, dark: dark).toDelta(), ids: blockIdsOf(body));
+      expect(viaQuill.encode(), body.encode());
+    }
+  });
+
+  test('P06e: the editor gets a shade for its theme, and the other theme reads back as the same name', () {
+    final body = DocumentBody([DocBlock('a', BlockType.paragraph, runs: [TextRun('x', color: TextColor.red, highlight: Highlight.pink)])]);
+    Map<String, dynamic> attrs(bool dark) => deltaOf(body, dark: dark).toList().first.attributes!;
+    expect(attrs(false), {'color': textColorHex(TextColor.red, dark: false), 'background': highlightHex(Highlight.pink, dark: false)});
+    expect(attrs(true)['color'], isNot(attrs(false)['color']));
+    expect(attrs(true)['background'], isNot(attrs(false)['background']));
+    // A document opened on the light theme, changed after a switch to dark: its colours are kept.
+    final mixed = Delta()
+      ..insert('x', {'color': textColorHex(TextColor.red, dark: false), 'background': highlightHex(Highlight.pink, dark: true)})
+      ..insert('\n');
+    final run = bodyOf(mixed).blocks.single.runs.single;
+    expect((run.color, run.highlight), (TextColor.red, Highlight.pink));
+    // The hex is read in either case.
+    final upper = Delta()
+      ..insert('y', {'color': textColorHex(TextColor.green, dark: false).toUpperCase(), 'background': highlightHex(Highlight.blue, dark: true).toUpperCase()})
+      ..insert('\n');
+    final r = bodyOf(upper).blocks.single.runs.single;
+    expect((r.color, r.highlight), (TextColor.green, Highlight.blue));
+  });
+
+  test('P06e: the shades are all different (a hex reads back as one name only)', () {
+    final hexes = [
+      for (final dark in [false, true]) ...[
+        for (final c in TextColor.values) textColorHex(c, dark: dark),
+        for (final h in Highlight.values) highlightHex(h, dark: dark),
+      ]
+    ];
+    // A text colour and a highlight may share a hex (they are read apart); two of one kind may not.
+    final text = [for (final dark in [false, true]) for (final c in TextColor.values) textColorHex(c, dark: dark)];
+    final back = [for (final dark in [false, true]) for (final h in Highlight.values) highlightHex(h, dark: dark)];
+    expect(text.toSet(), hasLength(text.length));
+    expect(back.toSet(), hasLength(back.length));
+    for (final h in hexes) {
+      expect(h, matches(RegExp(r'^#[0-9a-f]{6}$')));
+    }
+  });
+
+  test('P06e: a colour from elsewhere (not in the palette) is dropped, the text and its marks stay', () {
+    final d = Delta()
+      ..insert('lạ', {'color': '#ff0000', 'background': '#00ff00', 'bold': true})
+      ..insert('\n');
+    final run = bodyOf(d).blocks.single.runs.single;
+    expect((run.text, run.color, run.highlight), ('lạ', null, null));
+    expect(run.marks, {TextMark.bold});
+  });
   test('ids by line: a new line gets a new id; an empty editor is one empty paragraph', () {
     final body = DocumentBody([DocBlock('a', BlockType.paragraph, runs: [TextRun('A')])]);
     final d = Delta()

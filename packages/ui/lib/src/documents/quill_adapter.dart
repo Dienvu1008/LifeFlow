@@ -4,6 +4,9 @@
 //   lines      one Quill line is one block; a line's attributes give its type
 //              (header 1–3, list bullet / ordered / checked / unchecked,
 //              blockquote, code-block) and its indent (lists and to-dos)
+//   colours    (P06e, ADR-0100) a text colour and a highlight, by name in the
+//              stored body and as one fixed hex per theme in the editor; a
+//              colour pasted from elsewhere is not one of ours and is dropped
 //   inline     bold, italic, underline, strike, code; a `[[…]]` link is a
 //              link to `lifeflow-doc:<id>`, a web link its address (http,
 //              https, mailto only; anything else pasted in is dropped)
@@ -28,6 +31,58 @@ final _random = Random.secure();
 
 /// A new block id (16 hex digits).
 String newBlockId() => [for (var i = 0; i < 8; i++) _random.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
+
+/// P06e (ADR-0100): each colour in the editor, in a shade that reads on the
+/// light theme and one that reads on the dark theme.
+const _textLight = {
+  TextColor.red: '#c62828',
+  TextColor.orange: '#e65100',
+  TextColor.green: '#2e7d32',
+  TextColor.blue: '#1565c0',
+  TextColor.purple: '#6a1b9a',
+  TextColor.grey: '#616161',
+};
+const _textDark = {
+  TextColor.red: '#ef9a9a',
+  TextColor.orange: '#ffcc80',
+  TextColor.green: '#a5d6a7',
+  TextColor.blue: '#90caf9',
+  TextColor.purple: '#ce93d8',
+  TextColor.grey: '#bdbdbd',
+};
+const _highlightLight = {
+  Highlight.yellow: '#fff59d',
+  Highlight.green: '#c8e6c9',
+  Highlight.blue: '#bbdefb',
+  Highlight.pink: '#f8bbd0',
+  Highlight.orange: '#ffe0b2',
+  Highlight.grey: '#e0e0e0',
+};
+const _highlightDark = {
+  Highlight.yellow: '#665c00',
+  Highlight.green: '#1b5e20',
+  Highlight.blue: '#0d47a1',
+  Highlight.pink: '#880e4f',
+  Highlight.orange: '#8c4a00',
+  Highlight.grey: '#424242',
+};
+
+/// The hex of [c] for the light or the dark theme.
+String textColorHex(TextColor c, {required bool dark}) => (dark ? _textDark : _textLight)[c]!;
+
+/// The hex of [h] for the light or the dark theme.
+String highlightHex(Highlight h, {required bool dark}) => (dark ? _highlightDark : _highlightLight)[h]!;
+
+// Either theme's hex reads back as the same name, so a document opened on one
+// theme and edited after a switch still keeps its colours.
+final _textByHex = {
+  for (final m in [_textLight, _textDark])
+    for (final e in m.entries) e.value: e.key,
+};
+final _highlightByHex = {
+  for (final m in [_highlightLight, _highlightDark])
+    for (final e in m.entries) e.value: e.key,
+};
 
 const _marks = {
   'bold': TextMark.bold,
@@ -128,11 +183,17 @@ TextRun _run(String text, Map<String, dynamic>? a) {
       url = link;
     }
   }
-  return TextRun(text, marks: {for (final e in _marks.entries) if (a?[e.key] == true) e.value}, doc: doc, url: url);
+  final color = a?['color'], background = a?['background'];
+  return TextRun(text,
+      marks: {for (final e in _marks.entries) if (a?[e.key] == true) e.value},
+      doc: doc,
+      url: url,
+      color: color is String ? _textByHex[color.toLowerCase()] : null,
+      highlight: background is String ? _highlightByHex[background.toLowerCase()] : null);
 }
 
-/// The editor's Delta for [body].
-Delta deltaOf(DocumentBody body) {
+/// The editor's Delta for [body]; [dark] picks the shades of the colours.
+Delta deltaOf(DocumentBody body, {bool dark = false}) {
   final d = Delta();
   for (final b in body.blocks) {
     if (b.type == BlockType.attachment) {
@@ -146,6 +207,8 @@ Delta deltaOf(DocumentBody body) {
     for (final r in b.runs) {
       final attrs = <String, dynamic>{
         for (final e in _marks.entries) if (r.marks.contains(e.value)) e.key: true,
+        if (r.color != null) 'color': textColorHex(r.color!, dark: dark),
+        if (r.highlight != null) 'background': highlightHex(r.highlight!, dark: dark),
         if (r.doc != null) 'link': '$docLinkScheme${r.doc}',
         if (r.url != null) 'link': r.url,
       };
@@ -173,7 +236,7 @@ Delta deltaOf(DocumentBody body) {
 }
 
 /// A Quill document for [body].
-q.Document quillDocumentOf(DocumentBody body) => q.Document.fromDelta(deltaOf(body));
+q.Document quillDocumentOf(DocumentBody body, {bool dark = false}) => q.Document.fromDelta(deltaOf(body, dark: dark));
 
 /// The block ids of [body], by line, for [bodyOf].
 List<String> blockIdsOf(DocumentBody body) => [

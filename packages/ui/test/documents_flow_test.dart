@@ -16,6 +16,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as q;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/src/documents/document_page.dart';
+import 'package:ui/src/documents/document_preview.dart' show showDocumentPreview;
+import 'package:ui/src/documents/pdf_import.dart' show looksLikePdf, pdfTitleOf;
+import 'package:ui/src/documents/quill_adapter.dart' show highlightHex, textColorHex;
 
 import 'fake_documents.dart';
 import 'fake_spaces.dart';
@@ -77,7 +80,9 @@ void main() {
     await openDocuments(tester);
     expect(find.byKey(const Key('docs-empty')), findsOneWidget);
 
-    await tester.tap(find.byTooltip('New document'));
+    await tester.tap(find.byKey(const Key('docs-fab')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('fab-new-document')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Ghi chú họp');
     await tester.tap(find.text('Add'));
@@ -162,10 +167,420 @@ void main() {
     // Completes when the opened page is closed; not awaited here.
     unawaited(state.openLinkForTest('lifeflow-doc:$other'));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('doc-preview')), findsOneWidget, reason: 'a preview first (P06e)');
+    expect(saves(w), hasLength(1), reason: 'nothing is saved or left before the choice');
+    await tester.tap(find.byKey(const Key('doc-preview-open')));
+    await tester.pumpAndSettle();
     expect(saves(w), hasLength(2), reason: 'switching documents saves this one');
     expect(find.byType(DocumentPage, skipOffstage: false), findsNWidgets(2));
   });
 
+  group('P06f: Add a PDF from the button', () {
+    Uint8List pdf([int extra = 0]) => Uint8List.fromList([...'%PDF-1.7\n%âãÏÓ\n'.codeUnits.map((c) => c & 0x7f), ...List.filled(extra, 0)]);
+
+    Future<void> menu(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('docs-fab')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the button offers a document and a PDF', (tester) async {
+      final w = world();
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      await menu(tester);
+      expect(find.text('New document'), findsOneWidget);
+      expect(find.text('Add a PDF'), findsOneWidget);
+      expect(w.calls.where((c) => c.startsWith('doc.')), isEmpty, reason: 'nothing is made by opening the menu');
+    });
+
+    testWidgets('a PDF: the file is kept, a document is made with its name, the file and a line under it, and opened', (tester) async {
+      final w = world();
+      final bytes = pdf(100);
+      w.pickFileResult = PickedFile(name: 'Hóa đơn điện.PDF', mime: 'application/octet-stream', bytes: bytes);
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(w.calls.where((c) => c == 'pickFile' || c.startsWith('file.') || c.startsWith('doc.')).toList(), [
+        'pickFile',
+        'file.add:Hóa đơn điện.PDF',
+        'doc.create:Hóa đơn điện:null',
+        startsWith('doc.save:d0:Hóa đơn điện:Hóa đơn điện.PDF'),
+      ]);
+      final body = w.documents.docs['d0']!.body;
+      expect([for (final b in body.blocks) b.type], [BlockType.attachment, BlockType.paragraph]);
+      expect(body.blocks.first.attachment!.mime, 'application/pdf', reason: 'by what the file is, not what the picker said');
+      expect(body.blocks.first.attachment!.size, bytes.length);
+      expect(find.byType(DocumentPage), findsOneWidget, reason: 'opened');
+      expect(find.byKey(const Key('doc-gone')), findsNothing);
+      expect(docStatus(tester), 'Saved');
+    });
+
+    testWidgets('a file that is not a PDF, however it is named, makes nothing', (tester) async {
+      final w = world();
+      w.pickFileResult = PickedFile(name: 'ghi chú.pdf', mime: 'application/pdf', bytes: Uint8List.fromList('chữ thường'.codeUnits));
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(find.text('ghi chú.pdf is not a PDF file.'), findsOneWidget);
+      expect(w.calls.where((c) => c.startsWith('file.') || c.startsWith('doc.')), isEmpty);
+      expect(find.byType(DocumentPage), findsNothing);
+    });
+
+    testWidgets('cancelled, or too large to pick: nothing is made', (tester) async {
+      final w = world();
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(w.calls.where((c) => c.startsWith('file.') || c.startsWith('doc.')), isEmpty);
+      w.pickTooLarge = true;
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('larger than'), findsOneWidget);
+      expect(w.calls.where((c) => c.startsWith('file.') || c.startsWith('doc.')), isEmpty);
+    });
+
+    testWidgets('a file the store will not keep: no document is made', (tester) async {
+      final w = world();
+      w.pickFileResult = PickedFile(name: 'lớn.pdf', mime: 'application/pdf', bytes: pdf(maxAttachmentBytes));
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('larger than'), findsOneWidget);
+      expect(w.calls.where((c) => c.startsWith('doc.')), isEmpty);
+    });
+
+    testWidgets('a refused create says why; a refused save still opens the document and says the PDF is not in it', (tester) async {
+      final w = world();
+      w.pickFileResult = PickedFile(name: 'a.pdf', mime: 'application/pdf', bytes: pdf());
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      w.documents.failNext = const CommandFailure(CommandFailureKind.validationFailed, reason: 'no room');
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('No room'), findsOneWidget);
+      expect(find.byType(DocumentPage), findsNothing);
+      await tester.pump(const Duration(seconds: 8)); // the message goes
+      await tester.pumpAndSettle();
+
+      w.documents.failSaveNext = const CommandFailure(CommandFailureKind.validationFailed, reason: 'full');
+      await menu(tester);
+      await tester.tap(find.byKey(const Key('fab-add-pdf')));
+      await tester.pumpAndSettle();
+      expect(find.byType(DocumentPage), findsOneWidget);
+      expect(find.textContaining('could not be put in it'), findsOneWidget);
+    });
+
+    test('the title is the file name without .pdf, trimmed and kept within the limit', () {
+      expect(pdfTitleOf('Hóa đơn.pdf'), 'Hóa đơn');
+      expect(pdfTitleOf('  Báo cáo .PDF '), 'Báo cáo');
+      expect(pdfTitleOf('a.b.pdf'), 'a.b');
+      expect(pdfTitleOf('.pdf'), 'PDF');
+      expect(pdfTitleOf('   '), 'PDF');
+      expect(pdfTitleOf('x' * 300).length, maxDocumentTitleLength);
+      expect(pdfTitleOf('notpdf'), 'notpdf');
+    });
+
+    test('a PDF starts with %PDF- within the first kilobyte', () {
+      List<int> at(int n) => [...List.filled(n, 0x20), ...'%PDF-1.4'.codeUnits];
+      expect(looksLikePdf('%PDF-1.4'.codeUnits), isTrue);
+      expect(looksLikePdf(at(1000)), isTrue);
+      expect(looksLikePdf(at(1020)), isFalse, reason: 'the header must end within the first kilobyte');
+      expect(looksLikePdf(const [0x25, 0x50, 0x44, 0x46]), isFalse, reason: 'cut short');
+      expect(looksLikePdf('%PDX-1.4'.codeUnits), isFalse);
+      expect(looksLikePdf(const []), isFalse);
+    });
+  });
+  group('P06e: the preview of a linked document', () {
+    Future<(String, String)> twoDocs(FakeWorld w, {DocumentBody? target, String targetTitle = 'Sách hay'}) async {
+      final other = w.documents.put(targetTitle, body: target ?? FakeDocuments.text('Một cuốn sách về nấu ăn.'));
+      final id = w.documents.put('Nhật ký', body: DocumentBody([
+        DocBlock('b1', BlockType.paragraph, runs: [TextRun('Xem '), TextRun(targetTitle, doc: other), TextRun(' nhé')]),
+      ]));
+      return (id, other);
+    }
+
+    Future<void> openDoc(WidgetTester tester, String id) async {
+      await openDocuments(tester);
+      await tester.tap(find.byKey(ValueKey('doc-$id')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a tap on the link shows the title and the start of the text, and the two choices', (tester) async {
+      final w = world();
+      final (id, other) = await twoDocs(w);
+      await pumpApp(tester, w);
+      await openDoc(tester, id);
+      unawaited(pageState(tester).openLinkForTest('lifeflow-doc:$other'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('doc-preview')), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(const Key('doc-preview-title'))).data, 'Sách hay');
+      expect(find.descendant(of: find.byKey(const Key('doc-preview-text')), matching: find.textContaining('Một cuốn sách về nấu ăn.', findRichText: true)), findsOneWidget);
+      expect(find.byKey(const Key('doc-preview-more')), findsNothing, reason: 'it is all there');
+      expect(find.text('Keep reading'), findsOneWidget);
+      expect(find.text('Open'), findsOneWidget);
+      expect(find.byType(DocumentPage), findsOneWidget, reason: 'still on this document');
+    });
+
+    testWidgets('"Keep reading" leaves it all as it was: the same page, the typing kept, nothing saved', (tester) async {
+      final w = world();
+      final (id, other) = await twoDocs(w);
+      await pumpApp(tester, w);
+      await openDoc(tester, id);
+      typeAtEnd(tester, '!!');
+      await tester.pump();
+      unawaited(pageState(tester).openLinkForTest('lifeflow-doc:$other'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('doc-preview-keep')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('doc-preview')), findsNothing);
+      expect(find.byType(DocumentPage), findsOneWidget);
+      expect(saves(w), isEmpty);
+      expect(pageState(tester).controller!.document.toPlainText(), startsWith('Xem Sách hay nhé!!'));
+    });
+
+    testWidgets('tapping outside the sheet is the same as "Keep reading"', (tester) async {
+      final w = world();
+      final (id, other) = await twoDocs(w);
+      await pumpApp(tester, w);
+      await openDoc(tester, id);
+      unawaited(pageState(tester).openLinkForTest('lifeflow-doc:$other'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(500, 40));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('doc-preview')), findsNothing);
+      expect(find.byType(DocumentPage), findsOneWidget);
+    });
+
+    testWidgets('"Open" saves this document and opens the other one', (tester) async {
+      final w = world();
+      final (id, other) = await twoDocs(w);
+      await pumpApp(tester, w);
+      await openDoc(tester, id);
+      typeAtEnd(tester, '!');
+      await tester.pump();
+      unawaited(pageState(tester).openLinkForTest('lifeflow-doc:$other'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('doc-preview-open')));
+      await tester.pumpAndSettle();
+      expect(saves(w), ['doc.save:$id:Nhật ký:Xem Sách hay nhé!']);
+      expect(find.byType(DocumentPage, skipOffstage: false), findsNWidgets(2));
+      expect(find.byKey(const Key('doc-preview')), findsNothing);
+    });
+
+    testWidgets('a long document shows its start and says it goes on; its files are not shown', (tester) async {
+      final w = world();
+      final long = DocumentBody([
+        DocBlock('t', BlockType.heading1, runs: [TextRun('Mở đầu')]),
+        DocBlock('f', BlockType.attachment,
+            attachment: const AttachmentRef(hash: 'sha256:0000000000000000000000000000000000000000000000000000000000000000', name: 'bìa.png', size: 1, mime: 'image/png')),
+        for (var i = 0; i < 30; i++) DocBlock('p$i', BlockType.paragraph, runs: [TextRun('Đoạn số $i. ' * 8)]),
+      ]);
+      final (id, other) = await twoDocs(w, target: long);
+      await pumpApp(tester, w);
+      await openDoc(tester, id);
+      unawaited(pageState(tester).openLinkForTest('lifeflow-doc:$other'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('doc-preview-more')), findsOneWidget);
+      expect(find.textContaining('Mở đầu', findRichText: true), findsOneWidget);
+      expect(find.textContaining('Đoạn số 0.', findRichText: true), findsOneWidget);
+      expect(find.textContaining('Đoạn số 29', findRichText: true), findsNothing);
+      expect(find.textContaining('bìa.png', findRichText: true), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an empty document says so; a body this app cannot read says that', (tester) async {
+      final w = world();
+      final (id, other) = await twoDocs(w, target: DocumentBody([DocBlock('b', BlockType.paragraph)]));
+      await pumpApp(tester, w);
+      await openDoc(tester, id);
+      unawaited(pageState(tester).openLinkForTest('lifeflow-doc:$other'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(find.byKey(const Key('doc-preview-note'))).data, 'This document is empty.');
+      await tester.tap(find.byKey(const Key('doc-preview-keep')));
+      await tester.pumpAndSettle();
+      w.documents.docs[other]!.unreadable = true;
+      unawaited(pageState(tester).openLinkForTest('lifeflow-doc:$other'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('doc-preview-note')), findsOneWidget);
+      expect(find.text('This document is empty.'), findsNothing);
+    });
+
+    testWidgets('the preview is read-only; a note replaces the text; a link in it is not followed', (tester) async {
+      final w = world();
+      await pumpApp(tester, w);
+      final body = DocumentBody([
+        DocBlock('b', BlockType.paragraph, runs: [TextRun('Xem '), TextRun('trang web', url: 'https://example.org'), TextRun(' và '), TextRun('tài liệu', doc: 'x')]),
+      ]);
+      final ctx = tester.element(find.byType(Scaffold).first);
+      unawaited(showDocumentPreview(ctx, title: 'Có link', body: body));
+      await tester.pumpAndSettle();
+      final editor = tester.widget<q.QuillEditor>(find.byKey(const Key('doc-preview-text')));
+      expect(editor.controller.readOnly, isTrue);
+      await tester.tap(find.textContaining('trang web', findRichText: true));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('doc-preview')), findsOneWidget, reason: 'nothing happened to the sheet or the page');
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byKey(const Key('doc-preview-keep')));
+      await tester.pumpAndSettle();
+
+      unawaited(showDocumentPreview(ctx, title: 'Không đọc được', body: body, note: 'Cannot be read here.'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(find.byKey(const Key('doc-preview-note'))).data, 'Cannot be read here.');
+      expect(find.byKey(const Key('doc-preview-text')), findsNothing, reason: 'the note instead of the text');
+    });
+    testWidgets('a link to a document in the trash, or gone, shows no preview but says why', (tester) async {
+      final w = world();
+      final (id, other) = await twoDocs(w);
+      await pumpApp(tester, w);
+      await openDoc(tester, id);
+      w.documents.docs[other]!.trashed = true;
+      unawaited(pageState(tester).openLinkForTest('lifeflow-doc:$other'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('doc-preview')), findsNothing);
+      expect(find.textContaining('trash'), findsWidgets);
+      unawaited(pageState(tester).openLinkForTest('lifeflow-doc:nowhere'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('doc-preview')), findsNothing);
+    });
+
+    testWidgets('a link in a document that is only viewed gives the preview too', (tester) async {
+      final spaces = FakeSpaces(spaces: [
+        const SpaceView(id: 'personal', shared: false, isShown: false),
+        const SpaceView(id: 'fam', shared: true, isShown: true, name: 'Gia đình', role: SpaceRole.viewer),
+      ]);
+      final w = world();
+      final (id, other) = await twoDocs(w);
+      await pumpApp(tester, w, spaces: spaces);
+      await openDoc(tester, id);
+      unawaited(pageState(tester).openLinkForTest('lifeflow-doc:$other'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('doc-preview')), findsOneWidget);
+    });
+  });
+
+  group('P06e: text colour and highlight', () {
+    Future<(FakeWorld, String)> openWithText(WidgetTester tester, String text) async {
+      final w = world();
+      final id = w.documents.put('Nháp', body: FakeDocuments.text(text));
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      await tester.tap(find.byKey(ValueKey('doc-$id')));
+      await tester.pumpAndSettle();
+      return (w, id);
+    }
+
+    void select(WidgetTester tester, int from, int to) =>
+        pageState(tester).controller!.updateSelection(TextSelection(baseOffset: from, extentOffset: to), q.ChangeSource.local);
+
+    Future<void> pick(WidgetTester tester, String tool, String colour) async {
+      await tester.tap(find.byKey(Key(tool)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey('doc-colour-$colour')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the selected words take a colour and a highlight; they are saved by name', (tester) async {
+      final (w, id) = await openWithText(tester, 'Việc rất quan trọng hôm nay');
+      select(tester, 9, 19); // "quan trọng"
+      await pick(tester, 'doc-tool-color', 'red');
+      await pick(tester, 'doc-tool-highlight', 'yellow');
+      await tester.pump(documentIdleSave);
+      await tester.pumpAndSettle();
+      final runs = w.documents.docs[id]!.body.blocks.first.runs;
+      expect([for (final r in runs) (r.text, r.color, r.highlight)], [
+        ('Việc rất ', null, null),
+        ('quan trọng', TextColor.red, Highlight.yellow),
+        (' hôm nay', null, null),
+      ]);
+      expect(w.documents.docs[id]!.body.encode(), startsWith('{"v":2,'));
+    });
+
+    testWidgets('the menu names every colour (not colour alone), and "No colour" takes it away', (tester) async {
+      final (w, id) = await openWithText(tester, 'abc def');
+      select(tester, 0, 3);
+      await tester.tap(find.byKey(const Key('doc-tool-color')));
+      await tester.pumpAndSettle();
+      for (final n in ['Red', 'Orange', 'Green', 'Blue', 'Purple', 'Grey', 'No colour']) {
+        expect(find.text(n), findsOneWidget, reason: n);
+      }
+      await tester.tap(find.byKey(const ValueKey('doc-colour-blue')));
+      await tester.pumpAndSettle();
+      await pick(tester, 'doc-tool-highlight', 'pink');
+      await tester.tap(find.byKey(const Key('doc-tool-color')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('No colour'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('doc-tool-highlight')));
+      await tester.pumpAndSettle();
+      expect(find.text('Pink'), findsOneWidget);
+      expect(find.text('No highlight'), findsOneWidget);
+      await tester.tap(find.text('No highlight'));
+      await tester.pumpAndSettle();
+      await tester.pump(documentIdleSave);
+      await tester.pumpAndSettle();
+      expect(w.documents.docs[id]!.body.encode(), startsWith('{"v":1,'), reason: 'with no colour left it is version 1 again');
+    });
+
+    testWidgets('on the dark theme the editor gets the dark shades; what is stored is the same name', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final (w, id) = await openWithText(tester, 'abc def');
+      select(tester, 0, 3);
+      await pick(tester, 'doc-tool-color', 'red');
+      await pick(tester, 'doc-tool-highlight', 'pink');
+      final first = pageState(tester).controller!.document.toDelta().toList().first;
+      expect(first.attributes!['color'], textColorHex(TextColor.red, dark: true));
+      expect(first.attributes!['background'], highlightHex(Highlight.pink, dark: true));
+      await tester.pump(documentIdleSave);
+      await tester.pumpAndSettle();
+      expect(w.documents.docs[id]!.body.blocks.first.runs.first.color, TextColor.red);
+    });
+
+    testWidgets('a document saved on the light theme opens with the dark shades on the dark theme', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final w = world();
+      final id = w.documents.put('Màu', body: DocumentBody([
+        DocBlock('b', BlockType.paragraph, runs: [TextRun('xanh', color: TextColor.green), TextRun(' nền', highlight: Highlight.blue)])
+      ]));
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      await tester.tap(find.byKey(ValueKey('doc-$id')));
+      await tester.pumpAndSettle();
+      final ops = pageState(tester).controller!.document.toDelta().toList();
+      expect(ops.first.attributes!['color'], textColorHex(TextColor.green, dark: true));
+      expect(ops[1].attributes!['background'], highlightHex(Highlight.blue, dark: true));
+    });
+    testWidgets('a document with colours opens with them, and a viewer sees them but has no menu', (tester) async {
+      final w = world();
+      final body = DocumentBody([
+        DocBlock('b', BlockType.paragraph, runs: [TextRun('xanh', color: TextColor.green), TextRun(' nền', highlight: Highlight.blue)])
+      ]);
+      final id = w.documents.put('Màu', body: body);
+      final spaces = FakeSpaces(spaces: [
+        const SpaceView(id: 'personal', shared: false, isShown: false),
+        const SpaceView(id: 'fam', shared: true, isShown: true, name: 'Gia đình', role: SpaceRole.viewer),
+      ]);
+      await pumpApp(tester, w, spaces: spaces);
+      await openDocuments(tester);
+      await tester.tap(find.byKey(ValueKey('doc-$id')));
+      await tester.pumpAndSettle();
+      final ops = pageState(tester).controller!.document.toDelta().toList();
+      expect(ops.first.attributes!['color'], textColorHex(TextColor.green, dark: false));
+      expect(ops[1].attributes!['background'], highlightHex(Highlight.blue, dark: false));
+      expect(find.byKey(const Key('doc-tool-color')), findsNothing);
+    });
+  });
   testWidgets('the tree: subdocuments indented and folded; new subdocument, move under, trash and restore', (tester) async {
     final w = world();
     final a = w.documents.put('Du lịch');
@@ -372,7 +787,7 @@ void main() {
         id: family.id, shared: true, isShown: true, name: family.name, role: SpaceRole.viewer, members: family.members)]);
     await pumpApp(tester, w, spaces: s);
     await openDocuments(tester);
-    expect(find.byTooltip('New document'), findsNothing);
+    expect(find.byKey(const Key('docs-fab')), findsNothing);
     expect(find.byKey(ValueKey('doc-menu-$d')), findsNothing);
     await tester.tap(find.byKey(ValueKey('doc-$d')));
     await tester.pumpAndSettle();

@@ -589,7 +589,9 @@ void main() {
     w.files.nextFile = PickedFile(name: 'bảng.txt', mime: 'text/plain', bytes: Uint8List.fromList(utf8.encode('bí mật')));
     await tester.tap(find.text('Documents'));
     await settle(tester);
-    await tester.tap(find.byTooltip('New document'));
+    await tester.tap(find.byKey(const Key('docs-fab')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('fab-new-document')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Ghi chú họp');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
@@ -667,7 +669,9 @@ void main() {
     await tester.tap(find.text('Documents'));
     await settle(tester);
     Future<void> newDoc(String title) async {
-      await tester.tap(find.byTooltip('New document'));
+      await tester.tap(find.byKey(const Key('docs-fab')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('fab-new-document')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, title);
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));

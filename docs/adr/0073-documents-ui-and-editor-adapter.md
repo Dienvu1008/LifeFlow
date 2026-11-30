@@ -1,6 +1,6 @@
 # ADR-0073: The Documents destination, the editor behind an adapter, saving by itself
 
-- Status: Accepted (P05a task T8, 2026-11-04); the owner checks it on his devices in T10
+- Status: Accepted (P05a task T8, 2026-11-04); the owner checks it on his devices in T10. Amended by [ADR-0100](0100-text-colours-and-link-preview.md): a text colour and a highlight of our own palette are kept (others are still dropped), and a tap on a link shows a preview first
 - Date: 2026-11-04
 - Deciders: implementation within [p05-plan.md](../roadmap/p05-plan.md) (the owner's C5, C7, C10, §4) and S-07 (flutter_quill 11.6.0, [spike-results.md](../spikes/spike-results.md))
 - Related: [ADR-0020](0020-editor-decision-or-spike.md), [ADR-0066](0066-document-record-model.md), [ADR-0068](0068-document-commands.md), [ADR-0070](0070-documents-in-shared-spaces.md), [ADR-0071](0071-document-links-and-search.md), [ADR-0072](0072-encrypted-attachments.md)

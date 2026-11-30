@@ -18,6 +18,7 @@ import '../overview_tree.dart' show DropZone;
 import '../widgets/options_menu.dart';
 import '../widgets/row_drag.dart';
 import 'document_page.dart';
+import 'pdf_import.dart';
 
 /// A document with its depth in the tree.
 typedef TreeRow = ({DocumentNodeView node, int depth, bool hasChildren});
@@ -201,14 +202,47 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       ),
       floatingActionButton: canEdit
           ? FloatingActionButton(
+              key: const Key('docs-fab'),
               heroTag: 'fab-documents',
-              tooltip: l.docNew,
-              onPressed: () => newDocumentFlow(context, ref),
+              tooltip: l.docAdd,
+              onPressed: () => _addMenu(context),
               child: const Icon(Icons.add),
             )
           : null,
       body: _tree(context, canEdit),
     );
+  }
+
+  /// P06f: what the button adds: a document, or a PDF in a document.
+  Future<void> _addMenu(BuildContext context) async {
+    final l = context.l10n;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            key: const Key('fab-new-document'),
+            leading: const Icon(Icons.description_outlined),
+            title: Text(l.docNew),
+            onTap: () => Navigator.pop(context, 'document'),
+          ),
+          ListTile(
+            key: const Key('fab-add-pdf'),
+            leading: const Icon(Icons.picture_as_pdf_outlined),
+            title: Text(l.docAddPdf),
+            subtitle: Text(l.docAddPdfHint),
+            onTap: () => Navigator.pop(context, 'pdf'),
+          ),
+        ]),
+      ),
+    );
+    if (choice == null || !context.mounted) return;
+    if (choice == 'pdf') {
+      await addPdfFlow(context, ref);
+    } else {
+      await newDocumentFlow(context, ref);
+    }
   }
 
   Widget _tree(BuildContext context, bool canEdit) {

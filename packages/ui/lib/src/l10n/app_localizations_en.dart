@@ -3294,6 +3294,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spCollapse => 'Collapse the spaces';
 
   @override
+  String get docToolColor => 'Text colour';
+
+  @override
+  String get docToolHighlight => 'Highlight';
+
+  @override
+  String get docColorNone => 'No colour';
+
+  @override
+  String get docHighlightNone => 'No highlight';
+
+  @override
+  String get colRed => 'Red';
+
+  @override
+  String get colOrange => 'Orange';
+
+  @override
+  String get colGreen => 'Green';
+
+  @override
+  String get colBlue => 'Blue';
+
+  @override
+  String get colPurple => 'Purple';
+
+  @override
+  String get colGrey => 'Grey';
+
+  @override
+  String get colYellow => 'Yellow';
+
+  @override
+  String get colPink => 'Pink';
+
+  @override
+  String get docKeepReading => 'Keep reading';
+
+  @override
+  String get docAdd => 'Add';
+
+  @override
+  String get docAddPdf => 'Add a PDF';
+
+  @override
+  String get docAddPdfHint => 'A document with the file in it';
+
+  @override
+  String docNotPdf(String name) {
+    return '$name is not a PDF file.';
+  }
+
+  @override
+  String get docPdfNotAttached =>
+      'The document was made, but the PDF could not be put in it.';
+
+  @override
+  String get docOpenLinked => 'Open';
+
+  @override
+  String get docPreviewEmpty => 'This document is empty.';
+
+  @override
+  String get docPreviewMore => 'The document goes on.';
+
+  @override
+  String get docPreviewOpenHint =>
+      'Open it to read all of it, or keep reading here.';
+
+  @override
   String get spExpand => 'Show the spaces';
 
   @override
