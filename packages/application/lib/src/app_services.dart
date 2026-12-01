@@ -97,6 +97,10 @@ abstract interface class TaskService {
 /// The app's brightness (device setting, P03 UX U1).
 enum ThemePreference { system, light, dark }
 
+/// P06g: the Documents destination as a list (the tree, with folding and
+/// dragging) or as a grid of cards.
+enum DocumentsLayout { list, grid }
+
 /// Dogfooding O1: when the Overview shows drag handles. [auto] = with a
 /// pointer (Windows, macOS, Linux), not on phones.
 enum DragHandles { auto, always, never }
@@ -267,6 +271,11 @@ abstract interface class SettingsService {
   /// the Calendar and the Timeline (no by default).
   Future<bool> showArchivedScheduled();
   Future<void> setShowArchivedScheduled(bool show);
+
+  /// P06g (ADR-0102): how the Documents destination shows its documents on
+  /// this device (list by default).
+  Future<DocumentsLayout> documentsLayout();
+  Future<void> setDocumentsLayout(DocumentsLayout layout);
 }
 
 /// The IANA time zones this build knows, for a zone picker.

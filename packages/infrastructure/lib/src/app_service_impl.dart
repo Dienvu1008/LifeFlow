@@ -175,6 +175,17 @@ class DirectorySettingsService implements SettingsService {
     await directory.writeSetting(_showArchived, '$show');
   }
 
+  static const _documentsLayout = 'ui.documents.layout';
+
+  @override
+  Future<DocumentsLayout> documentsLayout() async {
+    final v = await directory.readSetting(_documentsLayout);
+    return DocumentsLayout.values.where((l) => l.name == v).firstOrNull ?? DocumentsLayout.list;
+  }
+
+  @override
+  Future<void> setDocumentsLayout(DocumentsLayout layout) => directory.writeSetting(_documentsLayout, layout.name);
+
   static const _collapsed = 'ui.overview.collapsed';
 
   @override

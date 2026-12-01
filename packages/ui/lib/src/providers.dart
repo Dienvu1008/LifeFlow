@@ -75,6 +75,34 @@ final showArchivedScheduledProvider = StateNotifierProvider<ShowArchivedSchedule
   return ShowArchivedScheduled(settings);
 });
 
+/// P06g (ADR-0102): how Documents shows its documents on this device. The
+/// choice is kept (a device setting); until it is read the list shows.
+final documentsLayoutProvider = StateNotifierProvider<DocumentsLayoutNotifier, DocumentsLayout>((ref) {
+  SettingsService? settings;
+  try {
+    settings = ref.watch(settingsServiceProvider);
+  } on UnimplementedError {
+    settings = null;
+  }
+  return DocumentsLayoutNotifier(settings);
+});
+
+class DocumentsLayoutNotifier extends StateNotifier<DocumentsLayout> {
+  DocumentsLayoutNotifier(this._settings) : super(DocumentsLayout.list) {
+    _settings?.documentsLayout().then((v) {
+      if (mounted && !_touched) state = v;
+    }, onError: (Object _) {});
+  }
+  final SettingsService? _settings;
+  var _touched = false;
+
+  Future<void> set(DocumentsLayout layout) async {
+    _touched = true;
+    if (mounted) state = layout;
+    await _settings?.setDocumentsLayout(layout);
+  }
+}
+
 class ShowArchivedScheduled extends StateNotifier<bool> {
   ShowArchivedScheduled(this._settings) : super(false) {
     _settings?.showArchivedScheduled().then((v) {

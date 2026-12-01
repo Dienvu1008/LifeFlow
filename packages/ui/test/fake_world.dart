@@ -190,6 +190,15 @@ class FakeWorld
     retentionDays = days;
   }
 
+  DocumentsLayout documentsLayoutValue = DocumentsLayout.list;
+  @override
+  Future<DocumentsLayout> documentsLayout() async => documentsLayoutValue;
+  @override
+  Future<void> setDocumentsLayout(DocumentsLayout layout) async {
+    calls.add('settings.documentsLayout:${layout.name}');
+    documentsLayoutValue = layout;
+  }
+
   @override
   Future<bool> showArchivedScheduled() async => showArchived;
 

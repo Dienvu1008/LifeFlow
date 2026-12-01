@@ -5518,6 +5518,48 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get docAdd;
 
+  /// No description provided for @docViewAs.
+  ///
+  /// In en, this message translates to:
+  /// **'View as'**
+  String get docViewAs;
+
+  /// No description provided for @docViewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get docViewList;
+
+  /// No description provided for @docViewGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get docViewGrid;
+
+  /// No description provided for @docSubCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 subdocument} other{{count} subdocuments}}'**
+  String docSubCount(int count);
+
+  /// No description provided for @docGridUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up one level'**
+  String get docGridUp;
+
+  /// No description provided for @docGridFolderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no subdocuments here.'**
+  String get docGridFolderEmpty;
+
+  /// No description provided for @docCardLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {date}'**
+  String docCardLabel(String title, String date);
+
   /// No description provided for @docAddPdf.
   ///
   /// In en, this message translates to:

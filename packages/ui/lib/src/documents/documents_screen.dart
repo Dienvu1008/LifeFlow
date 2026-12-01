@@ -18,6 +18,7 @@ import '../overview_tree.dart' show DropZone;
 import '../widgets/options_menu.dart';
 import '../widgets/row_drag.dart';
 import 'document_page.dart';
+import 'documents_grid.dart';
 import 'pdf_import.dart';
 
 /// A document with its depth in the tree.
@@ -158,6 +159,15 @@ class DocumentsScreen extends ConsumerStatefulWidget {
 class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
   final _collapsed = <String>{};
 
+  /// P06g: in the grid, the document whose subdocuments are shown (null: the top).
+  String? _folder;
+
+  /// The folder the grid shows now: [_folder] while it is still in [tree].
+  String? _folderIn(List<DocumentNodeView>? tree) =>
+      ref.read(documentsLayoutProvider) == DocumentsLayout.grid && tree != null && tree.any((n) => n.id == _folder)
+          ? _folder
+          : null;
+
   /// P06b W5: the document being dragged, and the row and zone under it.
   String? _dragging;
   ({String id, DropZone zone})? _hover;
@@ -183,11 +193,25 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final canEdit = ref.watch(canEditShownProvider);
+    final layout = ref.watch(documentsLayoutProvider);
     return Scaffold(
       appBar: AppBar(
         leading: shellMenuButton(context),
         title: Text(l.navDocuments),
         actions: [
+          // P06g (ADR-0102): the documents as a list or as a grid.
+          PopupMenuButton<DocumentsLayout>(
+            key: const Key('docs-layout'),
+            tooltip: l.docViewAs,
+            icon: Icon(layout == DocumentsLayout.grid ? Icons.grid_view : Icons.view_list),
+            onSelected: (v) => ref.read(documentsLayoutProvider.notifier).set(v),
+            itemBuilder: (_) => [
+              CheckedPopupMenuItem(
+                  key: const Key('docs-layout-list'), value: DocumentsLayout.list, checked: layout == DocumentsLayout.list, child: Text(l.docViewList)),
+              CheckedPopupMenuItem(
+                  key: const Key('docs-layout-grid'), value: DocumentsLayout.grid, checked: layout == DocumentsLayout.grid, child: Text(l.docViewGrid)),
+            ],
+          ),
           IconButton(
             key: const Key('doc-open-trash'),
             tooltip: l.docTrash,
@@ -238,10 +262,12 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       ),
     );
     if (choice == null || !context.mounted) return;
+    // In the grid, inside a document's level, what is added goes under it.
+    final parent = _folderIn(ref.read(documentTreeProvider).valueOrNull);
     if (choice == 'pdf') {
-      await addPdfFlow(context, ref);
+      await addPdfFlow(context, ref, parentId: parent);
     } else {
-      await newDocumentFlow(context, ref);
+      await newDocumentFlow(context, ref, parentId: parent);
     }
   }
 
@@ -257,6 +283,28 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                   padding: const EdgeInsets.all(24),
                   child: Text(l.docEmpty,
                       key: const Key('docs-empty'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
+                ),
+              );
+            }
+            if (ref.watch(documentsLayoutProvider) == DocumentsLayout.grid) {
+              final folder = _folderIn(tree);
+              // Back goes up a level before it leaves the screen. (The router's
+              // back button dispatcher, not a PopScope: the tabs are nested
+              // navigators the router does not ask.)
+              return BackButtonListener(
+                onBackButtonPressed: () async {
+                  if (folder == null) return false;
+                  setState(() => _folder = tree.where((n) => n.id == folder).firstOrNull?.parentId);
+                  return true;
+                },
+                child: DocumentsGrid(
+                  tree: tree,
+                  folder: folder,
+                  canEdit: canEdit,
+                  onOpen: (id) => openDocumentPage(context, id),
+                  onEnter: (id) => setState(() => _folder = id),
+                  onUp: () => setState(() => _folder = tree.where((n) => n.id == folder).firstOrNull?.parentId),
+                  menuOf: (n) => _DocMenu(node: n),
                 ),
               );
             }

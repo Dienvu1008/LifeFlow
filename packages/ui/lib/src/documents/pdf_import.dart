@@ -40,8 +40,8 @@ bool looksLikePdf(List<int> bytes) {
   return false;
 }
 
-/// Picks a PDF and makes a document with it, at the top level.
-Future<void> addPdfFlow(BuildContext context, WidgetRef ref) async {
+/// Picks a PDF and makes a document with it (under [parentId] when given).
+Future<void> addPdfFlow(BuildContext context, WidgetRef ref, {String? parentId}) async {
   final l = context.l10n;
   final documents = ref.read(documentServiceProvider);
   final files = ref.read(attachmentServiceProvider);
@@ -64,7 +64,7 @@ Future<void> addPdfFlow(BuildContext context, WidgetRef ref) async {
         context, added.problem == AttachmentProblem.tooLarge ? l.docFileTooLarge(formatBytes(maxAttachmentBytes)) : l.docFileNotKept);
   }
   final title = pdfTitleOf(f.name);
-  final created = await documents.create(title);
+  final created = await documents.create(title, parentId: parentId);
   if (!context.mounted) return;
   if (created is CommandFailure) return showMessage(context, describeFailure(created));
   final id = (created as CommandOk).entityId;
