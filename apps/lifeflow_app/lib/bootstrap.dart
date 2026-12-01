@@ -165,6 +165,7 @@ Future<AppWiring> openSession({
     final settings = DirectorySettingsService(directory);
     await settings.planningSettings();
     await settings.showArchivedScheduled(); // primes what the agenda reads
+    final language = await settings.appLanguage(); // no flash of the wrong language
     const zones = KernelZoneCatalog();
     final zone = zones.deviceZoneOr(deviceZone);
     final deviceTime = SystemDeviceTime(() => zone);
@@ -336,6 +337,7 @@ Future<AppWiring> openSession({
         spaceSyncProvider.overrideWithValue(spaceSyncService),
         fileGatewayProvider.overrideWithValue(files),
         settingsServiceProvider.overrideWithValue(settings),
+        initialLanguageProvider.overrideWithValue(language),
         taskSchedulingProvider.overrideWithValue(DriftTaskScheduling(db, gateway)),
         extraTimesProvider.overrideWithValue(DriftExtraTimes(db, gateway)),
         agendaQueriesProvider.overrideWithValue(agenda),

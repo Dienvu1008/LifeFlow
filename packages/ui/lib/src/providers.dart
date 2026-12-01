@@ -103,6 +103,34 @@ class DocumentsLayoutNotifier extends StateNotifier<DocumentsLayout> {
   }
 }
 
+/// P06h (ADR-0103): the stored app language, read before the first frame by
+/// the composition root so the app does not flash in the wrong language.
+final initialLanguageProvider = Provider<String?>((ref) => null);
+
+/// The app's language: an ARB code, or null for the device's language.
+final appLanguageProvider = StateNotifierProvider<AppLanguageNotifier, String?>((ref) {
+  SettingsService? settings;
+  try {
+    settings = ref.watch(settingsServiceProvider);
+  } on UnimplementedError {
+    settings = null;
+  }
+  return AppLanguageNotifier(settings, ref.watch(initialLanguageProvider));
+});
+class AppLanguageNotifier extends StateNotifier<String?> {
+  AppLanguageNotifier(this._settings, String? initial) : super(initial) {
+    _settings?.appLanguage().then((v) {
+      if (mounted && !_touched) state = v;
+    }, onError: (Object _) {});
+  }
+  final SettingsService? _settings;
+  var _touched = false;
+  Future<void> set(String? code) async {
+    _touched = true;
+    if (mounted) state = code;
+    await _settings?.setAppLanguage(code);
+  }
+}
 class ShowArchivedScheduled extends StateNotifier<bool> {
   ShowArchivedScheduled(this._settings) : super(false) {
     _settings?.showArchivedScheduled().then((v) {

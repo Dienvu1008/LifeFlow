@@ -199,6 +199,15 @@ class FakeWorld
     documentsLayoutValue = layout;
   }
 
+  String? appLanguageValue;
+  @override
+  Future<String?> appLanguage() async => appLanguageValue;
+  @override
+  Future<void> setAppLanguage(String? code) async {
+    calls.add('settings.language:${code ?? 'system'}');
+    appLanguageValue = code;
+  }
+
   @override
   Future<bool> showArchivedScheduled() async => showArchived;
 

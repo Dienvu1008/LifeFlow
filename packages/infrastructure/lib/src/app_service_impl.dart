@@ -186,6 +186,20 @@ class DirectorySettingsService implements SettingsService {
   @override
   Future<void> setDocumentsLayout(DocumentsLayout layout) => directory.writeSetting(_documentsLayout, layout.name);
 
+  static const _language = 'ui.language';
+  static const languageCodes = {'en', 'fr', 'de', 'zh', 'ja', 'ko', 'vi', 'th', 'es', 'pt', 'nb', 'sv', 'fi', 'ru'};
+  @override
+  Future<String?> appLanguage() async {
+    final v = await directory.readSetting(_language);
+    return languageCodes.contains(v) ? v : null;
+  }
+
+  @override
+  Future<void> setAppLanguage(String? code) {
+    if (code != null && !languageCodes.contains(code)) throw ArgumentError.value(code, 'code', 'unknown language');
+    return directory.writeSetting(_language, code ?? 'system');
+  }
+
   static const _collapsed = 'ui.overview.collapsed';
 
   @override
