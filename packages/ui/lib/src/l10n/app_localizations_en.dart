@@ -3336,6 +3336,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docAdd => 'Add';
 
   @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'System language';
+
+  @override
+  String get languageSystemHint =>
+      'Uses the language of this device when LifeFlow has it, and English when it does not.';
+
+  @override
+  String get languageChoose => 'Choose a language';
+
+  @override
+  String get languageNote =>
+      'Some parts of the app are not translated yet and stay in English.';
+
+  @override
   String get docViewAs => 'View as';
 
   @override

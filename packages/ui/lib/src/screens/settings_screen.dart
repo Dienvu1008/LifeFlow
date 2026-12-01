@@ -11,6 +11,7 @@ import '../task_actions.dart' show reportResult;
 import 'sync_screen.dart' show SyncSettingsTile;
 
 import '../l10n.dart';
+import '../languages.dart';
 import '../theme/lifeflow_theme.dart' show fontFamilyOf;
 
 /// P03 UX U1: the app's brightness (ADR-0045).
@@ -42,8 +43,26 @@ class _AppearanceSettings extends ConsumerWidget {
           },
         ),
       ),
+      const _LanguageTile(),
       const _LookSettings(),
     ]);
+  }
+}
+
+/// P06h (ADR-0103): the app's language.
+class _LanguageTile extends ConsumerWidget {
+  const _LanguageTile();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final code = ref.watch(appLanguageProvider);
+    return ListTile(
+      key: const Key('settings-language'),
+      leading: const Icon(Icons.language),
+      title: Text(l.language),
+      subtitle: Text(languageNameOf(code) ?? l.languageSystem),
+      onTap: () => showLanguagePicker(context),
+    );
   }
 }
 
@@ -127,17 +146,22 @@ class _LookSettings extends ConsumerWidget {
       ),
       ListTile(
         title: Text(l.apFont),
-        trailing: DropdownButton<AppFont>(
-          key: const Key('app-font'),
-          value: look.font,
-          onChanged: (f) => f == null ? null : save(look.copyWith(font: f)),
-          items: [
-            for (final f in AppFont.values)
-              DropdownMenuItem(
-                value: f,
-                child: Text(fontName(f), style: TextStyle(fontFamily: fontFamilyOf(f))),
-              ),
-          ],
+        // P06h: bounded, so a long name in another language cannot take the whole tile.
+        trailing: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 160),
+          child: DropdownButton<AppFont>(
+            key: const Key('app-font'),
+            isExpanded: true,
+            value: look.font,
+            onChanged: (f) => f == null ? null : save(look.copyWith(font: f)),
+            items: [
+              for (final f in AppFont.values)
+                DropdownMenuItem(
+                  value: f,
+                  child: Text(fontName(f), overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: fontFamilyOf(f))),
+                ),
+            ],
+          ),
         ),
       ),
       ListTile(

@@ -1,0 +1,3429 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Finnish (`fi`).
+class AppLocalizationsFi extends AppLocalizations {
+  AppLocalizationsFi([String locale = 'fi']) : super(locale);
+
+  @override
+  String get profiles => 'Profiilit';
+
+  @override
+  String get couldNotLoadProfiles => 'Profiileja ei voitu ladata.';
+
+  @override
+  String get profilesOnThisDevice => 'Tämän laitteen profiilit';
+
+  @override
+  String get active => 'Aktiivinen';
+
+  @override
+  String get signInToOpen => 'Kirjaudu sisään avataksesi';
+
+  @override
+  String get switchLabel => 'Vaihda';
+
+  @override
+  String deleteValue(Object value) {
+    return 'Poistetaanko \"$value\"?';
+  }
+
+  @override
+  String get cancel => 'Peruuta';
+
+  @override
+  String get deleteProfile => 'Poista profiili';
+
+  @override
+  String get loadingProfiles => 'Ladataan profiileja';
+
+  @override
+  String deleteValue2(Object value) {
+    return 'Poista $value';
+  }
+
+  @override
+  String get appearance => 'Ulkoasu';
+
+  @override
+  String get system => 'Järjestelmä';
+
+  @override
+  String get light => 'Vaalea';
+
+  @override
+  String get dark => 'Tumma';
+
+  @override
+  String get settings => 'Asetukset';
+
+  @override
+  String get tasks => 'Tehtävät';
+
+  @override
+  String get movingATaskWithSubtasksTo =>
+      'Alatehtäviä sisältävän tehtävän siirto roskakoriin';
+
+  @override
+  String get keptSubtasksMoveUpOneLevel =>
+      'Säilytetyt alatehtävät siirtyvät yhden tason ylemmäs.';
+
+  @override
+  String get thisSettingCouldNotBeLoaded => 'Asetusta ei voitu ladata.';
+
+  @override
+  String get askEveryTime => 'Kysy joka kerta';
+
+  @override
+  String get moveTheSubtasksToTheTrash => 'Siirrä alatehtävät myös roskakoriin';
+
+  @override
+  String get keepTheSubtasks => 'Säilytä alatehtävät';
+
+  @override
+  String get about => 'Tietoja';
+
+  @override
+  String get openSourceLicenses => 'Avoimen lähdekoodin lisenssit';
+
+  @override
+  String get theLicensesOfTheSoftwareLifeflow =>
+      'LifeFlow\'n pohjana olevien ohjelmistojen lisenssit.';
+
+  @override
+  String get calendar => 'Kalenteri';
+
+  @override
+  String get theseSettingsCouldNotBeLoaded => 'Asetuksia ei voitu ladata.';
+
+  @override
+  String get weekStartsOn => 'Viikon ensimmäinen päivä';
+
+  @override
+  String get monday => 'Maanantai';
+
+  @override
+  String get sunday => 'Sunnuntai';
+
+  @override
+  String get newMonthlyRepeatsInAMonth =>
+      'Uudet kuukausittaiset toistot kuukautena, jossa ei ole kyseistä päivää';
+
+  @override
+  String get forExampleThe31stInApril =>
+      'Esimerkiksi 31. päivä huhtikuussa. Olemassa olevat toistot säilyttävät valintansa.';
+
+  @override
+  String get skipThatMonth => 'Ohita kyseinen kuukausi';
+
+  @override
+  String get useTheLastDayOfThe => 'Käytä kuukauden viimeistä päivää';
+
+  @override
+  String get mostItemsInOneView => 'Kohteita enintään yhdessä näkymässä';
+
+  @override
+  String settingMaxOccurrences(Object maxOccurrences) {
+    return '$maxOccurrences';
+  }
+
+  @override
+  String get longestRangeInDays => 'Pisin jakso päivinä';
+
+  @override
+  String settingMaxWindowDays(Object maxWindowDays) {
+    return '$maxWindowDays';
+  }
+
+  @override
+  String get reminders => 'Muistutukset';
+
+  @override
+  String get theReminderStatusCouldNotBe =>
+      'Muistutusten tilaa ei voitu lukea.';
+
+  @override
+  String get thisDeviceDoesNotShowReminders =>
+      'Tämä laite ei näytä muistutuksia.';
+
+  @override
+  String get notificationsAreOffForLifeflow =>
+      'LifeFlow\'n ilmoitukset ovat pois päältä';
+
+  @override
+  String get turnLifeflowOnInYourSystem =>
+      'Ota LifeFlow käyttöön järjestelmän ilmoitusasetuksissa, jotta muistutukset näkyvät.';
+
+  @override
+  String get remindersWillNotShowUntilYou =>
+      'Muistutuksia ei näytetä, ennen kuin ne sallitaan.';
+
+  @override
+  String get allow => 'Salli';
+
+  @override
+  String get remindersAreOn => 'Muistutukset ovat päällä';
+
+  @override
+  String get remindersMayArriveAFewMinutes =>
+      'Muistutukset voivat tulla muutaman minuutin myöhässä';
+
+  @override
+  String get allowExactRemindersToGetThem =>
+      'Salli tarkat muistutukset, jotta ne tulevat täsmälleen oikeaan aikaan.';
+
+  @override
+  String get save => 'Tallenna';
+
+  @override
+  String fromMinToMax(Object min, Object max) {
+    return '$min–$max';
+  }
+
+  @override
+  String get account => 'Tili';
+
+  @override
+  String get signOut => 'Kirjaudu ulos';
+
+  @override
+  String get signIn => 'Kirjaudu sisään';
+
+  @override
+  String get signInIsNotConfiguredIn =>
+      'Sisäänkirjautumista ei ole määritetty tässä versiossa.';
+
+  @override
+  String get signOut2 => 'Kirjaudutaanko ulos?';
+
+  @override
+  String get moveYourDataToThisAccount => 'Siirretäänkö tiedot tälle tilille?';
+
+  @override
+  String get newSpace => 'Uusi tila';
+
+  @override
+  String get moveMyData => 'Siirrä tiedot';
+
+  @override
+  String get continueWithGithub => 'Jatka GitHubilla';
+
+  @override
+  String get orUseEmail => 'tai käytä sähköpostia';
+
+  @override
+  String get signingIn => 'Kirjaudutaan sisään';
+
+  @override
+  String get email => 'Sähköposti';
+
+  @override
+  String get password => 'Salasana';
+
+  @override
+  String get yourData => 'Tiedot';
+
+  @override
+  String get exportThisProfile => 'Vie tämä profiili';
+
+  @override
+  String get restoreFromAFile => 'Palauta tiedostosta';
+
+  @override
+  String get undoLastRestore => 'Kumoa viimeisin palautus';
+
+  @override
+  String get exportThisProfile2 => 'Viedäänkö tämä profiili?';
+
+  @override
+  String get exportLabel => 'Vie';
+
+  @override
+  String get thisFileDiffersFromThisProfile =>
+      'Tämä tiedosto eroaa tästä profiilista';
+
+  @override
+  String restoreOnlyInFile(Object onlyInFile) {
+    return 'Vain tiedostossa: $onlyInFile';
+  }
+
+  @override
+  String restoreOnlyOnDevice(Object onlyOnDevice) {
+    return 'Vain tällä laitteella: $onlyOnDevice';
+  }
+
+  @override
+  String get overwriteEverything => 'Korvaa kaikki';
+
+  @override
+  String get merge => 'Yhdistä';
+
+  @override
+  String get useTheNewerVersion => 'Käytä uudempaa versiota';
+
+  @override
+  String get addWhatIsOnlyInThe => 'Lisää vain tiedostossa olevat';
+
+  @override
+  String get someSubtasksWouldNotFit => 'Osa alatehtävistä ei sopisi';
+
+  @override
+  String get keepThisDeviceSParents => 'Säilytä tämän laitteen yläkohteet';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get aFocusSessionIsRunning => 'Fokusjakso on käynnissä';
+
+  @override
+  String get endItFirstOnlyOneSession =>
+      'Lopeta se ensin: vain yksi jakso voi olla käynnissä kerrallaan.';
+
+  @override
+  String get openIt => 'Avaa se';
+
+  @override
+  String get endTheSession => 'Lopetetaanko jakso?';
+
+  @override
+  String get keepGoing => 'Jatka';
+
+  @override
+  String get pomodoro => 'Pomodoro';
+
+  @override
+  String get stopwatch => 'Ajanotto';
+
+  @override
+  String get countsUpUntilYouEndIt => 'Laskee ylöspäin, kunnes se lopetetaan.';
+
+  @override
+  String get start => 'Aloita';
+
+  @override
+  String get focus => 'Fokus';
+
+  @override
+  String get timeIsUp => 'Aika on loppu';
+
+  @override
+  String get paused => 'Tauolla';
+
+  @override
+  String focusedValue(Object value) {
+    return 'Fokusoitu $value';
+  }
+
+  @override
+  String get end => 'Lopeta';
+
+  @override
+  String get cancelTheSession => 'Perutaanko jakso?';
+
+  @override
+  String get nothingIsRecorded => 'Mitään ei tallenneta.';
+
+  @override
+  String get keepIt => 'Säilytä';
+
+  @override
+  String get cancelIt => 'Peruuta jakso';
+
+  @override
+  String get cancelSession => 'Peruuta jakso';
+
+  @override
+  String get yourStopwatchIsStillRunning => 'Ajanotto on yhä käynnissä';
+
+  @override
+  String get endNow => 'Lopeta nyt';
+
+  @override
+  String get resume => 'Jatka';
+
+  @override
+  String get yourPomodoroEndedWhileLifeflowWas =>
+      'Pomodoro päättyi, kun LifeFlow oli suljettuna';
+
+  @override
+  String get discard => 'Hylkää';
+
+  @override
+  String get countUntilNow => 'Laske tähän asti';
+
+  @override
+  String get countUntilItEnded => 'Laske päättymiseen asti';
+
+  @override
+  String get aFocusSessionCouldNotBe => 'Fokusjaksoa ei voitu palauttaa';
+
+  @override
+  String get minutes => 'Minuutit';
+
+  @override
+  String get close => 'Sulje';
+
+  @override
+  String get endFocus => 'Lopeta fokus';
+
+  @override
+  String get changeAClosedPeriod => 'Muutetaanko suljettua jaksoa?';
+
+  @override
+  String get changeIt => 'Muuta';
+
+  @override
+  String habitPageTitle(Object taskTitle) {
+    return 'Tapa ja tavoite: $taskTitle';
+  }
+
+  @override
+  String get couldNotLoadThisTask => 'Tehtävää ei voitu ladata.';
+
+  @override
+  String get thisTaskNoLongerExists => 'Tätä tehtävää ei enää ole.';
+
+  @override
+  String get trackAsAHabit => 'Seuraa tapana';
+
+  @override
+  String get eachPeriodIsSavedAsDone =>
+      'Jokainen jakso tallennetaan tehdyksi tai väliin jääneeksi (tai saavutetuksi, jos tavoite on asetettu).';
+
+  @override
+  String get habitsUsuallyRepeat => 'Tavat yleensä toistuvat';
+
+  @override
+  String get withoutARepeatThisHabitHas =>
+      'Ilman toistoa tällä tavalla on yksi jakso.';
+
+  @override
+  String get everyDay => 'Joka päivä';
+
+  @override
+  String get addATargetToMeasureProgress =>
+      'Aseta tavoitearvo edistymisen mittaamiseksi.';
+
+  @override
+  String get iTickIt => 'Merkitsen itse';
+
+  @override
+  String get fromMeasurements => 'Mittauksista';
+
+  @override
+  String get add => 'Lisää';
+
+  @override
+  String get noRunningPeriod => 'Ei käynnissä olevaa jaksoa';
+
+  @override
+  String get addAPastValue => 'Lisää aiempi arvo';
+
+  @override
+  String get noEndedPeriodsYet => 'Ei vielä päättyneitä jaksoja.';
+
+  @override
+  String get noMeasurementsYet => 'Ei vielä mittauksia.';
+
+  @override
+  String get correct => 'Korjaa…';
+
+  @override
+  String get withdraw => 'Peruuta kirjaus';
+
+  @override
+  String get theDayItCountsFor => 'Päivä, jolle se lasketaan';
+
+  @override
+  String get target => 'Tavoitearvo';
+
+  @override
+  String get loading => 'Ladataan';
+
+  @override
+  String get removeTarget => 'Poista tavoitearvo';
+
+  @override
+  String get currentStreak => 'Nykyinen putki';
+
+  @override
+  String get last30Days => 'Viimeiset 30 päivää';
+
+  @override
+  String get allTime => 'Koko ajalta';
+
+  @override
+  String labelValue(Object label, Object value) {
+    return '$label: $value';
+  }
+
+  @override
+  String measurementActions(Object value, Object value2) {
+    return 'Toiminnot arvolle $value / $value2';
+  }
+
+  @override
+  String get correctTheValue => 'Korjaa arvo';
+
+  @override
+  String get value2 => 'Arvo';
+
+  @override
+  String get noteOptional => 'Muistiinpano (valinnainen)';
+
+  @override
+  String get typeLabel => 'Tyyppi';
+
+  @override
+  String get unit => 'Yksikkö';
+
+  @override
+  String get eachPeriodCountsThe => 'Jokaisesta jaksosta lasketaan';
+
+  @override
+  String get goals => 'Tavoitteet';
+
+  @override
+  String get archived => 'Arkistoidut';
+
+  @override
+  String get trash => 'Roskakori';
+
+  @override
+  String get couldNotLoadTheGoals => 'Tavoitteita ei voitu ladata.';
+
+  @override
+  String get restore => 'Palauta';
+
+  @override
+  String get edit => 'Muokkaa…';
+
+  @override
+  String get markAsDone => 'Merkitse tehdyksi';
+
+  @override
+  String get markAsActive => 'Merkitse aktiiviseksi';
+
+  @override
+  String get archive => 'Arkistoi';
+
+  @override
+  String get unarchive => 'Palauta arkistosta';
+
+  @override
+  String get moveToTrash => 'Siirrä roskakoriin';
+
+  @override
+  String get thisGoalIsInTheTrash =>
+      'Tämä tavoite on roskakorissa tai sitä ei enää ole.';
+
+  @override
+  String get archivedUnarchiveItToChangeIt =>
+      'Arkistoitu: palauta arkistosta muokataksesi.';
+
+  @override
+  String get withMilestonesProgressCountsTheMilestones =>
+      'Välitavoitteiden kanssa edistyminen lasketaan merkityistä välitavoitteista.';
+
+  @override
+  String get noMilestonesWithoutThemProgressComes =>
+      'Ei välitavoitteita. Ilman niitä edistyminen lasketaan linkitetyistä tehtävistä ja tavoista.';
+
+  @override
+  String dueValue(Object value) {
+    return 'Määräpäivä $value';
+  }
+
+  @override
+  String get remove => 'Poista';
+
+  @override
+  String get addMilestone => 'Lisää välitavoite';
+
+  @override
+  String get nothingLinkedYet => 'Ei vielä linkityksiä.';
+
+  @override
+  String get linkATaskOrHabit => 'Linkitä tehtävä tai tapa';
+
+  @override
+  String get linkAnEvent => 'Linkitä tapahtuma';
+
+  @override
+  String goalsForTitle(Object title) {
+    return 'Tavoitteet: $title';
+  }
+
+  @override
+  String get noGoalsYetAddOneIn =>
+      'Ei vielä tavoitteita. Lisää tavoite Tavoitteet-välilehdellä.';
+
+  @override
+  String twoPartsDot(Object value, Object value2) {
+    return '$value · $value2';
+  }
+
+  @override
+  String get goal => 'Tavoite';
+
+  @override
+  String get project => 'Projekti';
+
+  @override
+  String get newGoalOrProject => 'Uusi tavoite tai projekti';
+
+  @override
+  String get loadingGoals => 'Ladataan tavoitteita';
+
+  @override
+  String progressValue(Object value) {
+    return 'Edistyminen: $value';
+  }
+
+  @override
+  String actionsForTitle(Object title) {
+    return 'Toiminnot: $title';
+  }
+
+  @override
+  String actionsForTheMilestoneTitle(Object title) {
+    return 'Välitavoitteen toiminnot: $title';
+  }
+
+  @override
+  String clearLabel(Object label) {
+    return 'Tyhjennä: $label';
+  }
+
+  @override
+  String get title => 'Otsikko';
+
+  @override
+  String get descriptionOptional => 'Kuvaus (valinnainen)';
+
+  @override
+  String get targetDate => 'Tavoitepäivä';
+
+  @override
+  String get due => 'Määräpäivä';
+
+  @override
+  String goalTrashedKeepsItems(Object title) {
+    return '\"$title\" siirrettiin roskakoriin. Sen tehtävät ja tapahtumat säilytetään.';
+  }
+
+  @override
+  String eventSavedRemindersFailed(Object value) {
+    return 'Tapahtuma tallennettiin, mutta sen muistutuksia ei: $value';
+  }
+
+  @override
+  String get eventMovedToTheTrash => 'Tapahtuma siirrettiin roskakoriin.';
+
+  @override
+  String get allDayAllDayEventsNever =>
+      'Koko päivä. Koko päivän tapahtumia ei koskaan lasketa päällekkäisiksi.';
+
+  @override
+  String get noCalendar => 'Ei kalenteria';
+
+  @override
+  String get undo => 'Kumoa';
+
+  @override
+  String get locationOptional => 'Sijainti (valinnainen)';
+
+  @override
+  String schedulePageTitle(Object taskTitle) {
+    return 'Aikataulu: $taskTitle';
+  }
+
+  @override
+  String get removeSchedule => 'Poista aikataulu';
+
+  @override
+  String get calendars => 'Kalenterit';
+
+  @override
+  String get couldNotLoadTheCalendars => 'Kalentereita ei voitu ladata.';
+
+  @override
+  String get noCalendarsYetEventsCanAlso =>
+      'Ei vielä kalentereita. Tapahtumat voivat olla myös ilman kalenteria.';
+
+  @override
+  String moveNameToTheTrash(Object name) {
+    return 'Siirretäänkö \"$name\" roskakoriin?';
+  }
+
+  @override
+  String get itsEventsStayWithoutACalendar =>
+      'Sen tapahtumat säilyvät ilman kalenteria.';
+
+  @override
+  String get newCalendar => 'Uusi kalenteri';
+
+  @override
+  String editName(Object name) {
+    return 'Muokkaa: $name';
+  }
+
+  @override
+  String get editCalendar => 'Muokkaa kalenteria';
+
+  @override
+  String moveNameToTheTrash2(Object name) {
+    return 'Siirrä roskakoriin: $name';
+  }
+
+  @override
+  String get name => 'Nimi';
+
+  @override
+  String get timeZone => 'Aikavyöhyke';
+
+  @override
+  String get repeat => 'Toisto';
+
+  @override
+  String get every => 'Joka';
+
+  @override
+  String get withNoDayChosenItRepeats =>
+      'Jos päivää ei ole valittu, toisto tapahtuu alun viikonpäivänä.';
+
+  @override
+  String get lastDate => 'Viimeinen päivä';
+
+  @override
+  String get thisDevice => 'Tämä laite';
+
+  @override
+  String get custom => 'Mukautettu…';
+
+  @override
+  String get atADateAndTime => 'Tiettynä päivänä ja aikana…';
+
+  @override
+  String get addReminder => 'Lisää muistutus';
+
+  @override
+  String get setADateToBeReminded =>
+      'Aseta päivämäärä, jotta muistutus voidaan ajoittaa sitä ennen.';
+
+  @override
+  String get remindBefore => 'Muistuta ennen';
+
+  @override
+  String labelTime(Object label) {
+    return '$label: aika';
+  }
+
+  @override
+  String removeLabelTime(Object label) {
+    return 'Poista aika: $label';
+  }
+
+  @override
+  String removeLabel(Object label) {
+    return 'Poista: $label';
+  }
+
+  @override
+  String get number => 'Määrä';
+
+  @override
+  String get times => 'Kertaa';
+
+  @override
+  String get search => 'Haku';
+
+  @override
+  String get remindAt => 'Muistuta';
+
+  @override
+  String get openNavigationMenu => 'Avaa navigointivalikko';
+
+  @override
+  String storageWarningMessage(Object message) {
+    return 'Tallennustilan varoitus. $message';
+  }
+
+  @override
+  String restoreInBothDifferent(Object differing, Object newerInFile) {
+    return 'Molemmissa, mutta eroavat: $differing (uudempia tiedostossa: $newerInFile)';
+  }
+
+  @override
+  String get restoreOverwriteHint =>
+      'Tästä profiilista tulee täsmälleen tiedoston kaltainen. Vain tällä laitteella olevat kohteet siirretään roskakoriin.';
+
+  @override
+  String get restoreMergeHint =>
+      'Säilytä tämän laitteen tiedot ja ota tiedostosta alla valitut.';
+
+  @override
+  String get restoreNewerHint =>
+      'Kun kohde on molemmissa, säilytetään viimeksi muutettu.';
+
+  @override
+  String get restoreUndoHint =>
+      'Nykyiset tiedot säilytetään, joten palautuksen voi kumota jälkeenpäin.';
+
+  @override
+  String focusEndQuestion(Object duration) {
+    return 'Fokusoitu: $duration. Tallennus kirjaa työskentelyajan, mutta ei merkitse tehtävää tehdyksi.';
+  }
+
+  @override
+  String get timeIsUpLower => 'aika on loppu';
+
+  @override
+  String focusBarLabel(Object what, Object time) {
+    return 'Fokus: $what, $time. Avaa';
+  }
+
+  @override
+  String focusBarLabelPaused(Object what, Object time) {
+    return 'Fokus: $what, $time, tauolla. Avaa';
+  }
+
+  @override
+  String focusBarText(Object time, Object what) {
+    return '$time · $what';
+  }
+
+  @override
+  String focusBarTextPaused(Object time, Object what) {
+    return '$time · $what · tauolla';
+  }
+
+  @override
+  String focusOverdueContent(Object title, Object minutes) {
+    return '$title: $minutes minuuttia. Miten se tallennetaan?';
+  }
+
+  @override
+  String focusUnrecoverableContent(Object reason) {
+    return 'Se säilytetään tallennetussa tilassa, eikä siitä kirjattu mitään ($reason). Uuden jakson voi aloittaa.';
+  }
+
+  @override
+  String get eventRepeatHint =>
+      'Muutokset koskevat kaikkia tämän tapahtuman toistoja. Yksittäisen kerran voi muuttaa kalenterin toiminnoilla.';
+
+  @override
+  String get closedPeriodContent =>
+      'Tämä jakso on päättynyt ja sen tulos on tallennettu. Muutos arvioidaan jakson silloisella tavoitearvolla, ja muutos kirjataan.';
+
+  @override
+  String goalUnlink(Object item) {
+    return 'Poista linkitys: $item';
+  }
+
+  @override
+  String get goalUnlinkItem => 'kohde';
+
+  @override
+  String drawerProfileLabel(Object name) {
+    return 'Profiili: $name. Avaa profiilit';
+  }
+
+  @override
+  String drawerProfileLabelWithStatus(Object name, Object status) {
+    return 'Profiili: $name, $status. Avaa profiilit';
+  }
+
+  @override
+  String get ovEmpty => 'Ei vielä tehtäviä. Lisää ensimmäinen + -painikkeella.';
+
+  @override
+  String get ovLoading => 'Ladataan tehtäviä';
+
+  @override
+  String get ovLoadError => 'Tehtäviä ei voitu ladata.';
+
+  @override
+  String get ovNotInAList => 'Ei listassa';
+
+  @override
+  String get ovAddMenu => 'Lisää';
+
+  @override
+  String get ovCloseAddMenu => 'Sulje lisäysvalikko';
+
+  @override
+  String get ovAddTask => 'Lisää tehtävä';
+
+  @override
+  String get ovNewList => 'Uusi lista';
+
+  @override
+  String get ovNewEvent => 'Uusi tapahtuma';
+
+  @override
+  String get ovNewTask => 'Uusi tehtävä';
+
+  @override
+  String get ovNewSubtask => 'Uusi alatehtävä';
+
+  @override
+  String get ovRenameTask => 'Nimeä tehtävä uudelleen';
+
+  @override
+  String get ovRenameList => 'Nimeä lista uudelleen';
+
+  @override
+  String get ovRename => 'Nimeä uudelleen';
+
+  @override
+  String get ovFocus => 'Fokus…';
+
+  @override
+  String get ovSchedule => 'Aikataulu…';
+
+  @override
+  String get ovHabitAndTarget => 'Tapa ja tavoitearvo…';
+
+  @override
+  String get ovGoals => 'Tavoitteet…';
+
+  @override
+  String get ovAddSubtask => 'Lisää alatehtävä';
+
+  @override
+  String get ovAddEvent => 'Lisää tapahtuma';
+
+  @override
+  String get ovColour => 'Väri…';
+
+  @override
+  String get ovMoveUp => 'Siirrä ylös';
+
+  @override
+  String get ovMoveDown => 'Siirrä alas';
+
+  @override
+  String get ovIndent => 'Tee yllä olevan tehtävän alatehtävä';
+
+  @override
+  String get ovOutdent => 'Siirrä yksi taso ylemmäs';
+
+  @override
+  String get ovMoveToList => 'Siirrä listaan…';
+
+  @override
+  String get ovMoveToListTitle => 'Siirrä listaan';
+
+  @override
+  String get ovNoList => 'Ei listaa';
+
+  @override
+  String get ovColourTitle => 'Väri';
+
+  @override
+  String get ovNoColour => 'Ei väriä';
+
+  @override
+  String get ovColorRed => 'Punainen';
+
+  @override
+  String get ovColorOrange => 'Oranssi';
+
+  @override
+  String get ovColorAmber => 'Meripihka';
+
+  @override
+  String get ovColorOlive => 'Oliivi';
+
+  @override
+  String get ovColorGreen => 'Vihreä';
+
+  @override
+  String get ovColorTeal => 'Sinivihreä';
+
+  @override
+  String get ovColorCyan => 'Syaani';
+
+  @override
+  String get ovColorBlue => 'Sininen';
+
+  @override
+  String get ovColorIndigo => 'Indigo';
+
+  @override
+  String get ovColorPurple => 'Violetti';
+
+  @override
+  String get ovColorPink => 'Pinkki';
+
+  @override
+  String get ovColorBrown => 'Ruskea';
+
+  @override
+  String ovComplete(Object title) {
+    return 'Merkitse tehdyksi: $title';
+  }
+
+  @override
+  String ovMarkNotDone(Object title) {
+    return 'Merkitse tekemättömäksi: $title';
+  }
+
+  @override
+  String ovDoneFromMeasurements(Object title) {
+    return 'Tehty mittausten perusteella: $title';
+  }
+
+  @override
+  String ovExpand(Object title) {
+    return 'Laajenna: $title';
+  }
+
+  @override
+  String ovCollapse(Object title) {
+    return 'Tiivistä: $title';
+  }
+
+  @override
+  String ovDragHandle(Object title) {
+    return 'Siirrä vetämällä: $title';
+  }
+
+  @override
+  String ovListTrashed(Object title) {
+    return '\"$title\" siirrettiin roskakoriin tehtävineen ja tapahtumineen.';
+  }
+
+  @override
+  String ovColourSwatch(Object name) {
+    return '$name';
+  }
+
+  @override
+  String ovEventLabel(Object title) {
+    return 'Tapahtuma: $title';
+  }
+
+  @override
+  String ovItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kohdetta',
+      one: '1 kohde',
+      zero: 'Tyhjä',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tlTimeline => 'Aikajana';
+
+  @override
+  String get tlGoToToday => 'Siirry tähän päivään';
+
+  @override
+  String get tlAllDay => 'Koko päivä';
+
+  @override
+  String get tlNothingPlanned =>
+      'Ei vielä suunniteltua. Suunnittelemasi tehtävät ja tapahtumat näkyvät tässä.';
+
+  @override
+  String get tlNothingThisDay => 'Ei suunniteltua.';
+
+  @override
+  String get tlShowMonth => 'Näytä kuukausikalenteri';
+
+  @override
+  String get tlHideMonth => 'Piilota kuukausikalenteri';
+
+  @override
+  String get tlTruncated => 'Kaikkea ei näytetä';
+
+  @override
+  String get tlTruncatedHint =>
+      'Kohteita on enemmän kuin Asetukset → Kalenteri -rajassa.';
+
+  @override
+  String get tlLoading => 'Ladataan aikajanaa';
+
+  @override
+  String tlOverdue(int count) {
+    return 'Myöhässä ($count)';
+  }
+
+  @override
+  String get tlShowOverdue => 'Näytä myöhästyneet tehtävät';
+
+  @override
+  String get tlHideOverdue => 'Piilota myöhästyneet tehtävät';
+
+  @override
+  String tlDayHeader(Object relative, Object date) {
+    return '$relative · $date';
+  }
+
+  @override
+  String get calDay => 'Päivä';
+
+  @override
+  String get calWeek => 'Viikko';
+
+  @override
+  String get calMonth => 'Kuukausi';
+
+  @override
+  String get calYear => 'Vuosi';
+
+  @override
+  String get calGoToToday => 'Siirry tähän päivään';
+
+  @override
+  String get calPrevious => 'Edellinen';
+
+  @override
+  String get calNext => 'Seuraava';
+
+  @override
+  String get calZoomIn => 'Lähennä';
+
+  @override
+  String get calZoomOut => 'Loitonna';
+
+  @override
+  String get calShowNight => 'Näytä yötunnit';
+
+  @override
+  String get calHideNight => 'Piilota yötunnit';
+
+  @override
+  String calNightFold(Object from, Object to) {
+    return '$from–$to piilotettu. Näytä';
+  }
+
+  @override
+  String get calOpenTimeline => 'Avaa aikajana';
+
+  @override
+  String get calMore => 'Lisää';
+
+  @override
+  String get moreOptions => 'Lisää valintoja';
+
+  @override
+  String get calManageCalendars => 'Hallitse kalentereita';
+
+  @override
+  String get calNewEvent => 'Uusi tapahtuma';
+
+  @override
+  String get calNewTask => 'Uusi tehtävä';
+
+  @override
+  String get calScheduleTask => 'Aikatauluta tehtävä tähän…';
+
+  @override
+  String calSlotTitle(Object date, Object time) {
+    return '$date klo $time';
+  }
+
+  @override
+  String get calPickTask => 'Mikä tehtävä aikataulutetaan?';
+
+  @override
+  String get calNoUnscheduled =>
+      'Kaikilla avoimilla tehtävillä on jo aikataulu.';
+
+  @override
+  String get calNow => 'Nyt';
+
+  @override
+  String get calLoading => 'Ladataan kalenteria';
+
+  @override
+  String get calLoadError => 'Kalenteria ei voitu ladata.';
+
+  @override
+  String calDayItems(Object date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kohdetta',
+      one: '1 kohde',
+      zero: 'ei suunniteltua',
+    );
+    return '$date, $_temp0';
+  }
+
+  @override
+  String calAllDayMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get calNightHours => 'Yötunnit';
+
+  @override
+  String get calNightHoursHint =>
+      'Piilotettu päivä- ja viikkonäkymissä, kunnes ne näytetään.';
+
+  @override
+  String calNightFrom(Object time) {
+    return 'Alkaen $time';
+  }
+
+  @override
+  String calNightTo(Object time) {
+    return 'Päättyen $time';
+  }
+
+  @override
+  String get navOverview => 'Yleiskatsaus';
+
+  @override
+  String get navTimeline => 'Aikajana';
+
+  @override
+  String get navCalendar => 'Kalenteri';
+
+  @override
+  String get navHabits => 'Tavat';
+
+  @override
+  String get navGoals => 'Tavoitteet';
+
+  @override
+  String get navSettings => 'Asetukset';
+
+  @override
+  String get navProfiles => 'Profiilit';
+
+  @override
+  String get habitsAdd => 'Lisää tapa';
+
+  @override
+  String get habitsNew => 'Uusi tapa';
+
+  @override
+  String get habitsLoadError => 'Tapoja ei voitu ladata.';
+
+  @override
+  String get habitsLoading => 'Ladataan tapoja';
+
+  @override
+  String get habitsEmpty =>
+      'Ei vielä tapoja. Lisää tapa +-painikkeella tai avaa tehtävän valikko ja valitse \"Tapa ja tavoitearvo…\".';
+
+  @override
+  String get habitsNoRepeat => 'Ei toistoa';
+
+  @override
+  String habitsAddMeasurement(Object title) {
+    return 'Lisää mittaus: $title';
+  }
+
+  @override
+  String get resultsTitle => 'Mitatut tehtävät, jotka merkitään itse';
+
+  @override
+  String get resultsHint =>
+      'Mitä kustakin jaksosta säilytetään. Muutoksen jälkeen päättyvät jaksot noudattavat sitä, ja jo säilytetty pysyy ennallaan.';
+
+  @override
+  String get resultsTarget => 'Arvioi tavoitearvolla';
+
+  @override
+  String get resultsTargetHint => 'Saavutettu, ei saavutettu tai ei tietoja.';
+
+  @override
+  String get resultsTick => 'Laske merkintä';
+
+  @override
+  String get resultsTickHint => 'Tehty, kun merkitty, muuten väliin jäänyt.';
+
+  @override
+  String get resultsCouldNotLoad => 'Asetusta ei voitu ladata.';
+
+  @override
+  String get calNewAllDayEvent => 'Uusi koko päivän tapahtuma';
+
+  @override
+  String get apDragHandles => 'Vetokahvat';
+
+  @override
+  String get apDragHandlesHint =>
+      'Yleiskatsauksessa. Ilman niitä rivin voi siirtää painamalla sitä pitkään.';
+
+  @override
+  String get apAuto => 'Automaattinen';
+
+  @override
+  String get apAlways => 'Aina';
+
+  @override
+  String get apNever => 'Ei koskaan';
+
+  @override
+  String get apFont => 'Fontti';
+
+  @override
+  String get apFontSystem => 'Järjestelmä';
+
+  @override
+  String get apTextSize => 'Tekstin koko';
+
+  @override
+  String apTextSizeValue(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get apTextSizeHint => 'Laitteen tekstikoon lisäksi.';
+
+  @override
+  String get tpTitle => 'Tehtävä';
+
+  @override
+  String get tpGone => 'Tätä tehtävää ei enää ole.';
+
+  @override
+  String get tpFocus => 'Fokus';
+
+  @override
+  String get tpTrash => 'Siirrä roskakoriin';
+
+  @override
+  String get tpRename => 'Nimeä uudelleen';
+
+  @override
+  String tpUnder(Object title) {
+    return 'Alatehtävä, ylempi tehtävä: $title';
+  }
+
+  @override
+  String get tpList => 'Lista';
+
+  @override
+  String get tpColour => 'Väri';
+
+  @override
+  String get tpNotes => 'Muistiinpanot';
+
+  @override
+  String get tpNotesHint => 'Lisää muistiinpanoja';
+
+  @override
+  String get tpSaveNotes => 'Tallenna muistiinpanot';
+
+  @override
+  String get tpPlan => 'Suunnittelu';
+
+  @override
+  String get tpSchedule => 'Aikataulu ja muistutukset';
+
+  @override
+  String get tpNotScheduled => 'Ei aikataulutettu';
+
+  @override
+  String get tpNotTracked => 'Ei seurannassa';
+
+  @override
+  String get tpSubtasks => 'Alatehtävät';
+
+  @override
+  String get sySync => 'Synkronointi';
+
+  @override
+  String get sySyncOff => 'Pois päältä · tiedot pysyvät tällä laitteella';
+
+  @override
+  String get syUpToDate => 'Synkronoitu';
+
+  @override
+  String syUpToDateAt(Object time) {
+    return 'Synkronoitu $time';
+  }
+
+  @override
+  String get syNotSyncedYet => 'Ei vielä synkronoitu';
+
+  @override
+  String get sySyncing => 'Synkronoidaan…';
+
+  @override
+  String syWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count muutosta lähetettävänä',
+      one: '1 muutos lähetettävänä',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syOffline => 'Palvelimeen ei saada yhteyttä · yritetään uudelleen';
+
+  @override
+  String get sySignedOut =>
+      'Kirjauduttu ulos · kirjaudu sisään synkronoidaksesi';
+
+  @override
+  String get syUpdateNeeded => 'Päivitä LifeFlow synkronoinnin jatkamiseksi';
+
+  @override
+  String get syKeyChanged =>
+      'Määritetty uudelleen toisella laitteella · kytke synkronointi pois ja päälle';
+
+  @override
+  String get syWorkspaceGone => 'Synkronoitu kopio poistettiin';
+
+  @override
+  String get syNotYours => 'Tämä tili ei voi synkronoida tätä profiilia';
+
+  @override
+  String get syFailed => 'Synkronointi epäonnistui · yritetään uudelleen';
+
+  @override
+  String syReviewsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count muutosta tarkistettavana',
+      one: '1 muutos tarkistettavana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syStatusAndReviews(Object status, Object reviews) {
+    return '$status · $reviews';
+  }
+
+  @override
+  String get sySyncThisProfile => 'Synkronoi tämä profiili';
+
+  @override
+  String get sySyncThisProfileHint =>
+      'Pitää profiilin samana kaikilla laitteilla, jotka on kirjattu tähän tiliin. Päästä päähän salattu: palvelin ei voi lukea tietoja.';
+
+  @override
+  String get syNotAvailable =>
+      'Synkronointi ei ole käytettävissä tässä LifeFlow-versiossa.';
+
+  @override
+  String get sySignInFirst =>
+      'Kirjaudu tilille synkronoidaksesi tämän profiilin.';
+
+  @override
+  String get syLockedProfile =>
+      'Kirjauduttu ulos. Kirjaudu uudelleen sisään synkronoidaksesi tämän profiilin.';
+
+  @override
+  String get syOpenProfiles => 'Avaa profiilit';
+
+  @override
+  String get sySyncNow => 'Synkronoi nyt';
+
+  @override
+  String get syWhenToSync => 'Synkronoinnin ajankohta';
+
+  @override
+  String get syAutomatic => 'Automaattinen';
+
+  @override
+  String get syAutomaticHint =>
+      'Kun sovellus avataan, muutamaa sekuntia muutoksen jälkeen ja muutaman minuutin välein sovelluksen ollessa auki';
+
+  @override
+  String get syOnlySyncNow => 'Vain napautettaessa “Synkronoi nyt”';
+
+  @override
+  String get syOnlySyncNowHint =>
+      'Mitään ei lähetetä tai vastaanoteta ennen napautusta';
+
+  @override
+  String get syUndoJoin => 'Kumoa liittyminen';
+
+  @override
+  String get syUndoJoinHint =>
+      'Palauttaa tämän laitteen tilaan ennen liittymistä. Jo lähetetty säilyy muilla laitteilla.';
+
+  @override
+  String get syUndoJoinTitle => 'Kumotaanko liittyminen?';
+
+  @override
+  String get syUndoJoinBody =>
+      'Tämä laite palaa tietoihin ennen liittymistä ja synkronointi kytkeytyy pois. Jo lähetetty säilyy muilla laitteilla.';
+
+  @override
+  String get syUndo => 'Kumoa';
+
+  @override
+  String get syUndone => 'Tämä laite on palautettu tilaan ennen liittymistä.';
+
+  @override
+  String get syTurnOffTitle => 'Kytketäänkö synkronointi pois?';
+
+  @override
+  String get syTurnOffBody =>
+      'Tämä laite lopettaa tämän profiilin synkronoinnin. Tiedot säilyvät täällä, ja muut laitteet säilyttävät omat kopionsa.';
+
+  @override
+  String get syTurnOff => 'Kytke pois';
+
+  @override
+  String get syTurnedOff =>
+      'Synkronointi on pois päältä. Tiedot pysyvät tällä laitteella.';
+
+  @override
+  String get syDeleteServer => 'Poista tietoni palvelimelta';
+
+  @override
+  String get syDeleteServerHint =>
+      'Poistaa synkronoidun kopion. Tämän laitteen tiedot säilyvät.';
+
+  @override
+  String get syDeleteServerTitle => 'Poistetaanko tiedot palvelimelta?';
+
+  @override
+  String get syDeleteServerBody =>
+      'Palvelimella oleva salattu kopio poistetaan ja synkronointi kytkeytyy pois. Tämä laite säilyttää tietonsa. Muut laitteet säilyttävät omansa, mutta eivät voi enää synkronoida.';
+
+  @override
+  String get syDelete => 'Poista';
+
+  @override
+  String get syDeleted => 'Tiedot poistettiin palvelimelta.';
+
+  @override
+  String get syUpdateTitle => 'Päivitä LifeFlow';
+
+  @override
+  String get syUpdateBody =>
+      'Toinen laite käyttää uudempaa LifeFlow\'ta. Tämä laite lähettää yhä muutoksensa, mutta ei voi vastaanottaa uudempia ennen päivitystä.';
+
+  @override
+  String get syKeyChangedTitle => 'Synkronointi määritettiin uudelleen';
+
+  @override
+  String get syKeyChangedBody =>
+      'Toinen laite määritti synkronoinnin uudelleen uudella avaimella. Kytke synkronointi tässä pois ja sitten päälle uudella palautusavaimella tai salalauseella.';
+
+  @override
+  String get syWorkspaceGoneTitle => 'Synkronoitu kopio poistettiin';
+
+  @override
+  String get syWorkspaceGoneBody =>
+      'Tämän profiilin synkronoitu kopio poistettiin palvelimelta. Kytke synkronointi tässä pois. Uudelleen päälle kytkeminen aloittaa uuden synkronoidun kopion.';
+
+  @override
+  String get syReviewsTitle => 'Tarkistettavat muutokset';
+
+  @override
+  String get syNoReviews => 'Ei tarkistettavaa.';
+
+  @override
+  String get syReviewChanged =>
+      'Muutettu kahdella laitteella. Uudempi muutos säilytettiin.';
+
+  @override
+  String get syReviewDeleted =>
+      'Poistettu yhdellä laitteella ja muokattu toisella. Se on roskakorissa muokkauksineen: palauta se roskakorista.';
+
+  @override
+  String get syReviewUnreadable =>
+      'Muutos, jota tämä LifeFlow-versio ei osaa lukea.';
+
+  @override
+  String get syKeptValue => 'Säilytetty';
+
+  @override
+  String get syOtherValue => 'Toinen muutos';
+
+  @override
+  String get syEmptyValue => '(tyhjä)';
+
+  @override
+  String get syKeepThis => 'Säilytä tämä';
+
+  @override
+  String get syTakeOther => 'Valitse toinen';
+
+  @override
+  String get syDismiss => 'OK';
+
+  @override
+  String syRecordKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'task': 'Tehtävä',
+        'event': 'Tapahtuma',
+        'taskList': 'Lista',
+        'calendar': 'Kalenteri',
+        'schedule': 'Aikataulu',
+        'reminder': 'Muistutus',
+        'exception': 'Yhden esiintymän muutos',
+        'goal': 'Tavoite',
+        'milestone': 'Välitavoite',
+        'goalLink': 'Tavoitteen linkitys',
+        'focusSession': 'Fokusjakso',
+        'periodResult': 'Tavan tulos',
+        'workspaceSettings': 'Asetukset',
+        'document': 'Dokumentti',
+        'documentRevision': 'Dokumentin versio',
+        'documentLink': 'Dokumentin linkki',
+        'aiSession': 'Avustajan istunto',
+        'aiMessage': 'Avustajan viesti',
+        'aiProposal': 'Avustajan ehdotus',
+        'other': 'Kohde',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syRecordOf(Object kind, Object title) {
+    return '$kind: $title';
+  }
+
+  @override
+  String get syTurnOnTitle => 'Kytke synkronointi päälle';
+
+  @override
+  String get syChecking => 'Tarkistetaan tiliä…';
+
+  @override
+  String get syTryAgain => 'Yritä uudelleen';
+
+  @override
+  String get syProtectTitle => 'Miten tiedot suojataan?';
+
+  @override
+  String get syProtectBody =>
+      'Tiedot salataan tällä laitteella ennen lähettämistä. Toisella laitteella avaamiseen tarvitaan jompikumpi näistä. Jos se katoaa, synkronoitua kopiota ei voi avata, eivät edes me.';
+
+  @override
+  String get syUseRecoveryKey => 'Palautusavain (suositus)';
+
+  @override
+  String get syUseRecoveryKeyHint =>
+      '24 sanaa, luotu automaattisesti. Kirjoita ne ylös tai tallenna.';
+
+  @override
+  String get syUsePassphrase => 'Salalause';
+
+  @override
+  String get syUsePassphraseHint =>
+      'Itse valittu pitkä lause, vähintään 12 merkkiä.';
+
+  @override
+  String get syYourRecoveryKey => 'Palautusavain';
+
+  @override
+  String get syRecoveryKeyBody =>
+      'Kirjoita nämä 24 sanaa ylös järjestyksessä tai tallenna ne tiedostoon ja säilytä turvallisessa paikassa. Niitä tarvitaan toisen laitteen synkronointiin.';
+
+  @override
+  String get syRecoveryKeyQr => 'Palautusavaimen QR-koodi';
+
+  @override
+  String get sySaveToFile => 'Tallenna tiedostoon';
+
+  @override
+  String get sySaved => 'Tallennettu.';
+
+  @override
+  String get syRecoveryKeyFileHeader =>
+      'LifeFlow-palautusavain. Säilytä turvallisesti: jokainen, jolla on se ja pääsy tiliin, voi lukea synkronoidut tiedot.';
+
+  @override
+  String get syNext => 'Seuraava';
+
+  @override
+  String get syBack => 'Takaisin';
+
+  @override
+  String get syConfirmKeyTitle => 'Vahvista palautusavain';
+
+  @override
+  String syConfirmKeyBody(int first, int second) {
+    return 'Kirjoita palautusavaimen sanat $first ja $second.';
+  }
+
+  @override
+  String syWordN(int n) {
+    return 'Sana $n';
+  }
+
+  @override
+  String get syTurnOn => 'Kytke synkronointi päälle';
+
+  @override
+  String get syChoosePassphrase => 'Valitse salalause';
+
+  @override
+  String get syPassphrase => 'Salalause';
+
+  @override
+  String get syRepeatPassphrase => 'Toista salalause';
+
+  @override
+  String get syPassphraseHint =>
+      'Vähintään 12 merkkiä. Muutama toisiinsa liittymätön sana on helppo muistaa ja vaikea arvata.';
+
+  @override
+  String get syPassphrasesDiffer => 'Salalauseet eivät täsmää.';
+
+  @override
+  String get syJoinTitle => 'Liity synkronoituihin tietoihin';
+
+  @override
+  String get syJoinBody =>
+      'Tämä tili synkronoi jo toiselta laitteelta. Avaa sen tiedot:';
+
+  @override
+  String get syRecoveryKey => 'Palautusavain';
+
+  @override
+  String get syRecoveryKeyHint => '24 sanaa välilyönnein erotettuina';
+
+  @override
+  String get syJoinWhat => 'Entä tällä laitteella jo olevat tiedot?';
+
+  @override
+  String get syJoinMerge => 'Lisää ne synkronoituihin tietoihin (suositus)';
+
+  @override
+  String get syJoinMergeHint =>
+      'Molemmat säilytetään: tämän laitteen ja tilin tiedot.';
+
+  @override
+  String get syJoinReplace => 'Käytä vain synkronoituja tietoja';
+
+  @override
+  String get syJoinReplaceHint =>
+      'Tämän laitteen tiedot tallennetaan ensin tiedostoon ja korvataan sitten. Tämän voi kumota.';
+
+  @override
+  String get syJoin => 'Liity';
+
+  @override
+  String get syTurnedOn => 'Synkronointi on päällä.';
+
+  @override
+  String get syJoined => 'Tämä laite synkronoi nyt tilisi kanssa.';
+
+  @override
+  String get syExportSaved =>
+      'Tämän laitteen aiemmat tiedot tallennettiin tiedostoon.';
+
+  @override
+  String get syExportNotSaved =>
+      'Tämän laitteen aiempia tietoja ei tallennettu tiedostoon. Liittymisen voi silti kumota.';
+
+  @override
+  String syProblem(String problem) {
+    String _temp0 = intl.Intl.selectLogic(
+      problem,
+      {
+        'offline':
+            'Palvelimeen ei saada yhteyttä. Tarkista yhteys ja yritä uudelleen.',
+        'signedOut':
+            'Olet kirjautunut ulos. Kirjaudu uudelleen sisään Profiilit-kohdassa.',
+        'notYours': 'Tämä tili ei voi synkronoida tätä profiilia.',
+        'recoveryKeyNotConfirmed':
+            'Sanat eivät täsmää. Tarkista sanat näissä kohdissa.',
+        'recoveryKeyInvalid': 'Palautusavain ei kelpaa.',
+        'wrongRecoveryKey': 'Tämä palautusavain ei avaa tilin tietoja.',
+        'wrongPassphrase': 'Tämä salalause ei avaa tilin tietoja.',
+        'passphraseTooShort': 'Käytä vähintään 12 merkkiä.',
+        'passphraseTooCommon': 'Salalause on liian yleinen. Valitse toinen.',
+        'alreadyOn': 'Synkronointi on jo päällä.',
+        'notOn': 'Synkronointi on pois päältä.',
+        'nothingToUndo': 'Ei mitään kumottavaa.',
+        'reviewGone': 'Tämä on jo suljettu tai sen kohde on poistunut.',
+        'other': 'Jokin meni pieleen. Yritä uudelleen.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spSpaces => 'Tilat';
+
+  @override
+  String get spPersonal => 'Oma';
+
+  @override
+  String get spNewSpace => 'Uusi tila…';
+
+  @override
+  String get spJoinSpace => 'Liity koodilla…';
+
+  @override
+  String spChooseSpace(String name) {
+    return 'Tilat: $name';
+  }
+
+  @override
+  String get spUnnamed => 'Jaettu tila';
+
+  @override
+  String spRole(String role) {
+    String _temp0 = intl.Intl.selectLogic(
+      role,
+      {
+        'owner': 'Omistaja',
+        'editor': 'Muokkaaja',
+        'viewer': 'Katselija',
+        'other': 'Jäsen',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spPeople(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n henkilöä',
+      one: '1 henkilö',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spViewOnly => 'Vain katselu';
+
+  @override
+  String get spLeftCopy => 'Vain luku -kopio: et ole enää tässä tilassa';
+
+  @override
+  String get spLeftExport =>
+      'Et ole enää tässä tilassa. Vie kopio ja poista se sitten.';
+
+  @override
+  String spBarLabel(String name, String details) {
+    return '$name, $details. Tilan tiedot';
+  }
+
+  @override
+  String get spSpaceName => 'Tilan nimi';
+
+  @override
+  String get spCreate => 'Luo';
+
+  @override
+  String get spCreated => 'Tila on valmis. Kutsu joku sen tiedoista.';
+
+  @override
+  String get spJoinTitle => 'Liity tilaan';
+
+  @override
+  String get spJoinHint => 'Saamasi koodi tai lifeflow://join/-linkki';
+
+  @override
+  String get spJoinNameHint => 'Nimi, jolla muut tilassa tunnistavat sinut';
+
+  @override
+  String get spJoinNameNeeded =>
+      'Kirjoita nimesi: muut tilassa tunnistavat sinut siitä.';
+
+  @override
+  String get spLook => 'Tarkastele';
+
+  @override
+  String spInvitedAs(String role) {
+    return 'Sinut on kutsuttu rooliin: $role.';
+  }
+
+  @override
+  String get spJoinApproveNote =>
+      'Omistaja päästää sisään pyynnön jälkeen. Siihen asti tilasta ei näy mitään.';
+
+  @override
+  String get spJoinAtOnceNote => 'Pääset sisään heti liityttyäsi.';
+
+  @override
+  String get spRulesTitle => 'Tilan säännöt';
+
+  @override
+  String spLeaveRuleText(String rule) {
+    String _temp0 = intl.Intl.selectLogic(
+      rule,
+      {
+        'disappear':
+            'Jos poistut tai sinut poistetaan, tila katoaa laitteiltasi.',
+        'disappearWithExport':
+            'Jos poistut tai sinut poistetaan, voit viedä kopion ensin. Sen jälkeen tila katoaa laitteiltasi.',
+        'keepReadOnly':
+            'Jos poistut tai sinut poistetaan, säilytät vain luku -kopion sisällöstä.',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spExportRuleText(String rule) {
+    String _temp0 = intl.Intl.selectLogic(
+      rule,
+      {
+        'ownerOnly': 'Vain omistaja voi viedä tilan.',
+        'everyMember': 'Jokainen jäsen voi viedä tilan.',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spInviteRuleText(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'approve': 'Omistaja hyväksyy liittyjät.',
+        'joinAtOnce': 'Ihmiset liittyvät heti koodilla.',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spCannotEnforce =>
+      'LifeFlow noudattaa näitä sääntöjä, mutta kuka tahansa tilassa oleva voi lukea kaiken siellä ollessaan sekä ottaa kuvakaappauksia tai kopioida käsin.';
+
+  @override
+  String get spJoin => 'Liity';
+
+  @override
+  String get spAskedToJoin =>
+      'Liittymispyyntö lähetetty. Omistaja päästää sisään.';
+
+  @override
+  String get spJoined => 'Olet tilassa.';
+
+  @override
+  String spProblem(String problem) {
+    String _temp0 = intl.Intl.selectLogic(
+      problem,
+      {
+        'notSignedIn': 'Kirjaudu ensin tilille (Profiilit).',
+        'syncOff':
+            'Kytke ensin synkronointi päälle (Asetukset → Synkronointi): se kuljettaa tilojesi avaimet.',
+        'offline':
+            'Palvelimeen ei saada yhteyttä. Tarkista yhteys ja yritä uudelleen.',
+        'notAllowed': 'Roolisi tässä tilassa ei salli tätä.',
+        'noSuchInvitation':
+            'Koodi ei kelpaa: se on käytetty, peruttu tai vanhentunut.',
+        'alreadyMember': 'Olet jo tässä tilassa.',
+        'spaceFull': 'Tilassa on jo 10 jäsentä.',
+        'tooManySpaces': 'Olet jo 10 tilassa.',
+        'ownerMustHandOver': 'Tee joku toinen omistajaksi ennen poistumista.',
+        'changedSinceShown':
+            'Jokin muuttui katsomisen jälkeen. Katso uudelleen.',
+        'cannotMove': 'Tätä ei voi siirtää.',
+        'exportNotAllowed': 'Tilan vientisääntö ei salli sinun viedä sitä.',
+        'other': 'Jokin meni pieleen. Yritä uudelleen.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spDetails => 'Tilan tiedot';
+
+  @override
+  String get spRename => 'Nimeä tila uudelleen';
+
+  @override
+  String get spYourName => 'Nimesi tässä tilassa';
+
+  @override
+  String get spYourNameHint => 'Näytetään muille jäsenille';
+
+  @override
+  String get spMembers => 'Jäsenet';
+
+  @override
+  String get spWaiting => 'Pyytää liittymistä';
+
+  @override
+  String get spApprove => 'Päästä sisään';
+
+  @override
+  String get spTurnDown => 'Hylkää';
+
+  @override
+  String get spRemove => 'Poista tilasta';
+
+  @override
+  String spRemoveConfirm(String name) {
+    return 'Poistetaanko $name? Hän ei voi enää avata tilaa. Laitteille jäävän sisällön määrää tilan poistumissääntö.';
+  }
+
+  @override
+  String spMakeRole(String role) {
+    return 'Aseta rooliksi: $role';
+  }
+
+  @override
+  String get spHandOver => 'Tee omistajaksi';
+
+  @override
+  String spHandOverConfirm(String name) {
+    return 'Tehdäänkö $name omistajaksi? Sinusta tulee muokkaaja.';
+  }
+
+  @override
+  String spYou(String name) {
+    return '$name (sinä)';
+  }
+
+  @override
+  String get spSomeone => 'Jäsen';
+
+  @override
+  String spMemberActions(String name) {
+    return 'Toiminnot: $name';
+  }
+
+  @override
+  String get spInvite => 'Kutsu joku';
+
+  @override
+  String get spInviteRole => 'Rooli';
+
+  @override
+  String get spInviteKind => 'Miten liittyminen tapahtuu';
+
+  @override
+  String get spInviteApprove => 'Hyväksyn liittyjät';
+
+  @override
+  String get spInviteAtOnce => 'Liity heti';
+
+  @override
+  String get spInviteAtOnceWarning =>
+      'Kuka tahansa, joka saa tämän koodin ennen sen käyttöä, voi liittyä. Lähetä se vain kyseiselle henkilölle.';
+
+  @override
+  String get spInviteMake => 'Luo kutsu';
+
+  @override
+  String get spInviteReady =>
+      'Lähetä tämä henkilölle millä tahansa viestimellä';
+
+  @override
+  String get spInviteCode => 'Koodi';
+
+  @override
+  String get spInviteLink => 'Linkki';
+
+  @override
+  String get spCopy => 'Kopioi';
+
+  @override
+  String get spCopied => 'Kopioitu.';
+
+  @override
+  String get spInviteQr => 'Kutsun QR-koodi';
+
+  @override
+  String get spInviteOnce => 'Yhdelle henkilölle, voimassa 7 päivää.';
+
+  @override
+  String get spOpenInvitations => 'Avoimet kutsut';
+
+  @override
+  String spInvitationLine(String role, String kind, String date) {
+    return '$role · $kind · $date asti';
+  }
+
+  @override
+  String get spCancelInvitation => 'Peruuta kutsu';
+
+  @override
+  String get spRules => 'Säännöt';
+
+  @override
+  String get spRuleLeave => 'Kun joku poistuu';
+
+  @override
+  String spRuleLeaveOption(String rule) {
+    String _temp0 = intl.Intl.selectLogic(
+      rule,
+      {
+        'disappear': 'Tila katoaa',
+        'disappearWithExport': 'Voi viedä ensin',
+        'keepReadOnly': 'Säilyttää vain luku -kopion',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spRuleExport => 'Kuka voi viedä';
+
+  @override
+  String spRuleExportOption(String rule) {
+    String _temp0 = intl.Intl.selectLogic(
+      rule,
+      {
+        'ownerOnly': 'Vain omistaja',
+        'everyMember': 'Jokainen jäsen',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spRuleInvite => 'Kutsut oletuksena';
+
+  @override
+  String spRulesChanged(String name) {
+    return 'Omistaja muutti tilan $name sääntöjä.';
+  }
+
+  @override
+  String get spGotIt => 'Selvä';
+
+  @override
+  String get spExport => 'Vie kopio';
+
+  @override
+  String get spExported => 'Tallennettu.';
+
+  @override
+  String get spLeave => 'Poistu tilasta';
+
+  @override
+  String spLeaveConfirm(String name) {
+    return 'Poistutaanko tilasta $name?';
+  }
+
+  @override
+  String get spDelete => 'Poista tila kaikilta';
+
+  @override
+  String spDeleteConfirm(String name) {
+    return 'Poistetaanko $name kaikilta? Kukaan ei voi enää avata sitä.';
+  }
+
+  @override
+  String get spForget => 'Poista tämä kopio';
+
+  @override
+  String get spMoveTo => 'Siirrä tilaan…';
+
+  @override
+  String get spMoveOut => 'Siirrä omaan tilaan…';
+
+  @override
+  String get spPickSpace => 'Mihin tilaan siirretään?';
+
+  @override
+  String spMoveTitle(String name) {
+    return 'Siirretäänkö tilaan $name?';
+  }
+
+  @override
+  String spMoveBody(String name) {
+    return 'Kaikki tilassa $name näkevät:';
+  }
+
+  @override
+  String get spMoveOutBody =>
+      'Se poistuu tilasta: muille se on kuin poisto. Siirtyvät:';
+
+  @override
+  String get spMoveNotes => 'Sen muistiinpanot';
+
+  @override
+  String get spMoveDates => 'Sen päivämäärät ja toistot';
+
+  @override
+  String spMoveMore(int n) {
+    return 'ja $n muuta';
+  }
+
+  @override
+  String get spMoveStays => 'Muistutukset ja seuranta jäävät sinulle.';
+
+  @override
+  String get spMove => 'Siirrä';
+
+  @override
+  String get spMoved => 'Siirretty.';
+
+  @override
+  String spCannotMove(String reason) {
+    return 'Tätä ei voi siirtää: $reason';
+  }
+
+  @override
+  String get spAssignedTo => 'Vastuuhenkilö';
+
+  @override
+  String get spNobody => 'Ei kukaan';
+
+  @override
+  String get spAssignedToMe => 'Minulle osoitetut';
+
+  @override
+  String spChangedBy(String name, String time) {
+    return 'Muuttanut $name, $time';
+  }
+
+  @override
+  String get spSpaceDetails => 'Tiedot';
+
+  @override
+  String get spNoSpaces => 'Tilat eivät ole käytettävissä tässä versiossa.';
+
+  @override
+  String get spSyncNow => 'Synkronoi nyt';
+
+  @override
+  String get navDocuments => 'Dokumentit';
+
+  @override
+  String get docNew => 'Uusi dokumentti';
+
+  @override
+  String get docNewSub => 'Uusi alidokumentti';
+
+  @override
+  String get docTitleLabel => 'Otsikko';
+
+  @override
+  String get docUntitled => 'Nimetön';
+
+  @override
+  String get docSearchHint => 'Hae dokumentteja ja tehtäviä';
+
+  @override
+  String get docEmpty =>
+      'Ei vielä dokumentteja. Lisää dokumentti +-painikkeella ja kirjoita siihen [[ linkittääksesi toisen.';
+
+  @override
+  String get docTrash => 'Roskakori';
+
+  @override
+  String get docTrashEmpty => 'Roskakori on tyhjä.';
+
+  @override
+  String get docLoading => 'Ladataan dokumentteja';
+
+  @override
+  String get docCouldNotLoad => 'Dokumentteja ei voitu ladata.';
+
+  @override
+  String docNoResults(String query) {
+    return 'Haulla “$query” ei löytynyt mitään.';
+  }
+
+  @override
+  String get docResultsDocuments => 'Dokumentit';
+
+  @override
+  String get docResultsTasks => 'Tehtävät';
+
+  @override
+  String get docMoveUnder => 'Siirrä alle…';
+
+  @override
+  String get docPickParent => 'Siirrä alle';
+
+  @override
+  String get docTopLevel => 'Ylimmällä tasolla';
+
+  @override
+  String get docHistory => 'Historia';
+
+  @override
+  String get docLinkItem => 'Linkitä tehtävään tai tavoitteeseen…';
+
+  @override
+  String get docSaved => 'Tallennettu';
+
+  @override
+  String get docSaving => 'Tallennetaan…';
+
+  @override
+  String get docUnsaved => 'Ei vielä tallennettu';
+
+  @override
+  String get docViewOnly => 'Vain katselu';
+
+  @override
+  String get docTitleEdit => 'Muokkaa otsikkoa';
+
+  @override
+  String get docTitleDone => 'Otsikko valmis';
+
+  @override
+  String get docStopReading => 'Lopeta ääneen lukeminen';
+
+  @override
+  String get docLinksMenu => 'Takaviitteet ja linkitetyt kohteet';
+
+  @override
+  String get docInTrash =>
+      'Tämä dokumentti on roskakorissa. Palauta se muokataksesi.';
+
+  @override
+  String get docUnreadable =>
+      'Tätä dokumenttia ei voi näyttää: se on kirjoitettu uudemmalla LifeFlow-versiolla tai se on vioittunut. Historiassa voi olla versio, joka aukeaa.';
+
+  @override
+  String get docGone => 'Tätä dokumenttia ei enää ole.';
+
+  @override
+  String get docBacklinks => 'Takaviitteet';
+
+  @override
+  String get docNoBacklinks => 'Ei vielä dokumenttilinkkejä tähän.';
+
+  @override
+  String get docLinked => 'Linkitetty';
+
+  @override
+  String get docNoLinked =>
+      'Ei linkitetty tehtävään, tapahtumaan tai tavoitteeseen.';
+
+  @override
+  String docLinksSummary(int backlinks, int linked) {
+    String _temp0 = intl.Intl.pluralLogic(
+      backlinks,
+      locale: localeName,
+      other: '$backlinks takaviitettä',
+      one: '1 takaviite',
+      zero: 'Ei takaviitteitä',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      linked,
+      locale: localeName,
+      other: '$linked linkitettyä',
+      one: '1 linkitetty',
+      zero: 'ei linkityksiä',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get docUnlink => 'Poista linkitys';
+
+  @override
+  String docRevision(int version) {
+    return 'Versio $version';
+  }
+
+  @override
+  String get docReasonSave => 'Tallennettu';
+
+  @override
+  String get docReasonConflict =>
+      'Säilytetty kahdella laitteella tehdystä muutoksesta';
+
+  @override
+  String get docReasonRestore => 'Aiempi versio palautettu';
+
+  @override
+  String docRevisionMeta(String reason, String when, String who) {
+    return '$reason · $when · $who';
+  }
+
+  @override
+  String get docByYou => 'sinä';
+
+  @override
+  String docOnDevice(String who, String device) {
+    return '$who, laitteella $device';
+  }
+
+  @override
+  String get docRestoreVersion => 'Palauta tämä versio';
+
+  @override
+  String get docRestored => 'Palautettu uutena versiona.';
+
+  @override
+  String get docVersionUnreadable => 'Tätä versiota ei voi näyttää.';
+
+  @override
+  String get docLinkPickerTitle => 'Linkitä dokumenttiin';
+
+  @override
+  String get docLinkPickerHint => 'Etsi dokumentti';
+
+  @override
+  String docCreateNamed(String title) {
+    return 'Luo “$title”';
+  }
+
+  @override
+  String docLinkInTrash(String title) {
+    return '“$title” on roskakorissa. Palauta se avataksesi.';
+  }
+
+  @override
+  String get docLinkMissing =>
+      'Tämä linkki osoittaa dokumenttiin, jota ei ole.';
+
+  @override
+  String docLinkCopied(String url) {
+    return 'Osoite kopioitu: $url';
+  }
+
+  @override
+  String get docAttach => 'Liitä tiedosto';
+
+  @override
+  String docFileTooLarge(String size) {
+    return 'Tiedosto on suurempi kuin $size.';
+  }
+
+  @override
+  String get docFileNotKept => 'Tiedostoa ei voitu säilyttää.';
+
+  @override
+  String docFileElsewhere(String name, String size) {
+    return 'Toisella laitteella · $name · $size';
+  }
+
+  @override
+  String docFileUnreadable(String name) {
+    return 'Ei voi lukea · $name';
+  }
+
+  @override
+  String docFileHere(String name, String size) {
+    return '$name · $size';
+  }
+
+  @override
+  String get docFileSaveCopy => 'Tallenna kopio';
+
+  @override
+  String docFileSaved(String name) {
+    return 'Kopio tallennettu: $name.';
+  }
+
+  @override
+  String docTrashed(String title) {
+    return '“$title” ja sen alidokumentit ovat roskakorissa.';
+  }
+
+  @override
+  String get docItemDocuments => 'Dokumentit';
+
+  @override
+  String get docPickItemTitle => 'Linkitä tehtävään tai tavoitteeseen';
+
+  @override
+  String get docPickItemHint => 'Etsi tehtävä';
+
+  @override
+  String get docGoalsHeader => 'Tavoitteet';
+
+  @override
+  String docItemType(String type) {
+    String _temp0 = intl.Intl.selectLogic(
+      type,
+      {
+        'task': 'Tehtävä',
+        'event': 'Tapahtuma',
+        'goal': 'Tavoite',
+        'other': 'Kohde',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docItemMissing => 'Ei enää olemassa';
+
+  @override
+  String get docItemTrashed => 'Roskakorissa';
+
+  @override
+  String get docItemDone => 'Tehty';
+
+  @override
+  String get docItemCancelled => 'Peruttu';
+
+  @override
+  String get docPlaceholder =>
+      'Kirjoita tähän. Kirjoita [[ linkittääksesi dokumentin.';
+
+  @override
+  String get docToolParagraph => 'Teksti';
+
+  @override
+  String get docToolHeading1 => 'Otsikko 1';
+
+  @override
+  String get docToolHeading2 => 'Otsikko 2';
+
+  @override
+  String get docToolHeading3 => 'Otsikko 3';
+
+  @override
+  String get docToolBullet => 'Luettelo';
+
+  @override
+  String get docToolNumbered => 'Numeroitu luettelo';
+
+  @override
+  String get docToolTodo => 'Tehtävälista';
+
+  @override
+  String get docToolQuote => 'Lainaus';
+
+  @override
+  String get docToolCode => 'Koodilohko';
+
+  @override
+  String get docToolBold => 'Lihavointi';
+
+  @override
+  String get docToolItalic => 'Kursivointi';
+
+  @override
+  String get docToolUnderline => 'Alleviivaus';
+
+  @override
+  String get docToolStrike => 'Yliviivaus';
+
+  @override
+  String get docToolInlineCode => 'Koodi';
+
+  @override
+  String get docToolLink => 'Linkitä dokumenttiin';
+
+  @override
+  String get docToolIndent => 'Sisennä';
+
+  @override
+  String get docToolOutdent => 'Pienennä sisennystä';
+
+  @override
+  String get docToolUndo => 'Kumoa';
+
+  @override
+  String get docToolRedo => 'Tee uudelleen';
+
+  @override
+  String get docChangedElsewhere =>
+      'Tämä dokumentti muuttui myös toisella laitteella kirjoittamisen aikana. Molemmat versiot ovat sen historiassa.';
+
+  @override
+  String get docOpenAgain => 'Avaa uudelleen';
+
+  @override
+  String pdfOpen(String name) {
+    return 'Avaa $name';
+  }
+
+  @override
+  String get pdfFind => 'Hae PDF:stä';
+
+  @override
+  String get pdfFindHint => 'Hae';
+
+  @override
+  String pdfMatchOf(int index, int count) {
+    return '$index / $count';
+  }
+
+  @override
+  String get pdfNoMatches => 'Ei osumia';
+
+  @override
+  String pdfMatchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count osumaa',
+      one: '1 osuma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfFinding => 'Haetaan…';
+
+  @override
+  String get pdfPreviousMatch => 'Edellinen osuma';
+
+  @override
+  String get pdfNextMatch => 'Seuraava osuma';
+
+  @override
+  String get pdfCloseFind => 'Sulje haku';
+
+  @override
+  String get pdfZoomIn => 'Lähennä';
+
+  @override
+  String get pdfZoomOut => 'Loitonna';
+
+  @override
+  String get pdfPreviousPage => 'Edellinen sivu';
+
+  @override
+  String get pdfNextPage => 'Seuraava sivu';
+
+  @override
+  String pdfPageOf(int page, int count) {
+    return 'Sivu $page / $count';
+  }
+
+  @override
+  String get pdfCopy => 'Kopioi valittu teksti';
+
+  @override
+  String get pdfCopied => 'Valittu teksti kopioitu.';
+
+  @override
+  String get pdfCopyNotAllowed => 'Tämä PDF ei salli tekstin kopiointia.';
+
+  @override
+  String get pdfPasswordTitle => 'Salasana';
+
+  @override
+  String pdfPasswordPrompt(String name) {
+    return '“$name” on suojattu salasanalla.';
+  }
+
+  @override
+  String get pdfPasswordWrong => 'Salasana ei ole oikea. Yritä uudelleen.';
+
+  @override
+  String get pdfPasswordOpen => 'Avaa';
+
+  @override
+  String get pdfNeedsPassword => 'Tämä PDF aukeaa vain salasanalla.';
+
+  @override
+  String get pdfCannotOpen =>
+      'Tätä PDF:ää ei voi avata. Se voi olla vioittunut.';
+
+  @override
+  String get pdfTryAgain => 'Yritä uudelleen';
+
+  @override
+  String get docResultsFiles => 'PDF-tiedostoissa';
+
+  @override
+  String docFileHitTitle(String name, int page) {
+    return '$name, sivu $page';
+  }
+
+  @override
+  String docFileHitIn(String title) {
+    return 'Dokumentissa “$title”';
+  }
+
+  @override
+  String get docReadAloud => 'Lue ääneen';
+
+  @override
+  String get ttsPlay => 'Lue';
+
+  @override
+  String get ttsPause => 'Tauko';
+
+  @override
+  String get ttsClose => 'Lopeta lukeminen';
+
+  @override
+  String get ttsPrevious => 'Edellinen lause';
+
+  @override
+  String get ttsNext => 'Seuraava lause';
+
+  @override
+  String ttsSentenceOf(int n, int count) {
+    return 'Lause $n / $count';
+  }
+
+  @override
+  String get ttsSpeed => 'Nopeus';
+
+  @override
+  String ttsSpeedValue(String speed) {
+    return '$speed×';
+  }
+
+  @override
+  String get ttsVoice => 'Ääni';
+
+  @override
+  String ttsVoiceItem(String name, String locale) {
+    return '$name ($locale)';
+  }
+
+  @override
+  String ttsLanguage(String language) {
+    String _temp0 = intl.Intl.selectLogic(
+      language,
+      {
+        'vi': 'vietnamin kielen',
+        'en': 'englannin kielen',
+        'other': 'tämän kielen',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ttsNoVoiceFor(String language) {
+    return 'Tällä laitteella ei ole $language ääntä. Toisen äänen voi valita.';
+  }
+
+  @override
+  String get ttsAddVoiceWindows =>
+      'Äänen voi lisätä: Windowsin asetukset → Aika ja kieli → Puhe → Lisää ääniä.';
+
+  @override
+  String get ttsAddVoiceAndroid =>
+      'Äänen voi lisätä: Androidin asetukset → Tekstistä puheeksi -toisto, ja asenna puhemoottorin ääniaineisto (esimerkiksi Googlen puhepalvelut).';
+
+  @override
+  String get ttsNoVoices => 'Tällä laitteella ei ole ääniä ääneen lukemiseen.';
+
+  @override
+  String get ttsNothingToRead => 'Tässä dokumentissa ei ole luettavaa tekstiä.';
+
+  @override
+  String get ttsCouldNotRead => 'Ääni pysähtyi: tätä lausetta ei voitu lukea.';
+
+  @override
+  String get ttsLoading => 'Etsitään ääniä…';
+
+  @override
+  String get aiAssistant => 'Avustaja';
+
+  @override
+  String get aiPlanMyDay => 'Suunnittele päiväni';
+
+  @override
+  String get aiFixConflicts => 'Korjaa ristiriidat';
+
+  @override
+  String get aiPlanThisDay => 'Suunnittele tämä päivä avustajalla';
+
+  @override
+  String get aiAskAssistant => 'Kysy avustajalta';
+
+  @override
+  String aiDayLabel(String date) {
+    return 'Päivä: $date';
+  }
+
+  @override
+  String get aiChangeDay => 'Vaihda päivä';
+
+  @override
+  String get aiYourNote => 'Lisättävää? (valinnainen)';
+
+  @override
+  String get aiWorking => 'Avustaja työskentelee…';
+
+  @override
+  String get aiStop => 'Pysäytä';
+
+  @override
+  String get aiApprove => 'Hyväksy';
+
+  @override
+  String get aiApproveAll => 'Hyväksy kaikki';
+
+  @override
+  String get aiDismiss => 'Hylkää';
+
+  @override
+  String get aiRegenerate => 'Luo uudelleen';
+
+  @override
+  String get aiStatusProposed => 'Ehdotettu';
+
+  @override
+  String get aiStatusApplied => 'Toteutettu';
+
+  @override
+  String get aiStatusStale => 'Vanhentunut: jokin on muuttunut sen jälkeen';
+
+  @override
+  String get aiStatusFailed => 'Ei voitu toteuttaa';
+
+  @override
+  String get aiStatusDismissed => 'Hylätty';
+
+  @override
+  String get aiNothingChangesUntil => 'Mikään ei muutu ennen hyväksyntää.';
+
+  @override
+  String get aiNothingToPlan =>
+      'Sille päivälle ei ole avointa tehtävää, jolla ei olisi aikaa.';
+
+  @override
+  String get aiNoConflicts => 'Ei ristiriitoja sinä päivänä.';
+
+  @override
+  String get aiNothingPlaced => 'Avustaja ei sijoittanut mitään.';
+
+  @override
+  String get aiDeclinedNoEngine => 'Määritä ensin malli: Asetukset → Avustaja.';
+
+  @override
+  String get aiDeclinedPrivacy =>
+      'Mikään sallittu malli ei saa vastaanottaa näitä tietoja, joten mitään ei lähetetty.';
+
+  @override
+  String get aiDeclinedSpace => 'Avustaja toimii vain omassa tilassa.';
+
+  @override
+  String get aiFailNotReady =>
+      'Malli ei ole valmis. Tarkista Asetukset → Avustaja.';
+
+  @override
+  String get aiFailUnauthorized => 'Palveluntarjoaja hylkäsi avaimen.';
+
+  @override
+  String get aiFailRateLimited =>
+      'Palveluntarjoaja pyytää odottamaan hetken. Yritä myöhemmin uudelleen.';
+
+  @override
+  String get aiFailNetwork => 'Ei yhteyttä palveluntarjoajaan.';
+
+  @override
+  String get aiFailCap =>
+      'Tämä ylittäisi kuukausittaisen tokeniraja, joten sitä ei lähetetty.';
+
+  @override
+  String get aiFailRefused => 'Malli kieltäytyi vastaamasta.';
+
+  @override
+  String get aiFailMalformed =>
+      'Mallin vastausta ei voitu lukea. Yritä uudelleen.';
+
+  @override
+  String get aiFailStopped => 'Pysäytetty.';
+
+  @override
+  String aiFailOther(String reason) {
+    return 'Jokin meni pieleen: $reason';
+  }
+
+  @override
+  String aiUnplaced(String names) {
+    return 'Sinä päivänä ei ole tilaa kohteille: $names';
+  }
+
+  @override
+  String aiViaDevice(String model) {
+    return 'Tällä laitteella · $model';
+  }
+
+  @override
+  String aiViaCloud(String model) {
+    return 'Pilvi · $model';
+  }
+
+  @override
+  String get aiConsentTitle => 'Lähetetäänkö pilvimallille?';
+
+  @override
+  String get aiConsentBody =>
+      'Nämä kohteet ovat yksityisiä. Ne lähetetään pilvimallille vain suostumuksella, vain tätä pyyntöä varten.';
+
+  @override
+  String get aiConsentWaiting => 'Odottaa suostumusta';
+
+  @override
+  String get aiConsentLeftOut => 'Ei koskaan lähetetä (ei sallittu)';
+
+  @override
+  String get aiConsentSend => 'Lähetä';
+
+  @override
+  String get aiConsentWithout => 'Lähetä ilman näitä';
+
+  @override
+  String get aiClassPublic => 'Julkinen';
+
+  @override
+  String get aiClassPersonal => 'Henkilökohtainen';
+
+  @override
+  String get aiClassConfidential => 'Yksityinen';
+
+  @override
+  String get aiClassRestricted => 'Terveys tai salainen';
+
+  @override
+  String get aiHistory => 'Historia';
+
+  @override
+  String get aiNoHistory => 'Ei vielä keskusteluja.';
+
+  @override
+  String get navArchive => 'Arkisto';
+
+  @override
+  String get navTrash => 'Roskakori';
+
+  @override
+  String get shelfArchive => 'Arkistoi';
+
+  @override
+  String get shelfUnarchive => 'Palauta arkistosta';
+
+  @override
+  String shelfArchived(String title) {
+    return '“$title” arkistoitu';
+  }
+
+  @override
+  String shelfUnarchived(String title) {
+    return '“$title” palautettu arkistosta';
+  }
+
+  @override
+  String get shelfArchiveEmpty =>
+      'Arkistossa ei ole mitään. Arkistoi valmiit: ne siirretään sivuun, ei poisteta.';
+
+  @override
+  String get shelfTrashEmpty => 'Roskakori on tyhjä.';
+
+  @override
+  String get shelfAll => 'Kaikki';
+
+  @override
+  String get shelfTasks => 'Tehtävät';
+
+  @override
+  String get shelfLists => 'Listat';
+
+  @override
+  String get shelfEvents => 'Tapahtumat';
+
+  @override
+  String get shelfDocuments => 'Dokumentit';
+
+  @override
+  String shelfContents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ja $count muuta',
+      one: 'ja 1 muu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfIn(String place) {
+    return 'Sijainti: $place';
+  }
+
+  @override
+  String shelfWhenArchived(String date) {
+    return 'Arkistoitu $date';
+  }
+
+  @override
+  String shelfWhenTrashed(String date) {
+    return 'Roskakoriin $date';
+  }
+
+  @override
+  String get shelfMoveToTrash => 'Siirrä roskakoriin';
+
+  @override
+  String get shelfRestore => 'Palauta';
+
+  @override
+  String shelfRestored(String title) {
+    return '“$title” palautettu';
+  }
+
+  @override
+  String get shelfDeleteForever => 'Poista pysyvästi';
+
+  @override
+  String get shelfDeleteTitle => 'Poistetaanko pysyvästi?';
+
+  @override
+  String shelfDeleteBody(String title) {
+    return '“$title” ja siihen kuuluva poistetaan pysyvästi tältä ja muilta laitteilta. Tätä ei voi kumota.';
+  }
+
+  @override
+  String get shelfDeletedForever => 'Poistettu pysyvästi';
+
+  @override
+  String get shelfEmptyTrash => 'Tyhjennä roskakori';
+
+  @override
+  String shelfEmptyTrashBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kohdetta',
+      one: '1 kohde',
+    );
+    return 'Roskakorin sisältö ($_temp0) poistetaan pysyvästi tältä ja muilta laitteilta. Tätä ei voi kumota.';
+  }
+
+  @override
+  String shelfTrashEmptied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kohdetta poistettu pysyvästi',
+      one: '1 kohde poistettu pysyvästi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfKeepFor => 'Roskakorin kohteiden säilytysaika';
+
+  @override
+  String get shelfKeepHelp => 'Sen jälkeen ne poistetaan pysyvästi.';
+
+  @override
+  String shelfDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days päivää',
+      one: '1 päivä',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfNever => 'Kunnes tyhjennän roskakorin';
+
+  @override
+  String get shelfShowScheduled =>
+      'Näytä arkistoidut kohteet kalenterissa ja aikajanalla';
+
+  @override
+  String get shelfShowScheduledHelp =>
+      'Aikataulutetut arkistoidut tehtävät ja tapahtumat pysyvät paikoillaan. Pois päältä: ne piilotetaan.';
+
+  @override
+  String get navAssistant => 'Avustaja';
+
+  @override
+  String get aiChatHint =>
+      'Kysy suunnitelmista ja dokumenteista tai pyydä muutosta';
+
+  @override
+  String get aiChatSend => 'Lähetä';
+
+  @override
+  String get aiNewChat => 'Uusi keskustelu';
+
+  @override
+  String get aiChatIntro =>
+      'Kysy tehtävistä, tapahtumista ja dokumenteista kaikissa tiloissa. Avustaja voi myös ehdottaa muutoksia oman tilan tehtäviin. Mikään ei muutu ennen hyväksyntää.';
+
+  @override
+  String get aiNotAvailable =>
+      'Avustaja ei ole käytettävissä tässä sovellusversiossa.';
+
+  @override
+  String get aiSettingsMenu => 'Avustajan asetukset';
+
+  @override
+  String get aiYou => 'Sinä';
+
+  @override
+  String get aiDeleteSession => 'Poista keskustelu';
+
+  @override
+  String get aiSessionDeleted => 'Keskustelu siirrettiin roskakoriin';
+
+  @override
+  String get aiAskTitle => 'Kysy tästä dokumentista';
+
+  @override
+  String get aiAskHint => 'Kysymys';
+
+  @override
+  String get aiAsk => 'Kysy';
+
+  @override
+  String get aiSettingsHint =>
+      'Tämän laitteen mallit, pilvimalli, suunnitelman tunnit';
+
+  @override
+  String get aiLocalModels => 'Tämän laitteen mallit';
+
+  @override
+  String get aiRecommended => 'Suositeltu';
+
+  @override
+  String get aiSlowHere => 'Hidas tällä laitteella: ei suositella';
+
+  @override
+  String aiModelFacts(String size, String license, String memory) {
+    return '$size · $license · muistia noin $memory Gt';
+  }
+
+  @override
+  String get aiDownload => 'Lataa';
+
+  @override
+  String aiDownloading(int percent) {
+    return 'Ladataan… $percent %';
+  }
+
+  @override
+  String get aiUse => 'Käytä';
+
+  @override
+  String get aiInUse => 'Käytössä';
+
+  @override
+  String get aiDelete => 'Poista';
+
+  @override
+  String get aiOwnFile => 'Oma tiedosto';
+
+  @override
+  String get aiUseModelFile => 'Käytä mallitiedostoa (GGUF)';
+
+  @override
+  String get aiModelFilePath => 'GGUF-tiedoston polku';
+
+  @override
+  String get aiSlowWarningTitle =>
+      'Paikalliset mallit ovat hitaita puhelimissa';
+
+  @override
+  String get aiSlowWarningBody =>
+      'Puhelimessa pienimmänkin mallin lataus kestää noin 2 minuuttia ja vastaus jopa useita minuutteja. Pilvimalli omalla avaimella toimii täällä paremmin. Ladataanko silti?';
+
+  @override
+  String get aiDownloadAnyway => 'Lataa silti';
+
+  @override
+  String aiDownloadBody(String size) {
+    return 'Tämä lataa $size. Käytä Wi-Fi-yhteyttä, jos mahdollista.';
+  }
+
+  @override
+  String get aiPreferred => 'Kokeile ensin';
+
+  @override
+  String get aiEngineDevice => 'Tämän laitteen malli';
+
+  @override
+  String get aiEngineCloud => 'Pilvimalli';
+
+  @override
+  String get aiCloud => 'Pilvimalli';
+
+  @override
+  String get aiCloudOn => 'Käytä pilvimallia';
+
+  @override
+  String get aiCloudOnHint =>
+      'Oletuksena pois päältä. Yksityiset kohteet lähetetään vain suostumuksella, terveystietoja ei koskaan.';
+
+  @override
+  String get aiProvider => 'Palveluntarjoaja';
+
+  @override
+  String get aiAddress => 'Osoite (https://…)';
+
+  @override
+  String get aiKey => 'API-avain';
+
+  @override
+  String get aiKeySaved => 'Tälle palveluntarjoajalle on tallennettu avain';
+
+  @override
+  String get aiNoKey => 'Tälle palveluntarjoajalle ei ole tallennettu avainta';
+
+  @override
+  String get aiSaveKey => 'Tallenna avain';
+
+  @override
+  String get aiForgetKey => 'Unohda avain';
+
+  @override
+  String get aiModel => 'Malli';
+
+  @override
+  String get aiLoadModels => 'Lataa mallit';
+
+  @override
+  String get aiCap => 'Kuukausittainen tokeniraja (tyhjä: ei rajaa)';
+
+  @override
+  String aiUsed(int count) {
+    return '$count tokenia käytetty tässä kuussa';
+  }
+
+  @override
+  String get aiHours => 'Päiväsuunnitelman tunnit';
+
+  @override
+  String get aiFrom => 'Alkaen';
+
+  @override
+  String get aiTo => 'Päättyen';
+
+  @override
+  String get aiLanguage => 'Suunnitelmien kieli';
+
+  @override
+  String get aiLangVi => 'Tiếng Việt';
+
+  @override
+  String get aiLangEn => 'English';
+
+  @override
+  String get aiSaved => 'Tallennettu';
+
+  @override
+  String aiModelsFailed(String reason) {
+    return 'Malleja ei voitu ladata: $reason';
+  }
+
+  @override
+  String aiDownloadFailed(String reason) {
+    return 'Lataus epäonnistui: $reason';
+  }
+
+  @override
+  String get aiNotGguf => 'Tämä ei ole GGUF-mallitiedosto.';
+
+  @override
+  String get extraOtherTimes => 'Muut ajat';
+
+  @override
+  String get extraNone => 'Ei muita aikoja';
+
+  @override
+  String get extraAdd => 'Lisää toinen aika…';
+
+  @override
+  String extraAddTitle(String title) {
+    return 'Toinen aika: $title';
+  }
+
+  @override
+  String extraChangeTitle(String title) {
+    return 'Muuta tämä aika: $title';
+  }
+
+  @override
+  String get extraChange => 'Muuta tätä aikaa…';
+
+  @override
+  String get extraEditRepeat => 'Muokkaa tätä toistoa…';
+
+  @override
+  String get extraRemove => 'Poista tämä aika';
+
+  @override
+  String get extraRemoveAll => 'Poista kaikki nämä ajat';
+
+  @override
+  String extraRemoveTooltip(String what) {
+    return 'Poista: $what';
+  }
+
+  @override
+  String get extraAnother => 'Toinen aika';
+
+  @override
+  String get extraMove => 'Siirrä tätä aikaa…';
+
+  @override
+  String get extraUndoChange => 'Kumoa tämän ajan muutos';
+
+  @override
+  String aiTerms(String provider) {
+    return 'Miten $provider käyttää tietoja (ehdot)';
+  }
+
+  @override
+  String get aiTermsCopied => 'Linkki kopioitu: avaa se selaimessa';
+
+  @override
+  String get calScheduleEvent => 'Aikatauluta tapahtuma tähän…';
+
+  @override
+  String get calPickEvent => 'Mikä tapahtuma aikataulutetaan?';
+
+  @override
+  String get calFilterTitle => 'Suodata otsikon mukaan';
+
+  @override
+  String get calNoTasks => 'Ei vielä tehtäviä.';
+
+  @override
+  String get calNoEvents =>
+      'Ei aikataulutettavaa tapahtumaa. Peruttu tapahtuma on ensin palautettava.';
+
+  @override
+  String get calNoMatch => 'Ei vastaavia.';
+
+  @override
+  String spSpaceNow(String name) {
+    return 'Tila: $name';
+  }
+
+  @override
+  String get spCollapse => 'Tiivistä tilat';
+
+  @override
+  String get docToolColor => 'Tekstin väri';
+
+  @override
+  String get docToolHighlight => 'Korostus';
+
+  @override
+  String get docColorNone => 'Ei väriä';
+
+  @override
+  String get docHighlightNone => 'Ei korostusta';
+
+  @override
+  String get colRed => 'Punainen';
+
+  @override
+  String get colOrange => 'Oranssi';
+
+  @override
+  String get colGreen => 'Vihreä';
+
+  @override
+  String get colBlue => 'Sininen';
+
+  @override
+  String get colPurple => 'Violetti';
+
+  @override
+  String get colGrey => 'Harmaa';
+
+  @override
+  String get colYellow => 'Keltainen';
+
+  @override
+  String get colPink => 'Pinkki';
+
+  @override
+  String get docKeepReading => 'Jatka lukemista';
+
+  @override
+  String get docAdd => 'Lisää';
+
+  @override
+  String get language => 'Kieli';
+
+  @override
+  String get languageSystem => 'Järjestelmän kieli';
+
+  @override
+  String get languageSystemHint =>
+      'Käyttää laitteen kieltä, jos LifeFlow tukee sitä, muuten englantia.';
+
+  @override
+  String get languageChoose => 'Valitse kieli';
+
+  @override
+  String get languageNote =>
+      'Osaa sovelluksesta ei ole vielä käännetty, ja se pysyy englanniksi.';
+
+  @override
+  String get docViewAs => 'Näkymä';
+
+  @override
+  String get docViewList => 'Lista';
+
+  @override
+  String get docViewGrid => 'Ruudukko';
+
+  @override
+  String docSubCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alidokumenttia',
+      one: '1 alidokumentti',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docGridUp => 'Yksi taso ylös';
+
+  @override
+  String get docGridFolderEmpty => 'Täällä ei ole alidokumentteja.';
+
+  @override
+  String docCardLabel(String title, String date) {
+    return '$title, $date';
+  }
+
+  @override
+  String get docAddPdf => 'Lisää PDF';
+
+  @override
+  String get docAddPdfHint => 'Dokumentti, jossa on tiedosto';
+
+  @override
+  String docNotPdf(String name) {
+    return '$name ei ole PDF-tiedosto.';
+  }
+
+  @override
+  String get docPdfNotAttached =>
+      'Dokumentti luotiin, mutta PDF:ää ei voitu liittää siihen.';
+
+  @override
+  String get docOpenLinked => 'Avaa';
+
+  @override
+  String get docPreviewEmpty => 'Tämä dokumentti on tyhjä.';
+
+  @override
+  String get docPreviewMore => 'Dokumentti jatkuu.';
+
+  @override
+  String get docPreviewOpenHint =>
+      'Avaa se lukeaksesi kaiken tai jatka lukemista tässä.';
+
+  @override
+  String get spExpand => 'Näytä tilat';
+
+  @override
+  String get calDoneReopens => 'Tehty · aikatauluttaminen avaa sen uudelleen';
+
+  @override
+  String get calCancelledEvent => 'Peruttu · palauta se ensin';
+}

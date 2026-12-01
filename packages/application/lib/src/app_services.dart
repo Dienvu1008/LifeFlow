@@ -276,6 +276,11 @@ abstract interface class SettingsService {
   /// this device (list by default).
   Future<DocumentsLayout> documentsLayout();
   Future<void> setDocumentsLayout(DocumentsLayout layout);
+
+  /// P06h (ADR-0103): the app's language on this device, an ARB code such as
+  /// de, or null for the device's own language.
+  Future<String?> appLanguage();
+  Future<void> setAppLanguage(String? code);
 }
 
 /// The IANA time zones this build knows, for a zone picker.

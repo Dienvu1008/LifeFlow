@@ -1,0 +1,3462 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for German (`de`).
+class AppLocalizationsDe extends AppLocalizations {
+  AppLocalizationsDe([String locale = 'de']) : super(locale);
+
+  @override
+  String get profiles => 'Profile';
+
+  @override
+  String get couldNotLoadProfiles => 'Profile konnten nicht geladen werden.';
+
+  @override
+  String get profilesOnThisDevice => 'Profile auf diesem Gerät';
+
+  @override
+  String get active => 'Aktiv';
+
+  @override
+  String get signInToOpen => 'Zum Öffnen anmelden';
+
+  @override
+  String get switchLabel => 'Wechseln';
+
+  @override
+  String deleteValue(Object value) {
+    return '„$value“ löschen?';
+  }
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get deleteProfile => 'Profil löschen';
+
+  @override
+  String get loadingProfiles => 'Profile werden geladen';
+
+  @override
+  String deleteValue2(Object value) {
+    return '$value löschen';
+  }
+
+  @override
+  String get appearance => 'Darstellung';
+
+  @override
+  String get system => 'System';
+
+  @override
+  String get light => 'Hell';
+
+  @override
+  String get dark => 'Dunkel';
+
+  @override
+  String get settings => 'Einstellungen';
+
+  @override
+  String get tasks => 'Aufgaben';
+
+  @override
+  String get movingATaskWithSubtasksTo =>
+      'Aufgabe mit Unteraufgaben in den Papierkorb verschieben';
+
+  @override
+  String get keptSubtasksMoveUpOneLevel =>
+      'Behaltene Unteraufgaben rücken eine Ebene nach oben.';
+
+  @override
+  String get thisSettingCouldNotBeLoaded =>
+      'Diese Einstellung konnte nicht geladen werden.';
+
+  @override
+  String get askEveryTime => 'Jedes Mal fragen';
+
+  @override
+  String get moveTheSubtasksToTheTrash =>
+      'Unteraufgaben ebenfalls in den Papierkorb verschieben';
+
+  @override
+  String get keepTheSubtasks => 'Unteraufgaben behalten';
+
+  @override
+  String get about => 'Über';
+
+  @override
+  String get openSourceLicenses => 'Open-Source-Lizenzen';
+
+  @override
+  String get theLicensesOfTheSoftwareLifeflow =>
+      'Die Lizenzen der Software, mit der LifeFlow erstellt ist.';
+
+  @override
+  String get calendar => 'Kalender';
+
+  @override
+  String get theseSettingsCouldNotBeLoaded =>
+      'Diese Einstellungen konnten nicht geladen werden.';
+
+  @override
+  String get weekStartsOn => 'Woche beginnt am';
+
+  @override
+  String get monday => 'Montag';
+
+  @override
+  String get sunday => 'Sonntag';
+
+  @override
+  String get newMonthlyRepeatsInAMonth =>
+      'Neue monatliche Wiederholungen in einem Monat ohne diesen Tag';
+
+  @override
+  String get forExampleThe31stInApril =>
+      'Zum Beispiel der 31. im April. Bestehende Wiederholungen behalten ihre Wahl.';
+
+  @override
+  String get skipThatMonth => 'Diesen Monat überspringen';
+
+  @override
+  String get useTheLastDayOfThe => 'Letzten Tag des Monats verwenden';
+
+  @override
+  String get mostItemsInOneView => 'Meiste Einträge in einer Ansicht';
+
+  @override
+  String settingMaxOccurrences(Object maxOccurrences) {
+    return '$maxOccurrences';
+  }
+
+  @override
+  String get longestRangeInDays => 'Längster Zeitraum in Tagen';
+
+  @override
+  String settingMaxWindowDays(Object maxWindowDays) {
+    return '$maxWindowDays';
+  }
+
+  @override
+  String get reminders => 'Erinnerungen';
+
+  @override
+  String get theReminderStatusCouldNotBe =>
+      'Der Erinnerungsstatus konnte nicht gelesen werden.';
+
+  @override
+  String get thisDeviceDoesNotShowReminders =>
+      'Dieses Gerät zeigt keine Erinnerungen an.';
+
+  @override
+  String get notificationsAreOffForLifeflow =>
+      'Benachrichtigungen für LifeFlow sind aus';
+
+  @override
+  String get turnLifeflowOnInYourSystem =>
+      'LifeFlow in den Benachrichtigungseinstellungen des Systems aktivieren, um Erinnerungen zu sehen.';
+
+  @override
+  String get remindersWillNotShowUntilYou =>
+      'Erinnerungen werden erst angezeigt, wenn sie erlaubt sind.';
+
+  @override
+  String get allow => 'Erlauben';
+
+  @override
+  String get remindersAreOn => 'Erinnerungen sind an';
+
+  @override
+  String get remindersMayArriveAFewMinutes =>
+      'Erinnerungen kommen eventuell einige Minuten zu spät';
+
+  @override
+  String get allowExactRemindersToGetThem =>
+      'Genaue Erinnerungen erlauben, damit sie minutengenau erscheinen.';
+
+  @override
+  String get save => 'Speichern';
+
+  @override
+  String fromMinToMax(Object min, Object max) {
+    return 'Von $min bis $max';
+  }
+
+  @override
+  String get account => 'Konto';
+
+  @override
+  String get signOut => 'Abmelden';
+
+  @override
+  String get signIn => 'Anmelden';
+
+  @override
+  String get signInIsNotConfiguredIn =>
+      'Die Anmeldung ist in dieser Version nicht eingerichtet.';
+
+  @override
+  String get signOut2 => 'Abmelden?';
+
+  @override
+  String get moveYourDataToThisAccount => 'Daten in dieses Konto verschieben?';
+
+  @override
+  String get newSpace => 'Neuer Space';
+
+  @override
+  String get moveMyData => 'Meine Daten verschieben';
+
+  @override
+  String get continueWithGithub => 'Weiter mit GitHub';
+
+  @override
+  String get orUseEmail => 'oder E-Mail verwenden';
+
+  @override
+  String get signingIn => 'Anmeldung läuft';
+
+  @override
+  String get email => 'E-Mail';
+
+  @override
+  String get password => 'Passwort';
+
+  @override
+  String get yourData => 'Ihre Daten';
+
+  @override
+  String get exportThisProfile => 'Dieses Profil exportieren';
+
+  @override
+  String get restoreFromAFile => 'Aus Datei wiederherstellen';
+
+  @override
+  String get undoLastRestore => 'Letzte Wiederherstellung rückgängig machen';
+
+  @override
+  String get exportThisProfile2 => 'Dieses Profil exportieren?';
+
+  @override
+  String get exportLabel => 'Exportieren';
+
+  @override
+  String get thisFileDiffersFromThisProfile =>
+      'Diese Datei unterscheidet sich von diesem Profil';
+
+  @override
+  String restoreOnlyInFile(Object onlyInFile) {
+    return 'Nur in der Datei: $onlyInFile';
+  }
+
+  @override
+  String restoreOnlyOnDevice(Object onlyOnDevice) {
+    return 'Nur auf diesem Gerät: $onlyOnDevice';
+  }
+
+  @override
+  String get overwriteEverything => 'Alles überschreiben';
+
+  @override
+  String get merge => 'Zusammenführen';
+
+  @override
+  String get useTheNewerVersion => 'Neuere Version verwenden';
+
+  @override
+  String get addWhatIsOnlyInThe => 'Hinzufügen, was nur in der Datei ist';
+
+  @override
+  String get someSubtasksWouldNotFit =>
+      'Einige Unteraufgaben würden nicht passen';
+
+  @override
+  String get keepThisDeviceSParents =>
+      'Übergeordnete Aufgaben dieses Geräts behalten';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get aFocusSessionIsRunning => 'Eine Fokussitzung läuft';
+
+  @override
+  String get endItFirstOnlyOneSession =>
+      'Zuerst beenden: Es kann nur eine Sitzung gleichzeitig laufen.';
+
+  @override
+  String get openIt => 'Öffnen';
+
+  @override
+  String get endTheSession => 'Sitzung beenden?';
+
+  @override
+  String get keepGoing => 'Weitermachen';
+
+  @override
+  String get pomodoro => 'Pomodoro';
+
+  @override
+  String get stopwatch => 'Stoppuhr';
+
+  @override
+  String get countsUpUntilYouEndIt =>
+      'Zählt hoch, bis die Sitzung beendet wird.';
+
+  @override
+  String get start => 'Starten';
+
+  @override
+  String get focus => 'Fokus';
+
+  @override
+  String get timeIsUp => 'Zeit ist um';
+
+  @override
+  String get paused => 'Pausiert';
+
+  @override
+  String focusedValue(Object value) {
+    return 'Fokus: $value';
+  }
+
+  @override
+  String get end => 'Beenden';
+
+  @override
+  String get cancelTheSession => 'Sitzung abbrechen?';
+
+  @override
+  String get nothingIsRecorded => 'Es wird nichts aufgezeichnet.';
+
+  @override
+  String get keepIt => 'Behalten';
+
+  @override
+  String get cancelIt => 'Abbrechen';
+
+  @override
+  String get cancelSession => 'Sitzung abbrechen';
+
+  @override
+  String get yourStopwatchIsStillRunning => 'Die Stoppuhr läuft noch';
+
+  @override
+  String get endNow => 'Jetzt beenden';
+
+  @override
+  String get resume => 'Fortsetzen';
+
+  @override
+  String get yourPomodoroEndedWhileLifeflowWas =>
+      'Das Pomodoro ist beendet worden, während LifeFlow geschlossen war';
+
+  @override
+  String get discard => 'Verwerfen';
+
+  @override
+  String get countUntilNow => 'Bis jetzt zählen';
+
+  @override
+  String get countUntilItEnded => 'Bis zum Ende zählen';
+
+  @override
+  String get aFocusSessionCouldNotBe =>
+      'Eine Fokussitzung konnte nicht wiederhergestellt werden';
+
+  @override
+  String get minutes => 'Minuten';
+
+  @override
+  String get close => 'Schließen';
+
+  @override
+  String get endFocus => 'Fokus beenden';
+
+  @override
+  String get changeAClosedPeriod => 'Abgeschlossenen Zeitraum ändern?';
+
+  @override
+  String get changeIt => 'Ändern';
+
+  @override
+  String habitPageTitle(Object taskTitle) {
+    return 'Habit und Ziel: $taskTitle';
+  }
+
+  @override
+  String get couldNotLoadThisTask =>
+      'Diese Aufgabe konnte nicht geladen werden.';
+
+  @override
+  String get thisTaskNoLongerExists => 'Diese Aufgabe existiert nicht mehr.';
+
+  @override
+  String get trackAsAHabit => 'Als Habit verfolgen';
+
+  @override
+  String get eachPeriodIsSavedAsDone =>
+      'Jeder Zeitraum wird als erledigt oder verpasst gespeichert (mit Ziel: als erreicht).';
+
+  @override
+  String get habitsUsuallyRepeat => 'Habits wiederholen sich meist';
+
+  @override
+  String get withoutARepeatThisHabitHas =>
+      'Ohne Wiederholung hat dieses Habit einen Zeitraum.';
+
+  @override
+  String get everyDay => 'Jeden Tag';
+
+  @override
+  String get addATargetToMeasureProgress =>
+      'Ein Ziel hinzufügen, um den Fortschritt zu messen.';
+
+  @override
+  String get iTickIt => 'Ich hake es ab';
+
+  @override
+  String get fromMeasurements => 'Aus Messwerten';
+
+  @override
+  String get add => 'Hinzufügen';
+
+  @override
+  String get noRunningPeriod => 'Kein laufender Zeitraum';
+
+  @override
+  String get addAPastValue => 'Vergangenen Wert hinzufügen';
+
+  @override
+  String get noEndedPeriodsYet => 'Noch keine beendeten Zeiträume.';
+
+  @override
+  String get noMeasurementsYet => 'Noch keine Messwerte.';
+
+  @override
+  String get correct => 'Korrigieren…';
+
+  @override
+  String get withdraw => 'Zurückziehen';
+
+  @override
+  String get theDayItCountsFor => 'Der Tag, für den es zählt';
+
+  @override
+  String get target => 'Ziel';
+
+  @override
+  String get loading => 'Wird geladen';
+
+  @override
+  String get removeTarget => 'Ziel entfernen';
+
+  @override
+  String get currentStreak => 'Aktuelle Serie';
+
+  @override
+  String get last30Days => 'Letzte 30 Tage';
+
+  @override
+  String get allTime => 'Gesamt';
+
+  @override
+  String labelValue(Object label, Object value) {
+    return '$label: $value';
+  }
+
+  @override
+  String measurementActions(Object value, Object value2) {
+    return 'Aktionen für den Wert $value von $value2';
+  }
+
+  @override
+  String get correctTheValue => 'Wert korrigieren';
+
+  @override
+  String get value2 => 'Wert';
+
+  @override
+  String get noteOptional => 'Notiz (optional)';
+
+  @override
+  String get typeLabel => 'Typ';
+
+  @override
+  String get unit => 'Einheit';
+
+  @override
+  String get eachPeriodCountsThe => 'Jeder Zeitraum zählt';
+
+  @override
+  String get goals => 'Ziele';
+
+  @override
+  String get archived => 'Archiviert';
+
+  @override
+  String get trash => 'Papierkorb';
+
+  @override
+  String get couldNotLoadTheGoals => 'Ziele konnten nicht geladen werden.';
+
+  @override
+  String get restore => 'Wiederherstellen';
+
+  @override
+  String get edit => 'Bearbeiten…';
+
+  @override
+  String get markAsDone => 'Als erledigt markieren';
+
+  @override
+  String get markAsActive => 'Als aktiv markieren';
+
+  @override
+  String get archive => 'Archivieren';
+
+  @override
+  String get unarchive => 'Aus Archiv holen';
+
+  @override
+  String get moveToTrash => 'In den Papierkorb';
+
+  @override
+  String get thisGoalIsInTheTrash =>
+      'Dieses Ziel ist im Papierkorb oder existiert nicht mehr.';
+
+  @override
+  String get archivedUnarchiveItToChangeIt =>
+      'Archiviert: Zum Ändern aus dem Archiv holen.';
+
+  @override
+  String get withMilestonesProgressCountsTheMilestones =>
+      'Mit Meilensteinen zählt der Fortschritt die abgehakten Meilensteine.';
+
+  @override
+  String get noMilestonesWithoutThemProgressComes =>
+      'Keine Meilensteine. Ohne sie ergibt sich der Fortschritt aus den verknüpften Aufgaben und Habits.';
+
+  @override
+  String dueValue(Object value) {
+    return 'Fällig $value';
+  }
+
+  @override
+  String get remove => 'Entfernen';
+
+  @override
+  String get addMilestone => 'Meilenstein hinzufügen';
+
+  @override
+  String get nothingLinkedYet => 'Noch nichts verknüpft.';
+
+  @override
+  String get linkATaskOrHabit => 'Aufgabe oder Habit verknüpfen';
+
+  @override
+  String get linkAnEvent => 'Termin verknüpfen';
+
+  @override
+  String goalsForTitle(Object title) {
+    return 'Ziele für $title';
+  }
+
+  @override
+  String get noGoalsYetAddOneIn =>
+      'Noch keine Ziele. Eines im Tab „Ziele“ hinzufügen.';
+
+  @override
+  String twoPartsDot(Object value, Object value2) {
+    return '$value · $value2';
+  }
+
+  @override
+  String get goal => 'Ziel';
+
+  @override
+  String get project => 'Projekt';
+
+  @override
+  String get newGoalOrProject => 'Neues Ziel oder Projekt';
+
+  @override
+  String get loadingGoals => 'Ziele werden geladen';
+
+  @override
+  String progressValue(Object value) {
+    return 'Fortschritt: $value';
+  }
+
+  @override
+  String actionsForTitle(Object title) {
+    return 'Aktionen für $title';
+  }
+
+  @override
+  String actionsForTheMilestoneTitle(Object title) {
+    return 'Aktionen für den Meilenstein $title';
+  }
+
+  @override
+  String clearLabel(Object label) {
+    return '$label leeren';
+  }
+
+  @override
+  String get title => 'Titel';
+
+  @override
+  String get descriptionOptional => 'Beschreibung (optional)';
+
+  @override
+  String get targetDate => 'Zieldatum';
+
+  @override
+  String get due => 'Fällig';
+
+  @override
+  String goalTrashedKeepsItems(Object title) {
+    return '„$title“ wurde in den Papierkorb verschoben. Zugehörige Aufgaben und Termine bleiben erhalten.';
+  }
+
+  @override
+  String eventSavedRemindersFailed(Object value) {
+    return 'Termin gespeichert, die Erinnerungen jedoch nicht: $value';
+  }
+
+  @override
+  String get eventMovedToTheTrash => 'Termin in den Papierkorb verschoben.';
+
+  @override
+  String get allDayAllDayEventsNever =>
+      'Ganztägig. Ganztägige Termine gelten nie als überschneidend.';
+
+  @override
+  String get noCalendar => 'Kein Kalender';
+
+  @override
+  String get undo => 'Rückgängig';
+
+  @override
+  String get locationOptional => 'Ort (optional)';
+
+  @override
+  String schedulePageTitle(Object taskTitle) {
+    return 'Zeitplan: $taskTitle';
+  }
+
+  @override
+  String get removeSchedule => 'Zeitplan entfernen';
+
+  @override
+  String get calendars => 'Kalender';
+
+  @override
+  String get couldNotLoadTheCalendars =>
+      'Kalender konnten nicht geladen werden.';
+
+  @override
+  String get noCalendarsYetEventsCanAlso =>
+      'Noch keine Kalender. Termine können auch ohne Kalender sein.';
+
+  @override
+  String moveNameToTheTrash(Object name) {
+    return '„$name“ in den Papierkorb verschieben?';
+  }
+
+  @override
+  String get itsEventsStayWithoutACalendar =>
+      'Die Termine bleiben ohne Kalender erhalten.';
+
+  @override
+  String get newCalendar => 'Neuer Kalender';
+
+  @override
+  String editName(Object name) {
+    return '$name bearbeiten';
+  }
+
+  @override
+  String get editCalendar => 'Kalender bearbeiten';
+
+  @override
+  String moveNameToTheTrash2(Object name) {
+    return '$name in den Papierkorb verschieben';
+  }
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get timeZone => 'Zeitzone';
+
+  @override
+  String get repeat => 'Wiederholen';
+
+  @override
+  String get every => 'Alle';
+
+  @override
+  String get withNoDayChosenItRepeats =>
+      'Ist kein Tag gewählt, wiederholt es sich am Wochentag des Beginns.';
+
+  @override
+  String get lastDate => 'Letztes Datum';
+
+  @override
+  String get thisDevice => 'Dieses Gerät';
+
+  @override
+  String get custom => 'Benutzerdefiniert…';
+
+  @override
+  String get atADateAndTime => 'Zu Datum und Uhrzeit…';
+
+  @override
+  String get addReminder => 'Erinnerung hinzufügen';
+
+  @override
+  String get setADateToBeReminded =>
+      'Ein Datum festlegen, um davor erinnert zu werden.';
+
+  @override
+  String get remindBefore => 'Erinnern vor';
+
+  @override
+  String labelTime(Object label) {
+    return 'Zeit $label';
+  }
+
+  @override
+  String removeLabelTime(Object label) {
+    return 'Zeit $label entfernen';
+  }
+
+  @override
+  String removeLabel(Object label) {
+    return '$label entfernen';
+  }
+
+  @override
+  String get number => 'Anzahl';
+
+  @override
+  String get times => 'Zeiten';
+
+  @override
+  String get search => 'Suche';
+
+  @override
+  String get remindAt => 'Erinnern um';
+
+  @override
+  String get openNavigationMenu => 'Navigationsmenü öffnen';
+
+  @override
+  String storageWarningMessage(Object message) {
+    return 'Speicherwarnung. $message';
+  }
+
+  @override
+  String restoreInBothDifferent(Object differing, Object newerInFile) {
+    return 'In beiden, aber unterschiedlich: $differing (neuer in der Datei: $newerInFile)';
+  }
+
+  @override
+  String get restoreOverwriteHint =>
+      'Dieses Profil entspricht danach genau der Datei. Einträge, die nur auf diesem Gerät sind, kommen in den Papierkorb.';
+
+  @override
+  String get restoreMergeHint =>
+      'Die Daten dieses Geräts bleiben erhalten, und aus der Datei wird übernommen, was unten gewählt ist.';
+
+  @override
+  String get restoreNewerHint =>
+      'Bei Einträgen in beiden bleibt der zuletzt geänderte erhalten.';
+
+  @override
+  String get restoreUndoHint =>
+      'Die aktuellen Daten bleiben erhalten, sodass die Wiederherstellung danach rückgängig gemacht werden kann.';
+
+  @override
+  String focusEndQuestion(Object duration) {
+    return 'Fokus für $duration. Beim Speichern wird die gearbeitete Zeit erfasst; die Aufgabe wird nicht abgeschlossen.';
+  }
+
+  @override
+  String get timeIsUpLower => 'Zeit ist um';
+
+  @override
+  String focusBarLabel(Object what, Object time) {
+    return 'Fokus: $what, $time. Öffnen';
+  }
+
+  @override
+  String focusBarLabelPaused(Object what, Object time) {
+    return 'Fokus: $what, $time, pausiert. Öffnen';
+  }
+
+  @override
+  String focusBarText(Object time, Object what) {
+    return '$time · $what';
+  }
+
+  @override
+  String focusBarTextPaused(Object time, Object what) {
+    return '$time · $what · pausiert';
+  }
+
+  @override
+  String focusOverdueContent(Object title, Object minutes) {
+    return '$title: $minutes Minuten. Wie soll gespeichert werden?';
+  }
+
+  @override
+  String focusUnrecoverableContent(Object reason) {
+    return 'Sie bleibt so erhalten, wie sie gespeichert war, und es wurde nichts dafür erfasst ($reason). Eine neue Sitzung kann gestartet werden.';
+  }
+
+  @override
+  String get eventRepeatHint =>
+      'Änderungen hier gelten für jede Wiederholung dieses Termins. Um nur einen Termin zu ändern, die Aktionen im Kalender verwenden.';
+
+  @override
+  String get closedPeriodContent =>
+      'Dieser Zeitraum ist beendet und sein Ergebnis gespeichert. Die Änderung wird mit dem damaligen Ziel bewertet und festgehalten.';
+
+  @override
+  String goalUnlink(Object item) {
+    return '$item trennen';
+  }
+
+  @override
+  String get goalUnlinkItem => 'Eintrag';
+
+  @override
+  String drawerProfileLabel(Object name) {
+    return 'Profil: $name. Profile öffnen';
+  }
+
+  @override
+  String drawerProfileLabelWithStatus(Object name, Object status) {
+    return 'Profil: $name, $status. Profile öffnen';
+  }
+
+  @override
+  String get ovEmpty =>
+      'Noch keine Aufgaben. Mit der Schaltfläche + die erste hinzufügen.';
+
+  @override
+  String get ovLoading => 'Aufgaben werden geladen';
+
+  @override
+  String get ovLoadError => 'Aufgaben konnten nicht geladen werden.';
+
+  @override
+  String get ovNotInAList => 'In keiner Liste';
+
+  @override
+  String get ovAddMenu => 'Hinzufügen';
+
+  @override
+  String get ovCloseAddMenu => 'Hinzufügen-Menü schließen';
+
+  @override
+  String get ovAddTask => 'Aufgabe hinzufügen';
+
+  @override
+  String get ovNewList => 'Neue Liste';
+
+  @override
+  String get ovNewEvent => 'Neuer Termin';
+
+  @override
+  String get ovNewTask => 'Neue Aufgabe';
+
+  @override
+  String get ovNewSubtask => 'Neue Unteraufgabe';
+
+  @override
+  String get ovRenameTask => 'Aufgabe umbenennen';
+
+  @override
+  String get ovRenameList => 'Liste umbenennen';
+
+  @override
+  String get ovRename => 'Umbenennen';
+
+  @override
+  String get ovFocus => 'Fokus…';
+
+  @override
+  String get ovSchedule => 'Zeitplan…';
+
+  @override
+  String get ovHabitAndTarget => 'Habit und Ziel…';
+
+  @override
+  String get ovGoals => 'Ziele…';
+
+  @override
+  String get ovAddSubtask => 'Unteraufgabe hinzufügen';
+
+  @override
+  String get ovAddEvent => 'Termin hinzufügen';
+
+  @override
+  String get ovColour => 'Farbe…';
+
+  @override
+  String get ovMoveUp => 'Nach oben';
+
+  @override
+  String get ovMoveDown => 'Nach unten';
+
+  @override
+  String get ovIndent => 'Zur Unteraufgabe der Aufgabe darüber machen';
+
+  @override
+  String get ovOutdent => 'Eine Ebene nach oben';
+
+  @override
+  String get ovMoveToList => 'In Liste verschieben…';
+
+  @override
+  String get ovMoveToListTitle => 'In Liste verschieben';
+
+  @override
+  String get ovNoList => 'Keine Liste';
+
+  @override
+  String get ovColourTitle => 'Farbe';
+
+  @override
+  String get ovNoColour => 'Keine Farbe';
+
+  @override
+  String get ovColorRed => 'Rot';
+
+  @override
+  String get ovColorOrange => 'Orange';
+
+  @override
+  String get ovColorAmber => 'Bernstein';
+
+  @override
+  String get ovColorOlive => 'Oliv';
+
+  @override
+  String get ovColorGreen => 'Grün';
+
+  @override
+  String get ovColorTeal => 'Petrol';
+
+  @override
+  String get ovColorCyan => 'Cyan';
+
+  @override
+  String get ovColorBlue => 'Blau';
+
+  @override
+  String get ovColorIndigo => 'Indigo';
+
+  @override
+  String get ovColorPurple => 'Violett';
+
+  @override
+  String get ovColorPink => 'Rosa';
+
+  @override
+  String get ovColorBrown => 'Braun';
+
+  @override
+  String ovComplete(Object title) {
+    return '$title abschließen';
+  }
+
+  @override
+  String ovMarkNotDone(Object title) {
+    return 'Als nicht erledigt markieren: $title';
+  }
+
+  @override
+  String ovDoneFromMeasurements(Object title) {
+    return 'Erledigt durch Messwerte: $title';
+  }
+
+  @override
+  String ovExpand(Object title) {
+    return '$title aufklappen';
+  }
+
+  @override
+  String ovCollapse(Object title) {
+    return '$title zuklappen';
+  }
+
+  @override
+  String ovDragHandle(Object title) {
+    return '$title zum Verschieben ziehen';
+  }
+
+  @override
+  String ovListTrashed(Object title) {
+    return '„$title“ wurde mit den Aufgaben und Terminen in den Papierkorb verschoben.';
+  }
+
+  @override
+  String ovColourSwatch(Object name) {
+    return '$name';
+  }
+
+  @override
+  String ovEventLabel(Object title) {
+    return 'Termin: $title';
+  }
+
+  @override
+  String ovItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+      zero: 'Leer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tlTimeline => 'Timeline';
+
+  @override
+  String get tlGoToToday => 'Zu heute';
+
+  @override
+  String get tlAllDay => 'Ganztägig';
+
+  @override
+  String get tlNothingPlanned =>
+      'Noch nichts geplant. Geplante Aufgaben und Termine erscheinen hier.';
+
+  @override
+  String get tlNothingThisDay => 'Nichts geplant.';
+
+  @override
+  String get tlShowMonth => 'Monatskalender anzeigen';
+
+  @override
+  String get tlHideMonth => 'Monatskalender ausblenden';
+
+  @override
+  String get tlTruncated => 'Nicht alles wird angezeigt';
+
+  @override
+  String get tlTruncatedHint =>
+      'Es gibt mehr Einträge als das Limit unter Einstellungen → Kalender.';
+
+  @override
+  String get tlLoading => 'Timeline wird geladen';
+
+  @override
+  String tlOverdue(int count) {
+    return 'Überfällig ($count)';
+  }
+
+  @override
+  String get tlShowOverdue => 'Überfällige Aufgaben anzeigen';
+
+  @override
+  String get tlHideOverdue => 'Überfällige Aufgaben ausblenden';
+
+  @override
+  String tlDayHeader(Object relative, Object date) {
+    return '$relative · $date';
+  }
+
+  @override
+  String get calDay => 'Tag';
+
+  @override
+  String get calWeek => 'Woche';
+
+  @override
+  String get calMonth => 'Monat';
+
+  @override
+  String get calYear => 'Jahr';
+
+  @override
+  String get calGoToToday => 'Zu heute';
+
+  @override
+  String get calPrevious => 'Zurück';
+
+  @override
+  String get calNext => 'Weiter';
+
+  @override
+  String get calZoomIn => 'Vergrößern';
+
+  @override
+  String get calZoomOut => 'Verkleinern';
+
+  @override
+  String get calShowNight => 'Nachtstunden anzeigen';
+
+  @override
+  String get calHideNight => 'Nachtstunden ausblenden';
+
+  @override
+  String calNightFold(Object from, Object to) {
+    return '$from–$to ausgeblendet. Anzeigen';
+  }
+
+  @override
+  String get calOpenTimeline => 'Timeline öffnen';
+
+  @override
+  String get calMore => 'Mehr';
+
+  @override
+  String get moreOptions => 'Weitere Optionen';
+
+  @override
+  String get calManageCalendars => 'Kalender verwalten';
+
+  @override
+  String get calNewEvent => 'Neuer Termin';
+
+  @override
+  String get calNewTask => 'Neue Aufgabe';
+
+  @override
+  String get calScheduleTask => 'Aufgabe hier planen…';
+
+  @override
+  String calSlotTitle(Object date, Object time) {
+    return '$date um $time';
+  }
+
+  @override
+  String get calPickTask => 'Welche Aufgabe planen?';
+
+  @override
+  String get calNoUnscheduled =>
+      'Jede offene Aufgabe hat bereits einen Zeitplan.';
+
+  @override
+  String get calNow => 'Jetzt';
+
+  @override
+  String get calLoading => 'Kalender wird geladen';
+
+  @override
+  String get calLoadError => 'Kalender konnte nicht geladen werden.';
+
+  @override
+  String calDayItems(Object date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+      zero: 'nichts geplant',
+    );
+    return '$date, $_temp0';
+  }
+
+  @override
+  String calAllDayMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get calNightHours => 'Nachtstunden';
+
+  @override
+  String get calNightHoursHint =>
+      'In den Tages- und Wochenansichten ausgeblendet, bis sie angezeigt werden.';
+
+  @override
+  String calNightFrom(Object time) {
+    return 'Ab $time';
+  }
+
+  @override
+  String calNightTo(Object time) {
+    return 'Bis $time';
+  }
+
+  @override
+  String get navOverview => 'Übersicht';
+
+  @override
+  String get navTimeline => 'Timeline';
+
+  @override
+  String get navCalendar => 'Kalender';
+
+  @override
+  String get navHabits => 'Habits';
+
+  @override
+  String get navGoals => 'Ziele';
+
+  @override
+  String get navSettings => 'Einstellungen';
+
+  @override
+  String get navProfiles => 'Profile';
+
+  @override
+  String get habitsAdd => 'Habit hinzufügen';
+
+  @override
+  String get habitsNew => 'Neues Habit';
+
+  @override
+  String get habitsLoadError => 'Habits konnten nicht geladen werden.';
+
+  @override
+  String get habitsLoading => 'Habits werden geladen';
+
+  @override
+  String get habitsEmpty =>
+      'Noch keine Habits. Mit + eines hinzufügen oder das Menü einer Aufgabe öffnen und „Habit und Ziel…“ wählen.';
+
+  @override
+  String get habitsNoRepeat => 'Keine Wiederholung';
+
+  @override
+  String habitsAddMeasurement(Object title) {
+    return 'Messwert für $title hinzufügen';
+  }
+
+  @override
+  String get resultsTitle => 'Gemessene Aufgaben, die Sie selbst abhaken';
+
+  @override
+  String get resultsHint =>
+      'Was für jeden Zeitraum gespeichert wird. Zeiträume, die nach einer Änderung enden, folgen ihr; bereits Gespeichertes bleibt.';
+
+  @override
+  String get resultsTarget => 'Nach dem Ziel bewerten';
+
+  @override
+  String get resultsTargetHint => 'Erreicht, nicht erreicht oder keine Daten.';
+
+  @override
+  String get resultsTick => 'Das Abhaken zählen';
+
+  @override
+  String get resultsTickHint => 'Erledigt, wenn abgehakt, sonst verpasst.';
+
+  @override
+  String get resultsCouldNotLoad =>
+      'Diese Einstellung konnte nicht geladen werden.';
+
+  @override
+  String get calNewAllDayEvent => 'Neuer ganztägiger Termin';
+
+  @override
+  String get apDragHandles => 'Ziehgriffe';
+
+  @override
+  String get apDragHandlesHint =>
+      'In der Übersicht. Ohne sie eine Zeile gedrückt halten, um sie zu verschieben.';
+
+  @override
+  String get apAuto => 'Automatisch';
+
+  @override
+  String get apAlways => 'Immer';
+
+  @override
+  String get apNever => 'Nie';
+
+  @override
+  String get apFont => 'Schriftart';
+
+  @override
+  String get apFontSystem => 'System';
+
+  @override
+  String get apTextSize => 'Textgröße';
+
+  @override
+  String apTextSizeValue(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get apTextSizeHint => 'Zusätzlich zur Textgröße des Geräts.';
+
+  @override
+  String get tpTitle => 'Aufgabe';
+
+  @override
+  String get tpGone => 'Diese Aufgabe existiert nicht mehr.';
+
+  @override
+  String get tpFocus => 'Fokus';
+
+  @override
+  String get tpTrash => 'In den Papierkorb';
+
+  @override
+  String get tpRename => 'Umbenennen';
+
+  @override
+  String tpUnder(Object title) {
+    return 'Unteraufgabe von $title';
+  }
+
+  @override
+  String get tpList => 'Liste';
+
+  @override
+  String get tpColour => 'Farbe';
+
+  @override
+  String get tpNotes => 'Notizen';
+
+  @override
+  String get tpNotesHint => 'Notizen hinzufügen';
+
+  @override
+  String get tpSaveNotes => 'Notizen speichern';
+
+  @override
+  String get tpPlan => 'Planung';
+
+  @override
+  String get tpSchedule => 'Zeitplan und Erinnerungen';
+
+  @override
+  String get tpNotScheduled => 'Nicht geplant';
+
+  @override
+  String get tpNotTracked => 'Nicht verfolgt';
+
+  @override
+  String get tpSubtasks => 'Unteraufgaben';
+
+  @override
+  String get sySync => 'Synchronisierung';
+
+  @override
+  String get sySyncOff => 'Aus · die Daten bleiben auf diesem Gerät';
+
+  @override
+  String get syUpToDate => 'Synchronisiert';
+
+  @override
+  String syUpToDateAt(Object time) {
+    return 'Synchronisiert $time';
+  }
+
+  @override
+  String get syNotSyncedYet => 'Noch nicht synchronisiert';
+
+  @override
+  String get sySyncing => 'Synchronisierung läuft…';
+
+  @override
+  String syWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen zu senden',
+      one: '1 Änderung zu senden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syOffline => 'Server nicht erreichbar · neuer Versuch folgt';
+
+  @override
+  String get sySignedOut => 'Abgemeldet · zum Synchronisieren anmelden';
+
+  @override
+  String get syUpdateNeeded =>
+      'LifeFlow aktualisieren, um weiter zu synchronisieren';
+
+  @override
+  String get syKeyChanged =>
+      'Auf einem anderen Gerät neu eingerichtet · Synchronisierung aus- und wieder einschalten';
+
+  @override
+  String get syWorkspaceGone => 'Die synchronisierte Kopie wurde gelöscht';
+
+  @override
+  String get syNotYours =>
+      'Dieses Konto kann dieses Profil nicht synchronisieren';
+
+  @override
+  String get syFailed =>
+      'Synchronisierung fehlgeschlagen · neuer Versuch folgt';
+
+  @override
+  String syReviewsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen zu prüfen',
+      one: '1 Änderung zu prüfen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syStatusAndReviews(Object status, Object reviews) {
+    return '$status · $reviews';
+  }
+
+  @override
+  String get sySyncThisProfile => 'Dieses Profil synchronisieren';
+
+  @override
+  String get sySyncThisProfileHint =>
+      'Hält dieses Profil auf allen Geräten mit diesem Konto gleich. Ende-zu-Ende-verschlüsselt: Der Server kann die Daten nicht lesen.';
+
+  @override
+  String get syNotAvailable =>
+      'Die Synchronisierung ist in dieser Version von LifeFlow nicht verfügbar.';
+
+  @override
+  String get sySignInFirst =>
+      'Bei einem Konto anmelden, um dieses Profil zu synchronisieren.';
+
+  @override
+  String get syLockedProfile =>
+      'Abgemeldet. Erneut anmelden, um dieses Profil zu synchronisieren.';
+
+  @override
+  String get syOpenProfiles => 'Profile öffnen';
+
+  @override
+  String get sySyncNow => 'Jetzt synchronisieren';
+
+  @override
+  String get syWhenToSync => 'Wann synchronisieren';
+
+  @override
+  String get syAutomatic => 'Automatisch';
+
+  @override
+  String get syAutomaticHint =>
+      'Beim Öffnen der App, einige Sekunden nach einer Änderung und alle paar Minuten, solange sie geöffnet ist';
+
+  @override
+  String get syOnlySyncNow => 'Nur bei Tipp auf „Jetzt synchronisieren“';
+
+  @override
+  String get syOnlySyncNowHint =>
+      'Es wird nichts gesendet oder empfangen, bis darauf getippt wird';
+
+  @override
+  String get syUndoJoin => 'Beitritt rückgängig machen';
+
+  @override
+  String get syUndoJoinHint =>
+      'Setzt dieses Gerät auf den Stand vor dem Beitritt zurück. Bereits Gesendetes bleibt auf den anderen Geräten.';
+
+  @override
+  String get syUndoJoinTitle => 'Beitritt rückgängig machen?';
+
+  @override
+  String get syUndoJoinBody =>
+      'Dieses Gerät kehrt zu seinen Daten von vor dem Beitritt zurück, und die Synchronisierung wird ausgeschaltet. Bereits Gesendetes bleibt auf den anderen Geräten.';
+
+  @override
+  String get syUndo => 'Rückgängig';
+
+  @override
+  String get syUndone =>
+      'Dieses Gerät ist wieder auf dem Stand vor dem Beitritt.';
+
+  @override
+  String get syTurnOffTitle => 'Synchronisierung ausschalten?';
+
+  @override
+  String get syTurnOffBody =>
+      'Dieses Gerät synchronisiert dieses Profil nicht mehr. Die Daten bleiben hier, und die anderen Geräte behalten ihre Kopien.';
+
+  @override
+  String get syTurnOff => 'Ausschalten';
+
+  @override
+  String get syTurnedOff =>
+      'Synchronisierung ist aus. Die Daten bleiben auf diesem Gerät.';
+
+  @override
+  String get syDeleteServer => 'Meine Daten vom Server löschen';
+
+  @override
+  String get syDeleteServerHint =>
+      'Entfernt die synchronisierte Kopie. Die Daten auf diesem Gerät bleiben.';
+
+  @override
+  String get syDeleteServerTitle => 'Daten vom Server löschen?';
+
+  @override
+  String get syDeleteServerBody =>
+      'Die verschlüsselte Kopie auf dem Server wird gelöscht, und die Synchronisierung wird ausgeschaltet. Dieses Gerät behält seine Daten. Die anderen Geräte behalten ihre, können aber nicht mehr synchronisieren.';
+
+  @override
+  String get syDelete => 'Löschen';
+
+  @override
+  String get syDeleted => 'Die Daten wurden vom Server gelöscht.';
+
+  @override
+  String get syUpdateTitle => 'LifeFlow aktualisieren';
+
+  @override
+  String get syUpdateBody =>
+      'Ein anderes Gerät verwendet ein neueres LifeFlow. Dieses Gerät sendet weiterhin seine Änderungen, kann die neueren aber erst nach einem Update übernehmen.';
+
+  @override
+  String get syKeyChangedTitle => 'Synchronisierung wurde neu eingerichtet';
+
+  @override
+  String get syKeyChangedBody =>
+      'Ein anderes Gerät hat die Synchronisierung mit einem neuen Schlüssel neu eingerichtet. Die Synchronisierung hier ausschalten und dann mit dem neuen Wiederherstellungsschlüssel oder der neuen Passphrase einschalten.';
+
+  @override
+  String get syWorkspaceGoneTitle => 'Die synchronisierte Kopie wurde gelöscht';
+
+  @override
+  String get syWorkspaceGoneBody =>
+      'Die synchronisierte Kopie dieses Profils wurde vom Server gelöscht. Die Synchronisierung hier ausschalten. Beim erneuten Einschalten beginnt eine neue synchronisierte Kopie.';
+
+  @override
+  String get syReviewsTitle => 'Zu prüfende Änderungen';
+
+  @override
+  String get syNoReviews => 'Nichts zu prüfen.';
+
+  @override
+  String get syReviewChanged =>
+      'Auf zwei Geräten geändert. Die neuere Änderung wurde behalten.';
+
+  @override
+  String get syReviewDeleted =>
+      'Auf einem Gerät gelöscht und auf einem anderen bearbeitet. Der Eintrag liegt mit den Änderungen im Papierkorb: Zum Zurückholen aus dem Papierkorb wiederherstellen.';
+
+  @override
+  String get syReviewUnreadable =>
+      'Eine Änderung, die diese Version von LifeFlow nicht lesen kann.';
+
+  @override
+  String get syKeptValue => 'Behalten';
+
+  @override
+  String get syOtherValue => 'Die andere Änderung';
+
+  @override
+  String get syEmptyValue => '(leer)';
+
+  @override
+  String get syKeepThis => 'Diese behalten';
+
+  @override
+  String get syTakeOther => 'Andere übernehmen';
+
+  @override
+  String get syDismiss => 'OK';
+
+  @override
+  String syRecordKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'task': 'Aufgabe',
+        'event': 'Termin',
+        'taskList': 'Liste',
+        'calendar': 'Kalender',
+        'schedule': 'Zeitplan',
+        'reminder': 'Erinnerung',
+        'exception': 'Änderung an einem Einzeltermin',
+        'goal': 'Ziel',
+        'milestone': 'Meilenstein',
+        'goalLink': 'Zielverknüpfung',
+        'focusSession': 'Fokussitzung',
+        'periodResult': 'Habit-Ergebnis',
+        'workspaceSettings': 'Einstellungen',
+        'document': 'Dokument',
+        'documentRevision': 'Dokumentversion',
+        'documentLink': 'Dokumentlink',
+        'aiSession': 'Assistent-Sitzung',
+        'aiMessage': 'Assistent-Nachricht',
+        'aiProposal': 'Assistent-Vorschlag',
+        'other': 'Eintrag',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syRecordOf(Object kind, Object title) {
+    return '$kind: $title';
+  }
+
+  @override
+  String get syTurnOnTitle => 'Synchronisierung einschalten';
+
+  @override
+  String get syChecking => 'Konto wird geprüft…';
+
+  @override
+  String get syTryAgain => 'Erneut versuchen';
+
+  @override
+  String get syProtectTitle => 'Wie sollen die Daten geschützt werden?';
+
+  @override
+  String get syProtectBody =>
+      'Die Daten werden auf diesem Gerät verschlüsselt, bevor sie gesendet werden. Um sie auf einem anderen Gerät zu öffnen, ist eine dieser Möglichkeiten nötig. Geht sie verloren, kann die synchronisierte Kopie nicht mehr geöffnet werden, auch nicht von uns.';
+
+  @override
+  String get syUseRecoveryKey => 'Wiederherstellungsschlüssel (empfohlen)';
+
+  @override
+  String get syUseRecoveryKeyHint =>
+      '24 Wörter, automatisch erzeugt. Aufschreiben oder speichern.';
+
+  @override
+  String get syUsePassphrase => 'Passphrase';
+
+  @override
+  String get syUsePassphraseHint =>
+      'Ein langer selbst gewählter Satz mit mindestens 12 Zeichen.';
+
+  @override
+  String get syYourRecoveryKey => 'Ihr Wiederherstellungsschlüssel';
+
+  @override
+  String get syRecoveryKeyBody =>
+      'Diese 24 Wörter der Reihe nach aufschreiben oder in einer Datei speichern und sicher aufbewahren. Sie werden benötigt, um ein weiteres Gerät zu synchronisieren.';
+
+  @override
+  String get syRecoveryKeyQr => 'QR-Code des Wiederherstellungsschlüssels';
+
+  @override
+  String get sySaveToFile => 'In Datei speichern';
+
+  @override
+  String get sySaved => 'Gespeichert.';
+
+  @override
+  String get syRecoveryKeyFileHeader =>
+      'LifeFlow-Wiederherstellungsschlüssel. Sicher aufbewahren: Wer ihn und das Konto besitzt, kann die synchronisierten Daten lesen.';
+
+  @override
+  String get syNext => 'Weiter';
+
+  @override
+  String get syBack => 'Zurück';
+
+  @override
+  String get syConfirmKeyTitle => 'Wiederherstellungsschlüssel bestätigen';
+
+  @override
+  String syConfirmKeyBody(int first, int second) {
+    return 'Wort $first und $second des Wiederherstellungsschlüssels eingeben.';
+  }
+
+  @override
+  String syWordN(int n) {
+    return 'Wort $n';
+  }
+
+  @override
+  String get syTurnOn => 'Synchronisierung einschalten';
+
+  @override
+  String get syChoosePassphrase => 'Passphrase wählen';
+
+  @override
+  String get syPassphrase => 'Passphrase';
+
+  @override
+  String get syRepeatPassphrase => 'Passphrase wiederholen';
+
+  @override
+  String get syPassphraseHint =>
+      'Mindestens 12 Zeichen. Einige unzusammenhängende Wörter sind leicht zu merken und schwer zu erraten.';
+
+  @override
+  String get syPassphrasesDiffer =>
+      'Die beiden Passphrasen stimmen nicht überein.';
+
+  @override
+  String get syJoinTitle => 'Synchronisierten Daten beitreten';
+
+  @override
+  String get syJoinBody =>
+      'Dieses Konto synchronisiert bereits von einem anderen Gerät. Die Daten entsperren:';
+
+  @override
+  String get syRecoveryKey => 'Wiederherstellungsschlüssel';
+
+  @override
+  String get syRecoveryKeyHint => 'Die 24 Wörter, durch Leerzeichen getrennt';
+
+  @override
+  String get syJoinWhat => 'Und die Daten, die schon auf diesem Gerät sind?';
+
+  @override
+  String get syJoinMerge =>
+      'Zu den synchronisierten Daten hinzufügen (empfohlen)';
+
+  @override
+  String get syJoinMergeHint =>
+      'Beides bleibt erhalten: die Daten dieses Geräts und die des Kontos.';
+
+  @override
+  String get syJoinReplace => 'Nur die synchronisierten Daten verwenden';
+
+  @override
+  String get syJoinReplaceHint =>
+      'Die Daten dieses Geräts werden zuerst in einer Datei gesichert und dann ersetzt. Das lässt sich rückgängig machen.';
+
+  @override
+  String get syJoin => 'Beitreten';
+
+  @override
+  String get syTurnedOn => 'Synchronisierung ist an.';
+
+  @override
+  String get syJoined => 'Dieses Gerät synchronisiert jetzt mit dem Konto.';
+
+  @override
+  String get syExportSaved =>
+      'Die früheren Daten dieses Geräts wurden in einer Datei gespeichert.';
+
+  @override
+  String get syExportNotSaved =>
+      'Die früheren Daten dieses Geräts wurden nicht in einer Datei gespeichert. Der Beitritt lässt sich weiterhin rückgängig machen.';
+
+  @override
+  String syProblem(String problem) {
+    String _temp0 = intl.Intl.selectLogic(
+      problem,
+      {
+        'offline':
+            'Server nicht erreichbar. Verbindung prüfen und erneut versuchen.',
+        'signedOut': 'Sie sind abgemeldet. Unter „Profile“ erneut anmelden.',
+        'notYours': 'Dieses Konto kann dieses Profil nicht synchronisieren.',
+        'recoveryKeyNotConfirmed':
+            'Die Wörter stimmen nicht überein. Wörter an diesen Positionen prüfen.',
+        'recoveryKeyInvalid':
+            'Das ist kein gültiger Wiederherstellungsschlüssel.',
+        'wrongRecoveryKey':
+            'Dieser Wiederherstellungsschlüssel öffnet die Daten dieses Kontos nicht.',
+        'wrongPassphrase':
+            'Diese Passphrase öffnet die Daten dieses Kontos nicht.',
+        'passphraseTooShort': 'Mindestens 12 Zeichen verwenden.',
+        'passphraseTooCommon':
+            'Diese Passphrase ist zu gebräuchlich. Eine andere wählen.',
+        'alreadyOn': 'Die Synchronisierung ist bereits an.',
+        'notOn': 'Die Synchronisierung ist aus.',
+        'nothingToUndo': 'Es gibt nichts rückgängig zu machen.',
+        'reviewGone':
+            'Das wurde bereits abgeschlossen, oder der Eintrag existiert nicht mehr.',
+        'other': 'Etwas ist schiefgelaufen. Erneut versuchen.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spSpaces => 'Spaces';
+
+  @override
+  String get spPersonal => 'Persönlich';
+
+  @override
+  String get spNewSpace => 'Neuer Space…';
+
+  @override
+  String get spJoinSpace => 'Mit Code beitreten…';
+
+  @override
+  String spChooseSpace(String name) {
+    return 'Spaces: $name';
+  }
+
+  @override
+  String get spUnnamed => 'Ein gemeinsamer Space';
+
+  @override
+  String spRole(String role) {
+    String _temp0 = intl.Intl.selectLogic(
+      role,
+      {
+        'owner': 'Eigentümer',
+        'editor': 'Bearbeiter',
+        'viewer': 'Betrachter',
+        'other': 'Mitglied',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spPeople(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Personen',
+      one: '1 Person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spViewOnly => 'Nur Ansicht';
+
+  @override
+  String get spLeftCopy =>
+      'Eine schreibgeschützte Kopie: Sie sind nicht mehr in diesem Space';
+
+  @override
+  String get spLeftExport =>
+      'Sie sind nicht mehr in diesem Space. Eine Kopie exportieren und ihn dann entfernen.';
+
+  @override
+  String spBarLabel(String name, String details) {
+    return '$name, $details. Space-Details';
+  }
+
+  @override
+  String get spSpaceName => 'Name des Spaces';
+
+  @override
+  String get spCreate => 'Erstellen';
+
+  @override
+  String get spCreated =>
+      'Der Space ist bereit. In den Details jemanden einladen.';
+
+  @override
+  String get spJoinTitle => 'Einem Space beitreten';
+
+  @override
+  String get spJoinHint => 'Der erhaltene Code oder Link lifeflow://join/';
+
+  @override
+  String get spJoinNameHint => 'Woran die anderen im Space Sie erkennen';
+
+  @override
+  String get spJoinNameNeeded =>
+      'Namen eingeben: Die anderen im Space erkennen Sie daran.';
+
+  @override
+  String get spLook => 'Ansehen';
+
+  @override
+  String spInvitedAs(String role) {
+    return 'Sie sind eingeladen als $role.';
+  }
+
+  @override
+  String get spJoinApproveNote =>
+      'Der Eigentümer lässt Sie nach Ihrer Anfrage hinein. Bis dahin sehen Sie nichts vom Space.';
+
+  @override
+  String get spJoinAtOnceNote => 'Sie sind direkt nach dem Beitritt drin.';
+
+  @override
+  String get spRulesTitle => 'Regeln des Spaces';
+
+  @override
+  String spLeaveRuleText(String rule) {
+    String _temp0 = intl.Intl.selectLogic(
+      rule,
+      {
+        'disappear':
+            'Wer den Space verlässt oder entfernt wird, dem verschwindet er von den Geräten.',
+        'disappearWithExport':
+            'Wer den Space verlässt oder entfernt wird, kann zuvor eine Kopie exportieren; danach verschwindet er von den Geräten.',
+        'keepReadOnly':
+            'Wer den Space verlässt oder entfernt wird, behält eine schreibgeschützte Kopie des bisherigen Inhalts.',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spExportRuleText(String rule) {
+    String _temp0 = intl.Intl.selectLogic(
+      rule,
+      {
+        'ownerOnly': 'Nur der Eigentümer kann den Space exportieren.',
+        'everyMember': 'Jedes Mitglied kann den Space exportieren.',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spInviteRuleText(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'approve': 'Der Eigentümer genehmigt, wer beitritt.',
+        'joinAtOnce': 'Personen treten sofort mit einem Code bei.',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spCannotEnforce =>
+      'LifeFlow hält diese Regeln ein, aber jede Person im Space kann während der Mitgliedschaft alles lesen sowie Screenshots machen oder es von Hand kopieren.';
+
+  @override
+  String get spJoin => 'Beitreten';
+
+  @override
+  String get spAskedToJoin =>
+      'Beitritt angefragt. Der Eigentümer lässt Sie hinein.';
+
+  @override
+  String get spJoined => 'Sie sind im Space.';
+
+  @override
+  String spProblem(String problem) {
+    String _temp0 = intl.Intl.selectLogic(
+      problem,
+      {
+        'notSignedIn': 'Zuerst bei einem Konto anmelden (Profile).',
+        'syncOff':
+            'Zuerst die Synchronisierung einschalten (Einstellungen → Synchronisierung): Sie enthält die Schlüssel der Spaces.',
+        'offline':
+            'Server nicht erreichbar. Verbindung prüfen und erneut versuchen.',
+        'notAllowed': 'Ihre Rolle in diesem Space erlaubt das nicht.',
+        'noSuchInvitation':
+            'Dieser Code ist ungültig: Er wurde verwendet, widerrufen oder ist abgelaufen.',
+        'alreadyMember': 'Sie sind bereits in diesem Space.',
+        'spaceFull': 'Dieser Space hat bereits 10 Mitglieder.',
+        'tooManySpaces': 'Sie sind bereits in 10 Spaces.',
+        'ownerMustHandOver':
+            'Vor dem Verlassen jemand anderen zum Eigentümer machen.',
+        'changedSinceShown':
+            'Seit der Anzeige hat sich etwas geändert. Erneut ansehen.',
+        'cannotMove': 'Das lässt sich nicht verschieben.',
+        'exportNotAllowed':
+            'Die Exportregel des Spaces erlaubt Ihnen den Export nicht.',
+        'other': 'Etwas ist schiefgelaufen. Erneut versuchen.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spDetails => 'Space-Details';
+
+  @override
+  String get spRename => 'Space umbenennen';
+
+  @override
+  String get spYourName => 'Ihr Name in diesem Space';
+
+  @override
+  String get spYourNameHint => 'Wird den anderen Mitgliedern angezeigt';
+
+  @override
+  String get spMembers => 'Mitglieder';
+
+  @override
+  String get spWaiting => 'Beitrittsanfragen';
+
+  @override
+  String get spApprove => 'Hineinlassen';
+
+  @override
+  String get spTurnDown => 'Ablehnen';
+
+  @override
+  String get spRemove => 'Aus dem Space entfernen';
+
+  @override
+  String spRemoveConfirm(String name) {
+    return '$name entfernen? Die Person kann den Space nicht mehr öffnen; was auf ihren Geräten bleibt, bestimmt die Austrittsregel des Spaces.';
+  }
+
+  @override
+  String spMakeRole(String role) {
+    return 'Zu $role machen';
+  }
+
+  @override
+  String get spHandOver => 'Zum Eigentümer machen';
+
+  @override
+  String spHandOverConfirm(String name) {
+    return '$name zum Eigentümer machen? Sie werden Bearbeiter.';
+  }
+
+  @override
+  String spYou(String name) {
+    return '$name (Sie)';
+  }
+
+  @override
+  String get spSomeone => 'Ein Mitglied';
+
+  @override
+  String spMemberActions(String name) {
+    return 'Aktionen für $name';
+  }
+
+  @override
+  String get spInvite => 'Jemanden einladen';
+
+  @override
+  String get spInviteRole => 'Als';
+
+  @override
+  String get spInviteKind => 'Wie die Person beitritt';
+
+  @override
+  String get spInviteApprove => 'Ich genehmige den Beitritt';
+
+  @override
+  String get spInviteAtOnce => 'Sofort beitreten';
+
+  @override
+  String get spInviteAtOnceWarning =>
+      'Wer diesen Code vor der Verwendung erhält, kann beitreten. Nur an die vorgesehene Person senden.';
+
+  @override
+  String get spInviteMake => 'Einladung erstellen';
+
+  @override
+  String get spInviteReady =>
+      'Dies über einen beliebigen Messenger an die Person senden';
+
+  @override
+  String get spInviteCode => 'Code';
+
+  @override
+  String get spInviteLink => 'Link';
+
+  @override
+  String get spCopy => 'Kopieren';
+
+  @override
+  String get spCopied => 'Kopiert.';
+
+  @override
+  String get spInviteQr => 'QR-Code der Einladung';
+
+  @override
+  String get spInviteOnce => 'Für eine Person, 7 Tage gültig.';
+
+  @override
+  String get spOpenInvitations => 'Offene Einladungen';
+
+  @override
+  String spInvitationLine(String role, String kind, String date) {
+    return '$role · $kind · bis $date';
+  }
+
+  @override
+  String get spCancelInvitation => 'Einladung widerrufen';
+
+  @override
+  String get spRules => 'Regeln';
+
+  @override
+  String get spRuleLeave => 'Wenn jemand austritt';
+
+  @override
+  String spRuleLeaveOption(String rule) {
+    String _temp0 = intl.Intl.selectLogic(
+      rule,
+      {
+        'disappear': 'Der Space verschwindet',
+        'disappearWithExport': 'Zuvor Export möglich',
+        'keepReadOnly': 'Schreibgeschützte Kopie bleibt',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spRuleExport => 'Wer exportieren darf';
+
+  @override
+  String spRuleExportOption(String rule) {
+    String _temp0 = intl.Intl.selectLogic(
+      rule,
+      {
+        'ownerOnly': 'Nur der Eigentümer',
+        'everyMember': 'Jedes Mitglied',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spRuleInvite => 'Einladungen standardmäßig';
+
+  @override
+  String spRulesChanged(String name) {
+    return 'Der Eigentümer hat die Regeln von $name geändert.';
+  }
+
+  @override
+  String get spGotIt => 'Verstanden';
+
+  @override
+  String get spExport => 'Kopie exportieren';
+
+  @override
+  String get spExported => 'Gespeichert.';
+
+  @override
+  String get spLeave => 'Space verlassen';
+
+  @override
+  String spLeaveConfirm(String name) {
+    return '$name verlassen?';
+  }
+
+  @override
+  String get spDelete => 'Space für alle löschen';
+
+  @override
+  String spDeleteConfirm(String name) {
+    return '$name für alle löschen? Niemand kann ihn dann noch öffnen.';
+  }
+
+  @override
+  String get spForget => 'Diese Kopie entfernen';
+
+  @override
+  String get spMoveTo => 'In einen Space verschieben…';
+
+  @override
+  String get spMoveOut => 'Nach Persönlich verschieben…';
+
+  @override
+  String get spPickSpace => 'In welchen Space verschieben?';
+
+  @override
+  String spMoveTitle(String name) {
+    return 'Nach $name verschieben?';
+  }
+
+  @override
+  String spMoveBody(String name) {
+    return 'Alle in $name sehen:';
+  }
+
+  @override
+  String get spMoveOutBody =>
+      'Es verlässt den Space: Für die anderen ist es wie gelöscht. Verschoben wird:';
+
+  @override
+  String get spMoveNotes => 'Die Notizen';
+
+  @override
+  String get spMoveDates => 'Die Termine und Wiederholungen';
+
+  @override
+  String spMoveMore(int n) {
+    return 'und $n weitere';
+  }
+
+  @override
+  String get spMoveStays => 'Erinnerungen und Verfolgung bleiben bei Ihnen.';
+
+  @override
+  String get spMove => 'Verschieben';
+
+  @override
+  String get spMoved => 'Verschoben.';
+
+  @override
+  String spCannotMove(String reason) {
+    return 'Das lässt sich nicht verschieben: $reason';
+  }
+
+  @override
+  String get spAssignedTo => 'Zugewiesen an';
+
+  @override
+  String get spNobody => 'Niemand';
+
+  @override
+  String get spAssignedToMe => 'Mir zugewiesen';
+
+  @override
+  String spChangedBy(String name, String time) {
+    return 'Geändert von $name, $time';
+  }
+
+  @override
+  String get spSpaceDetails => 'Details';
+
+  @override
+  String get spNoSpaces => 'Spaces sind in dieser Version nicht verfügbar.';
+
+  @override
+  String get spSyncNow => 'Jetzt synchronisieren';
+
+  @override
+  String get navDocuments => 'Dokumente';
+
+  @override
+  String get docNew => 'Neues Dokument';
+
+  @override
+  String get docNewSub => 'Neues Unterdokument';
+
+  @override
+  String get docTitleLabel => 'Titel';
+
+  @override
+  String get docUntitled => 'Ohne Titel';
+
+  @override
+  String get docSearchHint => 'Dokumente und Aufgaben durchsuchen';
+
+  @override
+  String get docEmpty =>
+      'Noch keine Dokumente. Mit + eines hinzufügen und darin [[ eingeben, um ein anderes zu verknüpfen.';
+
+  @override
+  String get docTrash => 'Papierkorb';
+
+  @override
+  String get docTrashEmpty => 'Der Papierkorb ist leer.';
+
+  @override
+  String get docLoading => 'Dokumente werden geladen';
+
+  @override
+  String get docCouldNotLoad => 'Dokumente konnten nicht geladen werden.';
+
+  @override
+  String docNoResults(String query) {
+    return 'Nichts gefunden für „$query“.';
+  }
+
+  @override
+  String get docResultsDocuments => 'Dokumente';
+
+  @override
+  String get docResultsTasks => 'Aufgaben';
+
+  @override
+  String get docMoveUnder => 'Verschieben unter…';
+
+  @override
+  String get docPickParent => 'Verschieben unter';
+
+  @override
+  String get docTopLevel => 'Ganz oben';
+
+  @override
+  String get docHistory => 'Verlauf';
+
+  @override
+  String get docLinkItem => 'Mit Aufgabe oder Ziel verknüpfen…';
+
+  @override
+  String get docSaved => 'Gespeichert';
+
+  @override
+  String get docSaving => 'Wird gespeichert…';
+
+  @override
+  String get docUnsaved => 'Noch nicht gespeichert';
+
+  @override
+  String get docViewOnly => 'Nur Ansicht';
+
+  @override
+  String get docTitleEdit => 'Titel bearbeiten';
+
+  @override
+  String get docTitleDone => 'Titel fertig';
+
+  @override
+  String get docStopReading => 'Vorlesen beenden';
+
+  @override
+  String get docLinksMenu => 'Backlinks und verknüpfte Einträge';
+
+  @override
+  String get docInTrash =>
+      'Dieses Dokument ist im Papierkorb. Zum Bearbeiten wiederherstellen.';
+
+  @override
+  String get docUnreadable =>
+      'Dieses Dokument kann nicht angezeigt werden: Es wurde mit einer neueren Version von LifeFlow geschrieben oder ist beschädigt. Im Verlauf gibt es vielleicht eine Version, die sich öffnen lässt.';
+
+  @override
+  String get docGone => 'Dieses Dokument ist nicht mehr vorhanden.';
+
+  @override
+  String get docBacklinks => 'Backlinks';
+
+  @override
+  String get docNoBacklinks => 'Noch keine Dokumentlinks hierher.';
+
+  @override
+  String get docLinked => 'Verknüpft';
+
+  @override
+  String get docNoLinked =>
+      'Nicht mit einer Aufgabe, einem Termin oder einem Ziel verknüpft.';
+
+  @override
+  String docLinksSummary(int backlinks, int linked) {
+    String _temp0 = intl.Intl.pluralLogic(
+      backlinks,
+      locale: localeName,
+      other: '$backlinks Backlinks',
+      one: '1 Backlink',
+      zero: 'Keine Backlinks',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      linked,
+      locale: localeName,
+      other: '$linked verknüpft',
+      one: '1 verknüpft',
+      zero: 'nichts verknüpft',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get docUnlink => 'Verknüpfung lösen';
+
+  @override
+  String docRevision(int version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get docReasonSave => 'Gespeichert';
+
+  @override
+  String get docReasonConflict =>
+      'Aus einer Änderung auf zwei Geräten behalten';
+
+  @override
+  String get docReasonRestore => 'Frühere Version wiederhergestellt';
+
+  @override
+  String docRevisionMeta(String reason, String when, String who) {
+    return '$reason · $when · $who';
+  }
+
+  @override
+  String get docByYou => 'Sie';
+
+  @override
+  String docOnDevice(String who, String device) {
+    return '$who, auf $device';
+  }
+
+  @override
+  String get docRestoreVersion => 'Diese Version wiederherstellen';
+
+  @override
+  String get docRestored => 'Als neue Version wiederhergestellt.';
+
+  @override
+  String get docVersionUnreadable =>
+      'Diese Version kann nicht angezeigt werden.';
+
+  @override
+  String get docLinkPickerTitle => 'Mit einem Dokument verknüpfen';
+
+  @override
+  String get docLinkPickerHint => 'Dokument suchen';
+
+  @override
+  String docCreateNamed(String title) {
+    return '„$title“ erstellen';
+  }
+
+  @override
+  String docLinkInTrash(String title) {
+    return '„$title“ ist im Papierkorb. Zum Öffnen wiederherstellen.';
+  }
+
+  @override
+  String get docLinkMissing =>
+      'Dieser Link verweist auf ein Dokument, das nicht vorhanden ist.';
+
+  @override
+  String docLinkCopied(String url) {
+    return 'Adresse kopiert: $url';
+  }
+
+  @override
+  String get docAttach => 'Datei anhängen';
+
+  @override
+  String docFileTooLarge(String size) {
+    return 'Diese Datei ist größer als $size.';
+  }
+
+  @override
+  String get docFileNotKept => 'Die Datei konnte nicht gespeichert werden.';
+
+  @override
+  String docFileElsewhere(String name, String size) {
+    return 'Auf einem anderen Gerät · $name · $size';
+  }
+
+  @override
+  String docFileUnreadable(String name) {
+    return 'Nicht lesbar · $name';
+  }
+
+  @override
+  String docFileHere(String name, String size) {
+    return '$name · $size';
+  }
+
+  @override
+  String get docFileSaveCopy => 'Kopie speichern';
+
+  @override
+  String docFileSaved(String name) {
+    return 'Kopie von $name gespeichert.';
+  }
+
+  @override
+  String docTrashed(String title) {
+    return '„$title“ und die Unterdokumente sind im Papierkorb.';
+  }
+
+  @override
+  String get docItemDocuments => 'Dokumente';
+
+  @override
+  String get docPickItemTitle => 'Mit Aufgabe oder Ziel verknüpfen';
+
+  @override
+  String get docPickItemHint => 'Aufgabe suchen';
+
+  @override
+  String get docGoalsHeader => 'Ziele';
+
+  @override
+  String docItemType(String type) {
+    String _temp0 = intl.Intl.selectLogic(
+      type,
+      {
+        'task': 'Aufgabe',
+        'event': 'Termin',
+        'goal': 'Ziel',
+        'other': 'Eintrag',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docItemMissing => 'Nicht mehr vorhanden';
+
+  @override
+  String get docItemTrashed => 'Im Papierkorb';
+
+  @override
+  String get docItemDone => 'Erledigt';
+
+  @override
+  String get docItemCancelled => 'Abgebrochen';
+
+  @override
+  String get docPlaceholder =>
+      'Hier schreiben. Mit [[ ein Dokument verknüpfen.';
+
+  @override
+  String get docToolParagraph => 'Text';
+
+  @override
+  String get docToolHeading1 => 'Überschrift 1';
+
+  @override
+  String get docToolHeading2 => 'Überschrift 2';
+
+  @override
+  String get docToolHeading3 => 'Überschrift 3';
+
+  @override
+  String get docToolBullet => 'Aufzählung';
+
+  @override
+  String get docToolNumbered => 'Nummerierte Liste';
+
+  @override
+  String get docToolTodo => 'To-do';
+
+  @override
+  String get docToolQuote => 'Zitat';
+
+  @override
+  String get docToolCode => 'Codeblock';
+
+  @override
+  String get docToolBold => 'Fett';
+
+  @override
+  String get docToolItalic => 'Kursiv';
+
+  @override
+  String get docToolUnderline => 'Unterstrichen';
+
+  @override
+  String get docToolStrike => 'Durchgestrichen';
+
+  @override
+  String get docToolInlineCode => 'Code';
+
+  @override
+  String get docToolLink => 'Mit Dokument verknüpfen';
+
+  @override
+  String get docToolIndent => 'Einrücken';
+
+  @override
+  String get docToolOutdent => 'Ausrücken';
+
+  @override
+  String get docToolUndo => 'Rückgängig';
+
+  @override
+  String get docToolRedo => 'Wiederholen';
+
+  @override
+  String get docChangedElsewhere =>
+      'Dieses Dokument wurde während des Schreibens auch auf einem anderen Gerät geändert. Beide Versionen sind im Verlauf.';
+
+  @override
+  String get docOpenAgain => 'Erneut öffnen';
+
+  @override
+  String pdfOpen(String name) {
+    return '$name öffnen';
+  }
+
+  @override
+  String get pdfFind => 'Im PDF suchen';
+
+  @override
+  String get pdfFindHint => 'Suchen';
+
+  @override
+  String pdfMatchOf(int index, int count) {
+    return '$index von $count';
+  }
+
+  @override
+  String get pdfNoMatches => 'Keine Treffer';
+
+  @override
+  String pdfMatchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Treffer',
+      one: '1 Treffer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfFinding => 'Suche läuft…';
+
+  @override
+  String get pdfPreviousMatch => 'Vorheriger Treffer';
+
+  @override
+  String get pdfNextMatch => 'Nächster Treffer';
+
+  @override
+  String get pdfCloseFind => 'Suche schließen';
+
+  @override
+  String get pdfZoomIn => 'Vergrößern';
+
+  @override
+  String get pdfZoomOut => 'Verkleinern';
+
+  @override
+  String get pdfPreviousPage => 'Vorherige Seite';
+
+  @override
+  String get pdfNextPage => 'Nächste Seite';
+
+  @override
+  String pdfPageOf(int page, int count) {
+    return 'Seite $page von $count';
+  }
+
+  @override
+  String get pdfCopy => 'Markierten Text kopieren';
+
+  @override
+  String get pdfCopied => 'Markierter Text kopiert.';
+
+  @override
+  String get pdfCopyNotAllowed =>
+      'Dieses PDF erlaubt das Kopieren seines Textes nicht.';
+
+  @override
+  String get pdfPasswordTitle => 'Passwort';
+
+  @override
+  String pdfPasswordPrompt(String name) {
+    return '„$name“ ist passwortgeschützt.';
+  }
+
+  @override
+  String get pdfPasswordWrong => 'Das Passwort ist falsch. Erneut versuchen.';
+
+  @override
+  String get pdfPasswordOpen => 'Öffnen';
+
+  @override
+  String get pdfNeedsPassword =>
+      'Dieses PDF lässt sich nur mit seinem Passwort öffnen.';
+
+  @override
+  String get pdfCannotOpen =>
+      'Dieses PDF kann nicht geöffnet werden. Es ist möglicherweise beschädigt.';
+
+  @override
+  String get pdfTryAgain => 'Erneut versuchen';
+
+  @override
+  String get docResultsFiles => 'In PDF-Dateien';
+
+  @override
+  String docFileHitTitle(String name, int page) {
+    return '$name, Seite $page';
+  }
+
+  @override
+  String docFileHitIn(String title) {
+    return 'In „$title“';
+  }
+
+  @override
+  String get docReadAloud => 'Vorlesen';
+
+  @override
+  String get ttsPlay => 'Lesen';
+
+  @override
+  String get ttsPause => 'Pause';
+
+  @override
+  String get ttsClose => 'Lesen beenden';
+
+  @override
+  String get ttsPrevious => 'Vorheriger Satz';
+
+  @override
+  String get ttsNext => 'Nächster Satz';
+
+  @override
+  String ttsSentenceOf(int n, int count) {
+    return 'Satz $n von $count';
+  }
+
+  @override
+  String get ttsSpeed => 'Tempo';
+
+  @override
+  String ttsSpeedValue(String speed) {
+    return '$speed×';
+  }
+
+  @override
+  String get ttsVoice => 'Stimme';
+
+  @override
+  String ttsVoiceItem(String name, String locale) {
+    return '$name ($locale)';
+  }
+
+  @override
+  String ttsLanguage(String language) {
+    String _temp0 = intl.Intl.selectLogic(
+      language,
+      {
+        'vi': 'Vietnamesisch',
+        'en': 'Englisch',
+        'other': 'diese Sprache',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ttsNoVoiceFor(String language) {
+    return 'Dieses Gerät hat keine Stimme für $language. Eine andere Stimme kann gewählt werden.';
+  }
+
+  @override
+  String get ttsAddVoiceWindows =>
+      'Zum Hinzufügen: Windows-Einstellungen → Zeit und Sprache → Sprache → Stimmen hinzufügen.';
+
+  @override
+  String get ttsAddVoiceAndroid =>
+      'Zum Hinzufügen: Android-Einstellungen → Text-in-Sprache-Ausgabe, dann die Stimmdaten der Sprach-Engine installieren (zum Beispiel Sprachdienste von Google).';
+
+  @override
+  String get ttsNoVoices => 'Dieses Gerät hat keine Stimmen zum Vorlesen.';
+
+  @override
+  String get ttsNothingToRead =>
+      'In diesem Dokument gibt es keinen Text zum Lesen.';
+
+  @override
+  String get ttsCouldNotRead =>
+      'Die Stimme wurde angehalten: Sie konnte diesen Satz nicht lesen.';
+
+  @override
+  String get ttsLoading => 'Stimmen werden gesucht…';
+
+  @override
+  String get aiAssistant => 'Assistent';
+
+  @override
+  String get aiPlanMyDay => 'Meinen Tag planen';
+
+  @override
+  String get aiFixConflicts => 'Konflikte lösen';
+
+  @override
+  String get aiPlanThisDay => 'Diesen Tag mit dem Assistenten planen';
+
+  @override
+  String get aiAskAssistant => 'Den Assistenten fragen';
+
+  @override
+  String aiDayLabel(String date) {
+    return 'Tag: $date';
+  }
+
+  @override
+  String get aiChangeDay => 'Tag ändern';
+
+  @override
+  String get aiYourNote => 'Noch etwas hinzuzufügen? (optional)';
+
+  @override
+  String get aiWorking => 'Der Assistent arbeitet…';
+
+  @override
+  String get aiStop => 'Stopp';
+
+  @override
+  String get aiApprove => 'Genehmigen';
+
+  @override
+  String get aiApproveAll => 'Alle genehmigen';
+
+  @override
+  String get aiDismiss => 'Verwerfen';
+
+  @override
+  String get aiRegenerate => 'Neu erzeugen';
+
+  @override
+  String get aiStatusProposed => 'Vorgeschlagen';
+
+  @override
+  String get aiStatusApplied => 'Angewendet';
+
+  @override
+  String get aiStatusStale => 'Veraltet: Seitdem hat sich etwas geändert';
+
+  @override
+  String get aiStatusFailed => 'Konnte nicht angewendet werden';
+
+  @override
+  String get aiStatusDismissed => 'Verworfen';
+
+  @override
+  String get aiNothingChangesUntil =>
+      'Nichts ändert sich, bevor es genehmigt wird.';
+
+  @override
+  String get aiNothingToPlan =>
+      'An diesem Tag gibt es keine offene Aufgabe ohne Uhrzeit, die geplant werden kann.';
+
+  @override
+  String get aiNoConflicts => 'Keine Konflikte an diesem Tag.';
+
+  @override
+  String get aiNothingPlaced => 'Der Assistent hat nichts eingeplant.';
+
+  @override
+  String get aiDeclinedNoEngine =>
+      'Zuerst ein Modell einrichten: Einstellungen → Assistent.';
+
+  @override
+  String get aiDeclinedPrivacy =>
+      'Kein erlaubtes Modell darf diese Daten erhalten, daher wurde nichts gesendet.';
+
+  @override
+  String get aiDeclinedSpace =>
+      'Der Assistent arbeitet nur im persönlichen Space.';
+
+  @override
+  String get aiFailNotReady =>
+      'Das Modell ist nicht bereit. Einstellungen → Assistent prüfen.';
+
+  @override
+  String get aiFailUnauthorized => 'Der Anbieter hat den Schlüssel abgelehnt.';
+
+  @override
+  String get aiFailRateLimited =>
+      'Der Anbieter bittet um einen Moment Geduld. Später erneut versuchen.';
+
+  @override
+  String get aiFailNetwork => 'Keine Verbindung zum Anbieter.';
+
+  @override
+  String get aiFailCap =>
+      'Damit würde das monatliche Token-Limit überschritten, daher wurde nichts gesendet.';
+
+  @override
+  String get aiFailRefused => 'Das Modell hat die Antwort verweigert.';
+
+  @override
+  String get aiFailMalformed =>
+      'Die Antwort des Modells konnte nicht gelesen werden. Erneut versuchen.';
+
+  @override
+  String get aiFailStopped => 'Angehalten.';
+
+  @override
+  String aiFailOther(String reason) {
+    return 'Etwas ist schiefgelaufen: $reason';
+  }
+
+  @override
+  String aiUnplaced(String names) {
+    return 'Kein Platz an diesem Tag für: $names';
+  }
+
+  @override
+  String aiViaDevice(String model) {
+    return 'Auf diesem Gerät · $model';
+  }
+
+  @override
+  String aiViaCloud(String model) {
+    return 'Cloud · $model';
+  }
+
+  @override
+  String get aiConsentTitle => 'An das Cloud-Modell senden?';
+
+  @override
+  String get aiConsentBody =>
+      'Diese Einträge sind privat. Sie werden nur mit Ihrer Zustimmung und nur für diese Anfrage an das Cloud-Modell gesendet.';
+
+  @override
+  String get aiConsentWaiting => 'Wartet auf Zustimmung';
+
+  @override
+  String get aiConsentLeftOut => 'Nie gesendet (nicht erlaubt)';
+
+  @override
+  String get aiConsentSend => 'Senden';
+
+  @override
+  String get aiConsentWithout => 'Ohne diese senden';
+
+  @override
+  String get aiClassPublic => 'Öffentlich';
+
+  @override
+  String get aiClassPersonal => 'Persönlich';
+
+  @override
+  String get aiClassConfidential => 'Privat';
+
+  @override
+  String get aiClassRestricted => 'Gesundheit oder geheim';
+
+  @override
+  String get aiHistory => 'Verlauf';
+
+  @override
+  String get aiNoHistory => 'Noch keine Unterhaltungen.';
+
+  @override
+  String get navArchive => 'Archiv';
+
+  @override
+  String get navTrash => 'Papierkorb';
+
+  @override
+  String get shelfArchive => 'Archivieren';
+
+  @override
+  String get shelfUnarchive => 'Aus Archiv holen';
+
+  @override
+  String shelfArchived(String title) {
+    return '„$title“ archiviert';
+  }
+
+  @override
+  String shelfUnarchived(String title) {
+    return '„$title“ ist zurück';
+  }
+
+  @override
+  String get shelfArchiveEmpty =>
+      'Nichts ist archiviert. Erledigtes archivieren: Es wird beiseitegelegt, nicht gelöscht.';
+
+  @override
+  String get shelfTrashEmpty => 'Der Papierkorb ist leer.';
+
+  @override
+  String get shelfAll => 'Alle';
+
+  @override
+  String get shelfTasks => 'Aufgaben';
+
+  @override
+  String get shelfLists => 'Listen';
+
+  @override
+  String get shelfEvents => 'Termine';
+
+  @override
+  String get shelfDocuments => 'Dokumente';
+
+  @override
+  String shelfContents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'und $count weitere',
+      one: 'und 1 weiterer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfIn(String place) {
+    return 'in $place';
+  }
+
+  @override
+  String shelfWhenArchived(String date) {
+    return 'Archiviert $date';
+  }
+
+  @override
+  String shelfWhenTrashed(String date) {
+    return 'In den Papierkorb verschoben $date';
+  }
+
+  @override
+  String get shelfMoveToTrash => 'In den Papierkorb';
+
+  @override
+  String get shelfRestore => 'Wiederherstellen';
+
+  @override
+  String shelfRestored(String title) {
+    return '„$title“ wiederhergestellt';
+  }
+
+  @override
+  String get shelfDeleteForever => 'Endgültig löschen';
+
+  @override
+  String get shelfDeleteTitle => 'Endgültig löschen?';
+
+  @override
+  String shelfDeleteBody(String title) {
+    return '„$title“ und das Zugehörige werden endgültig gelöscht, auf diesem Gerät und auf den anderen. Das lässt sich nicht rückgängig machen.';
+  }
+
+  @override
+  String get shelfDeletedForever => 'Endgültig gelöscht';
+
+  @override
+  String get shelfEmptyTrash => 'Papierkorb leeren';
+
+  @override
+  String shelfEmptyTrashBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+    );
+    return '$_temp0 im Papierkorb werden endgültig gelöscht, auf diesem Gerät und auf den anderen. Das lässt sich nicht rückgängig machen.';
+  }
+
+  @override
+  String shelfTrashEmptied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge endgültig gelöscht',
+      one: '1 Eintrag endgültig gelöscht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfKeepFor => 'Gelöschte Einträge behalten für';
+
+  @override
+  String get shelfKeepHelp => 'Danach werden sie endgültig gelöscht.';
+
+  @override
+  String shelfDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days Tage',
+      one: '1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfNever => 'Bis ich den Papierkorb leere';
+
+  @override
+  String get shelfShowScheduled =>
+      'Archivierte Einträge im Kalender und in der Timeline anzeigen';
+
+  @override
+  String get shelfShowScheduledHelp =>
+      'Archivierte Aufgaben und Termine mit Zeitplan behalten dort ihren Platz. Aus: Sie sind ausgeblendet.';
+
+  @override
+  String get navAssistant => 'Assistent';
+
+  @override
+  String get aiChatHint =>
+      'Zu Plänen und Dokumenten fragen oder eine Änderung erbitten';
+
+  @override
+  String get aiChatSend => 'Senden';
+
+  @override
+  String get aiNewChat => 'Neuer Chat';
+
+  @override
+  String get aiChatIntro =>
+      'Fragen zu Aufgaben, Terminen und Dokumenten in allen Spaces. Der Assistent kann auch Änderungen an den Aufgaben des persönlichen Spaces vorschlagen. Nichts ändert sich, bevor es genehmigt wird.';
+
+  @override
+  String get aiNotAvailable =>
+      'Der Assistent ist in dieser Version der App nicht verfügbar.';
+
+  @override
+  String get aiSettingsMenu => 'Assistent-Einstellungen';
+
+  @override
+  String get aiYou => 'Sie';
+
+  @override
+  String get aiDeleteSession => 'Unterhaltung löschen';
+
+  @override
+  String get aiSessionDeleted => 'Unterhaltung in den Papierkorb verschoben';
+
+  @override
+  String get aiAskTitle => 'Zu diesem Dokument fragen';
+
+  @override
+  String get aiAskHint => 'Ihre Frage';
+
+  @override
+  String get aiAsk => 'Fragen';
+
+  @override
+  String get aiSettingsHint =>
+      'Modelle auf diesem Gerät, ein Cloud-Modell, die Zeiten eines Plans';
+
+  @override
+  String get aiLocalModels => 'Modelle auf diesem Gerät';
+
+  @override
+  String get aiRecommended => 'Empfohlen';
+
+  @override
+  String get aiSlowHere => 'Langsam auf diesem Gerät: nicht empfohlen';
+
+  @override
+  String aiModelFacts(String size, String license, String memory) {
+    return '$size · $license · etwa $memory GB Arbeitsspeicher';
+  }
+
+  @override
+  String get aiDownload => 'Herunterladen';
+
+  @override
+  String aiDownloading(int percent) {
+    return 'Wird heruntergeladen… $percent %';
+  }
+
+  @override
+  String get aiUse => 'Verwenden';
+
+  @override
+  String get aiInUse => 'In Verwendung';
+
+  @override
+  String get aiDelete => 'Löschen';
+
+  @override
+  String get aiOwnFile => 'Eigene Datei';
+
+  @override
+  String get aiUseModelFile => 'Modelldatei verwenden (GGUF)';
+
+  @override
+  String get aiModelFilePath => 'Pfad der GGUF-Datei';
+
+  @override
+  String get aiSlowWarningTitle =>
+      'Lokale Modelle sind auf Smartphones langsam';
+
+  @override
+  String get aiSlowWarningBody =>
+      'Auf einem Smartphone braucht selbst das kleinste Modell etwa 2 Minuten zum Laden und bis zu mehrere Minuten pro Antwort. Ein Cloud-Modell mit eigenem Schlüssel funktioniert hier besser. Trotzdem herunterladen?';
+
+  @override
+  String get aiDownloadAnyway => 'Trotzdem herunterladen';
+
+  @override
+  String aiDownloadBody(String size) {
+    return 'Dies lädt $size herunter. Nach Möglichkeit WLAN verwenden.';
+  }
+
+  @override
+  String get aiPreferred => 'Zuerst versuchen';
+
+  @override
+  String get aiEngineDevice => 'Das Modell auf diesem Gerät';
+
+  @override
+  String get aiEngineCloud => 'Das Cloud-Modell';
+
+  @override
+  String get aiCloud => 'Cloud-Modell';
+
+  @override
+  String get aiCloudOn => 'Cloud-Modell verwenden';
+
+  @override
+  String get aiCloudOnHint =>
+      'Standardmäßig aus. Private Einträge werden nur mit Ihrer Zustimmung gesendet, Gesundheitsdaten nie.';
+
+  @override
+  String get aiProvider => 'Anbieter';
+
+  @override
+  String get aiAddress => 'Adresse (https://…)';
+
+  @override
+  String get aiKey => 'API-Schlüssel';
+
+  @override
+  String get aiKeySaved => 'Für diesen Anbieter ist ein Schlüssel gespeichert';
+
+  @override
+  String get aiNoKey => 'Für diesen Anbieter ist kein Schlüssel gespeichert';
+
+  @override
+  String get aiSaveKey => 'Schlüssel speichern';
+
+  @override
+  String get aiForgetKey => 'Schlüssel vergessen';
+
+  @override
+  String get aiModel => 'Modell';
+
+  @override
+  String get aiLoadModels => 'Modelle laden';
+
+  @override
+  String get aiCap => 'Monatliches Token-Limit (leer: keins)';
+
+  @override
+  String aiUsed(int count) {
+    return '$count Tokens in diesem Monat verwendet';
+  }
+
+  @override
+  String get aiHours => 'Zeiten eines Tagesplans';
+
+  @override
+  String get aiFrom => 'Von';
+
+  @override
+  String get aiTo => 'Bis';
+
+  @override
+  String get aiLanguage => 'Sprache der Pläne';
+
+  @override
+  String get aiLangVi => 'Tiếng Việt';
+
+  @override
+  String get aiLangEn => 'English';
+
+  @override
+  String get aiSaved => 'Gespeichert';
+
+  @override
+  String aiModelsFailed(String reason) {
+    return 'Die Modelle konnten nicht geladen werden: $reason';
+  }
+
+  @override
+  String aiDownloadFailed(String reason) {
+    return 'Der Download ist fehlgeschlagen: $reason';
+  }
+
+  @override
+  String get aiNotGguf => 'Das ist keine GGUF-Modelldatei.';
+
+  @override
+  String get extraOtherTimes => 'Weitere Zeiten';
+
+  @override
+  String get extraNone => 'Keine weiteren Zeiten';
+
+  @override
+  String get extraAdd => 'Weitere Zeit hinzufügen…';
+
+  @override
+  String extraAddTitle(String title) {
+    return 'Weitere Zeit für $title';
+  }
+
+  @override
+  String extraChangeTitle(String title) {
+    return 'Diese Zeit von $title ändern';
+  }
+
+  @override
+  String get extraChange => 'Diese Zeit ändern…';
+
+  @override
+  String get extraEditRepeat => 'Diese Wiederholung bearbeiten…';
+
+  @override
+  String get extraRemove => 'Diese Zeit entfernen';
+
+  @override
+  String get extraRemoveAll => 'Alle diese Zeiten entfernen';
+
+  @override
+  String extraRemoveTooltip(String what) {
+    return '$what entfernen';
+  }
+
+  @override
+  String get extraAnother => 'Weitere Zeit';
+
+  @override
+  String get extraMove => 'Diese Zeit verschieben…';
+
+  @override
+  String get extraUndoChange => 'Änderung an dieser Zeit rückgängig machen';
+
+  @override
+  String aiTerms(String provider) {
+    return 'Wie $provider Ihre Daten verwendet (Nutzungsbedingungen)';
+  }
+
+  @override
+  String get aiTermsCopied => 'Link kopiert: im Browser öffnen';
+
+  @override
+  String get calScheduleEvent => 'Termin hier planen…';
+
+  @override
+  String get calPickEvent => 'Welchen Termin planen?';
+
+  @override
+  String get calFilterTitle => 'Nach Titel filtern';
+
+  @override
+  String get calNoTasks => 'Es gibt noch keine Aufgaben.';
+
+  @override
+  String get calNoEvents =>
+      'Es gibt keinen Termin zum Planen. Ein abgesagter Termin muss zuerst wieder aktiviert werden.';
+
+  @override
+  String get calNoMatch => 'Nichts passt.';
+
+  @override
+  String spSpaceNow(String name) {
+    return 'Space: $name';
+  }
+
+  @override
+  String get spCollapse => 'Spaces zuklappen';
+
+  @override
+  String get docToolColor => 'Textfarbe';
+
+  @override
+  String get docToolHighlight => 'Markierung';
+
+  @override
+  String get docColorNone => 'Keine Farbe';
+
+  @override
+  String get docHighlightNone => 'Keine Markierung';
+
+  @override
+  String get colRed => 'Rot';
+
+  @override
+  String get colOrange => 'Orange';
+
+  @override
+  String get colGreen => 'Grün';
+
+  @override
+  String get colBlue => 'Blau';
+
+  @override
+  String get colPurple => 'Violett';
+
+  @override
+  String get colGrey => 'Grau';
+
+  @override
+  String get colYellow => 'Gelb';
+
+  @override
+  String get colPink => 'Rosa';
+
+  @override
+  String get docKeepReading => 'Weiterlesen';
+
+  @override
+  String get docAdd => 'Hinzufügen';
+
+  @override
+  String get language => 'Sprache';
+
+  @override
+  String get languageSystem => 'Systemsprache';
+
+  @override
+  String get languageSystemHint =>
+      'Verwendet die Sprache dieses Geräts, wenn LifeFlow sie anbietet, sonst Englisch.';
+
+  @override
+  String get languageChoose => 'Sprache wählen';
+
+  @override
+  String get languageNote =>
+      'Einige Teile der App sind noch nicht übersetzt und bleiben auf Englisch.';
+
+  @override
+  String get docViewAs => 'Ansicht als';
+
+  @override
+  String get docViewList => 'Liste';
+
+  @override
+  String get docViewGrid => 'Raster';
+
+  @override
+  String docSubCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Unterdokumente',
+      one: '1 Unterdokument',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docGridUp => 'Eine Ebene nach oben';
+
+  @override
+  String get docGridFolderEmpty => 'Hier gibt es keine Unterdokumente.';
+
+  @override
+  String docCardLabel(String title, String date) {
+    return '$title, $date';
+  }
+
+  @override
+  String get docAddPdf => 'PDF hinzufügen';
+
+  @override
+  String get docAddPdfHint => 'Ein Dokument mit der Datei darin';
+
+  @override
+  String docNotPdf(String name) {
+    return '$name ist keine PDF-Datei.';
+  }
+
+  @override
+  String get docPdfNotAttached =>
+      'Das Dokument wurde erstellt, aber das PDF konnte nicht eingefügt werden.';
+
+  @override
+  String get docOpenLinked => 'Öffnen';
+
+  @override
+  String get docPreviewEmpty => 'Dieses Dokument ist leer.';
+
+  @override
+  String get docPreviewMore => 'Das Dokument geht weiter.';
+
+  @override
+  String get docPreviewOpenHint =>
+      'Öffnen, um alles zu lesen, oder hier weiterlesen.';
+
+  @override
+  String get spExpand => 'Spaces anzeigen';
+
+  @override
+  String get calDoneReopens =>
+      'Erledigt · Beim Planen wird sie wieder geöffnet';
+
+  @override
+  String get calCancelledEvent => 'Abgesagt · zuerst wieder aktivieren';
+}

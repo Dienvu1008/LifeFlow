@@ -322,7 +322,24 @@ void main() {
     expect(await s.collapsedItems(), isEmpty);
   });
 
-  test('P06g: how Documents are shown is a device setting; the list is the default and a bad value is the list', () async {
+  test('P06h: the app language is a device setting; none is the device language, and an unknown code is none', () async {
+    final s = DirectorySettingsService(dir);
+    expect(await s.appLanguage(), isNull);
+    await s.setAppLanguage('de');
+    expect(await DirectorySettingsService(dir).appLanguage(), 'de');
+    await s.setAppLanguage(null);
+    expect(await s.appLanguage(), isNull, reason: 'the device language again');
+    expect(await dir.readSetting('ui.language'), 'system');
+    await dir.writeSetting('ui.language', 'tlh');
+    expect(await s.appLanguage(), isNull);
+    await dir.writeSetting('ui.language', 'system');
+    expect(await s.appLanguage(), isNull);
+    for (final code in ['en', 'fr', 'de', 'zh', 'ja', 'ko', 'vi', 'th', 'es', 'pt', 'nb', 'sv', 'fi', 'ru']) {
+      await s.setAppLanguage(code);
+      expect(await s.appLanguage(), code);
+    }
+    expect(() => s.setAppLanguage('no'), throwsArgumentError, reason: 'Norwegian is nb');
+  });  test('P06g: how Documents are shown is a device setting; the list is the default and a bad value is the list', () async {
     final s = DirectorySettingsService(dir);
     expect(await s.documentsLayout(), DocumentsLayout.list);
     await s.setDocumentsLayout(DocumentsLayout.grid);

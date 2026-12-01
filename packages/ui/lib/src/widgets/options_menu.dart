@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n.dart';
+import '../languages.dart' show showLanguagePicker;
 import '../search/search_page.dart' show openSearch;
 
 /// One entry of an [OptionsMenu].
@@ -28,6 +29,7 @@ class OptionsMenu extends StatelessWidget {
     final l = context.l10n;
     final all = [
       MenuOption(key: const Key('options-search'), label: l.search, icon: Icons.search, onSelected: () => openSearch(context)),
+      MenuOption(key: const Key('options-language'), label: l.language, icon: Icons.language, onSelected: () => showLanguagePicker(context)),
       ...options,
     ];
     return PopupMenuButton<int>(

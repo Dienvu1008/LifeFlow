@@ -1,0 +1,3462 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Russian (`ru`).
+class AppLocalizationsRu extends AppLocalizations {
+  AppLocalizationsRu([String locale = 'ru']) : super(locale);
+
+  @override
+  String get profiles => 'Профили';
+
+  @override
+  String get couldNotLoadProfiles => 'Не удалось загрузить профили.';
+
+  @override
+  String get profilesOnThisDevice => 'Профили на этом устройстве';
+
+  @override
+  String get active => 'Активен';
+
+  @override
+  String get signInToOpen => 'Войдите, чтобы открыть';
+
+  @override
+  String get switchLabel => 'Переключить';
+
+  @override
+  String deleteValue(Object value) {
+    return 'Удалить «$value»?';
+  }
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
+  String get deleteProfile => 'Удалить профиль';
+
+  @override
+  String get loadingProfiles => 'Загрузка профилей';
+
+  @override
+  String deleteValue2(Object value) {
+    return 'Удалить $value';
+  }
+
+  @override
+  String get appearance => 'Оформление';
+
+  @override
+  String get system => 'Системная';
+
+  @override
+  String get light => 'Светлая';
+
+  @override
+  String get dark => 'Тёмная';
+
+  @override
+  String get settings => 'Настройки';
+
+  @override
+  String get tasks => 'Задачи';
+
+  @override
+  String get movingATaskWithSubtasksTo =>
+      'Перемещение задачи с подзадачами в корзину';
+
+  @override
+  String get keptSubtasksMoveUpOneLevel =>
+      'Оставленные подзадачи поднимутся на один уровень.';
+
+  @override
+  String get thisSettingCouldNotBeLoaded =>
+      'Не удалось загрузить эту настройку.';
+
+  @override
+  String get askEveryTime => 'Спрашивать каждый раз';
+
+  @override
+  String get moveTheSubtasksToTheTrash => 'Перемещать подзадачи в корзину тоже';
+
+  @override
+  String get keepTheSubtasks => 'Оставлять подзадачи';
+
+  @override
+  String get about => 'О приложении';
+
+  @override
+  String get openSourceLicenses => 'Лицензии открытого ПО';
+
+  @override
+  String get theLicensesOfTheSoftwareLifeflow =>
+      'Лицензии программ, на которых построен LifeFlow.';
+
+  @override
+  String get calendar => 'Календарь';
+
+  @override
+  String get theseSettingsCouldNotBeLoaded =>
+      'Не удалось загрузить эти настройки.';
+
+  @override
+  String get weekStartsOn => 'Неделя начинается с';
+
+  @override
+  String get monday => 'Понедельник';
+
+  @override
+  String get sunday => 'Воскресенье';
+
+  @override
+  String get newMonthlyRepeatsInAMonth =>
+      'Новые ежемесячные повторы в месяце без этого числа';
+
+  @override
+  String get forExampleThe31stInApril =>
+      'Например, 31-е в апреле. Существующие повторы сохраняют свой выбор.';
+
+  @override
+  String get skipThatMonth => 'Пропускать этот месяц';
+
+  @override
+  String get useTheLastDayOfThe => 'Использовать последний день месяца';
+
+  @override
+  String get mostItemsInOneView => 'Максимум элементов в одном виде';
+
+  @override
+  String settingMaxOccurrences(Object maxOccurrences) {
+    return '$maxOccurrences';
+  }
+
+  @override
+  String get longestRangeInDays => 'Максимальный период в днях';
+
+  @override
+  String settingMaxWindowDays(Object maxWindowDays) {
+    return '$maxWindowDays';
+  }
+
+  @override
+  String get reminders => 'Напоминания';
+
+  @override
+  String get theReminderStatusCouldNotBe =>
+      'Не удалось определить состояние напоминаний.';
+
+  @override
+  String get thisDeviceDoesNotShowReminders =>
+      'Это устройство не показывает напоминания.';
+
+  @override
+  String get notificationsAreOffForLifeflow => 'Уведомления LifeFlow отключены';
+
+  @override
+  String get turnLifeflowOnInYourSystem =>
+      'Включите LifeFlow в настройках уведомлений системы, чтобы видеть напоминания.';
+
+  @override
+  String get remindersWillNotShowUntilYou =>
+      'Напоминания не будут показываться, пока не будет дано разрешение.';
+
+  @override
+  String get allow => 'Разрешить';
+
+  @override
+  String get remindersAreOn => 'Напоминания включены';
+
+  @override
+  String get remindersMayArriveAFewMinutes =>
+      'Напоминания могут приходить с опозданием на несколько минут';
+
+  @override
+  String get allowExactRemindersToGetThem =>
+      'Разрешите точные напоминания, чтобы получать их минута в минуту.';
+
+  @override
+  String get save => 'Сохранить';
+
+  @override
+  String fromMinToMax(Object min, Object max) {
+    return 'От $min до $max';
+  }
+
+  @override
+  String get account => 'Аккаунт';
+
+  @override
+  String get signOut => 'Выйти';
+
+  @override
+  String get signIn => 'Войти';
+
+  @override
+  String get signInIsNotConfiguredIn => 'Вход не настроен в этой сборке.';
+
+  @override
+  String get signOut2 => 'Выйти?';
+
+  @override
+  String get moveYourDataToThisAccount => 'Перенести данные в этот аккаунт?';
+
+  @override
+  String get newSpace => 'Новое пространство';
+
+  @override
+  String get moveMyData => 'Перенести данные';
+
+  @override
+  String get continueWithGithub => 'Продолжить через GitHub';
+
+  @override
+  String get orUseEmail => 'или по электронной почте';
+
+  @override
+  String get signingIn => 'Вход';
+
+  @override
+  String get email => 'Электронная почта';
+
+  @override
+  String get password => 'Пароль';
+
+  @override
+  String get yourData => 'Ваши данные';
+
+  @override
+  String get exportThisProfile => 'Экспортировать этот профиль';
+
+  @override
+  String get restoreFromAFile => 'Восстановить из файла';
+
+  @override
+  String get undoLastRestore => 'Отменить последнее восстановление';
+
+  @override
+  String get exportThisProfile2 => 'Экспортировать этот профиль?';
+
+  @override
+  String get exportLabel => 'Экспорт';
+
+  @override
+  String get thisFileDiffersFromThisProfile =>
+      'Этот файл отличается от профиля';
+
+  @override
+  String restoreOnlyInFile(Object onlyInFile) {
+    return 'Только в файле: $onlyInFile';
+  }
+
+  @override
+  String restoreOnlyOnDevice(Object onlyOnDevice) {
+    return 'Только на этом устройстве: $onlyOnDevice';
+  }
+
+  @override
+  String get overwriteEverything => 'Перезаписать всё';
+
+  @override
+  String get merge => 'Объединить';
+
+  @override
+  String get useTheNewerVersion => 'Использовать более новую версию';
+
+  @override
+  String get addWhatIsOnlyInThe => 'Добавить то, что есть только в файле';
+
+  @override
+  String get someSubtasksWouldNotFit => 'Некоторые подзадачи не поместятся';
+
+  @override
+  String get keepThisDeviceSParents => 'Сохранить родителей с этого устройства';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get aFocusSessionIsRunning => 'Идёт сессия фокуса';
+
+  @override
+  String get endItFirstOnlyOneSession =>
+      'Сначала завершите её: одновременно может идти только одна сессия.';
+
+  @override
+  String get openIt => 'Открыть';
+
+  @override
+  String get endTheSession => 'Завершить сессию?';
+
+  @override
+  String get keepGoing => 'Продолжить';
+
+  @override
+  String get pomodoro => 'Помодоро';
+
+  @override
+  String get stopwatch => 'Секундомер';
+
+  @override
+  String get countsUpUntilYouEndIt => 'Отсчёт идёт, пока вы его не завершите.';
+
+  @override
+  String get start => 'Старт';
+
+  @override
+  String get focus => 'Фокус';
+
+  @override
+  String get timeIsUp => 'Время вышло';
+
+  @override
+  String get paused => 'На паузе';
+
+  @override
+  String focusedValue(Object value) {
+    return 'В фокусе: $value';
+  }
+
+  @override
+  String get end => 'Завершить';
+
+  @override
+  String get cancelTheSession => 'Отменить сессию?';
+
+  @override
+  String get nothingIsRecorded => 'Ничего не будет записано.';
+
+  @override
+  String get keepIt => 'Оставить';
+
+  @override
+  String get cancelIt => 'Отменить';
+
+  @override
+  String get cancelSession => 'Отменить сессию';
+
+  @override
+  String get yourStopwatchIsStillRunning => 'Секундомер всё ещё идёт';
+
+  @override
+  String get endNow => 'Завершить сейчас';
+
+  @override
+  String get resume => 'Продолжить';
+
+  @override
+  String get yourPomodoroEndedWhileLifeflowWas =>
+      'Помодоро закончилось, пока LifeFlow был закрыт';
+
+  @override
+  String get discard => 'Отбросить';
+
+  @override
+  String get countUntilNow => 'Считать до текущего момента';
+
+  @override
+  String get countUntilItEnded => 'Считать до окончания';
+
+  @override
+  String get aFocusSessionCouldNotBe => 'Не удалось восстановить сессию фокуса';
+
+  @override
+  String get minutes => 'Минуты';
+
+  @override
+  String get close => 'Закрыть';
+
+  @override
+  String get endFocus => 'Завершить фокус';
+
+  @override
+  String get changeAClosedPeriod => 'Изменить закрытый период?';
+
+  @override
+  String get changeIt => 'Изменить';
+
+  @override
+  String habitPageTitle(Object taskTitle) {
+    return 'Привычка и цель: $taskTitle';
+  }
+
+  @override
+  String get couldNotLoadThisTask => 'Не удалось загрузить эту задачу.';
+
+  @override
+  String get thisTaskNoLongerExists => 'Эта задача больше не существует.';
+
+  @override
+  String get trackAsAHabit => 'Отслеживать как привычку';
+
+  @override
+  String get eachPeriodIsSavedAsDone =>
+      'Каждый период сохраняется как выполненный или пропущенный (или достигнутый, если есть цель).';
+
+  @override
+  String get habitsUsuallyRepeat => 'Привычки обычно повторяются';
+
+  @override
+  String get withoutARepeatThisHabitHas =>
+      'Без повтора у привычки один период.';
+
+  @override
+  String get everyDay => 'Каждый день';
+
+  @override
+  String get addATargetToMeasureProgress =>
+      'Добавьте цель, чтобы измерять прогресс.';
+
+  @override
+  String get iTickIt => 'Отмечаю сам';
+
+  @override
+  String get fromMeasurements => 'По измерениям';
+
+  @override
+  String get add => 'Добавить';
+
+  @override
+  String get noRunningPeriod => 'Нет текущего периода';
+
+  @override
+  String get addAPastValue => 'Добавить прошлое значение';
+
+  @override
+  String get noEndedPeriodsYet => 'Завершённых периодов пока нет.';
+
+  @override
+  String get noMeasurementsYet => 'Измерений пока нет.';
+
+  @override
+  String get correct => 'Исправить…';
+
+  @override
+  String get withdraw => 'Отозвать';
+
+  @override
+  String get theDayItCountsFor => 'День, за который засчитывается';
+
+  @override
+  String get target => 'Цель';
+
+  @override
+  String get loading => 'Загрузка';
+
+  @override
+  String get removeTarget => 'Удалить цель';
+
+  @override
+  String get currentStreak => 'Текущая серия';
+
+  @override
+  String get last30Days => 'Последние 30 дней';
+
+  @override
+  String get allTime => 'За всё время';
+
+  @override
+  String labelValue(Object label, Object value) {
+    return '$label: $value';
+  }
+
+  @override
+  String measurementActions(Object value, Object value2) {
+    return 'Действия для значения $value из $value2';
+  }
+
+  @override
+  String get correctTheValue => 'Исправить значение';
+
+  @override
+  String get value2 => 'Значение';
+
+  @override
+  String get noteOptional => 'Заметка (необязательно)';
+
+  @override
+  String get typeLabel => 'Тип';
+
+  @override
+  String get unit => 'Единица';
+
+  @override
+  String get eachPeriodCountsThe => 'Каждый период учитывает';
+
+  @override
+  String get goals => 'Цели';
+
+  @override
+  String get archived => 'В архиве';
+
+  @override
+  String get trash => 'Корзина';
+
+  @override
+  String get couldNotLoadTheGoals => 'Не удалось загрузить цели.';
+
+  @override
+  String get restore => 'Восстановить';
+
+  @override
+  String get edit => 'Изменить…';
+
+  @override
+  String get markAsDone => 'Отметить выполненной';
+
+  @override
+  String get markAsActive => 'Отметить активной';
+
+  @override
+  String get archive => 'Архивировать';
+
+  @override
+  String get unarchive => 'Вернуть из архива';
+
+  @override
+  String get moveToTrash => 'В корзину';
+
+  @override
+  String get thisGoalIsInTheTrash =>
+      'Эта цель в корзине или больше не существует.';
+
+  @override
+  String get archivedUnarchiveItToChangeIt =>
+      'В архиве: чтобы изменить, верните из архива.';
+
+  @override
+  String get withMilestonesProgressCountsTheMilestones =>
+      'При наличии этапов прогресс считается по отмеченным этапам.';
+
+  @override
+  String get noMilestonesWithoutThemProgressComes =>
+      'Этапов нет. Без них прогресс считается по связанным задачам и привычкам.';
+
+  @override
+  String dueValue(Object value) {
+    return 'Срок: $value';
+  }
+
+  @override
+  String get remove => 'Удалить';
+
+  @override
+  String get addMilestone => 'Добавить этап';
+
+  @override
+  String get nothingLinkedYet => 'Пока ничего не связано.';
+
+  @override
+  String get linkATaskOrHabit => 'Связать задачу или привычку';
+
+  @override
+  String get linkAnEvent => 'Связать событие';
+
+  @override
+  String goalsForTitle(Object title) {
+    return 'Цели для «$title»';
+  }
+
+  @override
+  String get noGoalsYetAddOneIn =>
+      'Целей пока нет. Добавьте цель на вкладке «Цели».';
+
+  @override
+  String twoPartsDot(Object value, Object value2) {
+    return '$value · $value2';
+  }
+
+  @override
+  String get goal => 'Цель';
+
+  @override
+  String get project => 'Проект';
+
+  @override
+  String get newGoalOrProject => 'Новая цель или проект';
+
+  @override
+  String get loadingGoals => 'Загрузка целей';
+
+  @override
+  String progressValue(Object value) {
+    return 'Прогресс: $value';
+  }
+
+  @override
+  String actionsForTitle(Object title) {
+    return 'Действия для «$title»';
+  }
+
+  @override
+  String actionsForTheMilestoneTitle(Object title) {
+    return 'Действия для этапа «$title»';
+  }
+
+  @override
+  String clearLabel(Object label) {
+    return 'Очистить: $label';
+  }
+
+  @override
+  String get title => 'Название';
+
+  @override
+  String get descriptionOptional => 'Описание (необязательно)';
+
+  @override
+  String get targetDate => 'Целевая дата';
+
+  @override
+  String get due => 'Срок';
+
+  @override
+  String goalTrashedKeepsItems(Object title) {
+    return '«$title» перемещено в корзину. Её задачи и события сохранены.';
+  }
+
+  @override
+  String eventSavedRemindersFailed(Object value) {
+    return 'Событие сохранено, а напоминания нет: $value';
+  }
+
+  @override
+  String get eventMovedToTheTrash => 'Событие перемещено в корзину.';
+
+  @override
+  String get allDayAllDayEventsNever =>
+      'Весь день. События на весь день не считаются пересекающимися.';
+
+  @override
+  String get noCalendar => 'Без календаря';
+
+  @override
+  String get undo => 'Отменить';
+
+  @override
+  String get locationOptional => 'Место (необязательно)';
+
+  @override
+  String schedulePageTitle(Object taskTitle) {
+    return 'Расписание: $taskTitle';
+  }
+
+  @override
+  String get removeSchedule => 'Удалить расписание';
+
+  @override
+  String get calendars => 'Календари';
+
+  @override
+  String get couldNotLoadTheCalendars => 'Не удалось загрузить календари.';
+
+  @override
+  String get noCalendarsYetEventsCanAlso =>
+      'Календарей пока нет. События могут быть и без календаря.';
+
+  @override
+  String moveNameToTheTrash(Object name) {
+    return 'Переместить «$name» в корзину?';
+  }
+
+  @override
+  String get itsEventsStayWithoutACalendar =>
+      'Его события останутся без календаря.';
+
+  @override
+  String get newCalendar => 'Новый календарь';
+
+  @override
+  String editName(Object name) {
+    return 'Изменить: $name';
+  }
+
+  @override
+  String get editCalendar => 'Изменить календарь';
+
+  @override
+  String moveNameToTheTrash2(Object name) {
+    return 'Переместить «$name» в корзину';
+  }
+
+  @override
+  String get name => 'Название';
+
+  @override
+  String get timeZone => 'Часовой пояс';
+
+  @override
+  String get repeat => 'Повтор';
+
+  @override
+  String get every => 'Каждые';
+
+  @override
+  String get withNoDayChosenItRepeats =>
+      'Если день не выбран, повтор приходится на день недели начала.';
+
+  @override
+  String get lastDate => 'Последняя дата';
+
+  @override
+  String get thisDevice => 'Это устройство';
+
+  @override
+  String get custom => 'Другое…';
+
+  @override
+  String get atADateAndTime => 'В указанную дату и время…';
+
+  @override
+  String get addReminder => 'Добавить напоминание';
+
+  @override
+  String get setADateToBeReminded =>
+      'Укажите дату, чтобы получить напоминание заранее.';
+
+  @override
+  String get remindBefore => 'Напомнить за';
+
+  @override
+  String labelTime(Object label) {
+    return 'Время: $label';
+  }
+
+  @override
+  String removeLabelTime(Object label) {
+    return 'Удалить время: $label';
+  }
+
+  @override
+  String removeLabel(Object label) {
+    return 'Удалить: $label';
+  }
+
+  @override
+  String get number => 'Число';
+
+  @override
+  String get times => 'Раз';
+
+  @override
+  String get search => 'Поиск';
+
+  @override
+  String get remindAt => 'Напомнить в';
+
+  @override
+  String get openNavigationMenu => 'Открыть меню навигации';
+
+  @override
+  String storageWarningMessage(Object message) {
+    return 'Предупреждение о хранилище. $message';
+  }
+
+  @override
+  String restoreInBothDifferent(Object differing, Object newerInFile) {
+    return 'В обоих, но различаются: $differing (новее в файле: $newerInFile)';
+  }
+
+  @override
+  String get restoreOverwriteHint =>
+      'Профиль станет точной копией файла. Элементы, которые есть только на этом устройстве, переместятся в корзину.';
+
+  @override
+  String get restoreMergeHint =>
+      'Данные этого устройства сохранятся, а из файла будет взято то, что вы выберете ниже.';
+
+  @override
+  String get restoreNewerHint =>
+      'Если элемент есть в обоих местах, останется изменённый позже.';
+
+  @override
+  String get restoreUndoHint =>
+      'Текущие данные сохраняются, поэтому восстановление можно будет отменить.';
+
+  @override
+  String focusEndQuestion(Object duration) {
+    return 'В фокусе: $duration. Сохранение записывает отработанное время, но не завершает задачу.';
+  }
+
+  @override
+  String get timeIsUpLower => 'время вышло';
+
+  @override
+  String focusBarLabel(Object what, Object time) {
+    return 'Фокус: $what, $time. Открыть';
+  }
+
+  @override
+  String focusBarLabelPaused(Object what, Object time) {
+    return 'Фокус: $what, $time, на паузе. Открыть';
+  }
+
+  @override
+  String focusBarText(Object time, Object what) {
+    return '$time · $what';
+  }
+
+  @override
+  String focusBarTextPaused(Object time, Object what) {
+    return '$time · $what · на паузе';
+  }
+
+  @override
+  String focusOverdueContent(Object title, Object minutes) {
+    return '$title: $minutes мин. Как сохранить?';
+  }
+
+  @override
+  String focusUnrecoverableContent(Object reason) {
+    return 'Сессия оставлена как была сохранена, для неё ничего не записано ($reason). Можно начать новую сессию.';
+  }
+
+  @override
+  String get eventRepeatHint =>
+      'Изменения здесь применяются при каждом повторе этого события. Чтобы изменить только одно вхождение, используйте его действия в календаре.';
+
+  @override
+  String get closedPeriodContent =>
+      'Этот период закончился, его результат сохранён. Изменение будет оценено по цели, которая была тогда, и будет записано.';
+
+  @override
+  String goalUnlink(Object item) {
+    return 'Отвязать: $item';
+  }
+
+  @override
+  String get goalUnlinkItem => 'элемент';
+
+  @override
+  String drawerProfileLabel(Object name) {
+    return 'Профиль: $name. Открыть профили';
+  }
+
+  @override
+  String drawerProfileLabelWithStatus(Object name, Object status) {
+    return 'Профиль: $name, $status. Открыть профили';
+  }
+
+  @override
+  String get ovEmpty => 'Задач пока нет. Нажмите «+», чтобы добавить первую.';
+
+  @override
+  String get ovLoading => 'Загрузка задач';
+
+  @override
+  String get ovLoadError => 'Не удалось загрузить задачи.';
+
+  @override
+  String get ovNotInAList => 'Вне списка';
+
+  @override
+  String get ovAddMenu => 'Добавить';
+
+  @override
+  String get ovCloseAddMenu => 'Закрыть меню добавления';
+
+  @override
+  String get ovAddTask => 'Добавить задачу';
+
+  @override
+  String get ovNewList => 'Новый список';
+
+  @override
+  String get ovNewEvent => 'Новое событие';
+
+  @override
+  String get ovNewTask => 'Новая задача';
+
+  @override
+  String get ovNewSubtask => 'Новая подзадача';
+
+  @override
+  String get ovRenameTask => 'Переименовать задачу';
+
+  @override
+  String get ovRenameList => 'Переименовать список';
+
+  @override
+  String get ovRename => 'Переименовать';
+
+  @override
+  String get ovFocus => 'Фокус…';
+
+  @override
+  String get ovSchedule => 'Расписание…';
+
+  @override
+  String get ovHabitAndTarget => 'Привычка и цель…';
+
+  @override
+  String get ovGoals => 'Цели…';
+
+  @override
+  String get ovAddSubtask => 'Добавить подзадачу';
+
+  @override
+  String get ovAddEvent => 'Добавить событие';
+
+  @override
+  String get ovColour => 'Цвет…';
+
+  @override
+  String get ovMoveUp => 'Выше';
+
+  @override
+  String get ovMoveDown => 'Ниже';
+
+  @override
+  String get ovIndent => 'Сделать подзадачей задачи выше';
+
+  @override
+  String get ovOutdent => 'Поднять на уровень выше';
+
+  @override
+  String get ovMoveToList => 'Переместить в список…';
+
+  @override
+  String get ovMoveToListTitle => 'Переместить в список';
+
+  @override
+  String get ovNoList => 'Без списка';
+
+  @override
+  String get ovColourTitle => 'Цвет';
+
+  @override
+  String get ovNoColour => 'Без цвета';
+
+  @override
+  String get ovColorRed => 'Красный';
+
+  @override
+  String get ovColorOrange => 'Оранжевый';
+
+  @override
+  String get ovColorAmber => 'Янтарный';
+
+  @override
+  String get ovColorOlive => 'Оливковый';
+
+  @override
+  String get ovColorGreen => 'Зелёный';
+
+  @override
+  String get ovColorTeal => 'Бирюзовый';
+
+  @override
+  String get ovColorCyan => 'Голубой';
+
+  @override
+  String get ovColorBlue => 'Синий';
+
+  @override
+  String get ovColorIndigo => 'Индиго';
+
+  @override
+  String get ovColorPurple => 'Фиолетовый';
+
+  @override
+  String get ovColorPink => 'Розовый';
+
+  @override
+  String get ovColorBrown => 'Коричневый';
+
+  @override
+  String ovComplete(Object title) {
+    return 'Выполнить: $title';
+  }
+
+  @override
+  String ovMarkNotDone(Object title) {
+    return 'Отметить невыполненной: $title';
+  }
+
+  @override
+  String ovDoneFromMeasurements(Object title) {
+    return 'Выполнено по измерениям: $title';
+  }
+
+  @override
+  String ovExpand(Object title) {
+    return 'Развернуть: $title';
+  }
+
+  @override
+  String ovCollapse(Object title) {
+    return 'Свернуть: $title';
+  }
+
+  @override
+  String ovDragHandle(Object title) {
+    return 'Перетащите «$title», чтобы переместить';
+  }
+
+  @override
+  String ovListTrashed(Object title) {
+    return '«$title» перемещён в корзину вместе с задачами и событиями.';
+  }
+
+  @override
+  String ovColourSwatch(Object name) {
+    return '$name';
+  }
+
+  @override
+  String ovEventLabel(Object title) {
+    return 'Событие: $title';
+  }
+
+  @override
+  String ovItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count элемента',
+      many: '$count элементов',
+      few: '$count элемента',
+      one: '$count элемент',
+      zero: 'Пусто',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tlTimeline => 'Лента';
+
+  @override
+  String get tlGoToToday => 'К сегодняшнему дню';
+
+  @override
+  String get tlAllDay => 'Весь день';
+
+  @override
+  String get tlNothingPlanned =>
+      'Пока ничего не запланировано. Здесь появятся запланированные задачи и события.';
+
+  @override
+  String get tlNothingThisDay => 'Ничего не запланировано.';
+
+  @override
+  String get tlShowMonth => 'Показать календарь месяца';
+
+  @override
+  String get tlHideMonth => 'Скрыть календарь месяца';
+
+  @override
+  String get tlTruncated => 'Показано не всё';
+
+  @override
+  String get tlTruncatedHint =>
+      'Элементов больше, чем позволяет лимит в разделе «Настройки» → «Календарь».';
+
+  @override
+  String get tlLoading => 'Загрузка ленты';
+
+  @override
+  String tlOverdue(int count) {
+    return 'Просрочено ($count)';
+  }
+
+  @override
+  String get tlShowOverdue => 'Показать просроченные задачи';
+
+  @override
+  String get tlHideOverdue => 'Скрыть просроченные задачи';
+
+  @override
+  String tlDayHeader(Object relative, Object date) {
+    return '$relative · $date';
+  }
+
+  @override
+  String get calDay => 'День';
+
+  @override
+  String get calWeek => 'Неделя';
+
+  @override
+  String get calMonth => 'Месяц';
+
+  @override
+  String get calYear => 'Год';
+
+  @override
+  String get calGoToToday => 'К сегодняшнему дню';
+
+  @override
+  String get calPrevious => 'Назад';
+
+  @override
+  String get calNext => 'Вперёд';
+
+  @override
+  String get calZoomIn => 'Увеличить';
+
+  @override
+  String get calZoomOut => 'Уменьшить';
+
+  @override
+  String get calShowNight => 'Показать ночные часы';
+
+  @override
+  String get calHideNight => 'Скрыть ночные часы';
+
+  @override
+  String calNightFold(Object from, Object to) {
+    return '$from–$to скрыто. Показать';
+  }
+
+  @override
+  String get calOpenTimeline => 'Открыть ленту';
+
+  @override
+  String get calMore => 'Ещё';
+
+  @override
+  String get moreOptions => 'Другие параметры';
+
+  @override
+  String get calManageCalendars => 'Управление календарями';
+
+  @override
+  String get calNewEvent => 'Новое событие';
+
+  @override
+  String get calNewTask => 'Новая задача';
+
+  @override
+  String get calScheduleTask => 'Запланировать задачу сюда…';
+
+  @override
+  String calSlotTitle(Object date, Object time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get calPickTask => 'Какую задачу запланировать?';
+
+  @override
+  String get calNoUnscheduled => 'У всех открытых задач уже есть расписание.';
+
+  @override
+  String get calNow => 'Сейчас';
+
+  @override
+  String get calLoading => 'Загрузка календаря';
+
+  @override
+  String get calLoadError => 'Не удалось загрузить календарь.';
+
+  @override
+  String calDayItems(Object date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count элемента',
+      many: '$count элементов',
+      few: '$count элемента',
+      one: '$count элемент',
+      zero: 'ничего не запланировано',
+    );
+    return '$date, $_temp0';
+  }
+
+  @override
+  String calAllDayMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get calNightHours => 'Ночные часы';
+
+  @override
+  String get calNightHoursHint =>
+      'Скрыты в видах «День» и «Неделя», пока не будут показаны.';
+
+  @override
+  String calNightFrom(Object time) {
+    return 'С $time';
+  }
+
+  @override
+  String calNightTo(Object time) {
+    return 'До $time';
+  }
+
+  @override
+  String get navOverview => 'Обзор';
+
+  @override
+  String get navTimeline => 'Лента';
+
+  @override
+  String get navCalendar => 'Календарь';
+
+  @override
+  String get navHabits => 'Привычки';
+
+  @override
+  String get navGoals => 'Цели';
+
+  @override
+  String get navSettings => 'Настройки';
+
+  @override
+  String get navProfiles => 'Профили';
+
+  @override
+  String get habitsAdd => 'Добавить привычку';
+
+  @override
+  String get habitsNew => 'Новая привычка';
+
+  @override
+  String get habitsLoadError => 'Не удалось загрузить привычки.';
+
+  @override
+  String get habitsLoading => 'Загрузка привычек';
+
+  @override
+  String get habitsEmpty =>
+      'Привычек пока нет. Добавьте её кнопкой «+» или откройте меню задачи и выберите «Привычка и цель…».';
+
+  @override
+  String get habitsNoRepeat => 'Без повтора';
+
+  @override
+  String habitsAddMeasurement(Object title) {
+    return 'Добавить измерение для «$title»';
+  }
+
+  @override
+  String get resultsTitle => 'Задачи с измерением, которые вы отмечаете сами';
+
+  @override
+  String get resultsHint =>
+      'Что сохраняется за каждый период. Периоды, которые закончатся после изменения, будут его учитывать; уже сохранённое не меняется.';
+
+  @override
+  String get resultsTarget => 'Оценивать по цели';
+
+  @override
+  String get resultsTargetHint => 'Достигнуто, не достигнуто или нет данных.';
+
+  @override
+  String get resultsTick => 'Учитывать отметку';
+
+  @override
+  String get resultsTickHint => 'Выполнено, если отмечено, иначе пропущено.';
+
+  @override
+  String get resultsCouldNotLoad => 'Не удалось загрузить эту настройку.';
+
+  @override
+  String get calNewAllDayEvent => 'Новое событие на весь день';
+
+  @override
+  String get apDragHandles => 'Ручки перетаскивания';
+
+  @override
+  String get apDragHandlesHint =>
+      'В обзоре. Без них нажмите на строку и удерживайте, чтобы переместить её.';
+
+  @override
+  String get apAuto => 'Авто';
+
+  @override
+  String get apAlways => 'Всегда';
+
+  @override
+  String get apNever => 'Никогда';
+
+  @override
+  String get apFont => 'Шрифт';
+
+  @override
+  String get apFontSystem => 'Системный';
+
+  @override
+  String get apTextSize => 'Размер текста';
+
+  @override
+  String apTextSizeValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get apTextSizeHint => 'Дополнительно к размеру текста на устройстве.';
+
+  @override
+  String get tpTitle => 'Задача';
+
+  @override
+  String get tpGone => 'Эта задача больше не существует.';
+
+  @override
+  String get tpFocus => 'Фокус';
+
+  @override
+  String get tpTrash => 'В корзину';
+
+  @override
+  String get tpRename => 'Переименовать';
+
+  @override
+  String tpUnder(Object title) {
+    return 'Подзадача: $title';
+  }
+
+  @override
+  String get tpList => 'Список';
+
+  @override
+  String get tpColour => 'Цвет';
+
+  @override
+  String get tpNotes => 'Заметки';
+
+  @override
+  String get tpNotesHint => 'Добавить заметки';
+
+  @override
+  String get tpSaveNotes => 'Сохранить заметки';
+
+  @override
+  String get tpPlan => 'План';
+
+  @override
+  String get tpSchedule => 'Расписание и напоминания';
+
+  @override
+  String get tpNotScheduled => 'Не запланировано';
+
+  @override
+  String get tpNotTracked => 'Не отслеживается';
+
+  @override
+  String get tpSubtasks => 'Подзадачи';
+
+  @override
+  String get sySync => 'Синхронизация';
+
+  @override
+  String get sySyncOff => 'Выключена · данные остаются на этом устройстве';
+
+  @override
+  String get syUpToDate => 'Синхронизировано';
+
+  @override
+  String syUpToDateAt(Object time) {
+    return 'Синхронизировано $time';
+  }
+
+  @override
+  String get syNotSyncedYet => 'Ещё не синхронизировано';
+
+  @override
+  String get sySyncing => 'Синхронизация…';
+
+  @override
+  String syWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count изменения к отправке',
+      many: '$count изменений к отправке',
+      few: '$count изменения к отправке',
+      one: '$count изменение к отправке',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syOffline => 'Нет связи с сервером · попытка будет повторена';
+
+  @override
+  String get sySignedOut => 'Вы вышли · войдите для синхронизации';
+
+  @override
+  String get syUpdateNeeded =>
+      'Обновите LifeFlow, чтобы синхронизация продолжилась';
+
+  @override
+  String get syKeyChanged =>
+      'Настроено заново на другом устройстве · выключите и включите синхронизацию';
+
+  @override
+  String get syWorkspaceGone => 'Синхронизированная копия удалена';
+
+  @override
+  String get syNotYours =>
+      'Этот аккаунт не может синхронизировать этот профиль';
+
+  @override
+  String get syFailed => 'Ошибка синхронизации · попытка будет повторена';
+
+  @override
+  String syReviewsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count изменения для проверки',
+      many: '$count изменений для проверки',
+      few: '$count изменения для проверки',
+      one: '$count изменение для проверки',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syStatusAndReviews(Object status, Object reviews) {
+    return '$status · $reviews';
+  }
+
+  @override
+  String get sySyncThisProfile => 'Синхронизировать этот профиль';
+
+  @override
+  String get sySyncThisProfileHint =>
+      'Делает этот профиль одинаковым на ваших устройствах, где выполнен вход в этот аккаунт. Со сквозным шифрованием: сервер не может прочитать данные.';
+
+  @override
+  String get syNotAvailable =>
+      'Синхронизация недоступна в этой сборке LifeFlow.';
+
+  @override
+  String get sySignInFirst =>
+      'Войдите в аккаунт, чтобы синхронизировать этот профиль.';
+
+  @override
+  String get syLockedProfile =>
+      'Вы вышли. Войдите снова, чтобы синхронизировать этот профиль.';
+
+  @override
+  String get syOpenProfiles => 'Открыть профили';
+
+  @override
+  String get sySyncNow => 'Синхронизировать сейчас';
+
+  @override
+  String get syWhenToSync => 'Когда синхронизировать';
+
+  @override
+  String get syAutomatic => 'Автоматически';
+
+  @override
+  String get syAutomaticHint =>
+      'При открытии приложения, через несколько секунд после изменения и каждые несколько минут, пока оно открыто';
+
+  @override
+  String get syOnlySyncNow => 'Только по нажатию «Синхронизировать сейчас»';
+
+  @override
+  String get syOnlySyncNowHint =>
+      'Ничего не отправляется и не принимается, пока вы не нажмёте';
+
+  @override
+  String get syUndoJoin => 'Отменить присоединение';
+
+  @override
+  String get syUndoJoinHint =>
+      'Возвращает это устройство в состояние до присоединения. Уже отправленное остаётся на других устройствах.';
+
+  @override
+  String get syUndoJoinTitle => 'Отменить присоединение?';
+
+  @override
+  String get syUndoJoinBody =>
+      'Устройство вернётся к данным, которые были до присоединения, а синхронизация выключится. Уже отправленное остаётся на других устройствах.';
+
+  @override
+  String get syUndo => 'Отменить';
+
+  @override
+  String get syUndone => 'Устройство возвращено в состояние до присоединения.';
+
+  @override
+  String get syTurnOffTitle => 'Выключить синхронизацию?';
+
+  @override
+  String get syTurnOffBody =>
+      'Это устройство перестанет синхронизировать этот профиль. Его данные останутся здесь, а на других устройствах сохранятся их копии.';
+
+  @override
+  String get syTurnOff => 'Выключить';
+
+  @override
+  String get syTurnedOff =>
+      'Синхронизация выключена. Данные остаются на этом устройстве.';
+
+  @override
+  String get syDeleteServer => 'Удалить мои данные с сервера';
+
+  @override
+  String get syDeleteServerHint =>
+      'Удаляет синхронизированную копию. Данные на этом устройстве остаются.';
+
+  @override
+  String get syDeleteServerTitle => 'Удалить ваши данные с сервера?';
+
+  @override
+  String get syDeleteServerBody =>
+      'Зашифрованная копия на сервере будет удалена, а синхронизация выключится. Это устройство сохранит свои данные. Другие устройства сохранят свои, но больше не смогут синхронизироваться.';
+
+  @override
+  String get syDelete => 'Удалить';
+
+  @override
+  String get syDeleted => 'Ваши данные удалены с сервера.';
+
+  @override
+  String get syUpdateTitle => 'Обновите LifeFlow';
+
+  @override
+  String get syUpdateBody =>
+      'Другое устройство использует более новую версию LifeFlow. Это устройство по-прежнему отправляет свои изменения, но не сможет принимать новые, пока вы не обновите приложение.';
+
+  @override
+  String get syKeyChangedTitle => 'Синхронизация настроена заново';
+
+  @override
+  String get syKeyChangedBody =>
+      'Другое устройство заново настроило синхронизацию с новым ключом. Выключите синхронизацию здесь, затем включите её с новым ключом восстановления или парольной фразой.';
+
+  @override
+  String get syWorkspaceGoneTitle => 'Синхронизированная копия удалена';
+
+  @override
+  String get syWorkspaceGoneBody =>
+      'Синхронизированная копия этого профиля удалена с сервера. Выключите синхронизацию здесь. Если включить её снова, будет создана новая копия.';
+
+  @override
+  String get syReviewsTitle => 'Изменения для проверки';
+
+  @override
+  String get syNoReviews => 'Проверять нечего.';
+
+  @override
+  String get syReviewChanged =>
+      'Изменено на двух устройствах. Сохранено более новое изменение.';
+
+  @override
+  String get syReviewDeleted =>
+      'Удалено на одном устройстве и изменено на другом. Элемент в корзине вместе с правками: восстановите его из корзины, чтобы вернуть.';
+
+  @override
+  String get syReviewUnreadable =>
+      'Изменение, которое эта версия LifeFlow не может прочитать.';
+
+  @override
+  String get syKeptValue => 'Сохранено';
+
+  @override
+  String get syOtherValue => 'Другое изменение';
+
+  @override
+  String get syEmptyValue => '(пусто)';
+
+  @override
+  String get syKeepThis => 'Оставить это';
+
+  @override
+  String get syTakeOther => 'Взять другое';
+
+  @override
+  String get syDismiss => 'OK';
+
+  @override
+  String syRecordKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'task': 'Задача',
+        'event': 'Событие',
+        'taskList': 'Список',
+        'calendar': 'Календарь',
+        'schedule': 'Расписание',
+        'reminder': 'Напоминание',
+        'exception': 'Изменение одного вхождения',
+        'goal': 'Цель',
+        'milestone': 'Этап',
+        'goalLink': 'Связь с целью',
+        'focusSession': 'Сессия фокуса',
+        'periodResult': 'Результат привычки',
+        'workspaceSettings': 'Настройки',
+        'document': 'Документ',
+        'documentRevision': 'Версия документа',
+        'documentLink': 'Ссылка на документ',
+        'aiSession': 'Сессия ассистента',
+        'aiMessage': 'Сообщение ассистента',
+        'aiProposal': 'Предложение ассистента',
+        'other': 'Элемент',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syRecordOf(Object kind, Object title) {
+    return '$kind: $title';
+  }
+
+  @override
+  String get syTurnOnTitle => 'Включить синхронизацию';
+
+  @override
+  String get syChecking => 'Проверка аккаунта…';
+
+  @override
+  String get syTryAgain => 'Повторить';
+
+  @override
+  String get syProtectTitle => 'Как защитить ваши данные?';
+
+  @override
+  String get syProtectBody =>
+      'Данные шифруются на этом устройстве перед отправкой. Чтобы открыть их на другом устройстве, нужен один из этих вариантов. Если его потерять, синхронизированную копию не откроет никто, даже мы.';
+
+  @override
+  String get syUseRecoveryKey => 'Ключ восстановления (рекомендуется)';
+
+  @override
+  String get syUseRecoveryKeyHint =>
+      '24 слова, созданные для вас. Запишите их или сохраните.';
+
+  @override
+  String get syUsePassphrase => 'Парольная фраза';
+
+  @override
+  String get syUsePassphraseHint =>
+      'Длинная фраза на ваш выбор, не короче 12 символов.';
+
+  @override
+  String get syYourRecoveryKey => 'Ваш ключ восстановления';
+
+  @override
+  String get syRecoveryKeyBody =>
+      'Запишите эти 24 слова по порядку или сохраните их в файл и храните в надёжном месте. Они понадобятся для синхронизации другого устройства.';
+
+  @override
+  String get syRecoveryKeyQr => 'QR-код ключа восстановления';
+
+  @override
+  String get sySaveToFile => 'Сохранить в файл';
+
+  @override
+  String get sySaved => 'Сохранено.';
+
+  @override
+  String get syRecoveryKeyFileHeader =>
+      'Ключ восстановления LifeFlow. Храните его в безопасности: любой, у кого он есть и кто имеет доступ к вашему аккаунту, сможет прочитать синхронизированные данные.';
+
+  @override
+  String get syNext => 'Далее';
+
+  @override
+  String get syBack => 'Назад';
+
+  @override
+  String get syConfirmKeyTitle => 'Подтвердите ключ восстановления';
+
+  @override
+  String syConfirmKeyBody(int first, int second) {
+    return 'Введите слова $first и $second вашего ключа восстановления.';
+  }
+
+  @override
+  String syWordN(int n) {
+    return 'Слово $n';
+  }
+
+  @override
+  String get syTurnOn => 'Включить синхронизацию';
+
+  @override
+  String get syChoosePassphrase => 'Выберите парольную фразу';
+
+  @override
+  String get syPassphrase => 'Парольная фраза';
+
+  @override
+  String get syRepeatPassphrase => 'Повторите парольную фразу';
+
+  @override
+  String get syPassphraseHint =>
+      'Не менее 12 символов. Несколько не связанных между собой слов легко запомнить и трудно угадать.';
+
+  @override
+  String get syPassphrasesDiffer => 'Парольные фразы не совпадают.';
+
+  @override
+  String get syJoinTitle => 'Подключение к синхронизированным данным';
+
+  @override
+  String get syJoinBody =>
+      'Этот аккаунт уже синхронизируется с другого устройства. Разблокируйте его данные:';
+
+  @override
+  String get syRecoveryKey => 'Ключ восстановления';
+
+  @override
+  String get syRecoveryKeyHint => '24 слова через пробел';
+
+  @override
+  String get syJoinWhat => 'А данные, которые уже есть на этом устройстве?';
+
+  @override
+  String get syJoinMerge =>
+      'Добавить их к синхронизированным данным (рекомендуется)';
+
+  @override
+  String get syJoinMergeHint =>
+      'Сохраняются оба набора: данные этого устройства и данные аккаунта.';
+
+  @override
+  String get syJoinReplace => 'Использовать только синхронизированные данные';
+
+  @override
+  String get syJoinReplaceHint =>
+      'Данные этого устройства сначала сохраняются в файл, затем заменяются. Это можно отменить.';
+
+  @override
+  String get syJoin => 'Подключиться';
+
+  @override
+  String get syTurnedOn => 'Синхронизация включена.';
+
+  @override
+  String get syJoined =>
+      'Теперь это устройство синхронизируется с вашим аккаунтом.';
+
+  @override
+  String get syExportSaved =>
+      'Прежние данные этого устройства сохранены в файл.';
+
+  @override
+  String get syExportNotSaved =>
+      'Прежние данные этого устройства не удалось сохранить в файл. Присоединение всё равно можно отменить.';
+
+  @override
+  String syProblem(String problem) {
+    String _temp0 = intl.Intl.selectLogic(
+      problem,
+      {
+        'offline':
+            'Нет связи с сервером. Проверьте подключение и повторите попытку.',
+        'signedOut': 'Вы вышли из аккаунта. Войдите снова в разделе «Профили».',
+        'notYours': 'Этот аккаунт не может синхронизировать этот профиль.',
+        'recoveryKeyNotConfirmed':
+            'Слова не совпадают. Проверьте слова на этих позициях.',
+        'recoveryKeyInvalid': 'Это недействительный ключ восстановления.',
+        'wrongRecoveryKey':
+            'Этот ключ восстановления не открывает данные аккаунта.',
+        'wrongPassphrase': 'Эта парольная фраза не открывает данные аккаунта.',
+        'passphraseTooShort': 'Нужно не менее 12 символов.',
+        'passphraseTooCommon':
+            'Эта парольная фраза слишком распространена. Выберите другую.',
+        'alreadyOn': 'Синхронизация уже включена.',
+        'notOn': 'Синхронизация выключена.',
+        'nothingToUndo': 'Отменять нечего.',
+        'reviewGone': 'Это уже закрыто, или элемента больше нет.',
+        'other': 'Что-то пошло не так. Повторите попытку.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spSpaces => 'Пространства';
+
+  @override
+  String get spPersonal => 'Личное';
+
+  @override
+  String get spNewSpace => 'Новое пространство…';
+
+  @override
+  String get spJoinSpace => 'Присоединиться по коду…';
+
+  @override
+  String spChooseSpace(String name) {
+    return 'Пространства: $name';
+  }
+
+  @override
+  String get spUnnamed => 'Общее пространство';
+
+  @override
+  String spRole(String role) {
+    String _temp0 = intl.Intl.selectLogic(
+      role,
+      {
+        'owner': 'Владелец',
+        'editor': 'Редактор',
+        'viewer': 'Наблюдатель',
+        'other': 'Участник',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spPeople(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n человека',
+      many: '$n человек',
+      few: '$n человека',
+      one: '$n человек',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spViewOnly => 'Только просмотр';
+
+  @override
+  String get spLeftCopy =>
+      'Копия только для чтения: вы больше не участвуете в этом пространстве';
+
+  @override
+  String get spLeftExport =>
+      'Вы больше не участвуете в этом пространстве. Экспортируйте копию, затем удалите её.';
+
+  @override
+  String spBarLabel(String name, String details) {
+    return '$name, $details. Сведения о пространстве';
+  }
+
+  @override
+  String get spSpaceName => 'Название пространства';
+
+  @override
+  String get spCreate => 'Создать';
+
+  @override
+  String get spCreated =>
+      'Пространство готово. Пригласите участников в его сведениях.';
+
+  @override
+  String get spJoinTitle => 'Присоединиться к пространству';
+
+  @override
+  String get spJoinHint => 'Полученный код или ссылка lifeflow://join/';
+
+  @override
+  String get spJoinNameHint =>
+      'Как вас будут знать другие участники пространства';
+
+  @override
+  String get spJoinNameNeeded =>
+      'Введите имя: по нему вас будут знать другие участники пространства.';
+
+  @override
+  String get spLook => 'Посмотреть';
+
+  @override
+  String spInvitedAs(String role) {
+    return 'Вас приглашают как: $role.';
+  }
+
+  @override
+  String get spJoinApproveNote =>
+      'Владелец впустит вас после запроса. До этого вы ничего не увидите в пространстве.';
+
+  @override
+  String get spJoinAtOnceNote =>
+      'Вы попадёте в пространство сразу после присоединения.';
+
+  @override
+  String get spRulesTitle => 'Правила пространства';
+
+  @override
+  String spLeaveRuleText(String rule) {
+    String _temp0 = intl.Intl.selectLogic(
+      rule,
+      {
+        'disappear':
+            'Если вы выйдете или вас удалят, пространство исчезнет с ваших устройств.',
+        'disappearWithExport':
+            'Если вы выйдете или вас удалят, можно будет сначала экспортировать копию; затем пространство исчезнет с ваших устройств.',
+        'keepReadOnly':
+            'Если вы выйдете или вас удалят, у вас останется копия содержимого только для чтения.',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spExportRuleText(String rule) {
+    String _temp0 = intl.Intl.selectLogic(
+      rule,
+      {
+        'ownerOnly': 'Экспортировать пространство может только владелец.',
+        'everyMember': 'Экспортировать пространство может любой участник.',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spInviteRuleText(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'approve': 'Владелец подтверждает, кто присоединяется.',
+        'joinAtOnce': 'Люди присоединяются сразу по коду.',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spCannotEnforce =>
+      'LifeFlow соблюдает эти правила, но любой участник пространства, пока он в нём, может прочитать всё, а также сделать снимки экрана или скопировать данные вручную.';
+
+  @override
+  String get spJoin => 'Присоединиться';
+
+  @override
+  String get spAskedToJoin => 'Запрос отправлен. Владелец должен вас впустить.';
+
+  @override
+  String get spJoined => 'Вы в пространстве.';
+
+  @override
+  String spProblem(String problem) {
+    String _temp0 = intl.Intl.selectLogic(
+      problem,
+      {
+        'notSignedIn': 'Сначала войдите в аккаунт («Профили»).',
+        'syncOff':
+            'Сначала включите синхронизацию («Настройки» → «Синхронизация»): она хранит ключи ваших пространств.',
+        'offline':
+            'Нет связи с сервером. Проверьте подключение и повторите попытку.',
+        'notAllowed': 'Ваша роль в этом пространстве не позволяет это сделать.',
+        'noSuchInvitation':
+            'Код недействителен: он уже использован, отменён или истёк.',
+        'alreadyMember': 'Вы уже в этом пространстве.',
+        'spaceFull': 'В этом пространстве уже 10 участников.',
+        'tooManySpaces': 'Вы уже состоите в 10 пространствах.',
+        'ownerMustHandOver':
+            'Прежде чем выйти, назначьте владельцем другого участника.',
+        'changedSinceShown':
+            'С момента просмотра что-то изменилось. Посмотрите ещё раз.',
+        'cannotMove': 'Это нельзя переместить.',
+        'exportNotAllowed':
+            'Правило экспорта пространства не позволяет вам его экспортировать.',
+        'other': 'Что-то пошло не так. Повторите попытку.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spDetails => 'Сведения о пространстве';
+
+  @override
+  String get spRename => 'Переименовать пространство';
+
+  @override
+  String get spYourName => 'Ваше имя в этом пространстве';
+
+  @override
+  String get spYourNameHint => 'Показывается другим участникам';
+
+  @override
+  String get spMembers => 'Участники';
+
+  @override
+  String get spWaiting => 'Просят присоединиться';
+
+  @override
+  String get spApprove => 'Впустить';
+
+  @override
+  String get spTurnDown => 'Отклонить';
+
+  @override
+  String get spRemove => 'Удалить из пространства';
+
+  @override
+  String spRemoveConfirm(String name) {
+    return 'Удалить участника $name? Он больше не сможет открыть пространство; что останется на его устройствах, определяет правило выхода из пространства.';
+  }
+
+  @override
+  String spMakeRole(String role) {
+    return 'Назначить: $role';
+  }
+
+  @override
+  String get spHandOver => 'Сделать владельцем';
+
+  @override
+  String spHandOverConfirm(String name) {
+    return 'Сделать $name владельцем? Вы станете редактором.';
+  }
+
+  @override
+  String spYou(String name) {
+    return '$name (вы)';
+  }
+
+  @override
+  String get spSomeone => 'Участник';
+
+  @override
+  String spMemberActions(String name) {
+    return 'Действия для $name';
+  }
+
+  @override
+  String get spInvite => 'Пригласить';
+
+  @override
+  String get spInviteRole => 'Роль';
+
+  @override
+  String get spInviteKind => 'Как присоединяется';
+
+  @override
+  String get spInviteApprove => 'Я подтверждаю, кто присоединяется';
+
+  @override
+  String get spInviteAtOnce => 'Присоединяется сразу';
+
+  @override
+  String get spInviteAtOnceWarning =>
+      'Любой, кто получит этот код до его использования, сможет присоединиться. Отправляйте его только нужному человеку.';
+
+  @override
+  String get spInviteMake => 'Создать приглашение';
+
+  @override
+  String get spInviteReady => 'Отправьте это человеку в любом мессенджере';
+
+  @override
+  String get spInviteCode => 'Код';
+
+  @override
+  String get spInviteLink => 'Ссылка';
+
+  @override
+  String get spCopy => 'Копировать';
+
+  @override
+  String get spCopied => 'Скопировано.';
+
+  @override
+  String get spInviteQr => 'QR-код приглашения';
+
+  @override
+  String get spInviteOnce => 'Для одного человека, действует 7 дней.';
+
+  @override
+  String get spOpenInvitations => 'Открытые приглашения';
+
+  @override
+  String spInvitationLine(String role, String kind, String date) {
+    return '$role · $kind · до $date';
+  }
+
+  @override
+  String get spCancelInvitation => 'Отменить приглашение';
+
+  @override
+  String get spRules => 'Правила';
+
+  @override
+  String get spRuleLeave => 'Когда участник выходит';
+
+  @override
+  String spRuleLeaveOption(String rule) {
+    String _temp0 = intl.Intl.selectLogic(
+      rule,
+      {
+        'disappear': 'Пространство исчезает',
+        'disappearWithExport': 'Можно сначала экспортировать',
+        'keepReadOnly': 'Остаётся копия только для чтения',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spRuleExport => 'Кто может экспортировать';
+
+  @override
+  String spRuleExportOption(String rule) {
+    String _temp0 = intl.Intl.selectLogic(
+      rule,
+      {
+        'ownerOnly': 'Только владелец',
+        'everyMember': 'Любой участник',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spRuleInvite => 'Приглашения по умолчанию';
+
+  @override
+  String spRulesChanged(String name) {
+    return 'Владелец изменил правила пространства «$name».';
+  }
+
+  @override
+  String get spGotIt => 'Понятно';
+
+  @override
+  String get spExport => 'Экспортировать копию';
+
+  @override
+  String get spExported => 'Сохранено.';
+
+  @override
+  String get spLeave => 'Выйти из пространства';
+
+  @override
+  String spLeaveConfirm(String name) {
+    return 'Выйти из «$name»?';
+  }
+
+  @override
+  String get spDelete => 'Удалить пространство для всех';
+
+  @override
+  String spDeleteConfirm(String name) {
+    return 'Удалить «$name» для всех? Никто больше не сможет его открыть.';
+  }
+
+  @override
+  String get spForget => 'Удалить эту копию';
+
+  @override
+  String get spMoveTo => 'Переместить в пространство…';
+
+  @override
+  String get spMoveOut => 'Переместить в «Личное»…';
+
+  @override
+  String get spPickSpace => 'В какое пространство переместить?';
+
+  @override
+  String spMoveTitle(String name) {
+    return 'Переместить в «$name»?';
+  }
+
+  @override
+  String spMoveBody(String name) {
+    return 'Все участники «$name» увидят:';
+  }
+
+  @override
+  String get spMoveOutBody =>
+      'Элемент покинет пространство: для остальных это равносильно удалению. Перемещается:';
+
+  @override
+  String get spMoveNotes => 'Заметки';
+
+  @override
+  String get spMoveDates => 'Даты и повторы';
+
+  @override
+  String spMoveMore(int n) {
+    return 'и ещё $n';
+  }
+
+  @override
+  String get spMoveStays => 'Напоминания и отслеживание остаются у вас.';
+
+  @override
+  String get spMove => 'Переместить';
+
+  @override
+  String get spMoved => 'Перемещено.';
+
+  @override
+  String spCannotMove(String reason) {
+    return 'Это нельзя переместить: $reason';
+  }
+
+  @override
+  String get spAssignedTo => 'Исполнитель';
+
+  @override
+  String get spNobody => 'Никто';
+
+  @override
+  String get spAssignedToMe => 'Назначено мне';
+
+  @override
+  String spChangedBy(String name, String time) {
+    return 'Изменено: $name, $time';
+  }
+
+  @override
+  String get spSpaceDetails => 'Сведения';
+
+  @override
+  String get spNoSpaces => 'Пространства недоступны в этой сборке.';
+
+  @override
+  String get spSyncNow => 'Синхронизировать сейчас';
+
+  @override
+  String get navDocuments => 'Документы';
+
+  @override
+  String get docNew => 'Новый документ';
+
+  @override
+  String get docNewSub => 'Новый поддокумент';
+
+  @override
+  String get docTitleLabel => 'Название';
+
+  @override
+  String get docUntitled => 'Без названия';
+
+  @override
+  String get docSearchHint => 'Поиск по документам и задачам';
+
+  @override
+  String get docEmpty =>
+      'Документов пока нет. Добавьте документ кнопкой «+», затем введите в нём [[, чтобы сослаться на другой.';
+
+  @override
+  String get docTrash => 'Корзина';
+
+  @override
+  String get docTrashEmpty => 'Корзина пуста.';
+
+  @override
+  String get docLoading => 'Загрузка документов';
+
+  @override
+  String get docCouldNotLoad => 'Не удалось загрузить документы.';
+
+  @override
+  String docNoResults(String query) {
+    return 'По запросу «$query» ничего не найдено.';
+  }
+
+  @override
+  String get docResultsDocuments => 'Документы';
+
+  @override
+  String get docResultsTasks => 'Задачи';
+
+  @override
+  String get docMoveUnder => 'Переместить внутрь…';
+
+  @override
+  String get docPickParent => 'Переместить внутрь';
+
+  @override
+  String get docTopLevel => 'На верхний уровень';
+
+  @override
+  String get docHistory => 'История';
+
+  @override
+  String get docLinkItem => 'Связать с задачей или целью…';
+
+  @override
+  String get docSaved => 'Сохранено';
+
+  @override
+  String get docSaving => 'Сохранение…';
+
+  @override
+  String get docUnsaved => 'Ещё не сохранено';
+
+  @override
+  String get docViewOnly => 'Только просмотр';
+
+  @override
+  String get docTitleEdit => 'Изменить название';
+
+  @override
+  String get docTitleDone => 'Готово';
+
+  @override
+  String get docStopReading => 'Остановить чтение вслух';
+
+  @override
+  String get docLinksMenu => 'Обратные ссылки и связанные элементы';
+
+  @override
+  String get docInTrash =>
+      'Этот документ в корзине. Восстановите его, чтобы изменить.';
+
+  @override
+  String get docUnreadable =>
+      'Этот документ нельзя показать: он создан более новой версией LifeFlow или повреждён. В его истории может быть версия, которая открывается.';
+
+  @override
+  String get docGone => 'Этого документа больше нет.';
+
+  @override
+  String get docBacklinks => 'Обратные ссылки';
+
+  @override
+  String get docNoBacklinks => 'Ссылок на этот документ пока нет.';
+
+  @override
+  String get docLinked => 'Связано';
+
+  @override
+  String get docNoLinked => 'Не связано с задачей, событием или целью.';
+
+  @override
+  String docLinksSummary(int backlinks, int linked) {
+    String _temp0 = intl.Intl.pluralLogic(
+      backlinks,
+      locale: localeName,
+      other: '$backlinks обратной ссылки',
+      many: '$backlinks обратных ссылок',
+      few: '$backlinks обратные ссылки',
+      one: '$backlinks обратная ссылка',
+      zero: 'Нет обратных ссылок',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      linked,
+      locale: localeName,
+      other: '$linked связано',
+      many: '$linked связано',
+      few: '$linked связано',
+      one: '$linked связан',
+      zero: 'ничего не связано',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get docUnlink => 'Отвязать';
+
+  @override
+  String docRevision(int version) {
+    return 'Версия $version';
+  }
+
+  @override
+  String get docReasonSave => 'Сохранено';
+
+  @override
+  String get docReasonConflict => 'Сохранено при изменении на двух устройствах';
+
+  @override
+  String get docReasonRestore => 'Восстановлена прежняя версия';
+
+  @override
+  String docRevisionMeta(String reason, String when, String who) {
+    return '$reason · $when · $who';
+  }
+
+  @override
+  String get docByYou => 'вы';
+
+  @override
+  String docOnDevice(String who, String device) {
+    return '$who, устройство: $device';
+  }
+
+  @override
+  String get docRestoreVersion => 'Восстановить эту версию';
+
+  @override
+  String get docRestored => 'Восстановлено как новая версия.';
+
+  @override
+  String get docVersionUnreadable => 'Эту версию нельзя показать.';
+
+  @override
+  String get docLinkPickerTitle => 'Ссылка на документ';
+
+  @override
+  String get docLinkPickerHint => 'Найти документ';
+
+  @override
+  String docCreateNamed(String title) {
+    return 'Создать «$title»';
+  }
+
+  @override
+  String docLinkInTrash(String title) {
+    return '«$title» в корзине. Восстановите его, чтобы открыть.';
+  }
+
+  @override
+  String get docLinkMissing => 'Эта ссылка ведёт на документ, которого нет.';
+
+  @override
+  String docLinkCopied(String url) {
+    return 'Скопирован адрес $url';
+  }
+
+  @override
+  String get docAttach => 'Прикрепить файл';
+
+  @override
+  String docFileTooLarge(String size) {
+    return 'Этот файл больше $size.';
+  }
+
+  @override
+  String get docFileNotKept => 'Не удалось сохранить файл.';
+
+  @override
+  String docFileElsewhere(String name, String size) {
+    return 'На другом устройстве · $name · $size';
+  }
+
+  @override
+  String docFileUnreadable(String name) {
+    return 'Нельзя прочитать · $name';
+  }
+
+  @override
+  String docFileHere(String name, String size) {
+    return '$name · $size';
+  }
+
+  @override
+  String get docFileSaveCopy => 'Сохранить копию';
+
+  @override
+  String docFileSaved(String name) {
+    return 'Копия $name сохранена.';
+  }
+
+  @override
+  String docTrashed(String title) {
+    return '«$title» и его поддокументы в корзине.';
+  }
+
+  @override
+  String get docItemDocuments => 'Документы';
+
+  @override
+  String get docPickItemTitle => 'Связать с задачей или целью';
+
+  @override
+  String get docPickItemHint => 'Найти задачу';
+
+  @override
+  String get docGoalsHeader => 'Цели';
+
+  @override
+  String docItemType(String type) {
+    String _temp0 = intl.Intl.selectLogic(
+      type,
+      {
+        'task': 'Задача',
+        'event': 'Событие',
+        'goal': 'Цель',
+        'other': 'Элемент',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docItemMissing => 'Больше не существует';
+
+  @override
+  String get docItemTrashed => 'В корзине';
+
+  @override
+  String get docItemDone => 'Выполнено';
+
+  @override
+  String get docItemCancelled => 'Отменено';
+
+  @override
+  String get docPlaceholder =>
+      'Пишите здесь. Введите [[, чтобы сослаться на документ.';
+
+  @override
+  String get docToolParagraph => 'Текст';
+
+  @override
+  String get docToolHeading1 => 'Заголовок 1';
+
+  @override
+  String get docToolHeading2 => 'Заголовок 2';
+
+  @override
+  String get docToolHeading3 => 'Заголовок 3';
+
+  @override
+  String get docToolBullet => 'Маркированный список';
+
+  @override
+  String get docToolNumbered => 'Нумерованный список';
+
+  @override
+  String get docToolTodo => 'Список дел';
+
+  @override
+  String get docToolQuote => 'Цитата';
+
+  @override
+  String get docToolCode => 'Блок кода';
+
+  @override
+  String get docToolBold => 'Полужирный';
+
+  @override
+  String get docToolItalic => 'Курсив';
+
+  @override
+  String get docToolUnderline => 'Подчёркнутый';
+
+  @override
+  String get docToolStrike => 'Зачёркнутый';
+
+  @override
+  String get docToolInlineCode => 'Код';
+
+  @override
+  String get docToolLink => 'Ссылка на документ';
+
+  @override
+  String get docToolIndent => 'Увеличить отступ';
+
+  @override
+  String get docToolOutdent => 'Уменьшить отступ';
+
+  @override
+  String get docToolUndo => 'Отменить';
+
+  @override
+  String get docToolRedo => 'Повторить';
+
+  @override
+  String get docChangedElsewhere =>
+      'Пока вы писали, этот документ изменился и на другом устройстве. Обе версии есть в истории.';
+
+  @override
+  String get docOpenAgain => 'Открыть снова';
+
+  @override
+  String pdfOpen(String name) {
+    return 'Открыть $name';
+  }
+
+  @override
+  String get pdfFind => 'Поиск в PDF';
+
+  @override
+  String get pdfFindHint => 'Найти';
+
+  @override
+  String pdfMatchOf(int index, int count) {
+    return '$index из $count';
+  }
+
+  @override
+  String get pdfNoMatches => 'Совпадений нет';
+
+  @override
+  String pdfMatchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count совпадения',
+      many: '$count совпадений',
+      few: '$count совпадения',
+      one: '$count совпадение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfFinding => 'Поиск…';
+
+  @override
+  String get pdfPreviousMatch => 'Предыдущее совпадение';
+
+  @override
+  String get pdfNextMatch => 'Следующее совпадение';
+
+  @override
+  String get pdfCloseFind => 'Закрыть поиск';
+
+  @override
+  String get pdfZoomIn => 'Увеличить';
+
+  @override
+  String get pdfZoomOut => 'Уменьшить';
+
+  @override
+  String get pdfPreviousPage => 'Предыдущая страница';
+
+  @override
+  String get pdfNextPage => 'Следующая страница';
+
+  @override
+  String pdfPageOf(int page, int count) {
+    return 'Страница $page из $count';
+  }
+
+  @override
+  String get pdfCopy => 'Копировать выделенный текст';
+
+  @override
+  String get pdfCopied => 'Выделенный текст скопирован.';
+
+  @override
+  String get pdfCopyNotAllowed => 'Этот PDF не позволяет копировать текст.';
+
+  @override
+  String get pdfPasswordTitle => 'Пароль';
+
+  @override
+  String pdfPasswordPrompt(String name) {
+    return 'Файл «$name» защищён паролем.';
+  }
+
+  @override
+  String get pdfPasswordWrong => 'Неверный пароль. Повторите попытку.';
+
+  @override
+  String get pdfPasswordOpen => 'Открыть';
+
+  @override
+  String get pdfNeedsPassword => 'Этот PDF открывается только с паролем.';
+
+  @override
+  String get pdfCannotOpen =>
+      'Не удалось открыть этот PDF. Возможно, он повреждён.';
+
+  @override
+  String get pdfTryAgain => 'Повторить';
+
+  @override
+  String get docResultsFiles => 'В PDF-файлах';
+
+  @override
+  String docFileHitTitle(String name, int page) {
+    return '$name, стр. $page';
+  }
+
+  @override
+  String docFileHitIn(String title) {
+    return 'В «$title»';
+  }
+
+  @override
+  String get docReadAloud => 'Читать вслух';
+
+  @override
+  String get ttsPlay => 'Читать';
+
+  @override
+  String get ttsPause => 'Пауза';
+
+  @override
+  String get ttsClose => 'Остановить чтение';
+
+  @override
+  String get ttsPrevious => 'Предыдущее предложение';
+
+  @override
+  String get ttsNext => 'Следующее предложение';
+
+  @override
+  String ttsSentenceOf(int n, int count) {
+    return 'Предложение $n из $count';
+  }
+
+  @override
+  String get ttsSpeed => 'Скорость';
+
+  @override
+  String ttsSpeedValue(String speed) {
+    return '$speed×';
+  }
+
+  @override
+  String get ttsVoice => 'Голос';
+
+  @override
+  String ttsVoiceItem(String name, String locale) {
+    return '$name ($locale)';
+  }
+
+  @override
+  String ttsLanguage(String language) {
+    String _temp0 = intl.Intl.selectLogic(
+      language,
+      {
+        'vi': 'вьетнамского',
+        'en': 'английского',
+        'other': 'нужного',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ttsNoVoiceFor(String language) {
+    return 'На этом устройстве нет $language голоса. Можно выбрать другой голос.';
+  }
+
+  @override
+  String get ttsAddVoiceWindows =>
+      'Чтобы добавить: «Параметры» Windows → «Время и язык» → «Речь» → «Добавить голоса».';
+
+  @override
+  String get ttsAddVoiceAndroid =>
+      'Чтобы добавить: «Настройки» Android → «Синтез речи», затем установите голосовые данные движка синтеза речи (например, «Службы распознавания и синтеза речи» от Google).';
+
+  @override
+  String get ttsNoVoices => 'На этом устройстве нет голосов для чтения вслух.';
+
+  @override
+  String get ttsNothingToRead => 'В этом документе нет текста для чтения.';
+
+  @override
+  String get ttsCouldNotRead =>
+      'Голос остановился: не удалось прочитать это предложение.';
+
+  @override
+  String get ttsLoading => 'Поиск голосов…';
+
+  @override
+  String get aiAssistant => 'Ассистент';
+
+  @override
+  String get aiPlanMyDay => 'Спланировать день';
+
+  @override
+  String get aiFixConflicts => 'Устранить конфликты';
+
+  @override
+  String get aiPlanThisDay => 'Спланировать этот день с ассистентом';
+
+  @override
+  String get aiAskAssistant => 'Спросить ассистента';
+
+  @override
+  String aiDayLabel(String date) {
+    return 'День: $date';
+  }
+
+  @override
+  String get aiChangeDay => 'Изменить день';
+
+  @override
+  String get aiYourNote => 'Хотите что-то добавить? (необязательно)';
+
+  @override
+  String get aiWorking => 'Ассистент работает…';
+
+  @override
+  String get aiStop => 'Остановить';
+
+  @override
+  String get aiApprove => 'Подтвердить';
+
+  @override
+  String get aiApproveAll => 'Подтвердить все';
+
+  @override
+  String get aiDismiss => 'Отклонить';
+
+  @override
+  String get aiRegenerate => 'Создать заново';
+
+  @override
+  String get aiStatusProposed => 'Предложено';
+
+  @override
+  String get aiStatusApplied => 'Применено';
+
+  @override
+  String get aiStatusStale => 'Устарело: с тех пор что-то изменилось';
+
+  @override
+  String get aiStatusFailed => 'Не удалось применить';
+
+  @override
+  String get aiStatusDismissed => 'Отклонено';
+
+  @override
+  String get aiNothingChangesUntil =>
+      'Ничего не изменится, пока вы не подтвердите.';
+
+  @override
+  String get aiNothingToPlan =>
+      'На этот день нет открытых задач без времени для планирования.';
+
+  @override
+  String get aiNoConflicts => 'В этот день конфликтов нет.';
+
+  @override
+  String get aiNothingPlaced => 'Ассистент ничего не разместил.';
+
+  @override
+  String get aiDeclinedNoEngine =>
+      'Сначала настройте модель: «Настройки» → «Ассистент».';
+
+  @override
+  String get aiDeclinedPrivacy =>
+      'Ни одной разрешённой вами модели нельзя передавать эти данные, поэтому ничего не отправлено.';
+
+  @override
+  String get aiDeclinedSpace =>
+      'Ассистент работает только в вашем личном пространстве.';
+
+  @override
+  String get aiFailNotReady =>
+      'Модель не готова. Проверьте «Настройки» → «Ассистент».';
+
+  @override
+  String get aiFailUnauthorized => 'Провайдер отклонил ключ.';
+
+  @override
+  String get aiFailRateLimited =>
+      'Провайдер просит подождать. Повторите позже.';
+
+  @override
+  String get aiFailNetwork => 'Нет связи с провайдером.';
+
+  @override
+  String get aiFailCap =>
+      'Это превысило бы ваш месячный лимит токенов, поэтому запрос не отправлен.';
+
+  @override
+  String get aiFailRefused => 'Модель отказалась отвечать.';
+
+  @override
+  String get aiFailMalformed =>
+      'Не удалось прочитать ответ модели. Повторите попытку.';
+
+  @override
+  String get aiFailStopped => 'Остановлено.';
+
+  @override
+  String aiFailOther(String reason) {
+    return 'Что-то пошло не так: $reason';
+  }
+
+  @override
+  String aiUnplaced(String names) {
+    return 'В этот день нет места для: $names';
+  }
+
+  @override
+  String aiViaDevice(String model) {
+    return 'На этом устройстве · $model';
+  }
+
+  @override
+  String aiViaCloud(String model) {
+    return 'Облако · $model';
+  }
+
+  @override
+  String get aiConsentTitle => 'Отправить облачной модели?';
+
+  @override
+  String get aiConsentBody =>
+      'Эти элементы приватные. Они будут отправлены облачной модели только с вашего согласия и только для этого запроса.';
+
+  @override
+  String get aiConsentWaiting => 'Ожидается ваше согласие';
+
+  @override
+  String get aiConsentLeftOut => 'Не отправляется никогда (запрещено)';
+
+  @override
+  String get aiConsentSend => 'Отправить';
+
+  @override
+  String get aiConsentWithout => 'Отправить без них';
+
+  @override
+  String get aiClassPublic => 'Открытое';
+
+  @override
+  String get aiClassPersonal => 'Личное';
+
+  @override
+  String get aiClassConfidential => 'Приватное';
+
+  @override
+  String get aiClassRestricted => 'Здоровье или секретное';
+
+  @override
+  String get aiHistory => 'История';
+
+  @override
+  String get aiNoHistory => 'Разговоров пока нет.';
+
+  @override
+  String get navArchive => 'Архив';
+
+  @override
+  String get navTrash => 'Корзина';
+
+  @override
+  String get shelfArchive => 'Архивировать';
+
+  @override
+  String get shelfUnarchive => 'Вернуть из архива';
+
+  @override
+  String shelfArchived(String title) {
+    return '«$title» в архиве';
+  }
+
+  @override
+  String shelfUnarchived(String title) {
+    return '«$title» возвращено';
+  }
+
+  @override
+  String get shelfArchiveEmpty =>
+      'В архиве ничего нет. Архивируйте то, с чем закончили: оно будет убрано, а не удалено.';
+
+  @override
+  String get shelfTrashEmpty => 'Корзина пуста.';
+
+  @override
+  String get shelfAll => 'Все';
+
+  @override
+  String get shelfTasks => 'Задачи';
+
+  @override
+  String get shelfLists => 'Списки';
+
+  @override
+  String get shelfEvents => 'События';
+
+  @override
+  String get shelfDocuments => 'Документы';
+
+  @override
+  String shelfContents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'и ещё $count',
+      many: 'и ещё $count',
+      few: 'и ещё $count',
+      one: 'и ещё $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfIn(String place) {
+    return 'в: $place';
+  }
+
+  @override
+  String shelfWhenArchived(String date) {
+    return 'Архивировано: $date';
+  }
+
+  @override
+  String shelfWhenTrashed(String date) {
+    return 'В корзине с: $date';
+  }
+
+  @override
+  String get shelfMoveToTrash => 'В корзину';
+
+  @override
+  String get shelfRestore => 'Восстановить';
+
+  @override
+  String shelfRestored(String title) {
+    return '«$title» восстановлено';
+  }
+
+  @override
+  String get shelfDeleteForever => 'Удалить навсегда';
+
+  @override
+  String get shelfDeleteTitle => 'Удалить навсегда?';
+
+  @override
+  String shelfDeleteBody(String title) {
+    return '«$title» и всё связанное будет удалено навсегда на этом устройстве и на остальных. Это нельзя отменить.';
+  }
+
+  @override
+  String get shelfDeletedForever => 'Удалено навсегда';
+
+  @override
+  String get shelfEmptyTrash => 'Очистить корзину';
+
+  @override
+  String shelfEmptyTrashBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count элемента в корзине будут удалены',
+      many: '$count элементов в корзине будут удалены',
+      few: '$count элемента в корзине будут удалены',
+      one: '$count элемент в корзине будет удалён',
+    );
+    return '$_temp0 навсегда на этом устройстве и на остальных. Это нельзя отменить.';
+  }
+
+  @override
+  String shelfTrashEmptied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count элемента удалены навсегда',
+      many: '$count элементов удалены навсегда',
+      few: '$count элемента удалены навсегда',
+      one: '$count элемент удалён навсегда',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfKeepFor => 'Хранить удалённое';
+
+  @override
+  String get shelfKeepHelp => 'По истечении срока элементы удаляются навсегда.';
+
+  @override
+  String shelfDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days дня',
+      many: '$days дней',
+      few: '$days дня',
+      one: '$days день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfNever => 'Пока я не очищу корзину';
+
+  @override
+  String get shelfShowScheduled =>
+      'Показывать архивные элементы в календаре и ленте';
+
+  @override
+  String get shelfShowScheduledHelp =>
+      'Архивные задачи и события с расписанием остаются на своих местах. Выключено: они скрыты.';
+
+  @override
+  String get navAssistant => 'Ассистент';
+
+  @override
+  String get aiChatHint =>
+      'Спросите о планах и документах или попросите что-то изменить';
+
+  @override
+  String get aiChatSend => 'Отправить';
+
+  @override
+  String get aiNewChat => 'Новый чат';
+
+  @override
+  String get aiChatIntro =>
+      'Спрашивайте о задачах, событиях и документах во всех ваших пространствах. Ассистент также может предлагать изменения задач в вашем личном пространстве. Ничего не изменится, пока вы не подтвердите.';
+
+  @override
+  String get aiNotAvailable => 'Ассистент недоступен в этой версии приложения.';
+
+  @override
+  String get aiSettingsMenu => 'Настройки ассистента';
+
+  @override
+  String get aiYou => 'Вы';
+
+  @override
+  String get aiDeleteSession => 'Удалить разговор';
+
+  @override
+  String get aiSessionDeleted => 'Разговор перемещён в корзину';
+
+  @override
+  String get aiAskTitle => 'Спросить об этом документе';
+
+  @override
+  String get aiAskHint => 'Ваш вопрос';
+
+  @override
+  String get aiAsk => 'Спросить';
+
+  @override
+  String get aiSettingsHint =>
+      'Модели на этом устройстве, облачная модель, часы для плана';
+
+  @override
+  String get aiLocalModels => 'Модели на этом устройстве';
+
+  @override
+  String get aiRecommended => 'Рекомендуется';
+
+  @override
+  String get aiSlowHere => 'Медленно на этом устройстве: не рекомендуется';
+
+  @override
+  String aiModelFacts(String size, String license, String memory) {
+    return '$size · $license · около $memory ГБ памяти';
+  }
+
+  @override
+  String get aiDownload => 'Скачать';
+
+  @override
+  String aiDownloading(int percent) {
+    return 'Скачивание… $percent%';
+  }
+
+  @override
+  String get aiUse => 'Использовать';
+
+  @override
+  String get aiInUse => 'Используется';
+
+  @override
+  String get aiDelete => 'Удалить';
+
+  @override
+  String get aiOwnFile => 'Ваш собственный файл';
+
+  @override
+  String get aiUseModelFile => 'Использовать файл модели (GGUF)';
+
+  @override
+  String get aiModelFilePath => 'Путь к файлу GGUF';
+
+  @override
+  String get aiSlowWarningTitle =>
+      'Локальные модели медленно работают на телефонах';
+
+  @override
+  String get aiSlowWarningBody =>
+      'На телефоне даже самая маленькая модель загружается около 2 минут, а на ответ может уходить несколько минут. Здесь лучше подходит облачная модель с вашим ключом. Всё равно скачать?';
+
+  @override
+  String get aiDownloadAnyway => 'Всё равно скачать';
+
+  @override
+  String aiDownloadBody(String size) {
+    return 'Будет скачано $size. По возможности используйте Wi-Fi.';
+  }
+
+  @override
+  String get aiPreferred => 'Пробовать первой';
+
+  @override
+  String get aiEngineDevice => 'Модель на этом устройстве';
+
+  @override
+  String get aiEngineCloud => 'Облачная модель';
+
+  @override
+  String get aiCloud => 'Облачная модель';
+
+  @override
+  String get aiCloudOn => 'Использовать облачную модель';
+
+  @override
+  String get aiCloudOnHint =>
+      'По умолчанию выключено. Приватные элементы отправляются только с вашего согласия, данные о здоровье не отправляются никогда.';
+
+  @override
+  String get aiProvider => 'Провайдер';
+
+  @override
+  String get aiAddress => 'Адрес (https://…)';
+
+  @override
+  String get aiKey => 'API-ключ';
+
+  @override
+  String get aiKeySaved => 'Ключ для этого провайдера сохранён';
+
+  @override
+  String get aiNoKey => 'Ключ для этого провайдера не сохранён';
+
+  @override
+  String get aiSaveKey => 'Сохранить ключ';
+
+  @override
+  String get aiForgetKey => 'Удалить ключ';
+
+  @override
+  String get aiModel => 'Модель';
+
+  @override
+  String get aiLoadModels => 'Загрузить список моделей';
+
+  @override
+  String get aiCap => 'Месячный лимит токенов (пусто: без лимита)';
+
+  @override
+  String aiUsed(int count) {
+    return 'Токенов использовано в этом месяце: $count';
+  }
+
+  @override
+  String get aiHours => 'Часы плана дня';
+
+  @override
+  String get aiFrom => 'С';
+
+  @override
+  String get aiTo => 'До';
+
+  @override
+  String get aiLanguage => 'Язык планов';
+
+  @override
+  String get aiLangVi => 'Tiếng Việt';
+
+  @override
+  String get aiLangEn => 'English';
+
+  @override
+  String get aiSaved => 'Сохранено';
+
+  @override
+  String aiModelsFailed(String reason) {
+    return 'Не удалось загрузить список моделей: $reason';
+  }
+
+  @override
+  String aiDownloadFailed(String reason) {
+    return 'Не удалось скачать: $reason';
+  }
+
+  @override
+  String get aiNotGguf => 'Это не файл модели GGUF.';
+
+  @override
+  String get extraOtherTimes => 'Другое время';
+
+  @override
+  String get extraNone => 'Другого времени нет';
+
+  @override
+  String get extraAdd => 'Добавить другое время…';
+
+  @override
+  String extraAddTitle(String title) {
+    return 'Другое время для «$title»';
+  }
+
+  @override
+  String extraChangeTitle(String title) {
+    return 'Изменить это время для «$title»';
+  }
+
+  @override
+  String get extraChange => 'Изменить это время…';
+
+  @override
+  String get extraEditRepeat => 'Изменить этот повтор…';
+
+  @override
+  String get extraRemove => 'Удалить это время';
+
+  @override
+  String get extraRemoveAll => 'Удалить всё это время';
+
+  @override
+  String extraRemoveTooltip(String what) {
+    return 'Удалить: $what';
+  }
+
+  @override
+  String get extraAnother => 'Другое время';
+
+  @override
+  String get extraMove => 'Перенести это время…';
+
+  @override
+  String get extraUndoChange => 'Отменить изменение этого времени';
+
+  @override
+  String aiTerms(String provider) {
+    return 'Как $provider использует ваши данные (условия)';
+  }
+
+  @override
+  String get aiTermsCopied => 'Ссылка скопирована: откройте её в браузере';
+
+  @override
+  String get calScheduleEvent => 'Запланировать событие сюда…';
+
+  @override
+  String get calPickEvent => 'Какое событие запланировать?';
+
+  @override
+  String get calFilterTitle => 'Фильтр по названию';
+
+  @override
+  String get calNoTasks => 'Задач пока нет.';
+
+  @override
+  String get calNoEvents =>
+      'Нет событий для планирования. Отменённое событие сначала нужно восстановить.';
+
+  @override
+  String get calNoMatch => 'Ничего не найдено.';
+
+  @override
+  String spSpaceNow(String name) {
+    return 'Пространство: $name';
+  }
+
+  @override
+  String get spCollapse => 'Свернуть пространства';
+
+  @override
+  String get docToolColor => 'Цвет текста';
+
+  @override
+  String get docToolHighlight => 'Выделение';
+
+  @override
+  String get docColorNone => 'Без цвета';
+
+  @override
+  String get docHighlightNone => 'Без выделения';
+
+  @override
+  String get colRed => 'Красный';
+
+  @override
+  String get colOrange => 'Оранжевый';
+
+  @override
+  String get colGreen => 'Зелёный';
+
+  @override
+  String get colBlue => 'Синий';
+
+  @override
+  String get colPurple => 'Фиолетовый';
+
+  @override
+  String get colGrey => 'Серый';
+
+  @override
+  String get colYellow => 'Жёлтый';
+
+  @override
+  String get colPink => 'Розовый';
+
+  @override
+  String get docKeepReading => 'Читать дальше';
+
+  @override
+  String get docAdd => 'Добавить';
+
+  @override
+  String get language => 'Язык';
+
+  @override
+  String get languageSystem => 'Язык системы';
+
+  @override
+  String get languageSystemHint =>
+      'Используется язык этого устройства, если LifeFlow его поддерживает, иначе английский.';
+
+  @override
+  String get languageChoose => 'Выберите язык';
+
+  @override
+  String get languageNote =>
+      'Некоторые части приложения ещё не переведены и остаются на английском.';
+
+  @override
+  String get docViewAs => 'Вид';
+
+  @override
+  String get docViewList => 'Список';
+
+  @override
+  String get docViewGrid => 'Сетка';
+
+  @override
+  String docSubCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count поддокумента',
+      many: '$count поддокументов',
+      few: '$count поддокумента',
+      one: '$count поддокумент',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docGridUp => 'На уровень выше';
+
+  @override
+  String get docGridFolderEmpty => 'Здесь нет поддокументов.';
+
+  @override
+  String docCardLabel(String title, String date) {
+    return '$title, $date';
+  }
+
+  @override
+  String get docAddPdf => 'Добавить PDF';
+
+  @override
+  String get docAddPdfHint => 'Документ с файлом внутри';
+
+  @override
+  String docNotPdf(String name) {
+    return '$name не является файлом PDF.';
+  }
+
+  @override
+  String get docPdfNotAttached =>
+      'Документ создан, но PDF не удалось добавить в него.';
+
+  @override
+  String get docOpenLinked => 'Открыть';
+
+  @override
+  String get docPreviewEmpty => 'Этот документ пуст.';
+
+  @override
+  String get docPreviewMore => 'Документ продолжается.';
+
+  @override
+  String get docPreviewOpenHint =>
+      'Откройте его, чтобы прочитать целиком, или продолжайте читать здесь.';
+
+  @override
+  String get spExpand => 'Показать пространства';
+
+  @override
+  String get calDoneReopens => 'Выполнено · при планировании откроется снова';
+
+  @override
+  String get calCancelledEvent => 'Отменено · сначала восстановите';
+}

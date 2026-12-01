@@ -11,6 +11,8 @@ import 'package:flutter_quill/flutter_quill.dart' show FlutterQuillLocalizations
 import 'documents/documents_screen.dart';
 
 import 'l10n.dart';
+import 'languages.dart' show resolveAppLocale;
+import 'package:intl/intl.dart' show Intl;
 import 'theme/lifeflow_theme.dart';
 
 import 'providers.dart';
@@ -102,6 +104,22 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
+/// P06h (ADR-0103): the editor's strings (flutter_quill) come in fewer
+/// languages than the app (no Norwegian Bokmål, for one). Where the editor
+/// has none, it shows English instead of failing.
+class QuillLocalizationsFallback extends LocalizationsDelegate<FlutterQuillLocalizations> {
+  const QuillLocalizationsFallback();
+  @override
+  bool isSupported(Locale locale) => true;
+  @override
+  Future<FlutterQuillLocalizations> load(Locale locale) {
+    final d = FlutterQuillLocalizations.delegate;
+    return d.load(d.isSupported(locale) ? locale : const Locale('en'));
+  }
+  @override
+  bool shouldReload(QuillLocalizationsFallback old) => false;
+}
+
 /// Root widget. Ports are injected by the composition root through
 /// ProviderScope overrides (see providers.dart).
 class LifeFlowApp extends ConsumerWidget {
@@ -114,17 +132,22 @@ class LifeFlowApp extends ConsumerWidget {
     final preference = ref.watch(themePreferenceProvider).valueOrNull ?? ThemePreference.system;
     final look = ref.watch(appearanceProvider).valueOrNull ?? const AppearanceSettings();
     _registerFontLicenses;
+    final language = ref.watch(appLanguageProvider);
     return MaterialApp.router(
       title: 'LifeFlow',
       routerConfig: ref.watch(routerProvider),
-      // U-D11: English only for now; a new ARB file adds a language.
+      // P06h (ADR-0103, amends U-D11): the chosen language, else the device's.
+      locale: language == null ? null : Locale(language),
+      localeListResolutionCallback: resolveAppLocale,
       // P05a T8: the editor's own strings (flutter_quill).
-      localizationsDelegates: [...AppLocalizations.localizationsDelegates, FlutterQuillLocalizations.delegate],
+      localizationsDelegates: [...AppLocalizations.localizationsDelegates, const QuillLocalizationsFallback()],
       supportedLocales: AppLocalizations.supportedLocales,
       theme: lifeFlowTheme(Brightness.light, font: look.font),
       darkTheme: lifeFlowTheme(Brightness.dark, font: look.font),
       // Dogfooding O3: the app's text size multiplies the system's.
       builder: (context, child) {
+        // Dates and weekday names follow the app's language.
+        Intl.defaultLocale = Localizations.localeOf(context).toLanguageTag();
         final mq = MediaQuery.of(context);
         if (look.textScale == 1.0) return child!;
         return MediaQuery(
