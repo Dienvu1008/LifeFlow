@@ -176,6 +176,7 @@ These IDs are now canonical (they were provisional in Batch 1). The full test ma
 | LF-INV-VER-001 | Version re-read and incremented inside the transaction, only on match | Governance Kernel (ADR-0014) |
 | LF-INV-AI-001 | AI cannot bypass authorization or mutate persistence directly | AI governance |
 | LF-INV-AI-002 | An AI approval is bound to the resource version it was made against | AI governance |
+| LF-INV-AI-003 | Every AI-made change names its proposal and approval in the audit | AI governance |
 | LF-INV-SEC-001 | Secrets live only in secure storage | platform adapters |
 | LF-INV-SEC-002 | Offline access is never blocked by auth failures | Workspace and Access |
 | LF-INV-SEC-010 | Export is complete (all user-owned entities, including tombstones) | Data/export (batch 3/4) |

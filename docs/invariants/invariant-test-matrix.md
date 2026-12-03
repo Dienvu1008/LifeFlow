@@ -82,6 +82,7 @@ Maps every invariant to its verification method, golden scenario(s) and/or fitne
 | LF-INV-PRIV-003 | I | GS-16 | FF-ARCH-08 | no |
 | LF-INV-AI-001 | I, A | GS-15(context), GS-31 (ai_assistant_test, P06 T6); the assistant actor refused (ai_history_test, T3) | FF-ARCH-06 guard 2, FF-ARCH-08 guard 4 | no |
 | LF-INV-AI-002 | I | GS-15 (ai_history_test T3, ai_assistant_test T6) | — | no |
+| LF-INV-AI-003 | I | ai_history_test T3 (the audit row says where the change came from) | — | no |
 
 ## P02 status (2026-11-10)
 PLAN-004/010/011/012/013 and CAL-001/002 are enforced and tested; the test files for each are listed in [p02-exit-gate.md](../testing/p02-exit-gate.md).
@@ -98,8 +99,10 @@ SHARE-001…005 are new and enforced: on the server (RLS, role-checked functions
 DOC-001…005 are enforced and tested (pure rules, the store, sync, the UI); DOC-006 and SEARCH-001 are new. GS-08 proper (two offline edits of one document) passes on the sync harness and on local Supabase, and on the owner's devices; GS-27 and GS-28 are new and pass. PRIV-002/003 hold for documents: they enter a space only by a confirmed move, and their files never leave the device. The test files are listed in [p05a-exit-gate.md](../testing/p05a-exit-gate.md).
 ## P05b status (2026-11-04)
 FILE-001 is new: a file is decrypted only in memory, to be shown, searched or read aloud; the app integration test finds no clear copy of a PDF's text in the app's folder or the PDF engine's cache, after the PDF is shown, searched and indexed. SEARCH-001 now covers the text of PDFs (NFC, the exact spelling). GS-29 and GS-30 are new and pass headless and on the owner's devices. PRIV-003 holds: the text of PDFs, the last page and the reading settings stay on the device (not synced, not exported). The test files are listed in [p05b-exit-gate.md](../testing/p05b-exit-gate.md).
+## P06 status (2026-12-02)
+AI-001/002/003 and PRIV-001…003 are enforced and tested: the proposal and approval model, the checkpoint (FF-ARCH-08 with its four guards), the engines (local and cloud, only a checked request), the orchestrator and the screens. AI-003 is new. GS-15 and GS-16 pass at the checkpoint and at the wire; GS-31 is new and passes. SEC-001 holds for the cloud keys (secure storage only). The test files are listed in [p06-exit-gate.md](../testing/p06-exit-gate.md).
 ## Coverage summary
-- 70 invariants (60 harvested + LF-INV-DOC-005 + LF-INV-SEC-011 + LF-INV-SHARE-001…005 at P04b + LF-INV-DOC-006 and LF-INV-SEARCH-001 at P05a + LF-INV-FILE-001 at P05b). Every one has at least one verification method. **0 critical gaps.**
+- 71 invariants (60 harvested + LF-INV-DOC-005 + LF-INV-SEC-011 + LF-INV-SHARE-001…005 at P04b + LF-INV-DOC-006 and LF-INV-SEARCH-001 at P05a + LF-INV-FILE-001 at P05b + LF-INV-AI-003 at P06). Every one has at least one verification method. **0 critical gaps.**
 - Invariants with only unit coverage and no golden scenario (for example several Dictionary/Document detail invariants) are lower severity; a golden scenario can be added in their phase if needed.
 
 ## Self-check

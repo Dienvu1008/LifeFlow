@@ -236,8 +236,12 @@ Added at the P04b exit (2026-11-04) from [p04b-plan.md §7](../roadmap/p04b-plan
 ### LF-INV-AI-002 — Approval bound to resource version
 - Scope: AI governance. Enforcement: approval carries resourceRef→Version; revalidated at execution (ADR-0012). Verification: integration (GS: stale AI proposal). Severity: critical. Depends: LF-INV-VER-001.
 
+### LF-INV-AI-003 — Every AI-made change names its proposal and approval in the audit
+- Scope: AI governance. Enforcement: Command.aiProvenance (session, proposal, change, model and site, who approved and when, the exact arguments and versions) is written by the gateway into udit_log.ai_provenance in the same transaction as the change (ADR-0082). Verification: integration (i_history_test: an approved change runs as the person and the audit row says where it came from). Severity: high. Depends: LF-INV-AI-001, LF-INV-GOV-001.
+
 ## 13. Self-check
 - [x] All 60 harvested invariants are cataloged; 2 new named invariants (LF-INV-DOC-005, LF-INV-SEC-011) are marked and will be added to the domain-model index.
 - [x] Every entry has enforcement, verification and severity.
 - [x] No invariant statement was changed during consolidation.
+- [x] P06 exit: LF-INV-AI-003 added (§12), with enforcement, verification and severity.
 - [x] P04b exit (2026-11-04): five sharing invariants added (LF-INV-SHARE-001…005, §10a), each with enforcement, verification and severity.
