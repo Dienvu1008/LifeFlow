@@ -153,19 +153,21 @@ final shelfServiceProvider = Provider<ShelfService>((ref) => _notWired('shelfSer
 final shelfQueriesProvider = Provider<ShelfQueries>((ref) => _notWired('shelfQueriesProvider'));
 
 /// What is archived, and what is in the trash. Invalidate after a change.
-final archivedEntriesProvider = FutureProvider.autoDispose<List<ShelfEntry>>((ref) {
+final archivedEntriesProvider = StreamProvider.autoDispose<List<ShelfEntry>>((ref) {
   ref.watch(activeProfileProvider);
-  return ref.watch(shelfQueriesProvider).archived();
+  return ref.watch(shelfQueriesProvider).watchArchived();
 });
-final trashedEntriesProvider = FutureProvider.autoDispose<List<ShelfEntry>>((ref) {
+final trashedEntriesProvider = StreamProvider.autoDispose<List<ShelfEntry>>((ref) {
   ref.watch(activeProfileProvider);
-  return ref.watch(shelfQueriesProvider).trashed();
+  return ref.watch(shelfQueriesProvider).watchTrashed();
 });
 
 /// P06i (ADR-0104): what is inside an archived or trashed entry.
 final shelfContentsProvider =
     FutureProvider.autoDispose.family<List<ShelfEntry>, ({ShelfKind kind, String id, bool trash})>((ref, key) {
   ref.watch(activeProfileProvider);
+  // Read again whenever the lists change (P06j).
+  ref.watch(key.trash ? trashedEntriesProvider : archivedEntriesProvider);
   return ref.watch(shelfQueriesProvider).contentsOf(key.kind, key.id, trash: key.trash);
 });
 

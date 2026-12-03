@@ -4,7 +4,7 @@ The owner's check of P06 and P06b on real devices: Windows and Android, the same
 - Build: branch `p06b/device-check` = `main` at `3c397e8` (P06 T1–T7 and P06b W1–W6 merged) plus the provider terms links of T8. Build the Windows release and the APK from it.
 - Plan rows: [p06-plan.md](../roadmap/p06-plan.md) T8, [p06b-plan.md](../roadmap/p06b-plan.md).
 - Status: **in progress** — the automated self-check is done (2026-12-01, below); the owner's device check (the rows left blank) is to do.
-- Parts: steps 1–31 are the assistant's settings, plans and answers (T1–T7). Steps 32–89 are the new screens (P06b): navigation and search, the document page, the Assistant tab and its chat, dragging documents, the Archive and the Trash. Steps 90–103 are P06c: other times of tasks and events, and "Schedule a task here" and "Schedule an event here" on the Calendar. Steps 104–114 are P06d: the Timeline calendar's animation, collapsing the spaces, and dragging blocks of the day and week grid. Steps 115–123 are P06e: colours and highlights in documents, and the preview of a linked document. Steps 124–128 are P06f: adding a PDF from the Documents button. Steps 129–137 are P06g: Documents as a grid. Steps 138–147 are P06h: the app language. Steps 148–153 are P06i: what is inside an archived or trashed entry.
+- Parts: steps 1–31 are the assistant's settings, plans and answers (T1–T7). Steps 32–89 are the new screens (P06b): navigation and search, the document page, the Assistant tab and its chat, dragging documents, the Archive and the Trash. Steps 90–103 are P06c: other times of tasks and events, and "Schedule a task here" and "Schedule an event here" on the Calendar. Steps 104–114 are P06d: the Timeline calendar's animation, collapsing the spaces, and dragging blocks of the day and week grid. Steps 115–123 are P06e: colours and highlights in documents, and the preview of a linked document. Steps 124–128 are P06f: adding a PDF from the Documents button. Steps 129–137 are P06g: Documents as a grid. Steps 138–147 are P06h: the app language. Steps 148–153 are P06i: what is inside an archived or trashed entry. Steps 154–156 are P06j: the Trash and the Archive follow the data.
 
 What tests could not cover, and this check does:
 - the real models and their speed on each device (and how the chat reads and answers);
@@ -194,6 +194,9 @@ What tests could not cover, and this check does:
 | 151 | Both | The Trash: trash a list and a document with subdocuments; open each entry and Restore one inside | It comes back at the top; the entry keeps the rest; nothing inside has "Delete forever" | |
 | 152 | Both | A shared space where you are a viewer: open an entry in the Archive and the Trash | What is inside is shown; no buttons on it | |
 | 153 | Android | The phone with the biggest text size: open an entry with deep, long titles | Nothing is cut off; every button can be reached by scrolling | |
+| 154 | Both | Open the Trash once, go to the Overview, move a task to the trash, go back to the Trash | The task is there at once, with no restart | |
+| 155 | Both | The same with a list, an event and a document (from their own screens), and with Archive on a task | Each shows in the Trash or the Archive at once | |
+| 156 | Both | Open the Trash and open a list's entry; from another window or device restore or trash an item of it (or sync) | The screen follows without leaving it; an open entry keeps its place | |
 ## Findings
 (Filled in from the owner's results.)
 

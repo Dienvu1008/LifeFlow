@@ -112,6 +112,19 @@ class DriftShelfService implements ShelfService, ShelfQueries {
   Future<List<ShelfEntry>> trashed() => _entries(trash: true);
 
   @override
+  Stream<List<ShelfEntry>> watchArchived() => _watch(archived);
+
+  @override
+  Stream<List<ShelfEntry>> watchTrashed() => _watch(trashed);
+
+  Stream<List<ShelfEntry>> _watch(Future<List<ShelfEntry>> Function() read) async* {
+    yield await read();
+    yield* db
+        .tableUpdates(TableUpdateQuery.onAllTables([db.taskLists, db.tasks, db.events, db.documents]))
+        .asyncMap((_) => read());
+  }
+
+  @override
   Future<List<ShelfEntry>> contentsOf(ShelfKind kind, String id, {required bool trash}) async {
     final ws = (await _store.getActiveProfile())?.activeWorkspaceId.value;
     if (ws == null) return const [];

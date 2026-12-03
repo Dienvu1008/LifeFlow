@@ -242,6 +242,60 @@ void main() {
     });
   });
 
+  group('live (P06j)', () {
+    testWidgets('the Trash, already opened once, shows an item put in the trash from elsewhere, at once', (tester) async {
+      await pump(tester);
+      await goToTab(tester, 'Trash');
+      expect(find.byKey(const Key('trash-empty-text')), findsOneWidget);
+      await goToTab(tester, 'Overview');
+      shelf.trashedList.add(entry(ShelfKind.task, 't9', 'Gone task'));
+      shelf.changed();
+      await tester.pumpAndSettle();
+      await goToTab(tester, 'Trash');
+      expect(find.text('Gone task'), findsOneWidget);
+      expect(find.byKey(const Key('trash-empty-text')), findsNothing);
+    });
+
+    testWidgets('and while it is on the screen', (tester) async {
+      await pump(tester);
+      await goToTab(tester, 'Trash');
+      shelf.trashedList.add(entry(ShelfKind.document, 'd9', 'Gone document'));
+      shelf.changed();
+      await tester.pumpAndSettle();
+      expect(find.text('Gone document'), findsOneWidget);
+      shelf.trashedList.clear();
+      shelf.changed();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('trash-empty-text')), findsOneWidget, reason: 'what is deleted elsewhere goes too');
+    });
+
+    testWidgets('the Archive too', (tester) async {
+      await pump(tester);
+      await goToTab(tester, 'Archive');
+      expect(find.byKey(const Key('archive-empty')), findsOneWidget);
+      await goToTab(tester, 'Overview');
+      shelf.archivedList.add(entry(ShelfKind.list, 'l9', 'Put away'));
+      shelf.changed();
+      await tester.pumpAndSettle();
+      await goToTab(tester, 'Archive');
+      expect(find.text('Put away'), findsOneWidget);
+    });
+
+    testWidgets('an entry that is open shows a new item inside, without closing', (tester) async {
+      shelf.trashedList.add(entry(ShelfKind.list, 'l1', 'Moving', contents: 1));
+      shelf.inside['l1'] = [ShelfEntry(kind: ShelfKind.task, id: 'k1', title: 'Pack boxes', at: DateTime.utc(2026, 11, 3), depth: 1)];
+      await pump(tester);
+      await goToTab(tester, 'Trash');
+      await tester.tap(find.byKey(const ValueKey('shelf-open-l1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Pack boxes'), findsOneWidget);
+      shelf.inside['l1']!.add(ShelfEntry(kind: ShelfKind.task, id: 'k2', title: 'Tape them', at: DateTime.utc(2026, 11, 3), depth: 1));
+      shelf.changed();
+      await tester.pumpAndSettle();
+      expect(find.text('Tape them'), findsOneWidget);
+      expect(find.text('Pack boxes'), findsOneWidget);
+    });
+  });
   group('what is inside (P06i)', () {
     ShelfEntry child(ShelfKind kind, String id, String title, int depth) =>
         ShelfEntry(kind: kind, id: id, title: title, at: DateTime.utc(2026, 11, 3, 12), depth: depth);

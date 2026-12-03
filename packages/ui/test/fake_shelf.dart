@@ -1,10 +1,17 @@
 // P06b W6: the Archive and the Trash, faked. Calls are recorded in [calls].
+import 'dart:async';
 import 'package:application/application.dart';
 import 'package:foundation/foundation.dart';
 
 class FakeShelf implements ShelfService, ShelfQueries {
   FakeShelf(this.calls);
   final List<String> calls;
+  final _changes = StreamController<void>.broadcast();
+
+  /// Tells the screens that something changed elsewhere (an item trashed, a
+  /// sync), as the store does (P06j).
+  void changed() => _changes.add(null);
+
   final archivedList = <ShelfEntry>[];
   final trashedList = <ShelfEntry>[];
 
@@ -18,6 +25,18 @@ class FakeShelf implements ShelfService, ShelfQueries {
   Future<List<ShelfEntry>> archived() async => [...archivedList];
   @override
   Future<List<ShelfEntry>> trashed() async => [...trashedList];
+
+  @override
+  Stream<List<ShelfEntry>> watchArchived() async* {
+    yield [...archivedList];
+    yield* _changes.stream.map((_) => [...archivedList]);
+  }
+
+  @override
+  Stream<List<ShelfEntry>> watchTrashed() async* {
+    yield [...trashedList];
+    yield* _changes.stream.map((_) => [...trashedList]);
+  }
 
   @override
   Future<List<ShelfEntry>> contentsOf(ShelfKind kind, String id, {required bool trash}) async {
@@ -40,6 +59,7 @@ class FakeShelf implements ShelfService, ShelfQueries {
         l.removeWhere((e) => e.id == id);
       }
     }
+    changed();
     return _ok(id);
   }
 
@@ -52,6 +72,7 @@ class FakeShelf implements ShelfService, ShelfQueries {
         l.removeWhere((e) => e.id == id);
       }
     }
+    changed();
     return _ok(id);
   }
 
@@ -59,6 +80,7 @@ class FakeShelf implements ShelfService, ShelfQueries {
   Future<CommandResult> purge(ShelfKind kind, String id) async {
     calls.add('shelf.purge:${kind.name}:$id');
     trashedList.removeWhere((e) => e.id == id);
+    changed();
     return _ok(id);
   }
 
@@ -67,6 +89,7 @@ class FakeShelf implements ShelfService, ShelfQueries {
     calls.add('shelf.empty');
     final n = trashedList.length;
     trashedList.clear();
+    changed();
     return n;
   }
 

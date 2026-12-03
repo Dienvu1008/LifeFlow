@@ -533,4 +533,74 @@ void main() {
       expect(await inside(ShelfKind.document, d, trash: true), isEmpty);
     });
   });
+  // P06j (ADR-0105): the lists tell when something changes, wherever it was
+  // changed from.
+  group('live', () {
+    Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 150));
+
+    test('the Trash list is sent first, then again after a task is trashed, restored or deleted for good', () async {
+      final seen = <List<String>>[];
+      final sub = shelf.watchTrashed().listen((l) => seen.add([for (final e in l) e.title]));
+      addTearDown(sub.cancel);
+      await settle();
+      expect(seen.last, isEmpty);
+      final t = ok(await tasks.create('Việc A'));
+      ok(await tasks.trash(t)); // from the Overview, not from the Trash screen
+      await settle();
+      expect(seen.last, ['Việc A']);
+      ok(await shelf.restore(ShelfKind.task, t));
+      await settle();
+      expect(seen.last, isEmpty);
+      ok(await tasks.trash(t));
+      ok(await shelf.purge(ShelfKind.task, t));
+      await settle();
+      expect(seen.last, isEmpty);
+    });
+
+    test('a list, an event and a document trashed from their own screens show in the Trash at once', () async {
+      final seen = <List<String>>[];
+      final sub = shelf.watchTrashed().listen((l) => seen.add([for (final e in l) '${e.kind.name}:${e.title}']));
+      addTearDown(sub.cancel);
+      final l = ok(await lists.createList('Dự án'));
+      final e = ok(await events.create(EventInput(title: 'Họp', start: at(day, 9, 0), end: at(day, 10, 0))));
+      final d = ok(await docs.create('Hồ sơ'));
+      ok(await lists.trashList(l));
+      await settle();
+      expect(seen.last, ['list:Dự án']);
+      ok(await events.trash(e));
+      await settle();
+      expect(seen.last, unorderedEquals(['list:Dự án', 'event:Họp']));
+      ok(await docs.trash(d));
+      await settle();
+      expect(seen.last, hasLength(3));
+    });
+
+    test('the Archive list is sent first, then again after an archive and an unarchive', () async {
+      final seen = <List<String>>[];
+      final sub = shelf.watchArchived().listen((l) => seen.add([for (final e in l) e.title]));
+      addTearDown(sub.cancel);
+      await settle();
+      expect(seen.last, isEmpty);
+      final d = ok(await docs.create('Kế hoạch'));
+      ok(await shelf.archive(ShelfKind.document, d));
+      await settle();
+      expect(seen.last, ['Kế hoạch']);
+      ok(await shelf.unarchive(ShelfKind.document, d));
+      await settle();
+      expect(seen.last, isEmpty);
+    });
+
+    test('no entry appears twice while the list changes', () async {
+      final seen = <List<String>>[];
+      final sub = shelf.watchTrashed().listen((l) => seen.add([for (final e in l) e.title]));
+      addTearDown(sub.cancel);
+      final a = ok(await tasks.create('A'));
+      final b = ok(await tasks.create('B'));
+      ok(await tasks.trash(a));
+      ok(await tasks.trash(b));
+      await settle();
+      expect(seen.last, unorderedEquals(['A', 'B']));
+      expect(seen.every((l) => l.toSet().length == l.length), isTrue, reason: 'no entry twice');
+    });
+  });
 }

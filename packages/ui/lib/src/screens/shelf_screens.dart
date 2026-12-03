@@ -38,13 +38,11 @@ Future<bool> archiveFlow(BuildContext context, WidgetRef ref, ShelfKind kind, St
     showMessage(context, describeFailure(r));
     return false;
   }
-  ref.invalidate(archivedEntriesProvider);
   showMessage(context, context.l10n.shelfArchived(title),
       action: SnackBarAction(
           label: context.l10n.undo,
           onPressed: () async {
             await shelf.unarchive(kind, id);
-            ref.invalidate(archivedEntriesProvider);
           }));
   return true;
 }
@@ -157,6 +155,7 @@ class _Inside extends ConsumerWidget {
     final l = context.l10n;
     final inside = ref.watch(shelfContentsProvider((kind: entry.kind, id: entry.id, trash: trash)));
     return inside.when(
+      skipLoadingOnReload: true,
       loading: () => const Padding(padding: EdgeInsets.all(8), child: Center(child: CircularProgressIndicator())),
       error: (_, __) => Padding(padding: const EdgeInsets.all(8), child: Text(l.docCouldNotLoad)),
       data: (items) => Column(key: ValueKey('shelf-inside-${entry.id}'), children: [
@@ -186,15 +185,11 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
 
   Future<void> _unarchive(ShelfEntry e) async {
     final r = await reportResult(context, ref.read(shelfServiceProvider).unarchive(e.kind, e.id));
-    ref.invalidate(archivedEntriesProvider);
-    ref.invalidate(shelfContentsProvider);
     if (r is CommandOk && mounted) showMessage(context, context.l10n.shelfUnarchived(_titleOf(context, e)));
   }
 
   Future<void> _trash(ShelfEntry e) async {
     await reportResult(context, trashByKind(ref, e.kind, e.id));
-    ref.invalidate(archivedEntriesProvider);
-    ref.invalidate(trashedEntriesProvider);
   }
 
   @override
@@ -290,13 +285,10 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     } on Object {
       // the list below still shows what is there
     }
-    if (mounted) ref.invalidate(trashedEntriesProvider);
   }
 
   Future<void> _restore(ShelfEntry e) async {
     final r = await reportResult(context, ref.read(shelfServiceProvider).restore(e.kind, e.id));
-    ref.invalidate(trashedEntriesProvider);
-    ref.invalidate(shelfContentsProvider);
     if (r is CommandOk && mounted) showMessage(context, context.l10n.shelfRestored(_titleOf(context, e)));
   }
 
@@ -319,7 +311,6 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     final l = context.l10n;
     if (!await _confirm(l.shelfDeleteTitle, l.shelfDeleteBody(_titleOf(context, e)), l.shelfDeleteForever) || !mounted) return;
     final r = await reportResult(context, ref.read(shelfServiceProvider).purge(e.kind, e.id));
-    ref.invalidate(trashedEntriesProvider);
     if (r is CommandOk && mounted) showMessage(context, l.shelfDeletedForever);
   }
 
@@ -327,7 +318,6 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     final l = context.l10n;
     if (!await _confirm(l.shelfEmptyTrash, l.shelfEmptyTrashBody(count), l.shelfEmptyTrash) || !mounted) return;
     final n = await ref.read(shelfServiceProvider).emptyTrash();
-    ref.invalidate(trashedEntriesProvider);
     if (mounted) showMessage(context, l.shelfTrashEmptied(n));
   }
 
