@@ -6,6 +6,7 @@
 library foundation;
 
 export 'src/ids.dart';
+export 'src/language.dart';
 export 'src/result.dart';
 export 'src/time.dart';
 export 'src/versioning.dart';
