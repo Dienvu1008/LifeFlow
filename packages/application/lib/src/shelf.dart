@@ -49,6 +49,11 @@ abstract interface class ShelfQueries {
   /// good), the newest first.
   Future<List<ShelfEntry>> trashed();
 
+  /// P06j (ADR-0105): the same lists, again each time something changes (an
+  /// item trashed or archived anywhere, a sync, a restore).
+  Stream<List<ShelfEntry>> watchArchived();
+  Stream<List<ShelfEntry>> watchTrashed();
+
   /// P06i (ADR-0104): what went with [id] (a list's tasks and events, a
   /// task's subtasks, a document's subdocuments), in the order of the screen,
   /// each with its depth. [trash] says which moment is meant: the one it was
