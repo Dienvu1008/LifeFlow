@@ -780,6 +780,7 @@
   "navArchive": "보관함",
   "navTrash": "휴지통",
   "shelfArchive": "보관",
+  "shelfInside": "안에 든 항목 보기",
   "shelfUnarchive": "보관 해제",
   "shelfArchived": "“{title}”을(를) 보관했어요",
   "shelfUnarchived": "“{title}”을(를) 되돌렸어요",

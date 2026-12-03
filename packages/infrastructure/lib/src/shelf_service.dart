@@ -6,6 +6,7 @@
 //              (they place the item again), and the shelf handler for a task
 //   retention  what has been in the trash long enough is deleted for good
 import 'package:application/application.dart';
+import 'package:drift/drift.dart';
 import 'package:foundation/foundation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -109,6 +110,81 @@ class DriftShelfService implements ShelfService, ShelfQueries {
 
   @override
   Future<List<ShelfEntry>> trashed() => _entries(trash: true);
+
+  @override
+  Future<List<ShelfEntry>> contentsOf(ShelfKind kind, String id, {required bool trash}) async {
+    final ws = (await _store.getActiveProfile())?.activeWorkspaceId.value;
+    if (ws == null) return const [];
+    DateTime? flag(DateTime? deleted, DateTime? archived) => trash ? deleted : archived;
+    // It went with the root when it has the root's moment, and is still in the
+    // same place (not deleted for good; not in the trash when archived).
+    bool went(DateTime? deleted, DateTime? archived, DateTime? purged, DateTime moment) {
+      final f = flag(deleted, archived);
+      if (f == null || !f.isAtSameMomentAs(moment)) return false;
+      return trash ? purged == null : deleted == null;
+    }
+
+    DateTime? moment;
+    switch (kind) {
+      case ShelfKind.list:
+        final r = await (db.select(db.taskLists)..where((l) => l.id.equals(id) & l.workspaceId.equals(ws))).getSingleOrNull();
+        moment = r == null ? null : flag(r.deletedAt, r.archivedAt);
+      case ShelfKind.task:
+        final r = await (db.select(db.tasks)..where((t) => t.id.equals(id) & t.workspaceId.equals(ws))).getSingleOrNull();
+        moment = r == null ? null : flag(r.deletedAt, r.archivedAt);
+      case ShelfKind.document:
+        final r = await (db.select(db.documents)..where((d) => d.id.equals(id) & d.workspaceId.equals(ws))).getSingleOrNull();
+        moment = r == null ? null : flag(r.deletedAt, r.archivedAt);
+      case ShelfKind.event:
+        break;
+    }
+    if (moment == null) return const [];
+    final at = moment;
+    final out = <ShelfEntry>[];
+    final seen = <String>{id};
+
+    Future<void> tasksUnder({String? parent, String? list, required int depth}) async {
+      final q = db.select(db.tasks)
+        ..where((t) => t.workspaceId.equals(ws) & (parent == null ? t.taskListId.equals(list!) & t.parentTaskId.isNull() : t.parentTaskId.equals(parent)))
+        ..orderBy([(t) => OrderingTerm.asc(t.orderKey), (t) => OrderingTerm.asc(t.id)]);
+      for (final t in await q.get()) {
+        if (!went(t.deletedAt, t.archivedAt, t.purgedAt, at) || !seen.add(t.id)) continue;
+        out.add(ShelfEntry(kind: ShelfKind.task, id: t.id, title: t.title, at: at, depth: depth));
+        await tasksUnder(parent: t.id, depth: depth + 1);
+      }
+    }
+
+    Future<void> docsUnder(String parent, int depth) async {
+      final q = db.select(db.documents)
+        ..where((d) => d.workspaceId.equals(ws) & d.parentId.equals(parent))
+        ..orderBy([(d) => OrderingTerm.asc(d.orderKey), (d) => OrderingTerm.asc(d.id)]);
+      for (final d in await q.get()) {
+        if (!went(d.deletedAt, d.archivedAt, d.purgedAt, at) || !seen.add(d.id)) continue;
+        out.add(ShelfEntry(kind: ShelfKind.document, id: d.id, title: d.title, at: at, depth: depth));
+        await docsUnder(d.id, depth + 1);
+      }
+    }
+
+    switch (kind) {
+      case ShelfKind.list:
+        await tasksUnder(list: id, depth: 1);
+        final q = db.select(db.events)
+          ..where((e) => e.workspaceId.equals(ws) & e.listId.equals(id))
+          ..orderBy([(e) => OrderingTerm.asc(e.orderKey), (e) => OrderingTerm.asc(e.id)]);
+        for (final e in await q.get()) {
+          if (went(e.deletedAt, e.archivedAt, e.purgedAt, at)) {
+            out.add(ShelfEntry(kind: ShelfKind.event, id: e.id, title: e.title, at: at, depth: 1));
+          }
+        }
+      case ShelfKind.task:
+        await tasksUnder(parent: id, depth: 1);
+      case ShelfKind.document:
+        await docsUnder(id, 1);
+      case ShelfKind.event:
+        break;
+    }
+    return out;
+  }
 
   Future<List<ShelfEntry>> _entries({required bool trash}) async {
     final ws = (await _store.getActiveProfile())?.activeWorkspaceId.value;

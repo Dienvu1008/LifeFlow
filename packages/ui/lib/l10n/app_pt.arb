@@ -780,6 +780,7 @@
   "navArchive": "Arquivo",
   "navTrash": "Lixeira",
   "shelfArchive": "Arquivar",
+  "shelfInside": "Ver o conteúdo",
   "shelfUnarchive": "Desarquivar",
   "shelfArchived": "“{title}” arquivado",
   "shelfUnarchived": "“{title}” voltou",

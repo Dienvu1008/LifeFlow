@@ -1,4 +1,6 @@
 // P06b W6 (ADR-0094; the owner's UI 4): the Archive and the Trash on screen.
+// P06i (ADR-0104): an entry that holds others opens to show them, one level
+// deeper each; one of them can be unarchived or restored on its own.
 //   navigation  both in the drawer and the rail, between Goals and Settings
 //   Archive     what is archived, by kind; Unarchive; Move to trash; the
 //               switch for scheduled archived items on the Calendar and the
@@ -240,6 +242,151 @@ void main() {
     });
   });
 
+  group('what is inside (P06i)', () {
+    ShelfEntry child(ShelfKind kind, String id, String title, int depth) =>
+        ShelfEntry(kind: kind, id: id, title: title, at: DateTime.utc(2026, 11, 3, 12), depth: depth);
+
+    void fill() {
+      shelf.archivedList.addAll([
+        entry(ShelfKind.document, 'd1', 'Plan', contents: 3),
+        entry(ShelfKind.list, 'l1', 'Moving', contents: 3),
+        entry(ShelfKind.task, 't9', 'Alone'),
+      ]);
+      shelf.inside['d1'] = [
+        child(ShelfKind.document, 's1', 'Part one', 1),
+        child(ShelfKind.document, 's11', 'Part one A', 2),
+        child(ShelfKind.document, 's2', 'Part two', 1),
+      ];
+      shelf.inside['l1'] = [
+        child(ShelfKind.task, 'k1', 'Pack boxes', 1),
+        child(ShelfKind.task, 'k11', 'Tape them', 2),
+        child(ShelfKind.event, 'ev1', 'Truck comes', 1),
+      ];
+    }
+
+    testWidgets('only an entry that holds others has the button; closed, nothing inside is read or shown', (tester) async {
+      fill();
+      await pump(tester);
+      await goToTab(tester, 'Archive');
+      expect(find.byKey(const ValueKey('shelf-open-d1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('shelf-open-l1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('shelf-open-t9')), findsNothing);
+      expect(find.text('Part one'), findsNothing);
+      expect(w.calls.where((c) => c.startsWith('shelf.contents')), isEmpty);
+    });
+
+    testWidgets('the button opens it and closes it; so does a tap on the row; each level is indented', (tester) async {
+      fill();
+      await pump(tester);
+      await goToTab(tester, 'Archive');
+      await tester.tap(find.byKey(const ValueKey('shelf-open-d1')));
+      await tester.pumpAndSettle();
+      expect(w.calls, contains('shelf.contents:archive:document:d1'));
+      expect(find.text('Part one'), findsOneWidget);
+      expect(find.text('Part one A'), findsOneWidget);
+      expect(find.text('Part two'), findsOneWidget);
+      final one = tester.getTopLeft(find.text('Part one')).dx, deeper = tester.getTopLeft(find.text('Part one A')).dx;
+      expect(deeper, greaterThan(one), reason: 'a subdocument of a subdocument is one level in');
+      expect(tester.getTopLeft(find.text('Part two')).dx, one);
+      expect(find.text('Pack boxes'), findsNothing, reason: 'the other entry stays closed');
+      await tester.tap(find.byKey(const ValueKey('shelf-open-d1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Part one'), findsNothing);
+      await tester.tap(find.text('Moving'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pack boxes'), findsOneWidget);
+      expect(find.text('Truck comes'), findsOneWidget, reason: 'a list shows its events too');
+      expect(find.byIcon(Icons.event_outlined), findsOneWidget);
+    });
+
+    testWidgets('one of them is unarchived on its own: the others stay, and it is said', (tester) async {
+      fill();
+      await pump(tester);
+      await goToTab(tester, 'Archive');
+      await tester.tap(find.byKey(const ValueKey('shelf-open-d1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('unarchive-s1')));
+      await tester.pumpAndSettle();
+      expect(w.calls, contains('shelf.unarchive:document:s1'));
+      expect(w.calls, isNot(contains('shelf.unarchive:document:d1')), reason: 'not the parent');
+      expect(find.text('Part one'), findsNothing);
+      expect(find.text('Part two'), findsOneWidget);
+      expect(find.text('Plan'), findsOneWidget, reason: 'the document is still archived');
+      expect(find.textContaining('is back'), findsOneWidget);
+    });
+
+    testWidgets('a task of an archived list: Unarchive on its row; a refusal is shown and nothing changes', (tester) async {
+      fill();
+      await pump(tester);
+      await goToTab(tester, 'Archive');
+      await tester.tap(find.byKey(const ValueKey('shelf-open-l1')));
+      await tester.pumpAndSettle();
+      shelf.failure = const CommandFailure(CommandFailureKind.notFound, reason: 'gone');
+      await tester.tap(find.byKey(const ValueKey('unarchive-k1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Pack boxes'), findsOneWidget, reason: 'the row stays: it did not come back');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the Trash: what is inside can be restored one by one; there is no delete-forever on it', (tester) async {
+      shelf.trashedList.add(entry(ShelfKind.list, 'l1', 'Moving', contents: 3));
+      shelf.inside['l1'] = [
+        child(ShelfKind.task, 'k1', 'Pack boxes', 1),
+        child(ShelfKind.task, 'k11', 'Tape them', 2),
+        child(ShelfKind.event, 'ev1', 'Truck comes', 1),
+      ];
+      await pump(tester);
+      await goToTab(tester, 'Trash');
+      await tester.tap(find.byKey(const ValueKey('shelf-open-l1')));
+      await tester.pumpAndSettle();
+      expect(w.calls, contains('shelf.contents:trash:list:l1'));
+      expect(find.text('Tape them'), findsOneWidget);
+      expect(find.byKey(const ValueKey('purge-k1')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('restore-ev1')));
+      await tester.pumpAndSettle();
+      expect(w.calls, contains('shelf.restore:event:ev1'));
+      expect(find.text('Truck comes'), findsNothing);
+      expect(find.text('Pack boxes'), findsOneWidget);
+      expect(find.text('Moving'), findsOneWidget);
+    });
+
+    testWidgets('a viewer sees what is inside but has no buttons on it', (tester) async {
+      shelf.trashedList.add(entry(ShelfKind.document, 'd1', 'Plan', contents: 1));
+      shelf.inside['d1'] = [child(ShelfKind.document, 's1', 'Part one', 1)];
+      final s = FakeSpaces(spaces: [
+        const SpaceView(id: 'personal', shared: false, isShown: false),
+        SpaceView(id: family.id, shared: true, isShown: true, name: family.name, role: SpaceRole.viewer, members: family.members),
+      ]);
+      await pump(tester, spaces: s);
+      await goToTab(tester, 'Trash');
+      await tester.tap(find.byKey(const ValueKey('shelf-open-d1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Part one'), findsOneWidget);
+      expect(find.byKey(const ValueKey('restore-s1')), findsNothing);
+      expect(find.byKey(const ValueKey('restore-d1')), findsNothing);
+    });
+
+    testWidgets('a phone with a big font and a deep, long list: nothing overflows', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      shelf.archivedList.add(entry(ShelfKind.document, 'd1', 'A very long title of a document that has many parts', contents: 4));
+      shelf.inside['d1'] = [
+        child(ShelfKind.document, 's1', 'A very long title of the first part of it', 1),
+        child(ShelfKind.document, 's2', 'A very long title of the second level of it', 2),
+        child(ShelfKind.document, 's3', 'A very long title of the third level of it', 3),
+        child(ShelfKind.document, 's4', 'A very long title of the fourth level of it', 4),
+      ];
+      await pump(tester, width: 360, height: 800);
+      await goToTab(tester, 'Archive');
+      await tester.ensureVisible(find.byKey(const ValueKey('shelf-open-d1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('shelf-open-d1')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('unarchive-s4')));
+      expect(find.byKey(const ValueKey('unarchive-s4')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
   group('actions', () {
     Future<void> menuItem(WidgetTester tester, String title, String item) async {
       await tester.tap(find.byTooltip('Actions for $title'));

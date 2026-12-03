@@ -2916,6 +2916,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shelfArchive => 'Архивировать';
 
   @override
+  String get shelfInside => 'Показать содержимое';
+
+  @override
   String get shelfUnarchive => 'Вернуть из архива';
 
   @override

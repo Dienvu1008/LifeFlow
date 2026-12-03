@@ -8,6 +8,9 @@
 //             by one, or all at once ("Empty trash"); how long the trash
 //             keeps an item is a choice (30 days by default). Opening it
 //             deletes for good what has been there that long
+// P06i (ADR-0104): an entry that holds others (a list, a task with subtasks, a
+// document with subdocuments) opens to show them; each can be unarchived or
+// restored on its own, and then comes back at the top if what held it is away.
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -101,6 +104,75 @@ class _Filters extends StatelessWidget {
   }
 }
 
+/// One entry of the Archive or the Trash. When it holds others it has a button
+/// (and a tap) that opens what is inside, one level deeper at a time, and
+/// [insideTrailing] puts a button on each of them.
+class _ShelfRow extends StatefulWidget {
+  const _ShelfRow({required this.entry, required this.trash, this.trailing, this.insideTrailing});
+  final ShelfEntry entry;
+  final bool trash;
+  final Widget? trailing;
+  final Widget? Function(ShelfEntry inside)? insideTrailing;
+  @override
+  State<_ShelfRow> createState() => _ShelfRowState();
+}
+class _ShelfRowState extends State<_ShelfRow> {
+  var _open = false;
+  @override
+  Widget build(BuildContext context) {
+    final e = widget.entry;
+    final holds = e.contents > 0;
+    void toggle() => setState(() => _open = !_open);
+    return Column(children: [
+      ListTile(
+        key: ValueKey('${widget.trash ? 'trashed' : 'archived'}-${e.kind.name}-${e.id}'),
+        leading: Icon(shelfIcon(e.kind)),
+        title: Text(_titleOf(context, e)),
+        subtitle: _subtitle(context, e, trash: widget.trash),
+        onTap: holds ? toggle : null,
+        trailing: !holds && widget.trailing == null
+            ? null
+            : Row(mainAxisSize: MainAxisSize.min, children: [
+                if (holds)
+                  IconButton(
+                      key: ValueKey('shelf-open-${e.id}'),
+                      tooltip: context.l10n.shelfInside,
+                      icon: Icon(_open ? Icons.expand_less : Icons.expand_more),
+                      onPressed: toggle),
+                if (widget.trailing != null) widget.trailing!,
+              ]),
+      ),
+      if (holds && _open) _Inside(entry: e, trash: widget.trash, trailing: widget.insideTrailing),
+    ]);
+  }
+}
+/// What is inside an entry, in the order of its screen, indented by depth.
+class _Inside extends ConsumerWidget {
+  const _Inside({required this.entry, required this.trash, this.trailing});
+  final ShelfEntry entry;
+  final bool trash;
+  final Widget? Function(ShelfEntry inside)? trailing;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final inside = ref.watch(shelfContentsProvider((kind: entry.kind, id: entry.id, trash: trash)));
+    return inside.when(
+      loading: () => const Padding(padding: EdgeInsets.all(8), child: Center(child: CircularProgressIndicator())),
+      error: (_, __) => Padding(padding: const EdgeInsets.all(8), child: Text(l.docCouldNotLoad)),
+      data: (items) => Column(key: ValueKey('shelf-inside-${entry.id}'), children: [
+        for (final c in items)
+          ListTile(
+            key: ValueKey('inside-${c.id}'),
+            dense: true,
+            contentPadding: EdgeInsetsDirectional.only(start: 16.0 + 24.0 * c.depth, end: 8),
+            leading: Icon(shelfIcon(c.kind), size: 20),
+            title: Text(_titleOf(context, c)),
+            trailing: trailing?.call(c),
+          ),
+      ]),
+    );
+  }
+}
 // --- the Archive ---------------------------------------------------------------
 
 class ArchiveScreen extends ConsumerStatefulWidget {
@@ -115,6 +187,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
   Future<void> _unarchive(ShelfEntry e) async {
     final r = await reportResult(context, ref.read(shelfServiceProvider).unarchive(e.kind, e.id));
     ref.invalidate(archivedEntriesProvider);
+    ref.invalidate(shelfContentsProvider);
     if (r is CommandOk && mounted) showMessage(context, context.l10n.shelfUnarchived(_titleOf(context, e)));
   }
 
@@ -155,11 +228,9 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
               }
               return ListView(key: const Key('archive-list'), children: [
                 for (final e in list)
-                  ListTile(
-                    key: ValueKey('archived-${e.kind.name}-${e.id}'),
-                    leading: Icon(shelfIcon(e.kind)),
-                    title: Text(_titleOf(context, e)),
-                    subtitle: _subtitle(context, e, trash: false),
+                  _ShelfRow(
+                    entry: e,
+                    trash: false,
                     trailing: !canEdit
                         ? null
                         : Row(mainAxisSize: MainAxisSize.min, children: [
@@ -175,6 +246,14 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
                               itemBuilder: (_) => [PopupMenuItem(value: 'trash', child: Text(l.shelfMoveToTrash))],
                             ),
                           ]),
+                    // One of what is inside can come back on its own.
+                    insideTrailing: !canEdit
+                        ? null
+                        : (c) => IconButton(
+                            key: ValueKey('unarchive-${c.id}'),
+                            tooltip: l.shelfUnarchive,
+                            icon: const Icon(Icons.unarchive_outlined),
+                            onPressed: () => _unarchive(c)),
                   ),
               ]);
             },
@@ -217,6 +296,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
   Future<void> _restore(ShelfEntry e) async {
     final r = await reportResult(context, ref.read(shelfServiceProvider).restore(e.kind, e.id));
     ref.invalidate(trashedEntriesProvider);
+    ref.invalidate(shelfContentsProvider);
     if (r is CommandOk && mounted) showMessage(context, context.l10n.shelfRestored(_titleOf(context, e)));
   }
 
@@ -309,11 +389,16 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
               }
               return ListView(key: const Key('trash-list'), children: [
                 for (final e in list)
-                  ListTile(
-                    key: ValueKey('trashed-${e.kind.name}-${e.id}'),
-                    leading: Icon(shelfIcon(e.kind)),
-                    title: Text(_titleOf(context, e)),
-                    subtitle: _subtitle(context, e, trash: true),
+                  _ShelfRow(
+                    entry: e,
+                    trash: true,
+                    insideTrailing: !canEdit
+                        ? null
+                        : (c) => IconButton(
+                            key: ValueKey('restore-${c.id}'),
+                            tooltip: l.shelfRestore,
+                            icon: const Icon(Icons.restore_from_trash_outlined),
+                            onPressed: () => _restore(c)),
                     trailing: !canEdit
                         ? null
                         : Row(mainAxisSize: MainAxisSize.min, children: [

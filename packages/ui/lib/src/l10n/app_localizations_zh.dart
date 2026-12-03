@@ -2790,6 +2790,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shelfArchive => '归档';
 
   @override
+  String get shelfInside => '查看内容';
+
+  @override
   String get shelfUnarchive => '取消归档';
 
   @override

@@ -780,6 +780,7 @@
   "navArchive": "เก็บถาวร",
   "navTrash": "ถังขยะ",
   "shelfArchive": "เก็บถาวร",
+  "shelfInside": "ดูสิ่งที่อยู่ข้างใน",
   "shelfUnarchive": "เลิกเก็บถาวร",
   "shelfArchived": "เก็บถาวร “{title}” แล้ว",
   "shelfUnarchived": "“{title}” กลับมาแล้ว",

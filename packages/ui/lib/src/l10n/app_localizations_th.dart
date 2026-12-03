@@ -2854,6 +2854,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get shelfArchive => 'เก็บถาวร';
 
   @override
+  String get shelfInside => 'ดูสิ่งที่อยู่ข้างใน';
+
+  @override
   String get shelfUnarchive => 'เลิกเก็บถาวร';
 
   @override

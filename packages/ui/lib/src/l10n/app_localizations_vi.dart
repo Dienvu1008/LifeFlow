@@ -2897,6 +2897,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shelfArchive => 'Lưu trữ';
 
   @override
+  String get shelfInside => 'Xem bên trong';
+
+  @override
   String get shelfUnarchive => 'Bỏ lưu trữ';
 
   @override

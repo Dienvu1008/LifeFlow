@@ -2912,6 +2912,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shelfArchive => 'Archivar';
 
   @override
+  String get shelfInside => 'Ver el contenido';
+
+  @override
   String get shelfUnarchive => 'Desarchivar';
 
   @override

@@ -2905,6 +2905,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shelfArchive => 'Arquivar';
 
   @override
+  String get shelfInside => 'Ver o conteúdo';
+
+  @override
   String get shelfUnarchive => 'Desarquivar';
 
   @override

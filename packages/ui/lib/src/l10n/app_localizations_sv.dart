@@ -2896,6 +2896,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get shelfArchive => 'Arkivera';
 
   @override
+  String get shelfInside => 'Visa innehållet';
+
+  @override
   String get shelfUnarchive => 'Avarkivera';
 
   @override

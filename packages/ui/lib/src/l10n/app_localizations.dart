@@ -4802,6 +4802,12 @@ abstract class AppLocalizations {
   /// **'Archive'**
   String get shelfArchive;
 
+  /// No description provided for @shelfInside.
+  ///
+  /// In en, this message translates to:
+  /// **'What is inside'**
+  String get shelfInside;
+
   /// No description provided for @shelfUnarchive.
   ///
   /// In en, this message translates to:

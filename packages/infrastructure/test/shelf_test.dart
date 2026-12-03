@@ -380,4 +380,157 @@ void main() {
       expect((r['archivedAt'], r['purgedAt']), (null, null));
     });
   });
+  // P06i (ADR-0104): what is inside an archived or trashed entry, and bringing
+  // one of it back on its own.
+  group('inside', () {
+    Future<List<String>> inside(ShelfKind k, String id, {bool trash = false}) async =>
+        [for (final e in await shelf.contentsOf(k, id, trash: trash)) '${e.depth}:${e.kind.name}:${e.title}'];
+
+    test('a list: its tasks (with their subtasks) and its events, in order; not what was away before', () async {
+      final l = ok(await lists.createList('Chuyển nhà'));
+      final a = ok(await tasks.create('Đóng thùng', listId: l));
+      ok(await tasks.create('Dán băng keo', parentId: a));
+      final old = ok(await tasks.create('Thuê xe', listId: l));
+      ok(await tasks.create('Gọi xe tải', listId: l));
+      ok(await events.create(EventInput(title: 'Xe đến', start: at(day, 9, 0), end: at(day, 10, 0), listId: l)));
+      final oldEvent = ok(await events.create(EventInput(title: 'Họp cũ', start: at(day, 11, 0), end: at(day, 12, 0), listId: l)));
+      ok(await shelf.archive(ShelfKind.task, old)); // before, on its own
+      ok(await shelf.archive(ShelfKind.event, oldEvent));
+      await tick();
+      ok(await shelf.archive(ShelfKind.list, l));
+      expect(await inside(ShelfKind.list, l), ['1:task:Đóng thùng', '2:task:Dán băng keo', '1:task:Gọi xe tải', '1:event:Xe đến']);
+      expect((await shelf.archived()).singleWhere((e) => e.id == l).contents, 4, reason: 'the count is what the list shows');
+    });
+
+    test('a task: its subtasks to any depth; the moment decides, so what was trashed before is not there', () async {
+      final p = ok(await tasks.create('Dọn nhà'));
+      final a = ok(await tasks.create('Quét sân', parentId: p));
+      ok(await tasks.create('Gom lá', parentId: a));
+      final gone = ok(await tasks.create('Lau cửa', parentId: p));
+      ok(await tasks.trash(gone));
+      await tick();
+      ok(await shelf.archive(ShelfKind.task, p));
+      expect(await inside(ShelfKind.task, p), ['1:task:Quét sân', '2:task:Gom lá']);
+      expect(await inside(ShelfKind.task, p, trash: true), isEmpty, reason: 'it is archived, not in the trash');
+    });
+
+    test('a document: its subdocuments in the order of the tree', () async {
+      final d = ok(await docs.create('Kế hoạch'));
+      final s1 = ok(await docs.create('Phần 1', parentId: d));
+      ok(await docs.create('Mục 1.1', parentId: s1));
+      ok(await docs.create('Phần 2', parentId: d));
+      ok(await shelf.archive(ShelfKind.document, d));
+      expect(await inside(ShelfKind.document, d), ['1:document:Phần 1', '2:document:Mục 1.1', '1:document:Phần 2']);
+    });
+
+    test('the trash: what went with a list, by the moment it was trashed; not what was deleted for good', () async {
+      final l = ok(await lists.createList('Dự án'));
+      final keep = ok(await tasks.create('Việc giữ', listId: l));
+      final gone = ok(await tasks.create('Việc bỏ', listId: l));
+      ok(await tasks.trash(gone));
+      ok(await shelf.purge(ShelfKind.task, gone));
+      await tick();
+      ok(await lists.trashList(l));
+      expect(await inside(ShelfKind.list, l, trash: true), ['1:task:Việc giữ']);
+      expect(keep, isNotEmpty);
+    });
+
+    test('the order is the one the person gave, not the order of making', () async {
+      final l = ok(await lists.createList('Chuyển nhà'));
+      final a = ok(await tasks.create('A', listId: l));
+      ok(await tasks.create('B', listId: l));
+      final c = ok(await tasks.create('C', listId: l));
+      ok(await lists.moveTask(a, ItemPlace.inList(l, afterId: c)));
+      final d = ok(await docs.create('Hồ sơ'));
+      final p1 = ok(await docs.create('P1', parentId: d));
+      ok(await docs.create('P2', parentId: d));
+      final p3 = ok(await docs.create('P3', parentId: d));
+      ok(await docs.move(p1, parentId: d, afterId: p3));
+      ok(await shelf.archive(ShelfKind.list, l));
+      ok(await shelf.archive(ShelfKind.document, d));
+      expect(await inside(ShelfKind.list, l), ['1:task:B', '1:task:C', '1:task:A']);
+      expect(await inside(ShelfKind.document, d), ['1:document:P2', '1:document:P3', '1:document:P1']);
+    });
+    test('what was deleted for good or trashed after it went is no longer inside', () async {
+      final l = ok(await lists.createList('Dự án'));
+      final keep = ok(await tasks.create('Việc giữ', listId: l));
+      final bye = ok(await tasks.create('Việc xoá hẳn', listId: l));
+      ok(await lists.trashList(l));
+      ok(await shelf.purge(ShelfKind.task, bye)); // for good, from the trash
+      expect(await inside(ShelfKind.list, l, trash: true), ['1:task:Việc giữ']);
+      final p = ok(await lists.createList('Kho'));
+      final a = ok(await tasks.create('Đã cất', listId: p));
+      ok(await tasks.create('Còn cất', listId: p));
+      ok(await shelf.archive(ShelfKind.list, p));
+      ok(await tasks.trash(a)); // an archived task sent to the trash
+      expect(await inside(ShelfKind.list, p), ['1:task:Còn cất']);
+      expect(keep, isNotEmpty);
+    });
+
+    test('an event, a missing item or another space: nothing inside', () async {
+      final e = ok(await events.create(EventInput(title: 'Họp', start: at(day, 9, 0), end: at(day, 10, 0))));
+      ok(await shelf.archive(ShelfKind.event, e));
+      expect(await inside(ShelfKind.event, e), isEmpty);
+      expect(await inside(ShelfKind.list, 'nope'), isEmpty);
+      expect(await inside(ShelfKind.document, 'nope', trash: true), isEmpty);
+    });
+
+    test('one subdocument comes back on its own, at the top; the rest stays archived with its parent', () async {
+      final d = ok(await docs.create('Hồ sơ'));
+      final s1 = ok(await docs.create('Phần 1', parentId: d));
+      ok(await docs.create('Mục 1.1', parentId: s1));
+      ok(await docs.create('Phần 2', parentId: d));
+      ok(await shelf.archive(ShelfKind.document, d));
+      expect(await docTitles(), isEmpty);
+      ok(await shelf.unarchive(ShelfKind.document, s1));
+      expect(await docTitles(), unorderedEquals(['Phần 1', 'Mục 1.1']), reason: 'it takes what went with it');
+      expect((await row('document', s1))['parentId'], isNull, reason: 'its parent is away: at the top');
+      expect(await inside(ShelfKind.document, d), ['1:document:Phần 2']);
+      expect((await shelf.archived()).single.contents, 1);
+    });
+
+    test('one task of an archived list comes back in no list; one event too', () async {
+      final l = ok(await lists.createList('Chuyển nhà'));
+      final t = ok(await tasks.create('Đóng thùng', listId: l));
+      ok(await tasks.create('Dán băng keo', parentId: t));
+      ok(await tasks.create('Thuê xe', listId: l));
+      final e = ok(await events.create(EventInput(title: 'Xe đến', start: at(day, 9, 0), end: at(day, 10, 0), listId: l)));
+      ok(await shelf.archive(ShelfKind.list, l));
+      ok(await shelf.unarchive(ShelfKind.task, t));
+      ok(await shelf.unarchive(ShelfKind.event, e));
+      expect(await taskTitles(), unorderedEquals(['Đóng thùng', 'Dán băng keo']));
+      expect((await row('task', t))['taskListId'], isNull);
+      expect((await row('event', e))['listId'], isNull);
+      expect(await inside(ShelfKind.list, l), ['1:task:Thuê xe']);
+    });
+
+    test('a subtask unarchived alone leaves its archived parent and is a task of its own', () async {
+      final p = ok(await tasks.create('Dọn nhà'));
+      final a = ok(await tasks.create('Quét sân', parentId: p));
+      ok(await shelf.archive(ShelfKind.task, p));
+      ok(await shelf.unarchive(ShelfKind.task, a));
+      expect(await taskTitles(), ['Quét sân']);
+      expect((await row('task', a))['parentTaskId'], isNull);
+      expect(await inside(ShelfKind.task, p), isEmpty);
+    });
+
+    test('from the trash: one task, one event and one subdocument are restored on their own', () async {
+      final l = ok(await lists.createList('Dự án'));
+      final t = ok(await tasks.create('Việc A', listId: l));
+      final e = ok(await events.create(EventInput(title: 'Họp', start: at(day, 9, 0), end: at(day, 10, 0), listId: l)));
+      final d = ok(await docs.create('Hồ sơ'));
+      final s = ok(await docs.create('Chi tiết', parentId: d));
+      ok(await lists.trashList(l));
+      ok(await docs.trash(d));
+      ok(await shelf.restore(ShelfKind.task, t));
+      ok(await shelf.restore(ShelfKind.event, e));
+      ok(await shelf.restore(ShelfKind.document, s));
+      expect(await taskTitles(), ['Việc A']);
+      expect((await row('task', t))['taskListId'], isNull);
+      expect((await row('event', e))['listId'], isNull);
+      expect((await row('document', s))['parentId'], isNull);
+      expect(await inside(ShelfKind.list, l, trash: true), isEmpty);
+      expect(await inside(ShelfKind.document, d, trash: true), isEmpty);
+    });
+  });
 }

@@ -1173,6 +1173,7 @@
   "navArchive": "Archive",
   "navTrash": "Trash",
   "shelfArchive": "Archive",
+  "shelfInside": "What is inside",
   "shelfUnarchive": "Unarchive",
   "shelfArchived": "“{title}” archived",
   "@shelfArchived": {"placeholders": {"title": {"type": "String"}}},
