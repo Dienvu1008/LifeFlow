@@ -1,6 +1,6 @@
 # P06 plan: the AI platform
 
-- Status: **Decisions taken by the owner 2026-11-04** (§3): D1–D6 and D8–D10 as proposed; **D7 changed: the assistant's history syncs** (end-to-end encrypted, like notes). T1–T3 done and merged. **S-17 done (2026-11-04)**: llamadart embedded (D3 (a), no Ollama); Windows list Qwen 3.5 2 B (default), 4 B, 0.8 B; Android only Qwen 3.5 0.8 B behind a "slow, not recommended" warning (the owner's call). Next: S-18, T4.
+- Status: **Decisions taken by the owner 2026-11-04** (§3): D1–D6 and D8–D10 as proposed; **D7 changed: the assistant's history syncs** (end-to-end encrypted, like notes). T1–T3 done and merged. **S-17 done (2026-11-04)**: llamadart embedded (D3 (a), no Ollama); Windows list Qwen 3.5 2 B (default), 4 B, 0.8 B; Android only Qwen 3.5 0.8 B behind a "slow, not recommended" warning (the owner's call). Next: S-18, T4. **P06 done 2026-12-03: T8 and T9 done; the exit gate page maps every line to its tests and says who checked what; the device check grew into P06b–P06j (ADR-0088…0105).**
 - Date: 2026-11-04
 - Inputs:
   - [phase-breakdown.md](phase-breakdown.md) P06;
@@ -141,7 +141,7 @@ Out of scope for P06:
 | **T6** Orchestrator and tools (**done**: [ADR-0086](../adr/0086-assistant-orchestrator.md)) | The turn loop, the Tool Gateway with the fixed tool list, untrusted tagging, the injection test, routing (local/cloud by class, OQ-AI-2 decline) | integration tests with a scripted fake model; the injection test | no | 3–4 |
 | **T7** The assistant in the UI (**done**: [ADR-0087](../adr/0087-assistant-ui.md)) | "Plan my day" and "Fix this conflict" (proposals with approve each or all, stale shown, regenerate); "Ask about this document/PDF"; the history; settings (model, cloud, key, cap) | widget tests with a fake engine | no | 4–5 |
 | **T8** (checklist: [p06-device-check.md](../testing/p06-device-check.md)) On the devices | Your Windows and Android: the use cases of D1 in Vietnamese and English, offline, with and without cloud, consent, a stale proposal | your check | **yes** | 1 |
-| **T9** P06 exit gate | p06-exit-gate.md, ADRs, invariants, risks; your review | all suites, CI | yes | 1 |
+| **T9** P06 exit gate (**done**: [p06-exit-gate.md](../testing/p06-exit-gate.md), signed off by the owner 2026-12-03) | p06-exit-gate.md, ADRs, invariants, risks; your review | all suites, CI | yes | 1 |
 
 Order: S-17 (and S-18) → T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T9. T1–T3 do not need a model and can start while you run the spikes.
 
