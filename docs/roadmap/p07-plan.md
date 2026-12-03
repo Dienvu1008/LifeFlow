@@ -1,6 +1,6 @@
 # P07 plan: dictionary, translation and vocabulary
 
-- Status: **Decisions taken by the owner 2026-12-03** (§3): D1–D3 and D5–D12 as proposed; **D4 changed: offline first, with the online design ready** (Google Translate and other online providers can be added later without redesign). Next: S-10 and T1.
+- Status: **Decisions taken by the owner 2026-12-03** (§3): D1–D3 and D5–D12 as proposed; **D4 changed: offline first, with the online design ready** (Google Translate and other online providers can be added later without redesign). S-10 stage 1 (licenses) done 2026-12-03 ([spike-results.md](../spikes/spike-results.md), [ADR-0106](../adr/0106-data-license-rule.md) proposed); stage 2 (quality, size, runtime) open. Next: the owner's decision on ADR-0106, then T1.
 - Date: 2026-12-03
 - Inputs:
   - [phase-breakdown.md](phase-breakdown.md) P07;
