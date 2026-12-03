@@ -162,6 +162,13 @@ final trashedEntriesProvider = FutureProvider.autoDispose<List<ShelfEntry>>((ref
   return ref.watch(shelfQueriesProvider).trashed();
 });
 
+/// P06i (ADR-0104): what is inside an archived or trashed entry.
+final shelfContentsProvider =
+    FutureProvider.autoDispose.family<List<ShelfEntry>, ({ShelfKind kind, String id, bool trash})>((ref, key) {
+  ref.watch(activeProfileProvider);
+  return ref.watch(shelfQueriesProvider).contentsOf(key.kind, key.id, trash: key.trash);
+});
+
 /// The days the trash keeps an item (a setting of this device).
 final trashRetentionDaysProvider = FutureProvider.autoDispose<int>(
   (ref) => ref.watch(settingsServiceProvider).trashRetentionDays(),

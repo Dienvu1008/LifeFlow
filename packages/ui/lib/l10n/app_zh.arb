@@ -780,6 +780,7 @@
   "navArchive": "归档",
   "navTrash": "回收站",
   "shelfArchive": "归档",
+  "shelfInside": "查看内容",
   "shelfUnarchive": "取消归档",
   "shelfArchived": "“{title}”已归档",
   "shelfUnarchived": "“{title}”已取消归档",

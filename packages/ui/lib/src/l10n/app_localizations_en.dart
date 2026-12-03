@@ -2886,6 +2886,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shelfArchive => 'Archive';
 
   @override
+  String get shelfInside => 'What is inside';
+
+  @override
   String get shelfUnarchive => 'Unarchive';
 
   @override

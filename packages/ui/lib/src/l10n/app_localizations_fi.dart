@@ -2892,6 +2892,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get shelfArchive => 'Arkistoi';
 
   @override
+  String get shelfInside => 'Näytä sisältö';
+
+  @override
   String get shelfUnarchive => 'Palauta arkistosta';
 
   @override

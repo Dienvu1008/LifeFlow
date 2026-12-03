@@ -780,6 +780,7 @@
   "navArchive": "Lưu trữ",
   "navTrash": "Thùng rác",
   "shelfArchive": "Lưu trữ",
+  "shelfInside": "Xem bên trong",
   "shelfUnarchive": "Bỏ lưu trữ",
   "shelfArchived": "Đã lưu trữ “{title}”",
   "shelfUnarchived": "“{title}” đã được đưa lại",

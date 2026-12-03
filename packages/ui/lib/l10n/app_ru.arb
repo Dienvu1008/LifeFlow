@@ -780,6 +780,7 @@
   "navArchive": "Архив",
   "navTrash": "Корзина",
   "shelfArchive": "Архивировать",
+  "shelfInside": "Показать содержимое",
   "shelfUnarchive": "Вернуть из архива",
   "shelfArchived": "«{title}» в архиве",
   "shelfUnarchived": "«{title}» возвращено",

@@ -780,6 +780,7 @@
   "navArchive": "Arkisto",
   "navTrash": "Roskakori",
   "shelfArchive": "Arkistoi",
+  "shelfInside": "Näytä sisältö",
   "shelfUnarchive": "Palauta arkistosta",
   "shelfArchived": "“{title}” arkistoitu",
   "shelfUnarchived": "“{title}” palautettu arkistosta",

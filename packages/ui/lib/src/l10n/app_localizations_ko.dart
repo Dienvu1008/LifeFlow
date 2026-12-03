@@ -2816,6 +2816,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shelfArchive => '보관';
 
   @override
+  String get shelfInside => '안에 든 항목 보기';
+
+  @override
   String get shelfUnarchive => '보관 해제';
 
   @override

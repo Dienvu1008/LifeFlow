@@ -2900,6 +2900,9 @@ class AppLocalizationsNb extends AppLocalizations {
   String get shelfArchive => 'Arkiver';
 
   @override
+  String get shelfInside => 'Vis innholdet';
+
+  @override
   String get shelfUnarchive => 'Fjern fra arkiv';
 
   @override

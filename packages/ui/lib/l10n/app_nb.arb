@@ -780,6 +780,7 @@
   "navArchive": "Arkiv",
   "navTrash": "Papirkurv",
   "shelfArchive": "Arkiver",
+  "shelfInside": "Vis innholdet",
   "shelfUnarchive": "Fjern fra arkiv",
   "shelfArchived": "«{title}» arkivert",
   "shelfUnarchived": "«{title}» er tilbake",

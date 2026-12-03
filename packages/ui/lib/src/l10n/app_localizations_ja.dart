@@ -2811,6 +2811,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shelfArchive => 'アーカイブ';
 
   @override
+  String get shelfInside => '中身を見る';
+
+  @override
   String get shelfUnarchive => 'アーカイブを解除';
 
   @override

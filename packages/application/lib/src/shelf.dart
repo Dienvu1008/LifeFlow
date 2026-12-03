@@ -21,6 +21,7 @@ class ShelfEntry {
     required this.at,
     this.contents = 0,
     this.place,
+    this.depth = 0,
   });
   final ShelfKind kind;
   final String id;
@@ -34,6 +35,10 @@ class ShelfEntry {
 
   /// Where it was: the list's name, for a task or an event in a list.
   final String? place;
+
+  /// P06i (ADR-0104): 0 for what is listed; 1 and more for what is inside an
+  /// entry (a subtask under its task is one deeper than the task's own level).
+  final int depth;
 }
 
 abstract interface class ShelfQueries {
@@ -43,6 +48,12 @@ abstract interface class ShelfQueries {
   /// What is in the trash of the shown space (not what was deleted for
   /// good), the newest first.
   Future<List<ShelfEntry>> trashed();
+
+  /// P06i (ADR-0104): what went with [id] (a list's tasks and events, a
+  /// task's subtasks, a document's subdocuments), in the order of the screen,
+  /// each with its depth. [trash] says which moment is meant: the one it was
+  /// put in the trash, or the one it was archived.
+  Future<List<ShelfEntry>> contentsOf(ShelfKind kind, String id, {required bool trash});
 }
 
 abstract interface class ShelfService {

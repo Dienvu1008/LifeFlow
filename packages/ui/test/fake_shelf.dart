@@ -7,6 +7,9 @@ class FakeShelf implements ShelfService, ShelfQueries {
   final List<String> calls;
   final archivedList = <ShelfEntry>[];
   final trashedList = <ShelfEntry>[];
+
+  /// What is inside an entry, by the id of the entry (P06i).
+  final inside = <String, List<ShelfEntry>>{};
   CommandResult? failure;
 
   CommandResult _ok(String id) => failure ?? CommandOk(id, const Version(2), const []);
@@ -15,6 +18,12 @@ class FakeShelf implements ShelfService, ShelfQueries {
   Future<List<ShelfEntry>> archived() async => [...archivedList];
   @override
   Future<List<ShelfEntry>> trashed() async => [...trashedList];
+
+  @override
+  Future<List<ShelfEntry>> contentsOf(ShelfKind kind, String id, {required bool trash}) async {
+    calls.add('shelf.contents:${trash ? 'trash' : 'archive'}:${kind.name}:$id');
+    return [...?inside[id]];
+  }
 
   @override
   Future<CommandResult> archive(ShelfKind kind, String id) async {
@@ -26,6 +35,11 @@ class FakeShelf implements ShelfService, ShelfQueries {
   Future<CommandResult> unarchive(ShelfKind kind, String id) async {
     calls.add('shelf.unarchive:${kind.name}:$id');
     archivedList.removeWhere((e) => e.id == id);
+    if (failure == null) {
+      for (final l in inside.values) {
+        l.removeWhere((e) => e.id == id);
+      }
+    }
     return _ok(id);
   }
 
@@ -33,6 +47,11 @@ class FakeShelf implements ShelfService, ShelfQueries {
   Future<CommandResult> restore(ShelfKind kind, String id) async {
     calls.add('shelf.restore:${kind.name}:$id');
     trashedList.removeWhere((e) => e.id == id);
+    if (failure == null) {
+      for (final l in inside.values) {
+        l.removeWhere((e) => e.id == id);
+      }
+    }
     return _ok(id);
   }
 

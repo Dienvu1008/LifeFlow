@@ -780,6 +780,7 @@
   "navArchive": "アーカイブ",
   "navTrash": "ゴミ箱",
   "shelfArchive": "アーカイブ",
+  "shelfInside": "中身を見る",
   "shelfUnarchive": "アーカイブを解除",
   "shelfArchived": "「{title}」をアーカイブしました",
   "shelfUnarchived": "「{title}」を戻しました",

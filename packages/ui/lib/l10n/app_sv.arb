@@ -780,6 +780,7 @@
   "navArchive": "Arkiv",
   "navTrash": "Papperskorg",
   "shelfArchive": "Arkivera",
+  "shelfInside": "Visa innehållet",
   "shelfUnarchive": "Avarkivera",
   "shelfArchived": "“{title}” arkiverades",
   "shelfUnarchived": "“{title}” är tillbaka",
