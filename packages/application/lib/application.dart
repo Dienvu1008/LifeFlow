@@ -13,6 +13,7 @@ export 'src/calendar.dart';
 export 'src/command.dart';
 export 'src/documents.dart';
 export 'src/focus.dart';
+export 'src/dictionary.dart';
 export 'src/goals.dart';
 export 'src/habits.dart';
 export 'src/overview.dart';

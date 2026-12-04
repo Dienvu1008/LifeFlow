@@ -82,3 +82,6 @@ export 'src/sync/sync_scheduler.dart';
 export 'src/sync/sync_service.dart';
 export 'src/sync/sync_setup_handler.dart';
 export 'src/sync/workspace_keyring.dart';
+export 'src/dictionary_builder.dart';
+export 'src/dictionary_package.dart';
+export 'src/dictionary_packages_service.dart';

@@ -35,6 +35,9 @@ dependencies:
   # P05b T2 (ADR-0077): the text of PDFs for search, with PDFium (MIT, VS-49;
   # the same engine and pin as ui's pdfrx 3.0.0, ADR-0075).
   pdfrx_engine: 0.9.3
+  # P07 T2 (ADR-0108): reads the WordNet files (WN-LMF) that dictionary packages are built from (MIT, VS-53;
+  # already shipped through the app's other packages).
+  xml: 7.0.1
 
 dev_dependencies:
   test: ^1.25.0
