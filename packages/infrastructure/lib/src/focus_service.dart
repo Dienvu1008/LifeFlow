@@ -157,9 +157,18 @@ class DriftFocusService implements FocusService {
 }
 
 class DriftFocusQueries implements FocusQueries {
-  DriftFocusQueries(this.db) : _store = ProfileStore(db);
+  DriftFocusQueries(this.db, {LocalDate Function(DateTime utc)? dayOf})
+      : _store = ProfileStore(db),
+        _dayOf = dayOf ?? _deviceDay;
   final AppDatabase db;
   final ProfileStore _store;
+
+  /// The day a session counts for: the day it started, in this device's time.
+  final LocalDate Function(DateTime utc) _dayOf;
+  static LocalDate _deviceDay(DateTime utc) {
+    final l = utc.toLocal();
+    return LocalDate(l.year, l.month, l.day);
+  }
 
   // P04b T8 (B2): focus sessions are personal: the focus bar shows the
   // running session in every space.
@@ -195,4 +204,50 @@ class DriftFocusQueries implements FocusQueries {
         .get();
     return [for (final r in rows) focusViewOf(r)];
   }
+  // ---- statistics (UX2, ADR-0109) ----------------------------------------------
+
+  /// The counted sessions of the personal space: execution records that came
+  /// from a focus session (`sessionId`), not in the trash.
+  Future<List<FocusEntry>> _entries({String? taskId}) async {
+    final ws = await _workspace();
+    if (ws == null) return const [];
+    final q = db.select(db.executionRecords)
+      ..where((r) =>
+          r.workspaceId.equals(ws) &
+          r.sessionId.isNotNull() &
+          r.deletedAt.isNull() &
+          (taskId == null ? const Constant(true) : r.taskId.equals(taskId)));
+    return [
+      for (final r in await q.get())
+        FocusEntry(
+          sessionId: r.sessionId!,
+          taskId: r.taskId,
+          day: _dayOf(r.actualStart.toUtc()),
+          start: Instant(r.actualStart.toUtc()),
+          end: Instant(r.actualEnd.toUtc()),
+          focused: Duration(milliseconds: r.focusMs),
+        )
+    ];
+  }
+
+  /// The titles of the tasks still there (not deleted for good), in any space.
+  Future<Map<String, String>> _titles(Set<String> ids) async {
+    if (ids.isEmpty) return const {};
+    final rows = await (db.select(db.tasks)..where((t) => t.id.isIn(ids) & t.purgedAt.isNull())).get();
+    return {for (final t in rows) t.id: t.title};
+  }
+
+  Stream<T> _watch<T>(Future<T> Function() read) async* {
+    yield await read();
+    yield* db.tableUpdates(TableUpdateQuery.onAllTables([db.executionRecords, db.tasks])).asyncMap((_) => read());
+  }
+
+  @override
+  Stream<FocusStatsView> watchStats(LocalDate today) => _watch(() async {
+        final entries = await _entries();
+        return FocusStatsView.of(entries, today, await _titles({for (final e in entries) if (e.taskId != null) e.taskId!}));
+      });
+
+  @override
+  Stream<TaskFocusView> watchTaskFocus(String taskId) => _watch(() async => TaskFocusView.of(await _entries(taskId: taskId)));
 }

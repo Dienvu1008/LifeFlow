@@ -1196,6 +1196,91 @@ class AppLocalizationsFi extends AppLocalizations {
   String get navHabits => 'Tavat';
 
   @override
+  String get navFocus => 'Fokus';
+
+  @override
+  String get fsToday => 'Tänään';
+
+  @override
+  String get fsLast7 => 'Viimeiset 7 päivää';
+
+  @override
+  String get fsAllTime => 'Kaikkiaan';
+
+  @override
+  String fsSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count istuntoa',
+      one: '1 istunto',
+      zero: 'Ei istuntoja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fsLast14 => 'Viimeiset 14 päivää';
+
+  @override
+  String get fsByTask => 'Tehtävittäin';
+
+  @override
+  String get fsNoTask => 'Fokus ilman tehtävää';
+
+  @override
+  String get fsGoneTask => 'Poistettu tehtävä';
+
+  @override
+  String fsLastDay(String date) {
+    return 'Viimeksi: $date';
+  }
+
+  @override
+  String get fsEmpty =>
+      'Yhtään fokusistuntoa ei ole vielä laskettu. Aloita ajastinpainikkeella ja tallenna se lopuksi.';
+
+  @override
+  String get fsStart => 'Aloita fokusistunto';
+
+  @override
+  String fsHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String fsMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get fsLessThanMinute => 'Alle minuutti';
+
+  @override
+  String fsDayBar(String day, String time) {
+    return '$day: $time';
+  }
+
+  @override
+  String get fsTaskSection => 'Fokus tähän tehtävään';
+
+  @override
+  String get fsTaskNone => 'Tähän tehtävään ei ole vielä laskettu fokusta.';
+
+  @override
+  String fsTaskSummary(String time, String sessions) {
+    return '$time · $sessions';
+  }
+
+  @override
+  String fsTaskAverage(String time) {
+    return 'keskimäärin $time istuntoa kohden';
+  }
+
+  @override
+  String get fsRecent => 'Viimeisimmät istunnot';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

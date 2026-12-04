@@ -1158,6 +1158,90 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navHabits => '习惯';
 
   @override
+  String get navFocus => '专注';
+
+  @override
+  String get fsToday => '今天';
+
+  @override
+  String get fsLast7 => '最近 7 天';
+
+  @override
+  String get fsAllTime => '全部';
+
+  @override
+  String fsSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次专注',
+      one: '1 次专注',
+      zero: '没有专注',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fsLast14 => '最近 14 天';
+
+  @override
+  String get fsByTask => '按任务';
+
+  @override
+  String get fsNoTask => '无任务的专注';
+
+  @override
+  String get fsGoneTask => '已删除的任务';
+
+  @override
+  String fsLastDay(String date) {
+    return '最近：$date';
+  }
+
+  @override
+  String get fsEmpty => '还没有计入任何专注。用计时器按钮开始一次，结束时保存即可。';
+
+  @override
+  String get fsStart => '开始专注';
+
+  @override
+  String fsHoursMinutes(int hours, int minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String fsMinutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String get fsLessThanMinute => '不到一分钟';
+
+  @override
+  String fsDayBar(String day, String time) {
+    return '$day：$time';
+  }
+
+  @override
+  String get fsTaskSection => '此任务的专注';
+
+  @override
+  String get fsTaskNone => '此任务还没有计入专注。';
+
+  @override
+  String fsTaskSummary(String time, String sessions) {
+    return '$time · $sessions';
+  }
+
+  @override
+  String fsTaskAverage(String time) {
+    return '平均每次 $time';
+  }
+
+  @override
+  String get fsRecent => '最近的专注';
+
+  @override
   String get navGoals => '目标';
 
   @override

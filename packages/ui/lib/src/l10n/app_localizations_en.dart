@@ -1193,6 +1193,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHabits => 'Habits';
 
   @override
+  String get navFocus => 'Focus';
+
+  @override
+  String get fsToday => 'Today';
+
+  @override
+  String get fsLast7 => 'Last 7 days';
+
+  @override
+  String get fsAllTime => 'All time';
+
+  @override
+  String fsSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+      zero: 'No sessions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fsLast14 => 'The last 14 days';
+
+  @override
+  String get fsByTask => 'By task';
+
+  @override
+  String get fsNoTask => 'Focus without a task';
+
+  @override
+  String get fsGoneTask => 'A deleted task';
+
+  @override
+  String fsLastDay(String date) {
+    return 'Last: $date';
+  }
+
+  @override
+  String get fsEmpty =>
+      'No focus session has been counted yet. Start one with the timer button and save it when it ends.';
+
+  @override
+  String get fsStart => 'Start a focus session';
+
+  @override
+  String fsHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String fsMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get fsLessThanMinute => 'Less than a minute';
+
+  @override
+  String fsDayBar(String day, String time) {
+    return '$day: $time';
+  }
+
+  @override
+  String get fsTaskSection => 'Focus on this task';
+
+  @override
+  String get fsTaskNone => 'No focus has been counted on this task yet.';
+
+  @override
+  String fsTaskSummary(String time, String sessions) {
+    return '$time · $sessions';
+  }
+
+  @override
+  String fsTaskAverage(String time) {
+    return '$time a session on average';
+  }
+
+  @override
+  String get fsRecent => 'Recent sessions';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

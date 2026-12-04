@@ -1199,6 +1199,93 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navHabits => 'Привычки';
 
   @override
+  String get navFocus => 'Фокус';
+
+  @override
+  String get fsToday => 'Сегодня';
+
+  @override
+  String get fsLast7 => 'Последние 7 дней';
+
+  @override
+  String get fsAllTime => 'За всё время';
+
+  @override
+  String fsSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count сессии',
+      many: '$count сессий',
+      few: '$count сессии',
+      one: '$count сессия',
+      zero: 'Нет сессий',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fsLast14 => 'Последние 14 дней';
+
+  @override
+  String get fsByTask => 'По задачам';
+
+  @override
+  String get fsNoTask => 'Фокус без задачи';
+
+  @override
+  String get fsGoneTask => 'Удалённая задача';
+
+  @override
+  String fsLastDay(String date) {
+    return 'Последняя: $date';
+  }
+
+  @override
+  String get fsEmpty =>
+      'Пока не засчитано ни одной сессии фокуса. Начните её кнопкой таймера и сохраните в конце.';
+
+  @override
+  String get fsStart => 'Начать сессию фокуса';
+
+  @override
+  String fsHoursMinutes(int hours, int minutes) {
+    return '$hours ч $minutes мин';
+  }
+
+  @override
+  String fsMinutes(int minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String get fsLessThanMinute => 'Меньше минуты';
+
+  @override
+  String fsDayBar(String day, String time) {
+    return '$day: $time';
+  }
+
+  @override
+  String get fsTaskSection => 'Фокус на этой задаче';
+
+  @override
+  String get fsTaskNone => 'По этой задаче фокус ещё не засчитан.';
+
+  @override
+  String fsTaskSummary(String time, String sessions) {
+    return '$time · $sessions';
+  }
+
+  @override
+  String fsTaskAverage(String time) {
+    return 'в среднем $time за сессию';
+  }
+
+  @override
+  String get fsRecent => 'Недавние сессии';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

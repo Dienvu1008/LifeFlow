@@ -231,9 +231,17 @@ class _FocusBody extends ConsumerWidget {
     final theme = Theme.of(context);
     final service = ref.read(focusServiceProvider);
     final pomodoro = s.mode == FocusSessionMode.pomodoro;
-    return SingleChildScrollView(
+    // UX2: in the middle of the screen, as wide as a phone at most; it scrolls
+    // when the window is too short.
+    return LayoutBuilder(builder: (context, box) => SingleChildScrollView(
+      key: const Key('focus-body'),
       padding: const EdgeInsets.all(24),
-      child: Column(children: [
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: box.maxHeight > 48 ? box.maxHeight - 48 : 0),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(s.taskTitle ?? 'Focus without a task', key: const Key('focus-task'), style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
         const SizedBox(height: 8),
         Text(pomodoro ? 'Pomodoro · ${s.planned!.inMinutes} minutes' : 'Stopwatch', style: theme.textTheme.bodyMedium),
@@ -292,7 +300,10 @@ class _FocusBody extends ConsumerWidget {
           ),
         ]),
       ]),
-    );
+          ),
+        ),
+      ),
+    ));
   }
 }
 

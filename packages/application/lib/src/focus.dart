@@ -155,4 +155,174 @@ abstract interface class FocusQueries {
 
   /// Sessions kept as unrecoverable, newest first.
   Future<List<FocusSessionView>> unrecoverable();
+
+  /// UX2 (ADR-0109): what was focused, for the Focus destination: today, the
+  /// last 7 days, all time, each of the last 14 days, and by task. Sent again
+  /// whenever a session is counted or a task changes.
+  Stream<FocusStatsView> watchStats(LocalDate today);
+
+  /// UX2: what was focused on one task, for its page.
+  Stream<TaskFocusView> watchTaskFocus(String taskId);
+
+}
+
+// ---- statistics (UX2, ADR-0109) ------------------------------------------------
+
+/// A session that was counted: what its execution record says.
+class FocusEntry {
+  const FocusEntry({required this.sessionId, required this.day, required this.start, required this.end, required this.focused, this.taskId});
+
+  final String sessionId;
+
+  /// null: focus without a task.
+  final String? taskId;
+
+  /// The day it counts for: the day it started, on this device.
+  final LocalDate day;
+  final Instant start;
+  final Instant end;
+
+  /// Without the pauses.
+  final Duration focused;
+}
+
+/// A number of sessions and the time focused in them.
+class FocusTotal {
+  const FocusTotal({this.sessions = 0, this.focused = Duration.zero});
+
+  final int sessions;
+  final Duration focused;
+
+  /// The time of a session on average; zero with no session.
+  Duration get average => sessions == 0 ? Duration.zero : Duration(milliseconds: focused.inMilliseconds ~/ sessions);
+
+  FocusTotal plus(Duration d) => FocusTotal(sessions: sessions + 1, focused: focused + d);
+
+  @override
+  bool operator ==(Object other) => other is FocusTotal && other.sessions == sessions && other.focused == focused;
+
+  @override
+  int get hashCode => Object.hash(sessions, focused);
+
+  @override
+  String toString() => '$sessions x $focused';
+}
+
+/// The time focused on one task, or without a task ([taskId] null).
+class FocusTaskTotal {
+  const FocusTaskTotal({required this.taskId, required this.total, required this.lastDay, this.title, this.gone = false});
+
+  final String? taskId;
+
+  /// The task's title, when it is still there to be named.
+  final String? title;
+
+  /// The task is no longer there (deleted for good); its sessions still count.
+  final bool gone;
+  final FocusTotal total;
+  final LocalDate lastDay;
+}
+
+class FocusDayTotal {
+  const FocusDayTotal(this.day, this.total);
+
+  final LocalDate day;
+  final FocusTotal total;
+}
+
+/// The days of the Focus destination's chart.
+const focusStatsDays = 14;
+
+/// The sessions kept on a task's page.
+const taskFocusRecent = 10;
+
+/// What the Focus destination shows.
+class FocusStatsView {
+  const FocusStatsView({required this.today, required this.week, required this.all, required this.days, required this.byTask});
+
+  /// [entries] summed up as of [today]. [titles]: the task's title by its id,
+  /// for the tasks that are still there; a task absent from it is gone.
+  factory FocusStatsView.of(List<FocusEntry> entries, LocalDate today, Map<String, String> titles) {
+    var day = const FocusTotal(), week = const FocusTotal(), all = const FocusTotal();
+    final weekFrom = today.addDays(-6), daysFrom = today.addDays(-(focusStatsDays - 1));
+    final perDay = <LocalDate, FocusTotal>{};
+    final perTask = <String?, FocusTotal>{};
+    final lastOf = <String?, LocalDate>{};
+    for (final e in entries) {
+      all = all.plus(e.focused);
+      if (e.day == today) day = day.plus(e.focused);
+      if (!e.day.isBefore(weekFrom) && !e.day.isAfter(today)) week = week.plus(e.focused);
+      // Every day is summed; the chart below reads only its 14.
+      perDay[e.day] = (perDay[e.day] ?? const FocusTotal()).plus(e.focused);
+      perTask[e.taskId] = (perTask[e.taskId] ?? const FocusTotal()).plus(e.focused);
+      final last = lastOf[e.taskId];
+      if (last == null || e.day.isAfter(last)) lastOf[e.taskId] = e.day;
+    }
+    final byTask = [
+      for (final MapEntry(key: id, value: total) in perTask.entries)
+        FocusTaskTotal(
+          taskId: id,
+          title: id == null ? null : titles[id],
+          gone: id != null && !titles.containsKey(id),
+          total: total,
+          lastDay: lastOf[id]!,
+        )
+    ]..sort((a, b) {
+        final byTime = b.total.focused.compareTo(a.total.focused);
+        if (byTime != 0) return byTime;
+        final byLast = b.lastDay.compareTo(a.lastDay);
+        return byLast != 0 ? byLast : (a.taskId ?? '').compareTo(b.taskId ?? '');
+      });
+    return FocusStatsView(
+      today: day,
+      week: week,
+      all: all,
+      days: [for (var i = 0; i < focusStatsDays; i++) FocusDayTotal(daysFrom.addDays(i), perDay[daysFrom.addDays(i)] ?? const FocusTotal())],
+      byTask: byTask,
+    );
+  }
+
+  /// Today only.
+  final FocusTotal today;
+
+  /// Today and the 6 days before.
+  final FocusTotal week;
+  final FocusTotal all;
+
+  /// The last [focusStatsDays] days, the oldest first, today last; a day
+  /// without focus is there at zero.
+  final List<FocusDayTotal> days;
+
+  /// The most focused first.
+  final List<FocusTaskTotal> byTask;
+}
+
+/// What a task's page shows.
+class TaskFocusView {
+  const TaskFocusView({required this.total, this.firstDay, this.lastDay, this.recent = const []});
+
+  /// [entries] of one task.
+  factory TaskFocusView.of(List<FocusEntry> entries) {
+    var total = const FocusTotal();
+    LocalDate? first, last;
+    for (final e in entries) {
+      total = total.plus(e.focused);
+      if (first == null || e.day.isBefore(first)) first = e.day;
+      if (last == null || e.day.isAfter(last)) last = e.day;
+    }
+    final recent = [...entries]..sort((a, b) {
+        final byStart = b.start.utc.compareTo(a.start.utc);
+        return byStart != 0 ? byStart : b.sessionId.compareTo(a.sessionId);
+      });
+    return TaskFocusView(total: total, firstDay: first, lastDay: last, recent: recent.take(taskFocusRecent).toList());
+  }
+
+  static const none = TaskFocusView(total: FocusTotal());
+
+  final FocusTotal total;
+  final LocalDate? firstDay;
+  final LocalDate? lastDay;
+
+  /// The newest first, at most [taskFocusRecent].
+  final List<FocusEntry> recent;
 }

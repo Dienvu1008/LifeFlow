@@ -280,6 +280,18 @@ final focusQueriesProvider = Provider<FocusQueries>((ref) => _notWired('focusQue
 final focusLaunchProvider = Provider<FocusLaunch>((ref) => const NoActiveFocus());
 
 /// The running or paused session of the ACTIVE profile, or null.
+/// UX2 (ADR-0109): the focus statistics as of today, live.
+final focusStatsProvider = StreamProvider.autoDispose<FocusStatsView>((ref) {
+  ref.watch(activeProfileProvider);
+  return ref.watch(focusQueriesProvider).watchStats(ref.watch(todayProvider)());
+});
+
+/// UX2: what was focused on one task.
+final taskFocusProvider = StreamProvider.autoDispose.family<TaskFocusView, String>((ref, taskId) {
+  ref.watch(activeProfileProvider);
+  return ref.watch(focusQueriesProvider).watchTaskFocus(taskId);
+});
+
 final activeFocusProvider = StreamProvider.autoDispose<FocusSessionView?>((ref) {
   ref.watch(activeProfileProvider);
   return ref.watch(focusQueriesProvider).watchActive();

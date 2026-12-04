@@ -1200,6 +1200,91 @@ class AppLocalizationsSv extends AppLocalizations {
   String get navHabits => 'Vanor';
 
   @override
+  String get navFocus => 'Fokus';
+
+  @override
+  String get fsToday => 'I dag';
+
+  @override
+  String get fsLast7 => 'Senaste 7 dagarna';
+
+  @override
+  String get fsAllTime => 'Totalt';
+
+  @override
+  String fsSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pass',
+      one: '1 pass',
+      zero: 'Inga pass',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fsLast14 => 'De senaste 14 dagarna';
+
+  @override
+  String get fsByTask => 'Per uppgift';
+
+  @override
+  String get fsNoTask => 'Fokus utan uppgift';
+
+  @override
+  String get fsGoneTask => 'En borttagen uppgift';
+
+  @override
+  String fsLastDay(String date) {
+    return 'Senast: $date';
+  }
+
+  @override
+  String get fsEmpty =>
+      'Inget fokuspass har räknats ännu. Starta ett med timerknappen och spara det när det är slut.';
+
+  @override
+  String get fsStart => 'Starta ett fokuspass';
+
+  @override
+  String fsHoursMinutes(int hours, int minutes) {
+    return '$hours tim $minutes min';
+  }
+
+  @override
+  String fsMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get fsLessThanMinute => 'Under en minut';
+
+  @override
+  String fsDayBar(String day, String time) {
+    return '$day: $time';
+  }
+
+  @override
+  String get fsTaskSection => 'Fokus på den här uppgiften';
+
+  @override
+  String get fsTaskNone => 'Inget fokus har räknats på den här uppgiften ännu.';
+
+  @override
+  String fsTaskSummary(String time, String sessions) {
+    return '$time · $sessions';
+  }
+
+  @override
+  String fsTaskAverage(String time) {
+    return '$time per pass i snitt';
+  }
+
+  @override
+  String get fsRecent => 'Senaste passen';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

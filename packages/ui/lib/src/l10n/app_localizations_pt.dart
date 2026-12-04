@@ -1202,6 +1202,91 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navHabits => 'Hábitos';
 
   @override
+  String get navFocus => 'Foco';
+
+  @override
+  String get fsToday => 'Hoje';
+
+  @override
+  String get fsLast7 => 'Últimos 7 dias';
+
+  @override
+  String get fsAllTime => 'Tudo';
+
+  @override
+  String fsSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessões',
+      one: '1 sessão',
+      zero: 'Nenhuma sessão',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fsLast14 => 'Os últimos 14 dias';
+
+  @override
+  String get fsByTask => 'Por tarefa';
+
+  @override
+  String get fsNoTask => 'Foco sem tarefa';
+
+  @override
+  String get fsGoneTask => 'Uma tarefa excluída';
+
+  @override
+  String fsLastDay(String date) {
+    return 'Última: $date';
+  }
+
+  @override
+  String get fsEmpty =>
+      'Nenhuma sessão de foco foi contada ainda. Comece uma com o botão do cronômetro e salve-a no fim.';
+
+  @override
+  String get fsStart => 'Iniciar uma sessão de foco';
+
+  @override
+  String fsHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String fsMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get fsLessThanMinute => 'Menos de um minuto';
+
+  @override
+  String fsDayBar(String day, String time) {
+    return '$day: $time';
+  }
+
+  @override
+  String get fsTaskSection => 'Foco nesta tarefa';
+
+  @override
+  String get fsTaskNone => 'Ainda não foi contado foco nesta tarefa.';
+
+  @override
+  String fsTaskSummary(String time, String sessions) {
+    return '$time · $sessions';
+  }
+
+  @override
+  String fsTaskAverage(String time) {
+    return '$time por sessão em média';
+  }
+
+  @override
+  String get fsRecent => 'Sessões recentes';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

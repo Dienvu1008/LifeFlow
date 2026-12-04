@@ -51,17 +51,17 @@ void main() {
   });
 
   group('navigation', () {
-    testWidgets('on the rail and in the drawer, between Goals and Settings', (tester) async {
+    testWidgets('on the rail and in the drawer, between Focus and Settings', (tester) async {
       await pump(tester);
       final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
       final labels = [for (final d in rail.destinations) (d.label as Text).data];
-      expect(labels, ['Overview', 'Timeline', 'Calendar', 'Documents', 'Assistant', 'Habits', 'Goals', 'Archive', 'Trash', 'Settings']);
+      expect(labels, ['Overview', 'Timeline', 'Calendar', 'Documents', 'Assistant', 'Habits', 'Goals', 'Focus', 'Archive', 'Trash', 'Settings']);
       await goToTab(tester, 'Archive');
       expect(find.byType(ArchiveScreen), findsOneWidget);
-      expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, 7);
+      expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, 8);
       await goToTab(tester, 'Trash');
       expect(find.byType(TrashScreen), findsOneWidget);
-      expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, 8);
+      expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, 9);
     });
 
     testWidgets('the rail does not overflow in a short window', (tester) async {

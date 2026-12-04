@@ -17,6 +17,7 @@ import '../task_tree.dart';
 import '../theme/lifeflow_theme.dart';
 import '../documents/document_page.dart' show ItemDocumentsSection;
 import 'focus_page.dart';
+import 'focus_stats.dart' show TaskFocusSection;
 import 'goals_screen.dart';
 import 'habit_page.dart';
 import 'overview_view.dart' show colourName, pickColour, pickList, runMove;
@@ -313,6 +314,8 @@ class _TaskPageState extends ConsumerState<TaskPage> {
             subtitle: Text(tracked == null ? l.tpNotTracked : (currentPeriodLine(tracked) ?? statsLine(tracked))),
             onTap: () => openHabitPage(context, taskId: t.id, title: t.title),
           ),
+          // UX2 (ADR-0109): what was focused on it.
+          TaskFocusSection(taskId: t.id),
           ListTile(
             key: const Key('task-page-goals'),
             leading: const Icon(Icons.flag_outlined),
