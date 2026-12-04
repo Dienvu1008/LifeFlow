@@ -75,14 +75,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey('year-day-$thu')));
     await tester.pumpAndSettle();
-    expect(find.text('Thu 12 Nov 2026'), findsOneWidget);
+    expect(find.text('Thu 12 Nov'), findsOneWidget);
     expect(find.byKey(const ValueKey('chip-event:e1@2026-11-12')), findsOneWidget);
     await mode(tester, 'Year');
     await tester.scrollUntilVisible(find.byKey(const ValueKey('year-month-3')), -200,
         scrollable: find.descendant(of: find.byKey(const Key('calendar-year')), matching: find.byType(Scrollable)));
     await tester.tap(find.byKey(const ValueKey('year-month-3')));
     await tester.pumpAndSettle();
-    expect(find.text('March 2026'), findsOneWidget);
+    expect(find.text('March'), findsOneWidget);
     expect(find.byKey(const Key('calendar-month')), findsOneWidget);
   });
 

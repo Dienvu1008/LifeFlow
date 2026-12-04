@@ -22,6 +22,7 @@ import '../providers.dart';
 import '../schedule_text.dart';
 import '../task_actions.dart';
 import '../task_tree.dart';
+import '../widgets/bar_actions.dart';
 import '../widgets/options_menu.dart';
 import '../widgets/schedule_fields.dart';
 import 'calendars_dialog.dart';
@@ -147,7 +148,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     }
     final grid = pos.mode == CalendarMode.day || pos.mode == CalendarMode.week;
     final showNight = ref.watch(calendarShowNightProvider);
-    final roomy = width >= 600;
     final rtl = Directionality.of(context) == TextDirection.rtl;
 
     // P03 UX U4: the task lists are the Timeline now.
@@ -156,25 +156,45 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       context.go('/timeline');
     }
 
-    final zoomOut = IconButton(
-        key: const Key('zoom-out'),
-        tooltip: l.calZoomOut,
-        icon: const Icon(Icons.zoom_out),
-        onPressed: () => zoomCalendar(ref, 1 / 1.25));
-    final zoomIn = IconButton(
-        key: const Key('zoom-in'),
-        tooltip: l.calZoomIn,
-        icon: const Icon(Icons.zoom_in),
-        onPressed: () => zoomCalendar(ref, 1.25));
-    final night = IconButton(
+    final goToday = BarAction(
+        key: const Key('calendar-go-today'),
+        label: l.calGoToToday,
+        icon: Icons.today,
+        onPressed: () => _go((mode: pos.mode, anchor: today)));
+    final previous = BarAction(key: const Key('calendar-prev'), label: l.calPrevious, icon: Icons.chevron_left, onPressed: () => _turn(-1));
+    final next = BarAction(key: const Key('calendar-next'), label: l.calNext, icon: Icons.chevron_right, onPressed: () => _turn(1));
+    final zoomOut =
+        BarAction(key: const Key('zoom-out'), label: l.calZoomOut, icon: Icons.zoom_out, onPressed: () => zoomCalendar(ref, 1 / 1.25));
+    final zoomIn = BarAction(key: const Key('zoom-in'), label: l.calZoomIn, icon: Icons.zoom_in, onPressed: () => zoomCalendar(ref, 1.25));
+    final night = BarAction(
         key: const Key('night-toggle'),
-        tooltip: showNight ? l.calHideNight : l.calShowNight,
-        isSelected: showNight,
-        icon: const Icon(Icons.bedtime_outlined),
-        selectedIcon: const Icon(Icons.bedtime),
+        label: showNight ? l.calHideNight : l.calShowNight,
+        selected: showNight,
+        icon: Icons.bedtime_outlined,
+        selectedIcon: Icons.bedtime,
         onPressed: () => ref.read(calendarShowNightProvider.notifier).state = !showNight);
-
-    final pages = Listener(
+    final assistant = BarAction(
+        key: const Key('calendar-assistant'),
+        label: l.aiPlanThisDay,
+        icon: Icons.auto_awesome,
+        onPressed: () => openAssistantPage(context, date: pos.mode == CalendarMode.day ? pos.anchor : today));
+    final timeline = BarAction(
+        key: const Key('calendar-today-tasks'),
+        label: l.calOpenTimeline,
+        icon: Icons.view_timeline_outlined,
+        onPressed: () => openTimeline(pos.mode == CalendarMode.day ? pos.anchor : today));
+    // UX1: the date is the first thing the bar says; the buttons take what is
+    // left, in this order of priority, and the rest go into the options menu.
+    final title = periodTitle(pos.mode, pos.anchor, first, today: today);
+    final groups = [
+      BarGroup([goToday], priority: 1),
+      BarGroup([previous, next], priority: 2),
+      if (grid) BarGroup([zoomOut, zoomIn], priority: 6),
+      if (grid) BarGroup([night], priority: 5),
+      // P06 T7: the assistant plans the shown day (today in a longer view).
+      if (ref.watch(aiAssistantProvider) != null) BarGroup([assistant], priority: 4),
+      BarGroup([timeline], priority: 3),
+    ];    final pages = Listener(
       key: const Key('calendar-pages'),
       onPointerDown: _onDown,
       onPointerUp: _onUp,
@@ -212,55 +232,20 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         child: Scaffold(
           appBar: AppBar(
             leading: shellMenuButton(context),
-            title: Text(periodTitle(pos.mode, pos.anchor, first), key: const Key('calendar-title')),
-            actions: [
-              IconButton(
-                key: const Key('calendar-go-today'),
-                tooltip: l.calGoToToday,
-                icon: const Icon(Icons.today),
-                onPressed: () => _go((mode: pos.mode, anchor: today)),
-              ),
-              IconButton(
-                key: const Key('calendar-prev'),
-                tooltip: l.calPrevious,
-                icon: const Icon(Icons.chevron_left),
-                onPressed: () => _turn(-1),
-              ),
-              IconButton(
-                key: const Key('calendar-next'),
-                tooltip: l.calNext,
-                icon: const Icon(Icons.chevron_right),
-                onPressed: () => _turn(1),
-              ),
-              if (grid && roomy) ...[zoomOut, zoomIn, night],
-              if (grid && !roomy) night,
-              // P06 T7: the assistant plans the shown day (today in a longer view).
-              if (ref.watch(aiAssistantProvider) != null)
-                IconButton(
-                  key: const Key('calendar-assistant'),
-                  tooltip: l.aiPlanThisDay,
-                  icon: const Icon(Icons.auto_awesome),
-                  onPressed: () => openAssistantPage(context, date: pos.mode == CalendarMode.day ? pos.anchor : today),
-                ),
-              IconButton(
-                key: const Key('calendar-today-tasks'),
-                tooltip: l.calOpenTimeline,
-                icon: const Icon(Icons.view_timeline_outlined),
-                onPressed: () => openTimeline(pos.mode == CalendarMode.day ? pos.anchor : today),
-              ),
+            titleSpacing: 0,
+            title: BarTitleActions(
+              title: Text(title, key: const Key('calendar-title'), maxLines: 1, overflow: TextOverflow.ellipsis),
+              titleWidth: measureBarTitle(context, title),
+              groups: groups,
+              optionsTooltip: l.calMore,
               // P06b W2: Search first, then the Calendar's own entries.
-              OptionsMenu(tooltip: l.calMore, options: [
-                if (grid && !roomy) ...[
-                  MenuOption(label: l.calZoomIn, onSelected: () => zoomCalendar(ref, 1.25)),
-                  MenuOption(label: l.calZoomOut, onSelected: () => zoomCalendar(ref, 1 / 1.25)),
-                ],
+              options: [
                 MenuOption(
                     label: l.calManageCalendars,
                     onSelected: () => showDialog<void>(context: context, builder: (_) => const CalendarsDialog())),
-              ]),
-            ],
-          ),
-          body: Stack(children: [
+              ],
+            ),
+          ),          body: Stack(children: [
             pages,
             // Centred at the bottom: there is no + button any more (C1).
             Positioned(

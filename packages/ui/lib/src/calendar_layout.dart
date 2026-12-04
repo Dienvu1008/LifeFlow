@@ -1,5 +1,6 @@
 // P02 T6b: what the calendar views show where. Plain functions over the
 // calendar range (no widgets), so they are easy to test.
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:application/application.dart';
 import 'package:foundation/foundation.dart';
 
@@ -37,35 +38,30 @@ LocalDate stepAnchor(CalendarMode mode, LocalDate anchor, int by) => switch (mod
       CalendarMode.year => LocalDate(anchor.year + by, 1, 1),
     };
 
-const _monthLong = [
-  'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November',
-  'December'
-];
-const _monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+String _fmt(String pattern, LocalDate d) => DateFormat(pattern).format(DateTime(d.year, d.month, d.day));
 
-/// "Tue 10 Nov 2026", "9 – 15 Nov 2026", "30 Nov – 6 Dec 2026", "November 2026".
-String periodTitle(CalendarMode mode, LocalDate anchor, Weekday first) {
+/// What the app bar says about the period shown, the date first (UX1): "Fri 04
+/// Dec", "30 Nov – 06 Dec", "December", "2026". The year is added only when it
+/// is not the year of [today]: "Fri 04 Dec 2027". A week across the new year
+/// names both years. Names follow the language of the app.
+String periodTitle(CalendarMode mode, LocalDate anchor, Weekday first, {required LocalDate today}) {
+  final other = anchor.year != today.year;
   switch (mode) {
     case CalendarMode.day:
-      return '${weekdayShort(anchor.weekday)} ${anchor.day} ${_monthShort[anchor.month - 1]} ${anchor.year}';
+      return _fmt(other ? 'EEE dd MMM y' : 'EEE dd MMM', anchor);
     case CalendarMode.week:
       final r = rangeOf(mode, anchor, first);
       final a = r.from, b = r.to;
-      if (a.year != b.year) {
-        return '${a.day} ${_monthShort[a.month - 1]} ${a.year} – ${b.day} ${_monthShort[b.month - 1]} ${b.year}';
-      }
-      if (a.month != b.month) {
-        return '${a.day} ${_monthShort[a.month - 1]} – ${b.day} ${_monthShort[b.month - 1]} ${b.year}';
-      }
-      return '${a.day} – ${b.day} ${_monthShort[b.month - 1]} ${b.year}';
+      if (a.year != b.year) return '${_fmt('dd MMM y', a)} – ${_fmt('dd MMM y', b)}';
+      final year = a.year == today.year ? '' : ' ${a.year}';
+      if (a.month != b.month) return '${_fmt('dd MMM', a)} – ${_fmt('dd MMM', b)}$year';
+      return '${_fmt('dd', a)} – ${_fmt('dd MMM', b)}$year';
     case CalendarMode.month:
-      return '${_monthLong[anchor.month - 1]} ${anchor.year}';
+      return _fmt(other ? 'MMMM y' : 'MMMM', anchor);
     case CalendarMode.year:
       return '${anchor.year}';
   }
-}
-
-/// One thing on a calendar day: an event occurrence or a task occurrence
+}/// One thing on a calendar day: an event occurrence or a task occurrence
 /// (D6: a task stays a task, shown with its own row and actions).
 class CalendarEntry {
   CalendarEntry.event(EventItem this.event)

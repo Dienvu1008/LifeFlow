@@ -97,8 +97,8 @@ class TimelineScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
         appBar: AppBar(
           leading: shellMenuButton(context),
-          title: const TimelineTitle(),
-          actions: const [TimelineTodayButton(), OptionsMenu()],
+          titleSpacing: 0,
+          title: const TimelineBar(),
         ),
         body: const TimelineView(),
       );

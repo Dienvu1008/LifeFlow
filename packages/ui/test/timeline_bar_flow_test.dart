@@ -175,7 +175,9 @@ void main() {
   });
 
   testWidgets('a title too long for its space slides once, then rests cut', (tester) async {
-    tester.view.physicalSize = const Size(360, 740);
+    // UX1: the title has the room first, so the window is narrow enough for
+    // even the short month not to fit.
+    tester.view.physicalSize = const Size(260, 740);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final w = world();

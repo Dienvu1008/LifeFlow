@@ -27,6 +27,7 @@ import '../task_actions.dart';
 import '../task_tree.dart';
 import '../theme/lifeflow_theme.dart';
 import '../timeline_model.dart';
+import '../widgets/bar_actions.dart';
 import '../widgets/marquee_text.dart';
 import 'event_editor.dart';
 
@@ -116,12 +117,17 @@ void toggleTimelineCalendar(WidgetRef ref) {
   ref.read(timelineCalendarOpenProvider.notifier).state = !open;
 }
 
-/// The app bar title (dogfooding T2). Closed: "November 2026" for the
-/// month at the top of the list. Open: "Nov 2026" for the calendar's page,
-/// between previous and next. Either way a tap opens or closes the calendar,
-/// and a title too long for its space slides sideways inside it.
-class TimelineTitle extends ConsumerWidget {
-  const TimelineTitle({super.key});
+/// The Timeline's app bar content (dogfooding T2, UX1). The month at the top
+/// of the list is a button that opens and closes the calendar; it keeps its
+/// place whatever the buttons do, so nothing moves when the calendar opens.
+/// After it come "Today" (closed: only while today is out of sight in the list;
+/// open: only while the calendar shows a page without today) and, with the
+/// calendar open, previous and next as a pair. What does not fit goes into the
+/// options menu, the title first. Closed the title is "November 2026"; open it
+/// is "Nov 2026" for the calendar's page; a title too long for its space slides
+/// sideways inside it.
+class TimelineBar extends ConsumerWidget {
+  const TimelineBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -134,69 +140,48 @@ class TimelineTitle extends ConsumerWidget {
     final title = open
         ? DateFormat.yMMM().format(DateTime(focus.year, focus.month))
         : DateFormat.yMMMM().format(DateTime(m.year, m.month));
+    // Owner P06b W1: the size of the other app-bar titles (Overview,
+    // Documents), not a larger one.
+    final style = AppBarTheme.of(context).titleTextStyle ?? Theme.of(context).textTheme.titleMedium;
     final button = TextButton.icon(
       key: const Key('timeline-month'),
-      style: TextButton.styleFrom(
-        foregroundColor: Theme.of(context).colorScheme.onSurface,
-        // Owner P06b W1: the size of the other app-bar titles (Overview,
-        // Documents), not a larger one.
-        textStyle: AppBarTheme.of(context).titleTextStyle ?? Theme.of(context).textTheme.titleMedium,
-      ),
+      style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.onSurface, textStyle: style),
       onPressed: () => toggleTimelineCalendar(ref),
       icon: Icon(open ? Icons.arrow_drop_up : Icons.arrow_drop_down),
       label: Tooltip(message: open ? l.tlHideMonth : l.tlShowMonth, child: MarqueeText(title)),
     );
-    if (!open) return button;
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      IconButton(
-        key: const Key('timeline-prev'),
-        tooltip: l.calPrevious,
-        icon: const Icon(Icons.chevron_left),
-        onPressed: () => stepTimelineCalendar(ref, -1),
-      ),
-      Flexible(child: button),
-      IconButton(
-        key: const Key('timeline-next'),
-        tooltip: l.calNext,
-        icon: const Icon(Icons.chevron_right),
-        onPressed: () => stepTimelineCalendar(ref, 1),
-      ),
-    ]);
-  }
-}
 
-/// "Today" for the app bar (dogfooding T2). Closed: only while today is
-/// out of sight in the list; it brings the list back to today. Open: only
-/// while the calendar shows a page without today; it brings the calendar
-/// and the list back to today.
-class TimelineTodayButton extends ConsumerWidget {
-  const TimelineTodayButton({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final today = ref.watch(todayProvider)();
-    final open = ref.watch(timelineCalendarOpenProvider);
-    final bool show;
+    final bool todayShown;
     if (open) {
-      final focus = ref.watch(timelineCalendarFocusProvider) ?? ref.watch(timelineAnchorProvider) ?? today;
       final first = ref.watch(planningSettingsProvider).valueOrNull?.firstDayOfWeek ?? Weekday.monday;
-      show = !_inRange(today, timelineCalendarRange(focus, ref.watch(timelineCalendarFormatProvider), first));
+      todayShown = !_inRange(today, timelineCalendarRange(focus, ref.watch(timelineCalendarFormatProvider), first));
     } else {
-      show = !ref.watch(timelineTodayInViewProvider);
+      todayShown = !ref.watch(timelineTodayInViewProvider);
     }
-    if (!show) return const SizedBox.shrink();
-    return IconButton(
+    final goToday = BarAction(
       key: const Key('timeline-today'),
-      tooltip: context.l10n.tlGoToToday,
-      icon: const Icon(Icons.today),
+      label: l.tlGoToToday,
+      icon: Icons.today,
       onPressed: () {
         if (open) ref.read(timelineCalendarFocusProvider.notifier).state = today;
         jumpTimelineTo(ref, today);
       },
     );
+    final previous = BarAction(
+        key: const Key('timeline-prev'), label: l.calPrevious, icon: Icons.chevron_left, onPressed: () => stepTimelineCalendar(ref, -1));
+    final next = BarAction(
+        key: const Key('timeline-next'), label: l.calNext, icon: Icons.chevron_right, onPressed: () => stepTimelineCalendar(ref, 1));
+    return BarTitleActions(
+      title: button,
+      // The label, the arrow, the gap and the button's own padding.
+      titleWidth: measureBarTitle(context, title, style: style) + 24 + 8 + 12 + 16 + 4,
+      groups: [
+        if (todayShown) BarGroup([goToday], priority: 1),
+        if (open) BarGroup([previous, next], priority: 2),
+      ],
+    );
   }
 }
-
 class TimelineView extends ConsumerStatefulWidget {
   const TimelineView({super.key});
 
