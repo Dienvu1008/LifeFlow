@@ -38,15 +38,24 @@ void main() {
     expect(stepAnchor(CalendarMode.month, d(1, 15), -1), d(12, 1, 2025));
   });
 
-  test('period titles', () {
-    expect(periodTitle(CalendarMode.day, d(11, 10), Weekday.monday), 'Tue 10 Nov 2026');
-    expect(periodTitle(CalendarMode.week, d(11, 10), Weekday.monday), '9 – 15 Nov 2026');
-    expect(periodTitle(CalendarMode.week, d(12, 1), Weekday.monday), '30 Nov – 6 Dec 2026');
-    expect(periodTitle(CalendarMode.week, d(12, 30), Weekday.monday), '28 Dec 2026 – 3 Jan 2027');
-    expect(periodTitle(CalendarMode.month, d(11, 10), Weekday.monday), 'November 2026');
-  });
-
-  test('items on each day they cover; midnight belongs to the day before; clipped to the range', () {
+  // UX1: the date first; the year only when it is not this year's.
+  test('period titles: the day, the week, the month, the year; the year only when it is another one', () {
+    final today = d(12, 4); // Fri 4 Dec 2026
+    String title(CalendarMode m, LocalDate a) => periodTitle(m, a, Weekday.monday, today: today);
+    expect(title(CalendarMode.day, d(12, 4)), 'Fri 04 Dec');
+    expect(title(CalendarMode.day, d(11, 10)), 'Tue 10 Nov');
+    expect(title(CalendarMode.day, d(1, 3, 2027)), 'Sun 03 Jan 2027');
+    expect(title(CalendarMode.day, d(12, 31, 2025)), 'Wed 31 Dec 2025');
+    expect(title(CalendarMode.week, d(11, 10)), '09 – 15 Nov');
+    expect(title(CalendarMode.week, d(12, 1)), '30 Nov – 06 Dec');
+    expect(title(CalendarMode.week, d(12, 30)), '28 Dec 2026 – 03 Jan 2027', reason: 'a week across the new year names both');
+    expect(title(CalendarMode.week, d(11, 10, 2027)), '08 – 14 Nov 2027');
+    expect(title(CalendarMode.week, d(3, 1, 2027)), '01 – 07 Mar 2027');
+    expect(title(CalendarMode.month, d(12, 4)), 'December');
+    expect(title(CalendarMode.month, d(2, 10, 2027)), 'February 2027');
+    expect(title(CalendarMode.year, d(12, 4)), '2026', reason: 'the year is the period itself');
+    expect(title(CalendarMode.year, d(6, 1, 2027)), '2027');
+  });  test('items on each day they cover; midnight belongs to the day before; clipped to the range', () {
     final range = CalendarRange(
       events: [
         ev('trip', d(11, 9), end: SchedulePointInput.date(d(11, 11))),

@@ -20,9 +20,9 @@ void main() {
     final w = world();
     await pumpCalendar(tester, w);
     for (final (label, view, now, next) in [
-      ('Day', 'calendar-grid', 'Mon 9 Nov 2026', 'Tue 10 Nov 2026'),
-      ('Week', 'calendar-grid', '9 – 15 Nov 2026', '16 – 22 Nov 2026'),
-      ('Month', 'calendar-month', 'November 2026', 'December 2026'),
+      ('Day', 'calendar-grid', 'Mon 09 Nov', 'Tue 10 Nov'),
+      ('Week', 'calendar-grid', '09 – 15 Nov', '16 – 22 Nov'),
+      ('Month', 'calendar-month', 'November', 'December'),
       ('Year', 'calendar-year', '2026', '2027'),
     ]) {
       await mode(tester, label);
@@ -51,23 +51,23 @@ void main() {
     await pumpCalendar(tester, w);
     await tester.fling(_pages, const Offset(-400, 0), 1500);
     await _settle(tester);
-    expect(find.text('December 2026'), findsOneWidget);
+    expect(find.text('December'), findsOneWidget);
     await tester.fling(_pages, const Offset(-400, 0), 1500);
     await _settle(tester);
     expect(find.text('January 2027'), findsOneWidget);
     await tester.fling(_pages, const Offset(400, 0), 1500);
     await _settle(tester);
-    expect(find.text('December 2026'), findsOneWidget);
+    expect(find.text('December'), findsOneWidget);
     await tester.tap(find.byKey(const Key('calendar-go-today')));
     await _settle(tester);
-    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('November'), findsOneWidget);
     // A day in the month opens it; the pager starts again from there.
     await tester.tap(find.byKey(const ValueKey('month-cell-2026-11-20')));
     await _settle(tester);
-    expect(find.text('Fri 20 Nov 2026'), findsOneWidget);
+    expect(find.text('Fri 20 Nov'), findsOneWidget);
     await tester.fling(_pages, const Offset(-400, 0), 1500);
     await _settle(tester);
-    expect(find.text('Sat 21 Nov 2026'), findsOneWidget);
+    expect(find.text('Sat 21 Nov'), findsOneWidget);
   });
 
   testWidgets('a mouse drags pages (Windows)', (tester) async {
@@ -75,10 +75,10 @@ void main() {
     await pumpCalendar(tester, w);
     await tester.drag(_pages, const Offset(-600, 0), kind: PointerDeviceKind.mouse);
     await _settle(tester);
-    expect(find.text('December 2026'), findsOneWidget);
+    expect(find.text('December'), findsOneWidget);
     await tester.drag(_pages, const Offset(600, 0), kind: PointerDeviceKind.mouse);
     await _settle(tester);
-    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('November'), findsOneWidget);
   });
 
   testWidgets('a sideways wheel or touchpad scroll turns a page; a vertical one scrolls the hours', (tester) async {
@@ -90,33 +90,33 @@ void main() {
     await tester.sendEventToBinding(mouse.hover(centre));
     await tester.sendEventToBinding(mouse.scroll(const Offset(20, 0)));
     await _settle(tester);
-    expect(find.text('9 – 15 Nov 2026'), findsOneWidget); // not far enough yet
+    expect(find.text('09 – 15 Nov'), findsOneWidget); // not far enough yet
     await tester.sendEventToBinding(mouse.scroll(const Offset(30, 0)));
     await _settle(tester);
-    expect(find.text('16 – 22 Nov 2026'), findsOneWidget);
+    expect(find.text('16 – 22 Nov'), findsOneWidget);
     await tester.sendEventToBinding(mouse.scroll(const Offset(-60, 0)));
     await _settle(tester);
-    expect(find.text('9 – 15 Nov 2026'), findsOneWidget);
+    expect(find.text('09 – 15 Nov'), findsOneWidget);
     // Up and down: the hours move, the week stays.
     final grid = tester.widget<SingleChildScrollView>(_in('calendar-grid')).controller!;
     final before = grid.offset;
     await tester.sendEventToBinding(mouse.scroll(const Offset(0, -120)));
     await _settle(tester);
-    expect(find.text('9 – 15 Nov 2026'), findsOneWidget);
+    expect(find.text('09 – 15 Nov'), findsOneWidget);
     expect(grid.offset, lessThan(before));
     // Mostly up and down with a little sideways: still not a page.
     await mode(tester, 'Month');
     await tester.sendEventToBinding(mouse.scroll(const Offset(30, 60)));
     await tester.sendEventToBinding(mouse.scroll(const Offset(30, 60)));
     await _settle(tester);
-    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('November'), findsOneWidget);
     await mode(tester, 'Week');
     // Shift + the wheel turns too.
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await tester.sendEventToBinding(mouse.scroll(const Offset(0, 60)));
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     await _settle(tester);
-    expect(find.text('16 – 22 Nov 2026'), findsOneWidget);
+    expect(find.text('16 – 22 Nov'), findsOneWidget);
   });
 
   testWidgets('←/→ and PageUp/PageDown turn pages', (tester) async {
@@ -124,16 +124,16 @@ void main() {
     await pumpCalendar(tester, w);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await _settle(tester);
-    expect(find.text('December 2026'), findsOneWidget);
+    expect(find.text('December'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
     await _settle(tester);
-    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('November'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await _settle(tester);
-    expect(find.text('October 2026'), findsOneWidget);
+    expect(find.text('October'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
     await _settle(tester);
-    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('November'), findsOneWidget);
     // Two presses during one slide go two pages on.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pump(const Duration(milliseconds: 50));
@@ -150,7 +150,7 @@ void main() {
     final before = grid.offset;
     await tester.drag(_in('calendar-grid'), const Offset(-30, 200));
     await _settle(tester);
-    expect(find.text('9 – 15 Nov 2026'), findsOneWidget);
+    expect(find.text('09 – 15 Nov'), findsOneWidget);
     expect(grid.offset, lessThan(before));
     await tester.tap(find.byKey(const ValueKey('grid-2026-11-11')));
     await _settle(tester);
@@ -175,10 +175,10 @@ void main() {
     await a.up();
     await b.up();
     await _settle(tester);
-    expect(find.text('9 – 15 Nov 2026'), findsOneWidget);
+    expect(find.text('09 – 15 Nov'), findsOneWidget);
     // One finger again: it turns.
     await tester.fling(_pages, const Offset(-400, 0), 1500);
     await _settle(tester);
-    expect(find.text('16 – 22 Nov 2026'), findsOneWidget);
+    expect(find.text('16 – 22 Nov'), findsOneWidget);
   });
 }

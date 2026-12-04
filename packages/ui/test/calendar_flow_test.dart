@@ -91,14 +91,14 @@ void main() {
       final w = world();
       await pumpCalendar(tester, w);
       expect(find.byKey(const Key('calendar-month')), findsOneWidget);
-      expect(find.text('November 2026'), findsOneWidget);
+      expect(find.text('November'), findsOneWidget);
       expect(w.calendar.ranges.last, '2026-10-26..2026-12-06');
       await tester.tap(find.byTooltip('Next'));
       await tester.pumpAndSettle();
-      expect(find.text('December 2026'), findsOneWidget);
+      expect(find.text('December'), findsOneWidget);
       await tester.tap(find.byKey(const Key('calendar-go-today')));
       await tester.pumpAndSettle();
-      expect(find.text('November 2026'), findsOneWidget);
+      expect(find.text('November'), findsOneWidget);
     });
 
     testWidgets('weeks start on Sunday when Settings say so (D3)', (tester) async {
@@ -110,7 +110,7 @@ void main() {
       expect(tester.getTopLeft(find.descendant(of: month, matching: find.text('Sun'))).dx,
           lessThan(tester.getTopLeft(find.descendant(of: month, matching: find.text('Mon'))).dx));
       await mode(tester, 'Week');
-      expect(find.text('8 – 14 Nov 2026'), findsOneWidget);
+      expect(find.text('08 – 14 Nov'), findsOneWidget);
       expect(w.calendar.ranges.last, '2026-11-08..2026-11-14');
     });
 
@@ -120,11 +120,11 @@ void main() {
           events: [ev('e1', 'Dentist', day(11), from: at(14), to: at(15))], tasks: const [], conflicts: const []);
       await pumpCalendar(tester, w, width: 400, height: 900);
       expect(find.byKey(const Key('calendar-grid')), findsOneWidget);
-      expect(find.text('9 – 15 Nov 2026'), findsOneWidget);
+      expect(find.text('09 – 15 Nov'), findsOneWidget);
       expect(find.byKey(ValueKey('chip-event:e1@${day(11)}')), findsOneWidget);
       await tester.tap(find.byKey(ValueKey('day-header-${day(11)}')));
       await tester.pumpAndSettle();
-      expect(find.text('Wed 11 Nov 2026'), findsOneWidget);
+      expect(find.text('Wed 11 Nov'), findsOneWidget);
       expect(w.calendar.ranges.last, '2026-11-11..2026-11-11');
       expect(tester.takeException(), isNull);
     });
@@ -147,7 +147,7 @@ void main() {
       await pumpCalendar(tester, w);
       await tester.tap(find.byKey(ValueKey('month-cell-${day(20)}')));
       await tester.pumpAndSettle();
-      expect(find.text('Fri 20 Nov 2026'), findsOneWidget);
+      expect(find.text('Fri 20 Nov'), findsOneWidget);
       expect(find.byKey(const Key('calendar-grid')), findsOneWidget);
       expect(find.byKey(const Key('now-line')), findsNothing); // not today
     });
@@ -189,7 +189,7 @@ void main() {
       );
       await pumpCalendar(tester, w);
       await mode(tester, 'Day');
-      expect(find.text('Mon 9 Nov 2026'), findsOneWidget);
+      expect(find.text('Mon 09 Nov'), findsOneWidget);
       // P03 UX U5: the all-day item above the grid; the two that overlap side by side.
       expect(find.descendant(of: find.byKey(const Key('all-day-row')), matching: find.text('Holiday')), findsOneWidget);
       final standup = tester.getRect(find.byKey(ValueKey('chip-event:e1@$mon')));
