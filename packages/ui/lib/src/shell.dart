@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'layout.dart';
 import 'l10n.dart';
+import 'screens/account_card.dart' show providerLabel;
 
 class _Destination {
   const _Destination(this.label, this.icon, this.selectedIcon);
@@ -240,12 +241,7 @@ class DrawerProfileHeader extends StatelessWidget {
 
   static String statusOf(ProfileView p) {
     if (!p.isBound) return 'Guest · on this device';
-    final provider = switch (p.provider) {
-      null => 'an account',
-      'github' => 'GitHub',
-      'google' => 'Google',
-      final other => other,
-    };
+    final provider = providerLabel(p.provider) ?? p.provider ?? 'an account';
     return p.isSignedOut ? 'Signed out of $provider' : 'Signed in with $provider';
   }
 

@@ -210,9 +210,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get moveMyData => 'Chuyển dữ liệu của tôi';
 
   @override
-  String get continueWithGithub => 'Tiếp tục với GitHub';
-
-  @override
   String get orUseEmail => 'hoặc dùng email';
 
   @override
@@ -1279,6 +1276,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get fsRecent => 'Các phiên gần đây';
+
+  @override
+  String continueWithProvider(String provider) {
+    return 'Tiếp tục với $provider';
+  }
 
   @override
   String get navGoals => 'Mục tiêu';

@@ -476,12 +476,6 @@ abstract class AppLocalizations {
   /// **'Move my data'**
   String get moveMyData;
 
-  /// No description provided for @continueWithGithub.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with GitHub'**
-  String get continueWithGithub;
-
   /// No description provided for @orUseEmail.
   ///
   /// In en, this message translates to:
@@ -2287,6 +2281,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recent sessions'**
   String get fsRecent;
+
+  /// No description provided for @continueWithProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with {provider}'**
+  String continueWithProvider(String provider);
 
   /// No description provided for @navGoals.
   ///

@@ -198,9 +198,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get moveMyData => '내 데이터 옮기기';
 
   @override
-  String get continueWithGithub => 'GitHub로 계속하기';
-
-  @override
   String get orUseEmail => '또는 이메일 사용';
 
   @override
@@ -1247,6 +1244,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fsRecent => '최근 세션';
+
+  @override
+  String continueWithProvider(String provider) {
+    return '$provider(으)로 계속하기';
+  }
 
   @override
   String get navGoals => '목표';

@@ -3,6 +3,9 @@ import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ui/src/screens/account_card.dart' show providerLabel;
+import 'package:ui/ui.dart' show DrawerProfileHeader;
+
 import 'fake_world.dart';
 
 FakeWorld world({bool withData = true}) => FakeWorld(
@@ -192,6 +195,56 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Switch'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Sign in to open'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+  });
+
+  // AUTH1 (ADR-0111)
+  testWidgets('the sign-in dialog offers Google, Microsoft, GitHub, Discord, Facebook in that order',
+      (tester) async {
+    await openProfiles(tester, world(withData: false));
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    final labels = ['Google', 'Microsoft', 'GitHub', 'Discord', 'Facebook'];
+    final tops = [
+      for (final l in labels) tester.getTopLeft(find.text('Continue with $l')).dy,
+    ];
+    for (var i = 1; i < tops.length; i++) {
+      expect(tops[i], greaterThan(tops[i - 1]), reason: labels[i]);
+    }
+    expect(find.byIcon(Icons.discord), findsOneWidget);
+    expect(find.byIcon(Icons.facebook), findsOneWidget);
+    // email stays below them
+    expect(tester.getTopLeft(find.text('or use email')).dy, greaterThan(tops.last));
+  });
+
+  for (final (provider, label) in [
+    ('google', 'Google'),
+    ('microsoft', 'Microsoft'),
+    ('discord', 'Discord'),
+    ('facebook', 'Facebook'),
+  ]) {
+    testWidgets('signing in with $label asks for $provider and says so', (tester) async {
+      final w = world(withData: false);
+      await openProfiles(tester, w);
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('sign-in-$provider')));
+      await tester.pumpAndSettle();
+      expect(w.calls, ['signIn:$provider']);
+      expect(find.text('Signed in with $label.'), findsOneWidget);
+    });
+  }
+
+  test('provider names and the drawer status', () {
+    expect(providerLabel('microsoft'), 'Microsoft');
+    expect(providerLabel('email'), isNull);
+    expect(providerLabel(null), isNull);
+    const p = ProfileView(
+        id: 'x', displayName: 'X', isActive: true, isBound: true, provider: 'discord');
+    expect(DrawerProfileHeader.statusOf(p), 'Signed in with Discord');
+    expect(
+        DrawerProfileHeader.statusOf(const ProfileView(
+            id: 'x', displayName: 'X', isActive: true, isBound: true, provider: 'email')),
+        'Signed in with email');
   });
 
   testWidgets('a build without sign-in says so instead of hiding it',

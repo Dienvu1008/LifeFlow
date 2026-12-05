@@ -30,3 +30,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 21 | Windows | Start the app; look at the title bar, the taskbar and Alt+Tab | The icon shows the current time (hour and minute hands) and the year; it changes at each minute | **auto (WM_GETICON on the running exe: its own icon, at the current time) + anh** |
 | 22 | Windows | Pin LifeFlow to the taskbar, close and start it from the pin | The exe, the shortcut and the Start menu show the static icon (10:10, no year); the running window shows the live icon (Windows 11 may keep the pinned icon on the taskbar button: note what you see) | **anh** |
 | 23 | Both | Build with `-Plifeflow.iconYear=2031` (Android), or simply next year | The icon shows that year; after 2050 it stays 2050 | **auto (printIconYear: 2025 → 2026, 2031 → 2031, 2051 → 2050)** |
+| | | **AUTH1: sign in with Google, Microsoft, Discord, Facebook (ADR-0111)** | | |
+| 24 | Both | Profiles > Sign in | Five buttons, in this order: Continue with Google, Microsoft, GitHub, Discord, Facebook; email and password below | **auto (account_flow_test) + anh** |
+| 25 | Both | After setting up Google ([setup](../security/sign-in-providers-setup.md)): Continue with Google, choose a Gmail account | The browser opens Google, then returns to LifeFlow; "Signed in with Google."; the drawer says the same | **auto (account_flow_test, account_service_test: the flow with a fake provider) + anh: the real Google** |
+| 26 | Both | The same with Microsoft (a personal account such as Outlook/Hotmail) | "Signed in with Microsoft." | **anh** |
+| 27 | Both | The same with Discord | "Signed in with Discord." | **anh** |
+| 28 | Both | The same with Facebook (the Meta app in Live mode) | "Signed in with Facebook." | **anh** |
+| 29 | Both | Sign out, then sign in again with the same provider; then with another provider that uses the same email | The same profile opens again, with its data (one account per email) | **auto (account_service_test: the same account returns to its profile) + anh** |

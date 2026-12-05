@@ -209,9 +209,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get moveMyData => 'Siirrä tiedot';
 
   @override
-  String get continueWithGithub => 'Jatka GitHubilla';
-
-  @override
   String get orUseEmail => 'tai käytä sähköpostia';
 
   @override
@@ -1279,6 +1276,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get fsRecent => 'Viimeisimmät istunnot';
+
+  @override
+  String continueWithProvider(String provider) {
+    return 'Jatka palvelulla $provider';
+  }
 
   @override
   String get navGoals => 'Tavoitteet';

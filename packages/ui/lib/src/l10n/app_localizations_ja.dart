@@ -198,9 +198,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get moveMyData => 'データを移す';
 
   @override
-  String get continueWithGithub => 'GitHubで続行';
-
-  @override
   String get orUseEmail => 'またはメールを使う';
 
   @override
@@ -1247,6 +1244,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get fsRecent => '最近のセッション';
+
+  @override
+  String continueWithProvider(String provider) {
+    return '$providerで続行';
+  }
 
   @override
   String get navGoals => '目標';

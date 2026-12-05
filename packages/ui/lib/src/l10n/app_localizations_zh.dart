@@ -196,9 +196,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get moveMyData => '移动我的数据';
 
   @override
-  String get continueWithGithub => '使用 GitHub 继续';
-
-  @override
   String get orUseEmail => '或使用邮箱';
 
   @override
@@ -1240,6 +1237,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fsRecent => '最近的专注';
+
+  @override
+  String continueWithProvider(String provider) {
+    return '使用 $provider 继续';
+  }
 
   @override
   String get navGoals => '目标';
