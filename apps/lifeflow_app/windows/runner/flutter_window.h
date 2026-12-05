@@ -3,8 +3,11 @@
 
 #include <flutter/dart_project.h>
 #include <flutter/flutter_view_controller.h>
+#include <flutter/method_channel.h>
+#include <flutter/encodable_value.h>
 
 #include <memory>
+#include <vector>
 
 #include "win32_window.h"
 
@@ -28,6 +31,15 @@ class FlutterWindow : public Win32Window {
 
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
+
+  // UX3 (ADR-0110): the live window icon. Dart (lib/app_icon/window_icon.dart)
+  // sends PNGs each minute; the icons set with WM_SETICON are owned here.
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> icon_channel_;
+  HICON small_icon_ = nullptr;
+  HICON big_icon_ = nullptr;
+  void SetWindowIcons(const std::vector<uint8_t>& small_png,
+                      const std::vector<uint8_t>& big_png);
+  void DestroyWindowIcons();
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

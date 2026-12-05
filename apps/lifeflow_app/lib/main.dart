@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -7,6 +8,7 @@ import 'package:infrastructure/infrastructure.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:ui/ui.dart' show initPdfViewer;
 
+import 'app_icon/window_icon.dart';
 import 'auth/auth_config.dart';
 import 'auth/supabase_auth_gateway.dart';
 import 'bootstrap.dart';
@@ -25,6 +27,8 @@ const windowsPlainFallback = bool.fromEnvironment('LIFEFLOW_WINDOWS_PLAIN_DB');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerBundledLicenses(); // ADR-0035, ADR-0075
+  // UX3 (ADR-0110): the live window icon (clock at the current time, year).
+  if (Platform.isWindows) unawaited(WindowIcon.startDefault());
   // P05b T1 (ADR-0076): the PDF engine, before a PDF is shown. A failure
   // only means PDFs do not open (they say so); the app still starts.
   try {

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX3 (ADR-0110): hour hand pointing at 12 (AnalogClock rotates it), in
+     the artwork's clock space: centre 161.5, length 56, width 14. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="69.4dp"
+    android:height="69.4dp"
+    android:viewportWidth="323"
+    android:viewportHeight="323">
+    <path
+        android:pathData="M161.5,161.5 L161.5,105.5"
+        android:strokeColor="#FF7F27"
+        android:strokeLineCap="round"
+        android:strokeWidth="14" />
+</vector>

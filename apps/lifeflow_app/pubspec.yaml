@@ -55,6 +55,8 @@ flutter:
     - assets/licenses/pdfium/
     - assets/licenses/cppwinrt/
     - assets/licenses/llamacpp/
+    # UX3 (ADR-0110): the owner's icon artwork, for the live Windows icon.
+    - assets/app_icon/
 
 # SQLite3MultipleCiphers on every platform (prebuilt, hash-pinned by the
 # sqlite3 hook). Encryption is applied only where ADR-0021 requires it

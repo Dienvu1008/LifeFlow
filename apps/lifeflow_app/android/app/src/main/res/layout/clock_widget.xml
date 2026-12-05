@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX3 (ADR-0110): the clock widget. The owner's artwork (hands removed) in a
+     110 dp square; the system draws the hands (AnalogClock) and the year
+     (TextClock "yyyy") at the device time, so the app runs no timer or
+     service. Positions are the artwork's clock and year box scaled from
+     512 px to 110 dp (lib/app_icon/app_icon_art.dart, IconArt). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/clock_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:padding="4dp">
+
+    <FrameLayout
+        android:layout_width="110dp"
+        android:layout_height="110dp"
+        android:layout_gravity="center">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:src="@drawable/widget_clock_person" />
+
+        <AnalogClock
+            android:layout_width="69.4dp"
+            android:layout_height="69.4dp"
+            android:layout_marginStart="40.2dp"
+            android:layout_marginTop="0.6dp"
+            android:dial="@drawable/widget_dial"
+            android:hand_hour="@drawable/widget_hand_hour"
+            android:hand_minute="@drawable/widget_hand_minute" />
+
+        <TextClock
+            android:layout_width="68.1dp"
+            android:layout_height="36.5dp"
+            android:layout_marginStart="40.8dp"
+            android:layout_marginTop="72.2dp"
+            android:format12Hour="yyyy"
+            android:format24Hour="yyyy"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#00A8F3"
+            android:textSize="28dp"
+            android:textStyle="bold" />
+    </FrameLayout>
+</FrameLayout>

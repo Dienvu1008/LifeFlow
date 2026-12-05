@@ -1,11 +1,40 @@
+import java.time.Year
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// UX3 (ADR-0110): the launcher icon shows a year. Each year has its own
+// resource set in src/icons/<year>/res (generated from the owner's artwork by
+// test/app_icon/generate_app_icons_test.dart); the build adds the set of the
+// current year, or of -Plifeflow.iconYear=<year>. A year without a set uses
+// the newest set before it (after the last set: the last; before the first:
+// the first). No activity-alias (owner decision).
+fun pickIconYear(requested: Int, available: List<Int>): Int {
+    require(available.isNotEmpty()) { "no launcher icon sets in src/icons" }
+    val sorted = available.sorted()
+    return sorted.lastOrNull { it <= requested } ?: sorted.first()
+}
+val iconYear: Int = pickIconYear(
+    (findProperty("lifeflow.iconYear") as String?)?.toInt() ?: Year.now().value,
+    file("src/icons").listFiles { f -> f.isDirectory && f.name.matches(Regex("\\d{4}")) }
+        ?.map { it.name.toInt() }
+        .orEmpty(),
+)
+logger.lifecycle("LifeFlow launcher icon year: $iconYear")
+tasks.register("printIconYear") {
+    doLast { println("iconYear=$iconYear") }
+}
+
 android {
     namespace = "app.lifeflow.lifeflow_app"
+    sourceSets {
+        getByName("main") {
+            res.srcDir("src/icons/$iconYear/res")
+        }
+    }
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
