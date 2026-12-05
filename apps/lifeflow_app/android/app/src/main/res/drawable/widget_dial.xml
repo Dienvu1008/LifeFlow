@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX3 (ADR-0110): an empty dial; the ring and ticks are in the artwork. It
+     only gives AnalogClock its size (the clock's 323 px diameter). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="69.4dp"
+    android:height="69.4dp"
+    android:viewportWidth="323"
+    android:viewportHeight="323">
+    <path android:fillColor="#00000000" android:pathData="M0,0h1v1h-1z" />
+</vector>

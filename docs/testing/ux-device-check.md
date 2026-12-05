@@ -21,3 +21,12 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 13 | Both | A task with no focus | Its page says no focus has been counted yet | **auto** |
 | 14 | Both | Sync, then look on the other device | The same statistics (the records sync) | **anh** |
 | 15 | Android | The phone with the biggest text size | The three totals one under the other; nothing cut off | **auto (focus_stats_flow_test: 360 px, text 1.6) + anh** |
+| | | **UX3: the app icon (ADR-0110)** | | |
+| 16 | Android | Install the APK built this year, look at the launcher and the app drawer | The person pointing at the clock, hands at 10:10, "2026" below the clock; with any icon shape (circle, squircle, square) nothing is cut | **auto (app_icon_test: the year sets and the safe circle; aapt2: the adaptive layers in the APK) + anh: on the phone** |
+| 17 | Android | Android 13+: turn on themed icons (Wallpaper & style) | The icon takes the theme colour, same shape, year readable | **anh** |
+| 18 | Android | Read the year on the launcher icon at the normal icon size | The four digits read clearly | **anh** |
+| 19 | Android | Long-press the home screen > Widgets > LifeFlow, add the clock | A white card with the person and the clock; the hands show the phone's time and move each minute; the year below the clock; a tap opens LifeFlow | **auto (app_icon_test: the widget geometry; the APK holds the widget and its receiver) + anh: on the phone** |
+| 20 | Android | Leave the widget for an hour; change the phone's time zone | The hands keep the time and follow the new zone; no battery warning for LifeFlow | **anh** |
+| 21 | Windows | Start the app; look at the title bar, the taskbar and Alt+Tab | The icon shows the current time (hour and minute hands) and the year; it changes at each minute | **auto (WM_GETICON on the running exe: its own icon, at the current time) + anh** |
+| 22 | Windows | Pin LifeFlow to the taskbar, close and start it from the pin | The exe, the shortcut and the Start menu show the static icon (10:10, no year); the running window shows the live icon (Windows 11 may keep the pinned icon on the taskbar button: note what you see) | **anh** |
+| 23 | Both | Build with `-Plifeflow.iconYear=2031` (Android), or simply next year | The icon shows that year; after 2050 it stays 2050 | **auto (printIconYear: 2025 → 2026, 2031 → 2031, 2051 → 2050)** |

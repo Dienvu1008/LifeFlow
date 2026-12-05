@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX3 (ADR-0110): a 2 x 2 clock widget. No periodic update: the system
+     redraws AnalogClock and TextClock itself. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/clock_widget"
+    android:previewLayout="@layout/clock_widget"
+    android:previewImage="@drawable/widget_clock_person"
+    android:resizeMode="none"
+    android:widgetCategory="home_screen" />
