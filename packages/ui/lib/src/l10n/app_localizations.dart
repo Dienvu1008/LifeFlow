@@ -2162,6 +2162,132 @@ abstract class AppLocalizations {
   /// **'Habits'**
   String get navHabits;
 
+  /// No description provided for @navFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get navFocus;
+
+  /// No description provided for @fsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get fsToday;
+
+  /// No description provided for @fsLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get fsLast7;
+
+  /// No description provided for @fsAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get fsAllTime;
+
+  /// No description provided for @fsSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No sessions} =1{1 session} other{{count} sessions}}'**
+  String fsSessions(int count);
+
+  /// No description provided for @fsLast14.
+  ///
+  /// In en, this message translates to:
+  /// **'The last 14 days'**
+  String get fsLast14;
+
+  /// No description provided for @fsByTask.
+  ///
+  /// In en, this message translates to:
+  /// **'By task'**
+  String get fsByTask;
+
+  /// No description provided for @fsNoTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus without a task'**
+  String get fsNoTask;
+
+  /// No description provided for @fsGoneTask.
+  ///
+  /// In en, this message translates to:
+  /// **'A deleted task'**
+  String get fsGoneTask;
+
+  /// No description provided for @fsLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last: {date}'**
+  String fsLastDay(String date);
+
+  /// No description provided for @fsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No focus session has been counted yet. Start one with the timer button and save it when it ends.'**
+  String get fsEmpty;
+
+  /// No description provided for @fsStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a focus session'**
+  String get fsStart;
+
+  /// No description provided for @fsHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String fsHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @fsMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String fsMinutes(int minutes);
+
+  /// No description provided for @fsLessThanMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than a minute'**
+  String get fsLessThanMinute;
+
+  /// No description provided for @fsDayBar.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: {time}'**
+  String fsDayBar(String day, String time);
+
+  /// No description provided for @fsTaskSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on this task'**
+  String get fsTaskSection;
+
+  /// No description provided for @fsTaskNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No focus has been counted on this task yet.'**
+  String get fsTaskNone;
+
+  /// No description provided for @fsTaskSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {sessions}'**
+  String fsTaskSummary(String time, String sessions);
+
+  /// No description provided for @fsTaskAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} a session on average'**
+  String fsTaskAverage(String time);
+
+  /// No description provided for @fsRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sessions'**
+  String get fsRecent;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

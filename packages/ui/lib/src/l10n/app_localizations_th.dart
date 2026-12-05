@@ -1184,6 +1184,90 @@ class AppLocalizationsTh extends AppLocalizations {
   String get navHabits => 'กิจวัตร';
 
   @override
+  String get navFocus => 'โฟกัส';
+
+  @override
+  String get fsToday => 'วันนี้';
+
+  @override
+  String get fsLast7 => '7 วันที่ผ่านมา';
+
+  @override
+  String get fsAllTime => 'ทั้งหมด';
+
+  @override
+  String fsSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count เซสชัน',
+      zero: 'ไม่มีเซสชัน',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fsLast14 => '14 วันที่ผ่านมา';
+
+  @override
+  String get fsByTask => 'ตามงาน';
+
+  @override
+  String get fsNoTask => 'โฟกัสโดยไม่มีงาน';
+
+  @override
+  String get fsGoneTask => 'งานที่ถูกลบ';
+
+  @override
+  String fsLastDay(String date) {
+    return 'ล่าสุด: $date';
+  }
+
+  @override
+  String get fsEmpty =>
+      'ยังไม่มีการนับเซสชันโฟกัส เริ่มด้วยปุ่มจับเวลาแล้วบันทึกเมื่อจบ';
+
+  @override
+  String get fsStart => 'เริ่มเซสชันโฟกัส';
+
+  @override
+  String fsHoursMinutes(int hours, int minutes) {
+    return '$hours ชม. $minutes นาที';
+  }
+
+  @override
+  String fsMinutes(int minutes) {
+    return '$minutes นาที';
+  }
+
+  @override
+  String get fsLessThanMinute => 'น้อยกว่าหนึ่งนาที';
+
+  @override
+  String fsDayBar(String day, String time) {
+    return '$day: $time';
+  }
+
+  @override
+  String get fsTaskSection => 'โฟกัสกับงานนี้';
+
+  @override
+  String get fsTaskNone => 'ยังไม่มีการนับโฟกัสสำหรับงานนี้';
+
+  @override
+  String fsTaskSummary(String time, String sessions) {
+    return '$time · $sessions';
+  }
+
+  @override
+  String fsTaskAverage(String time) {
+    return 'เฉลี่ย $time ต่อเซสชัน';
+  }
+
+  @override
+  String get fsRecent => 'เซสชันล่าสุด';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

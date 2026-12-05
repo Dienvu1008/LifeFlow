@@ -1196,6 +1196,91 @@ class AppLocalizationsVi extends AppLocalizations {
   String get navHabits => 'Thói quen';
 
   @override
+  String get navFocus => 'Tập trung';
+
+  @override
+  String get fsToday => 'Hôm nay';
+
+  @override
+  String get fsLast7 => '7 ngày qua';
+
+  @override
+  String get fsAllTime => 'Toàn bộ';
+
+  @override
+  String fsSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count phiên',
+      zero: 'Chưa có phiên nào',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fsLast14 => '14 ngày qua';
+
+  @override
+  String get fsByTask => 'Theo công việc';
+
+  @override
+  String get fsNoTask => 'Tập trung không gắn công việc';
+
+  @override
+  String get fsGoneTask => 'Một công việc đã xóa';
+
+  @override
+  String fsLastDay(String date) {
+    return 'Gần nhất: $date';
+  }
+
+  @override
+  String get fsEmpty =>
+      'Chưa có phiên tập trung nào được tính. Hãy bắt đầu bằng nút hẹn giờ và lưu lại khi kết thúc.';
+
+  @override
+  String get fsStart => 'Bắt đầu tập trung';
+
+  @override
+  String fsHoursMinutes(int hours, int minutes) {
+    return '$hours giờ $minutes phút';
+  }
+
+  @override
+  String fsMinutes(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String get fsLessThanMinute => 'Chưa đến một phút';
+
+  @override
+  String fsDayBar(String day, String time) {
+    return '$day: $time';
+  }
+
+  @override
+  String get fsTaskSection => 'Tập trung cho công việc này';
+
+  @override
+  String get fsTaskNone =>
+      'Chưa có phiên tập trung nào được tính cho công việc này.';
+
+  @override
+  String fsTaskSummary(String time, String sessions) {
+    return '$time · $sessions';
+  }
+
+  @override
+  String fsTaskAverage(String time) {
+    return 'Trung bình $time mỗi phiên';
+  }
+
+  @override
+  String get fsRecent => 'Các phiên gần đây';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

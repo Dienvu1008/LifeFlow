@@ -869,6 +869,22 @@ class FakeFocus implements FocusService, FocusQueries {
   final List<String> calls;
   FocusSessionView? active;
   CommandFailure? failNext;
+
+  /// UX2: the counted sessions, and the titles of the tasks still there.
+  final entries = <FocusEntry>[];
+  final titles = <String, String>{};
+
+  Stream<T> _live<T>(T Function() read) async* {
+    yield read();
+    yield* _changes.stream.map((_) => read());
+  }
+
+  @override
+  Stream<FocusStatsView> watchStats(LocalDate today) => _live(() => FocusStatsView.of([...entries], today, {...titles}));
+
+  @override
+  Stream<TaskFocusView> watchTaskFocus(String taskId) =>
+      _live(() => TaskFocusView.of([for (final e in entries) if (e.taskId == taskId) e]));
   late Instant Function() clock;
   final _changes = StreamController<void>.broadcast();
   var _n = 0;
@@ -932,6 +948,18 @@ class FakeFocus implements FocusService, FocusQueries {
   @override
   Future<CommandResult> end(String id, {required bool count}) async {
     calls.add('focus.end:$id:$count');
+    final s = active;
+    if (count && s != null) {
+      final now = clock();
+      final day = s.startedAt.utc.toLocal();
+      entries.add(FocusEntry(
+          sessionId: s.id,
+          taskId: s.taskId,
+          day: LocalDate(day.year, day.month, day.day),
+          start: s.startedAt,
+          end: now,
+          focused: s.focusTimeAt(now)));
+    }
     active = null;
     return _ok(id);
   }

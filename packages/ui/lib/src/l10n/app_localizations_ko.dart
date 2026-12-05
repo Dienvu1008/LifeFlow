@@ -1166,6 +1166,89 @@ class AppLocalizationsKo extends AppLocalizations {
   String get navHabits => '습관';
 
   @override
+  String get navFocus => '집중';
+
+  @override
+  String get fsToday => '오늘';
+
+  @override
+  String get fsLast7 => '최근 7일';
+
+  @override
+  String get fsAllTime => '전체';
+
+  @override
+  String fsSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count회',
+      zero: '세션 없음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fsLast14 => '최근 14일';
+
+  @override
+  String get fsByTask => '작업별';
+
+  @override
+  String get fsNoTask => '작업 없는 집중';
+
+  @override
+  String get fsGoneTask => '삭제된 작업';
+
+  @override
+  String fsLastDay(String date) {
+    return '마지막: $date';
+  }
+
+  @override
+  String get fsEmpty => '아직 기록된 집중 세션이 없습니다. 타이머 버튼으로 시작하고 끝나면 저장하세요.';
+
+  @override
+  String get fsStart => '집중 세션 시작';
+
+  @override
+  String fsHoursMinutes(int hours, int minutes) {
+    return '$hours시간 $minutes분';
+  }
+
+  @override
+  String fsMinutes(int minutes) {
+    return '$minutes분';
+  }
+
+  @override
+  String get fsLessThanMinute => '1분 미만';
+
+  @override
+  String fsDayBar(String day, String time) {
+    return '$day: $time';
+  }
+
+  @override
+  String get fsTaskSection => '이 작업의 집중';
+
+  @override
+  String get fsTaskNone => '이 작업에 기록된 집중이 아직 없습니다.';
+
+  @override
+  String fsTaskSummary(String time, String sessions) {
+    return '$time · $sessions';
+  }
+
+  @override
+  String fsTaskAverage(String time) {
+    return '세션당 평균 $time';
+  }
+
+  @override
+  String get fsRecent => '최근 세션';
+
+  @override
   String get navGoals => '목표';
 
   @override

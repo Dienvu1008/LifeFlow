@@ -1166,6 +1166,89 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navHabits => '習慣';
 
   @override
+  String get navFocus => 'フォーカス';
+
+  @override
+  String get fsToday => '今日';
+
+  @override
+  String get fsLast7 => '過去 7 日間';
+
+  @override
+  String get fsAllTime => 'すべて';
+
+  @override
+  String fsSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 回',
+      zero: 'セッションなし',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fsLast14 => '過去 14 日間';
+
+  @override
+  String get fsByTask => 'タスク別';
+
+  @override
+  String get fsNoTask => 'タスクなしのフォーカス';
+
+  @override
+  String get fsGoneTask => '削除されたタスク';
+
+  @override
+  String fsLastDay(String date) {
+    return '最終: $date';
+  }
+
+  @override
+  String get fsEmpty => 'まだフォーカスは記録されていません。タイマーボタンで開始し、終了時に保存してください。';
+
+  @override
+  String get fsStart => 'フォーカスを開始';
+
+  @override
+  String fsHoursMinutes(int hours, int minutes) {
+    return '$hours 時間 $minutes 分';
+  }
+
+  @override
+  String fsMinutes(int minutes) {
+    return '$minutes 分';
+  }
+
+  @override
+  String get fsLessThanMinute => '1 分未満';
+
+  @override
+  String fsDayBar(String day, String time) {
+    return '$day: $time';
+  }
+
+  @override
+  String get fsTaskSection => 'このタスクのフォーカス';
+
+  @override
+  String get fsTaskNone => 'このタスクのフォーカスはまだ記録されていません。';
+
+  @override
+  String fsTaskSummary(String time, String sessions) {
+    return '$time · $sessions';
+  }
+
+  @override
+  String fsTaskAverage(String time) {
+    return '1 回あたり平均 $time';
+  }
+
+  @override
+  String get fsRecent => '最近のセッション';
+
+  @override
   String get navGoals => '目標';
 
   @override

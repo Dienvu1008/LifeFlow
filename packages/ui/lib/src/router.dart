@@ -18,6 +18,7 @@ import 'theme/lifeflow_theme.dart';
 import 'providers.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/focus_page.dart';
+import 'screens/focus_stats.dart';
 import 'screens/goals_screen.dart';
 import 'screens/profiles_screen.dart';
 import 'screens/settings_screen.dart';
@@ -35,7 +36,7 @@ import 'shell.dart';
 /// callback) goes to the Overview, so the app never replaces itself with a
 /// "Page Not Found" screen. The old "/tasks" (P01–P03 links and the shell's
 /// first location until U6) is the Overview.
-const _knownRoots = ['/overview', '/timeline', '/calendar', '/documents', '/assistant', '/habits', '/goals', '/archive', '/trash', '/settings', '/profiles'];
+const _knownRoots = ['/overview', '/timeline', '/calendar', '/documents', '/assistant', '/habits', '/goals', '/focus', '/archive', '/trash', '/settings', '/profiles'];
 
 String? _redirectUnknown(GoRouterState state) {
   final path = state.uri.path;
@@ -75,6 +76,7 @@ GoRouter createRouter({String initialLocation = '/overview'}) => GoRouter(
               ('/assistant', AssistantScreen()),
               ('/habits', HabitsScreen()),
               ('/goals', GoalsScreen()),
+              ('/focus', FocusStatsScreen()),
               ('/archive', ArchiveScreen()),
               ('/trash', TrashScreen()),
               ('/settings', SettingsScreen()),
