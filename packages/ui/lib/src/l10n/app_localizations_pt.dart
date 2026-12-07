@@ -1392,6 +1392,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get authInvalidEmail => 'Este endereço de e-mail não pode ser usado.';
 
   @override
+  String get apCompleteButton => 'Caixa de concluir nos itens';
+
+  @override
+  String get apCompleteButtonHint =>
+      'Na linha do tempo e no calendário. Desligada: marque um item como concluído no menu de opções.';
+
+  @override
+  String get itMarkCompleted => 'Marcar como concluído';
+
+  @override
+  String get itMarkNotCompleted => 'Marcar como não concluído';
+
+  @override
+  String tpColourFromRoot(String title) {
+    return 'Igual a $title';
+  }
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

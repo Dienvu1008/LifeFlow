@@ -1383,6 +1383,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authInvalidEmail => 'This email address cannot be used.';
 
   @override
+  String get apCompleteButton => 'Complete box on items';
+
+  @override
+  String get apCompleteButtonHint =>
+      'On the Timeline and in the Calendar. Off: mark an item completed from its options menu.';
+
+  @override
+  String get itMarkCompleted => 'Mark as completed';
+
+  @override
+  String get itMarkNotCompleted => 'Mark as not completed';
+
+  @override
+  String tpColourFromRoot(String title) {
+    return 'Same as $title';
+  }
+
+  @override
   String get navGoals => 'Goals';
 
   @override

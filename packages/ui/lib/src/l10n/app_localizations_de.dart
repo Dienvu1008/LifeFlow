@@ -1398,6 +1398,24 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese E-Mail-Adresse kann nicht verwendet werden.';
 
   @override
+  String get apCompleteButton => 'Erledigt-Kästchen an Einträgen';
+
+  @override
+  String get apCompleteButtonHint =>
+      'In der Zeitleiste und im Kalender. Aus: als erledigt markieren im Optionsmenü des Eintrags.';
+
+  @override
+  String get itMarkCompleted => 'Als erledigt markieren';
+
+  @override
+  String get itMarkNotCompleted => 'Als nicht erledigt markieren';
+
+  @override
+  String tpColourFromRoot(String title) {
+    return 'Wie $title';
+  }
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

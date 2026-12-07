@@ -313,6 +313,21 @@ void main() {
     expect((back.font, back.textScale, back.dragHandles), (AppFont.system, 1.5, DragHandles.never));
   });
 
+  test('UX4 (ADR-0115): the complete box on items is on by default, kept off when turned off', () async {
+    final s = DirectorySettingsService(dir);
+    expect((await s.appearance()).completeButton, isTrue);
+    await s.setAppearance(const AppearanceSettings(completeButton: false));
+    expect((await DirectorySettingsService(dir).appearance()).completeButton, isFalse);
+    expect(await dir.readSetting('ui.items.completeButton'), 'false');
+    await s.setAppearance(const AppearanceSettings());
+    expect((await s.appearance()).completeButton, isTrue);
+    // anything but "false" (an older or a damaged value) shows the box
+    await dir.writeSetting('ui.items.completeButton', 'maybe');
+    expect((await s.appearance()).completeButton, isTrue);
+    expect(const AppearanceSettings(completeButton: false), isNot(const AppearanceSettings()));
+    expect(const AppearanceSettings().copyWith(completeButton: false).completeButton, isFalse);
+  });
+
   test('the expand state is a device setting', () async {
     final s = DirectorySettingsService(dir);
     expect(await s.collapsedItems(), isEmpty);

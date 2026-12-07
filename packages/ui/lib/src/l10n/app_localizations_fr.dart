@@ -1398,6 +1398,24 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette adresse e-mail ne peut pas être utilisée.';
 
   @override
+  String get apCompleteButton => 'Case « terminé » sur les éléments';
+
+  @override
+  String get apCompleteButtonHint =>
+      'Dans la chronologie et le calendrier. Désactivée : marquez un élément terminé depuis son menu d\'options.';
+
+  @override
+  String get itMarkCompleted => 'Marquer comme terminé';
+
+  @override
+  String get itMarkNotCompleted => 'Marquer comme non terminé';
+
+  @override
+  String tpColourFromRoot(String title) {
+    return 'Comme $title';
+  }
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

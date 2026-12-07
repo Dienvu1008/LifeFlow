@@ -1349,6 +1349,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authInvalidEmail => '이 이메일 주소는 사용할 수 없습니다.';
 
   @override
+  String get apCompleteButton => '항목의 완료 체크박스';
+
+  @override
+  String get apCompleteButtonHint => '타임라인과 캘린더에서. 끄면: 항목의 옵션 메뉴에서 완료로 표시합니다.';
+
+  @override
+  String get itMarkCompleted => '완료로 표시';
+
+  @override
+  String get itMarkNotCompleted => '미완료로 표시';
+
+  @override
+  String tpColourFromRoot(String title) {
+    return '$title와(과) 같음';
+  }
+
+  @override
   String get navGoals => '목표';
 
   @override

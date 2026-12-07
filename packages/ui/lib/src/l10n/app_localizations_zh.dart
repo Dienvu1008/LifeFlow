@@ -1342,6 +1342,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authInvalidEmail => '无法使用此电子邮件地址。';
 
   @override
+  String get apCompleteButton => '项目上的完成复选框';
+
+  @override
+  String get apCompleteButtonHint => '在时间线和日历中。关闭后：在项目的选项菜单中标记为已完成。';
+
+  @override
+  String get itMarkCompleted => '标记为已完成';
+
+  @override
+  String get itMarkNotCompleted => '标记为未完成';
+
+  @override
+  String tpColourFromRoot(String title) {
+    return '与 $title 相同';
+  }
+
+  @override
   String get navGoals => '目标';
 
   @override

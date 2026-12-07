@@ -60,7 +60,7 @@ void showMessage(BuildContext context, String message, {SnackBarAction? action})
     ..showSnackBar(SnackBar(content: Text(message), action: action));
 }
 
-enum _OccurrenceAction { focus, skip, move, undoChange, schedule, addExtra, changeExtra, editExtraRepeat, removeExtra }
+enum _OccurrenceAction { toggleDone, focus, skip, move, undoChange, schedule, addExtra, changeExtra, editExtraRepeat, removeExtra }
 
 /// One occurrence of a scheduled task (Today, Upcoming, Calendar). A
 /// repeating task is ticked one occurrence at a time (D5); "only this time"
@@ -126,21 +126,42 @@ class TaskOccurrenceTile extends ConsumerWidget {
     final done = auto && !i.isExtra ? isDoneAutomatically(tracked, i.originalDate) : i.isDone;
     final period =
         tracked == null || i.isExtra || !inCurrentPeriod(tracked, i.originalDate) ? null : currentPeriodLine(tracked);
+    // UX4 (ADR-0115): the box can be hidden (Settings > Appearance); then
+    // the options menu offers it.
+    final showBox = (ref.watch(appearanceProvider).valueOrNull ?? const AppearanceSettings()).completeButton;
+    // UX4: the parents' titles above the task's, the level-1 task first.
+    final ancestors = ancestorTitlesOf(ref.watch(tasksByIdProvider), i.taskId);
+    final titleText = Text(
+      i.title,
+      style: done ? const TextStyle(decoration: TextDecoration.lineThrough) : null,
+    );
     return ListTile(
       key: ValueKey('agenda-${i.taskId}@${i.originalDate}${i.extraId == null ? '' : '#${i.extraId}'}'),
-      leading: Checkbox(
-        value: done,
-        semanticLabel: auto
-            ? (done ? 'Done from measurements: ${i.title}' : 'Not reached yet: ${i.title}')
-            : i.isDone
-                ? 'Mark as not done: ${i.title}'
-                : 'Complete ${i.title}',
-        onChanged: auto ? null : (_) => _toggle(context, ref),
-      ),
-      title: Text(
-        i.title,
-        style: done ? const TextStyle(decoration: TextDecoration.lineThrough) : null,
-      ),
+      leading: showBox
+          ? Checkbox(
+              value: done,
+              semanticLabel: auto
+                  ? (done ? 'Done from measurements: ${i.title}' : 'Not reached yet: ${i.title}')
+                  : i.isDone
+                      ? 'Mark as not done: ${i.title}'
+                      : 'Complete ${i.title}',
+              onChanged: auto ? null : (_) => _toggle(context, ref),
+            )
+          : null,
+      title: ancestors.isEmpty
+          ? titleText
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(
+                ancestors.join(' / '),
+                key: ValueKey('path-${i.taskId}'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+              titleText,
+            ]),
       // Dogfooding O4: the task's page, from the Timeline and the Calendar too.
       onTap: () => openTaskPage(context, i.taskId),
       subtitle: subtitle.isEmpty && conflictWith.isEmpty && period == null
@@ -157,6 +178,12 @@ class TaskOccurrenceTile extends ConsumerWidget {
         tooltip: 'Actions for ${i.title}',
         onSelected: (a) => _onAction(context, ref, a),
         itemBuilder: (_) => [
+          if (!showBox && !auto)
+            PopupMenuItem(
+              key: const Key('menu-toggle-done'),
+              value: _OccurrenceAction.toggleDone,
+              child: Text(i.isDone ? context.l10n.itMarkNotCompleted : context.l10n.itMarkCompleted),
+            ),
           if (!done) const PopupMenuItem(value: _OccurrenceAction.focus, child: Text('Focus…')),
           // P06c: an extra time is changed or dropped on its own; one that
           // repeats has its own skip and move, like the item's rule.
@@ -221,6 +248,8 @@ class TaskOccurrenceTile extends ConsumerWidget {
     final i = item;
     final scheduling = ref.read(taskSchedulingProvider);
     switch (a) {
+      case _OccurrenceAction.toggleDone:
+        await _toggle(context, ref);
       case _OccurrenceAction.skip when i.isExtra && i.isRepeating:
         await reportResult(
             context, ref.read(extraTimesProvider).changeTaskOccurrence(i.extraId!, i.originalDate, const SkipThisOccurrence()));

@@ -144,6 +144,14 @@ class _LookSettings extends ConsumerWidget {
           onSelectionChanged: (s) => save(look.copyWith(dragHandles: s.first)),
         ),
       ),
+      // UX4 (ADR-0115)
+      SwitchListTile(
+        key: const Key('complete-button'),
+        title: Text(l.apCompleteButton),
+        subtitle: Text(l.apCompleteButtonHint),
+        value: look.completeButton,
+        onChanged: (v) => save(look.copyWith(completeButton: v)),
+      ),
       ListTile(
         title: Text(l.apFont),
         // P06h: bounded, so a long name in another language cannot take the whole tile.
