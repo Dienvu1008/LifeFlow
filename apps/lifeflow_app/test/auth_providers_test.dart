@@ -16,6 +16,30 @@ void main() {
     expect(oauthTargetOf('email'), isNull);
   });
 
+  // AUTH2 (ADR-0112)
+  test('Supabase error codes become failure kinds; a bare 400 is wrong credentials only for a password', () {
+    AuthFailureKind kind(String? code, {String? status, bool password = false}) =>
+        authFailureOf(code: code, statusCode: status, message: 'm', passwordSignIn: password).kind;
+    expect(kind('invalid_credentials'), AuthFailureKind.invalidCredentials);
+    expect(kind('email_not_confirmed'), AuthFailureKind.invalidCredentials);
+    expect(kind('otp_expired'), AuthFailureKind.wrongCode);
+    expect(kind('over_email_send_rate_limit'), AuthFailureKind.tooManyRequests);
+    expect(kind('over_request_rate_limit'), AuthFailureKind.tooManyRequests);
+    expect(kind(null, status: '429'), AuthFailureKind.tooManyRequests);
+    expect(kind('weak_password'), AuthFailureKind.weakPassword);
+    expect(kind('same_password'), AuthFailureKind.weakPassword);
+    expect(kind('user_already_exists'), AuthFailureKind.accountExists);
+    expect(kind('email_exists'), AuthFailureKind.accountExists);
+    expect(kind('email_address_invalid'), AuthFailureKind.invalidEmail);
+    expect(kind(null, status: '400', password: true), AuthFailureKind.invalidCredentials);
+    expect(kind(null, status: '400'), AuthFailureKind.other);
+    expect(kind('something_new', status: '500'), AuthFailureKind.other);
+    // the provider's own words where the app has none
+    expect(authFailureOf(code: 'weak_password', message: 'Password should contain a digit').message,
+        'Password should contain a digit');
+    expect(authFailureOf(code: 'x', message: 'From the server').message, 'From the server');
+  });
+
   test('Supabase provider names come back as ours; anything else is email', () {
     expect(accountProviderOf('azure'), 'microsoft');
     for (final p in ['google', 'github', 'discord', 'facebook']) {

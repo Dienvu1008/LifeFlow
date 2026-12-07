@@ -1283,6 +1283,108 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get createAccount => 'Tạo tài khoản';
+
+  @override
+  String get createAccountButton => 'Tạo tài khoản';
+
+  @override
+  String get forgotPassword => 'Quên mật khẩu?';
+
+  @override
+  String get yourName => 'Tên của bạn';
+
+  @override
+  String get confirmPassword => 'Nhập lại mật khẩu';
+
+  @override
+  String get newPassword => 'Mật khẩu mới';
+
+  @override
+  String passwordHint(int count) {
+    return 'Ít nhất $count ký tự';
+  }
+
+  @override
+  String passwordTooShort(int count) {
+    return 'Hãy dùng ít nhất $count ký tự.';
+  }
+
+  @override
+  String get passwordsDiffer => 'Hai mật khẩu không giống nhau.';
+
+  @override
+  String get enterValidEmail => 'Hãy nhập một địa chỉ email hợp lệ.';
+
+  @override
+  String get emailCodeTitle => 'Nhập mã';
+
+  @override
+  String codeSentConfirm(String email) {
+    return 'Chúng tôi đã gửi mã 6 số tới $email để xác nhận tài khoản mới. Nếu email này đã có tài khoản thì sẽ không có mã: hãy đăng nhập, hoặc đặt lại mật khẩu.';
+  }
+
+  @override
+  String codeSentReset(String email) {
+    return 'Nếu $email có tài khoản, một mã 6 số để chọn mật khẩu mới đang được gửi tới.';
+  }
+
+  @override
+  String get checkSpam =>
+      'Chưa thấy? Hãy xem thư mục thư rác, hoặc gửi mã mới.';
+
+  @override
+  String get emailCode => 'Mã 6 số';
+
+  @override
+  String get enterSixDigits => 'Hãy nhập 6 chữ số trong email.';
+
+  @override
+  String get sendNewCode => 'Gửi mã mới';
+
+  @override
+  String get newCodeSent => 'Mã mới đang được gửi tới.';
+
+  @override
+  String get confirmAndSignIn => 'Xác nhận và đăng nhập';
+
+  @override
+  String get resetPasswordTitle => 'Đặt lại mật khẩu';
+
+  @override
+  String get resetPasswordIntro =>
+      'Nhập email của tài khoản. Chúng tôi sẽ gửi mã để bạn chọn mật khẩu mới.';
+
+  @override
+  String get sendCode => 'Gửi mã';
+
+  @override
+  String get savePasswordAndSignIn => 'Lưu và đăng nhập';
+
+  @override
+  String get passwordChanged => 'Đã đổi mật khẩu. Bạn đã đăng nhập.';
+
+  @override
+  String get accountCreated => 'Đã tạo tài khoản. Bạn đã đăng nhập.';
+
+  @override
+  String get authWrongCode => 'Mã sai hoặc đã hết hạn. Hãy gửi mã mới.';
+
+  @override
+  String get authTooMany => 'Quá nhiều lần thử. Hãy thử lại sau vài phút.';
+
+  @override
+  String get authWeakPassword =>
+      'Mật khẩu này quá yếu. Hãy dùng mật khẩu dài hơn, có cả chữ và số.';
+
+  @override
+  String get authAccountExists =>
+      'Email này đã có tài khoản. Hãy đăng nhập, hoặc đặt lại mật khẩu.';
+
+  @override
+  String get authInvalidEmail => 'Không dùng được địa chỉ email này.';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

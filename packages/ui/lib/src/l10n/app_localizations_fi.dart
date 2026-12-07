@@ -1283,6 +1283,109 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get createAccount => 'Luo tili';
+
+  @override
+  String get createAccountButton => 'Luo tili';
+
+  @override
+  String get forgotPassword => 'Unohtuiko salasana?';
+
+  @override
+  String get yourName => 'Nimesi';
+
+  @override
+  String get confirmPassword => 'Vahvista salasana';
+
+  @override
+  String get newPassword => 'Uusi salasana';
+
+  @override
+  String passwordHint(int count) {
+    return 'Vähintään $count merkkiä';
+  }
+
+  @override
+  String passwordTooShort(int count) {
+    return 'Käytä vähintään $count merkkiä.';
+  }
+
+  @override
+  String get passwordsDiffer => 'Salasanat eivät ole samat.';
+
+  @override
+  String get enterValidEmail => 'Anna kelvollinen sähköpostiosoite.';
+
+  @override
+  String get emailCodeTitle => 'Anna koodi';
+
+  @override
+  String codeSentConfirm(String email) {
+    return 'Lähetimme 6-numeroisen koodin osoitteeseen $email uuden tilin vahvistamiseksi. Jos tällä sähköpostilla on jo tili, koodia ei tule: kirjaudu sisään tai nollaa salasana.';
+  }
+
+  @override
+  String codeSentReset(String email) {
+    return 'Jos osoitteella $email on tili, 6-numeroinen koodi uuden salasanan valintaan on tulossa.';
+  }
+
+  @override
+  String get checkSpam =>
+      'Eikö näy? Katso roskapostikansio tai lähetä uusi koodi.';
+
+  @override
+  String get emailCode => '6-numeroinen koodi';
+
+  @override
+  String get enterSixDigits => 'Anna sähköpostin 6 numeroa.';
+
+  @override
+  String get sendNewCode => 'Lähetä uusi koodi';
+
+  @override
+  String get newCodeSent => 'Uusi koodi on tulossa.';
+
+  @override
+  String get confirmAndSignIn => 'Vahvista ja kirjaudu';
+
+  @override
+  String get resetPasswordTitle => 'Nollaa salasana';
+
+  @override
+  String get resetPasswordIntro =>
+      'Anna tilisi sähköpostiosoite. Lähetämme koodin, jolla voit valita uuden salasanan.';
+
+  @override
+  String get sendCode => 'Lähetä koodi';
+
+  @override
+  String get savePasswordAndSignIn => 'Tallenna ja kirjaudu';
+
+  @override
+  String get passwordChanged => 'Salasana vaihdettu. Olet kirjautunut sisään.';
+
+  @override
+  String get accountCreated => 'Tili luotu. Olet kirjautunut sisään.';
+
+  @override
+  String get authWrongCode => 'Koodi on väärä tai vanhentunut. Lähetä uusi.';
+
+  @override
+  String get authTooMany =>
+      'Liian monta yritystä. Yritä uudelleen muutaman minuutin kuluttua.';
+
+  @override
+  String get authWeakPassword =>
+      'Salasana on liian heikko. Käytä pidempää, jossa on kirjaimia ja numeroita.';
+
+  @override
+  String get authAccountExists =>
+      'Tällä sähköpostilla on jo tili. Kirjaudu sisään tai nollaa salasana.';
+
+  @override
+  String get authInvalidEmail => 'Tätä sähköpostiosoitetta ei voi käyttää.';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

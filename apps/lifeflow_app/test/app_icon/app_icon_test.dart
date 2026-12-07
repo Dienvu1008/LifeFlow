@@ -251,12 +251,16 @@ void main() {
         );
         await icon.start();
         expect(sent, [(20, 40)]);
-        // the next tick (200 ms) sees a clock 300 ms before the next minute
-        clock = DateTime(2026, 5, 1, 9, 42, 59, 700);
-        await Future<void>.delayed(const Duration(milliseconds: 350));
+        // The next tick (200 ms) sees a clock 1 s before the next minute.
+        // Waits are for the condition, not fixed: rendering is slow when the
+        // test files run in parallel.
+        clock = DateTime(2026, 5, 1, 9, 42, 59);
+        for (var i = 0; i < 200 && sent.length < 2; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 25));
+        }
         expect(sent, hasLength(2));
         icon.stop();
-        await Future<void>.delayed(const Duration(milliseconds: 600));
+        await Future<void>.delayed(const Duration(milliseconds: 1500));
         expect(sent, hasLength(2), reason: 'stopped');
       });
     });

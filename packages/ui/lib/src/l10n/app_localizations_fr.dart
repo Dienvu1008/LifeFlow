@@ -1292,6 +1292,112 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get createAccount => 'Créer un compte';
+
+  @override
+  String get createAccountButton => 'Créer le compte';
+
+  @override
+  String get forgotPassword => 'Mot de passe oublié ?';
+
+  @override
+  String get yourName => 'Votre nom';
+
+  @override
+  String get confirmPassword => 'Confirmez le mot de passe';
+
+  @override
+  String get newPassword => 'Nouveau mot de passe';
+
+  @override
+  String passwordHint(int count) {
+    return 'Au moins $count caractères';
+  }
+
+  @override
+  String passwordTooShort(int count) {
+    return 'Utilisez au moins $count caractères.';
+  }
+
+  @override
+  String get passwordsDiffer =>
+      'Les deux mots de passe ne sont pas identiques.';
+
+  @override
+  String get enterValidEmail => 'Saisissez une adresse e-mail valide.';
+
+  @override
+  String get emailCodeTitle => 'Saisissez le code';
+
+  @override
+  String codeSentConfirm(String email) {
+    return 'Nous avons envoyé un code à 6 chiffres à $email pour confirmer le nouveau compte. Si cette adresse a déjà un compte, aucun code n\'arrive : connectez-vous, ou réinitialisez son mot de passe.';
+  }
+
+  @override
+  String codeSentReset(String email) {
+    return 'Si $email a un compte, un code à 6 chiffres pour choisir un nouveau mot de passe est en route.';
+  }
+
+  @override
+  String get checkSpam =>
+      'Pas reçu ? Regardez dans les indésirables, ou envoyez un nouveau code.';
+
+  @override
+  String get emailCode => 'Code à 6 chiffres';
+
+  @override
+  String get enterSixDigits => 'Saisissez les 6 chiffres de l\'e-mail.';
+
+  @override
+  String get sendNewCode => 'Envoyer un nouveau code';
+
+  @override
+  String get newCodeSent => 'Un nouveau code est en route.';
+
+  @override
+  String get confirmAndSignIn => 'Confirmer et se connecter';
+
+  @override
+  String get resetPasswordTitle => 'Réinitialiser le mot de passe';
+
+  @override
+  String get resetPasswordIntro =>
+      'Saisissez l\'e-mail de votre compte. Nous vous enverrons un code pour choisir un nouveau mot de passe.';
+
+  @override
+  String get sendCode => 'Envoyer le code';
+
+  @override
+  String get savePasswordAndSignIn => 'Enregistrer et se connecter';
+
+  @override
+  String get passwordChanged => 'Mot de passe modifié. Vous êtes connecté.';
+
+  @override
+  String get accountCreated => 'Compte créé. Vous êtes connecté.';
+
+  @override
+  String get authWrongCode =>
+      'Le code est incorrect ou a expiré. Envoyez-en un nouveau.';
+
+  @override
+  String get authTooMany =>
+      'Trop de tentatives. Réessayez dans quelques minutes.';
+
+  @override
+  String get authWeakPassword =>
+      'Ce mot de passe est trop faible. Utilisez-en un plus long, avec des lettres et des chiffres.';
+
+  @override
+  String get authAccountExists =>
+      'Un compte existe déjà avec cet e-mail. Connectez-vous, ou réinitialisez son mot de passe.';
+
+  @override
+  String get authInvalidEmail =>
+      'Cette adresse e-mail ne peut pas être utilisée.';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

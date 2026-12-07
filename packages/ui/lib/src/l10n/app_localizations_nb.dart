@@ -1284,6 +1284,108 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
+  String get createAccount => 'Opprett en konto';
+
+  @override
+  String get createAccountButton => 'Opprett konto';
+
+  @override
+  String get forgotPassword => 'Glemt passordet?';
+
+  @override
+  String get yourName => 'Navnet ditt';
+
+  @override
+  String get confirmPassword => 'Bekreft passordet';
+
+  @override
+  String get newPassword => 'Nytt passord';
+
+  @override
+  String passwordHint(int count) {
+    return 'Minst $count tegn';
+  }
+
+  @override
+  String passwordTooShort(int count) {
+    return 'Bruk minst $count tegn.';
+  }
+
+  @override
+  String get passwordsDiffer => 'De to passordene er ikke like.';
+
+  @override
+  String get enterValidEmail => 'Skriv inn en gyldig e-postadresse.';
+
+  @override
+  String get emailCodeTitle => 'Skriv inn koden';
+
+  @override
+  String codeSentConfirm(String email) {
+    return 'Vi sendte en 6-sifret kode til $email for å bekrefte den nye kontoen. Har denne e-posten allerede en konto, kommer det ingen kode: logg inn, eller tilbakestill passordet.';
+  }
+
+  @override
+  String codeSentReset(String email) {
+    return 'Hvis $email har en konto, er en 6-sifret kode for å velge nytt passord på vei.';
+  }
+
+  @override
+  String get checkSpam =>
+      'Ikke der? Se i søppelpostmappen, eller send en ny kode.';
+
+  @override
+  String get emailCode => '6-sifret kode';
+
+  @override
+  String get enterSixDigits => 'Skriv inn de 6 sifrene fra e-posten.';
+
+  @override
+  String get sendNewCode => 'Send en ny kode';
+
+  @override
+  String get newCodeSent => 'En ny kode er på vei.';
+
+  @override
+  String get confirmAndSignIn => 'Bekreft og logg inn';
+
+  @override
+  String get resetPasswordTitle => 'Tilbakestill passordet';
+
+  @override
+  String get resetPasswordIntro =>
+      'Skriv inn e-posten til kontoen din. Vi sender deg en kode for å velge et nytt passord.';
+
+  @override
+  String get sendCode => 'Send kode';
+
+  @override
+  String get savePasswordAndSignIn => 'Lagre og logg inn';
+
+  @override
+  String get passwordChanged => 'Passordet er endret. Du er logget inn.';
+
+  @override
+  String get accountCreated => 'Kontoen er opprettet. Du er logget inn.';
+
+  @override
+  String get authWrongCode => 'Koden er feil eller utløpt. Send en ny.';
+
+  @override
+  String get authTooMany => 'For mange forsøk. Prøv igjen om noen minutter.';
+
+  @override
+  String get authWeakPassword =>
+      'Passordet er for svakt. Bruk et lengre, med bokstaver og sifre.';
+
+  @override
+  String get authAccountExists =>
+      'Det finnes allerede en konto med denne e-posten. Logg inn, eller tilbakestill passordet.';
+
+  @override
+  String get authInvalidEmail => 'Denne e-postadressen kan ikke brukes.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

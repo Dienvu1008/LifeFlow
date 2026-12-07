@@ -296,6 +296,96 @@ void main() {
     expect({for (final e in await dir.list()) if (e.isBound) e.id: e.provider}, names);
   });
 
+  // AUTH2 (ADR-0112): a new email account and a forgotten password.
+  group('email accounts', () {
+    test('register checks the input before the provider sees it', () async {
+      final svc = s();
+      final bad = await svc.accounts.register(email: 'not-an-email', password: 'long enough');
+      expect((bad as CodeNotSent).kind, AuthFailureKind.invalidEmail);
+      for (final e in ['a@b', 'a b@c.d', '@c.d', 'a@@c.d', 'a@c.']) {
+        expect(isPlausibleEmail(e), isFalse, reason: e);
+      }
+      for (final e in ['a@b.co', 'an.nguyen+lf@mail.example.vn']) {
+        expect(isPlausibleEmail(e), isTrue, reason: e);
+      }
+      final short = await svc.accounts.register(email: 'a@b.co', password: '1234567');
+      expect((short as CodeNotSent).kind, AuthFailureKind.weakPassword);
+      expect(auth.calls, isEmpty);
+    });
+
+    test('register asks for a code, trims the email and the name; no session yet', () async {
+      final svc = s();
+      final r = await svc.accounts.register(email: '  a@b.co ', password: '12345678', displayName: ' An ');
+      expect((r as CodeSent).email, 'a@b.co');
+      expect(auth.calls, ['register:a@b.co:An']);
+      expect((await dir.active())!.isBound, isFalse);
+      // an empty name is no name
+      await svc.accounts.register(email: 'c@d.co', password: '12345678', displayName: '  ');
+      expect(auth.calls.last, 'register:c@d.co:-');
+      // a project that confirms nothing
+      auth.confirmsEmail = false;
+      expect(await svc.accounts.register(email: 'e@f.co', password: '12345678'), isA<NoCodeNeeded>());
+    });
+
+    test('a provider refusal comes back with its kind', () async {
+      auth.failNext = const AuthFailure(AuthFailureKind.accountExists, 'exists');
+      final r = await s().accounts.register(email: 'a@b.co', password: '12345678');
+      expect((r as CodeNotSent).kind, AuthFailureKind.accountExists);
+      expect(r.message, 'exists');
+      auth.failNext = const AuthFailure(AuthFailureKind.tooManyRequests, 'slow down');
+      final c = await s().accounts.sendEmailCode('a@b.co', EmailCodePurpose.resetPassword);
+      expect((c as CodeNotSent).kind, AuthFailureKind.tooManyRequests);
+    });
+
+    test('codes are sent for both purposes; a bad email is refused first', () async {
+      final svc = s();
+      expect(await svc.accounts.sendEmailCode(' a@b.co', EmailCodePurpose.confirmAccount), isA<CodeSent>());
+      expect(await svc.accounts.sendEmailCode('a@b.co', EmailCodePurpose.resetPassword), isA<CodeSent>());
+      expect(await svc.accounts.sendEmailCode('ab.co', EmailCodePurpose.resetPassword), isA<CodeNotSent>());
+      expect(auth.calls, ['sendCode:confirmAccount:a@b.co', 'sendCode:resetPassword:a@b.co']);
+    });
+
+    test('the confirmation code signs in and binds like any email sign-in', () async {
+      final svc = s();
+      final wrong = await svc.accounts.signIn(const EmailCodeSignIn('a@b.co', '000000'));
+      expect((wrong as SignInFailed).kind, AuthFailureKind.wrongCode);
+      expect((await dir.active())!.isBound, isFalse);
+      final r = await svc.accounts.signIn(const EmailCodeSignIn('a@b.co', '123456'));
+      expect((r as SignedIn).profile.provider, 'email');
+      expect((await dir.active())!.isBound, isTrue);
+    });
+
+    test('a code is six digits and a new password long enough, or nothing is asked', () async {
+      final svc = s();
+      for (final code in ['12345', '1234567', '12a456', '']) {
+        final r = await svc.accounts.signIn(EmailCodeSignIn('a@b.co', code));
+        expect((r as SignInFailed).kind, AuthFailureKind.wrongCode, reason: code);
+      }
+      final short = await svc.accounts.signIn(const PasswordResetSignIn('a@b.co', '123456', 'short'));
+      expect((short as SignInFailed).kind, AuthFailureKind.weakPassword);
+      expect(auth.calls, isEmpty);
+      final ok = await svc.accounts.signIn(const PasswordResetSignIn('a@b.co', ' 123456 ', 'a new password'));
+      expect(ok, isA<SignedIn>());
+      expect(auth.calls, ['signIn:reset']);
+    });
+
+    test('nothing is sent when sign-in is not configured', () async {
+      auth = FakeAuthGateway(isConfigured: false);
+      final r = await s().accounts.register(email: 'a@b.co', password: '12345678');
+      expect((r as CodeNotSent).kind, AuthFailureKind.notConfigured);
+      final c = await s().accounts.sendEmailCode('a@b.co', EmailCodePurpose.resetPassword);
+      expect((c as CodeNotSent).kind, AuthFailureKind.notConfigured);
+      expect(auth.calls, isEmpty);
+    });
+
+    test('codes and passwords never show in a request\'s text', () {
+      expect('${const EmailCodeSignIn('a@b.co', '123456')}', isNot(contains('123456')));
+      final reset = '${const PasswordResetSignIn('a@b.co', '654321', 'secret pw')}';
+      expect(reset, isNot(contains('654321')));
+      expect(reset, isNot(contains('secret')));
+    });
+  });
+
   test('a provider failure is reported; local data stays usable (SEC-002)',
       () async {
     final svc = s();

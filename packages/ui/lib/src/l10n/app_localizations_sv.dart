@@ -1287,6 +1287,108 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get createAccount => 'Skapa ett konto';
+
+  @override
+  String get createAccountButton => 'Skapa konto';
+
+  @override
+  String get forgotPassword => 'Glömt lösenordet?';
+
+  @override
+  String get yourName => 'Ditt namn';
+
+  @override
+  String get confirmPassword => 'Bekräfta lösenordet';
+
+  @override
+  String get newPassword => 'Nytt lösenord';
+
+  @override
+  String passwordHint(int count) {
+    return 'Minst $count tecken';
+  }
+
+  @override
+  String passwordTooShort(int count) {
+    return 'Använd minst $count tecken.';
+  }
+
+  @override
+  String get passwordsDiffer => 'Lösenorden är inte likadana.';
+
+  @override
+  String get enterValidEmail => 'Ange en giltig e-postadress.';
+
+  @override
+  String get emailCodeTitle => 'Ange koden';
+
+  @override
+  String codeSentConfirm(String email) {
+    return 'Vi skickade en 6-siffrig kod till $email för att bekräfta det nya kontot. Har e-postadressen redan ett konto kommer ingen kod: logga in, eller återställ lösenordet.';
+  }
+
+  @override
+  String codeSentReset(String email) {
+    return 'Om $email har ett konto är en 6-siffrig kod för ett nytt lösenord på väg.';
+  }
+
+  @override
+  String get checkSpam =>
+      'Inte där? Titta i skräpposten, eller skicka en ny kod.';
+
+  @override
+  String get emailCode => '6-siffrig kod';
+
+  @override
+  String get enterSixDigits => 'Ange de 6 siffrorna från mejlet.';
+
+  @override
+  String get sendNewCode => 'Skicka en ny kod';
+
+  @override
+  String get newCodeSent => 'En ny kod är på väg.';
+
+  @override
+  String get confirmAndSignIn => 'Bekräfta och logga in';
+
+  @override
+  String get resetPasswordTitle => 'Återställ lösenordet';
+
+  @override
+  String get resetPasswordIntro =>
+      'Ange kontots e-postadress. Vi skickar en kod så att du kan välja ett nytt lösenord.';
+
+  @override
+  String get sendCode => 'Skicka kod';
+
+  @override
+  String get savePasswordAndSignIn => 'Spara och logga in';
+
+  @override
+  String get passwordChanged => 'Lösenordet är ändrat. Du är inloggad.';
+
+  @override
+  String get accountCreated => 'Kontot är skapat. Du är inloggad.';
+
+  @override
+  String get authWrongCode => 'Koden är fel eller har gått ut. Skicka en ny.';
+
+  @override
+  String get authTooMany => 'För många försök. Försök igen om några minuter.';
+
+  @override
+  String get authWeakPassword =>
+      'Lösenordet är för svagt. Använd ett längre, med bokstäver och siffror.';
+
+  @override
+  String get authAccountExists =>
+      'Det finns redan ett konto med den här e-postadressen. Logga in, eller återställ lösenordet.';
+
+  @override
+  String get authInvalidEmail => 'Den här e-postadressen kan inte användas.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

@@ -129,7 +129,7 @@ class SupabaseAuthGateway implements AuthGateway {
       throw const AuthFailure(
           AuthFailureKind.notConfigured, 'Sign-in is not configured in this build.');
     }
-    try {
+    await _guard(() async {
       switch (request) {
         case EmailPasswordSignIn(:final email, :final password):
           await _auth.signInWithPassword(email: email.trim(), password: password);
@@ -139,11 +139,79 @@ class SupabaseAuthGateway implements AuthGateway {
             throw AuthFailure(AuthFailureKind.other, 'Unsupported provider: $provider');
           }
           await (_isDesktop ? _desktopOAuth(target) : _mobileOAuth(target));
+        // AUTH2 (ADR-0112): the 6-digit codes from the emails.
+        case EmailCodeSignIn(:final email, :final code):
+          await _auth.verifyOTP(email: email.trim(), token: code.trim(), type: OtpType.signup);
+        case PasswordResetSignIn(:final email, :final code, :final newPassword):
+          await _auth.verifyOTP(email: email.trim(), token: code.trim(), type: OtpType.recovery);
+          try {
+            await _auth.updateUser(UserAttributes(password: newPassword));
+          } catch (_) {
+            // The code is used up and the password unchanged: never keep a
+            // session the person did not finish setting up.
+            await signOut();
+            rethrow;
+          }
       }
+    }, passwordSignIn: request is EmailPasswordSignIn);
+    final session = _toSession(_auth.currentSession,
+        used: switch (request) {
+          OAuthSignIn(:final provider) => provider,
+          EmailPasswordSignIn() || EmailCodeSignIn() || PasswordResetSignIn() => 'email',
+        });
+    if (session == null) {
+      throw const AuthFailure(AuthFailureKind.other, 'Sign-in did not return a session.');
+    }
+    return session;
+  }
+
+  @override
+  Future<bool> registerEmail(String email, String password, {String? displayName}) async {
+    _requireConfigured();
+    final res = await _guard(() => _auth.signUp(
+          email: email.trim(),
+          password: password,
+          // AUTH3 reads the name back (OAuth providers use these keys too).
+          data: displayName == null ? null : {'full_name': displayName, 'name': displayName},
+        ));
+    if (res.session != null) {
+      // The project confirms nothing: no code. The account service signs in
+      // with the password, as for any account, so nothing stays unbound.
+      await signOut();
+      return false;
+    }
+    // A new account, or (to keep accounts private) an email that has one
+    // already: the provider answers the same way.
+    return true;
+  }
+
+  @override
+  Future<void> sendEmailCode(String email, EmailCodePurpose purpose) async {
+    _requireConfigured();
+    final address = email.trim();
+    await _guard(() => switch (purpose) {
+          EmailCodePurpose.confirmAccount => _auth.resend(type: OtpType.signup, email: address),
+          EmailCodePurpose.resetPassword => _auth.resetPasswordForEmail(address),
+        });
+  }
+
+  void _requireConfigured() {
+    if (!isConfigured) {
+      throw const AuthFailure(
+          AuthFailureKind.notConfigured, 'Sign-in is not configured in this build.');
+    }
+  }
+
+  /// Every call to the provider: its errors as [AuthFailure]s.
+  Future<T> _guard<T>(Future<T> Function() run, {bool passwordSignIn = false}) async {
+    try {
+      return await run();
     } on AuthFailure {
       rethrow;
     } on AuthException catch (e) {
-      throw _fromAuthException(e);
+      // e.message comes from the provider and never contains a token.
+      throw authFailureOf(
+          code: e.code, statusCode: e.statusCode, message: e.message, passwordSignIn: passwordSignIn);
     } on SocketException {
       throw const AuthFailure(AuthFailureKind.network,
           'Could not reach the sign-in service. Check your connection.');
@@ -151,15 +219,6 @@ class SupabaseAuthGateway implements AuthGateway {
       throw const AuthFailure(
           AuthFailureKind.cancelled, 'Sign-in was not completed in time.');
     }
-    final session = _toSession(_auth.currentSession,
-        used: switch (request) {
-          EmailPasswordSignIn() => 'email',
-          OAuthSignIn(:final provider) => provider,
-        });
-    if (session == null) {
-      throw const AuthFailure(AuthFailureKind.other, 'Sign-in did not return a session.');
-    }
-    return session;
   }
 
   /// Windows: open a loopback on a free port, get the SDK's authorize URL for
@@ -256,17 +315,45 @@ class SupabaseAuthGateway implements AuthGateway {
     );
   }
 
-  AuthFailure _fromAuthException(AuthException e) {
-    final code = e.code ?? '';
-    if (code == 'invalid_credentials' || e.statusCode == '400') {
+}
+
+/// A Supabase Auth error as an [AuthFailure] (AUTH2, ADR-0112: by its error
+/// code first). A bare 400 means wrong credentials only for a password
+/// sign-in. [message] comes from the provider and never holds a token.
+AuthFailure authFailureOf({
+  String? code,
+  String? statusCode,
+  required String message,
+  bool passwordSignIn = false,
+}) {
+  switch (code) {
+    case 'invalid_credentials':
       return const AuthFailure(
           AuthFailureKind.invalidCredentials, 'The email or password is incorrect.');
-    }
-    if (code == 'email_not_confirmed') {
+    case 'email_not_confirmed':
       return const AuthFailure(AuthFailureKind.invalidCredentials,
           'Please confirm your email address first.');
-    }
-    // e.message comes from the provider and never contains a token.
-    return AuthFailure(AuthFailureKind.other, e.message);
+    case 'otp_expired':
+      return const AuthFailure(
+          AuthFailureKind.wrongCode, 'The code is wrong or has expired. Ask for a new one.');
+    case 'over_email_send_rate_limit' || 'over_request_rate_limit':
+      return const AuthFailure(
+          AuthFailureKind.tooManyRequests, 'Too many attempts. Try again in a few minutes.');
+    case 'weak_password' || 'same_password':
+      return AuthFailure(AuthFailureKind.weakPassword, message);
+    case 'user_already_exists' || 'email_exists':
+      return const AuthFailure(AuthFailureKind.accountExists,
+          'An account with this email already exists. Sign in, or reset its password.');
+    case 'email_address_invalid':
+      return const AuthFailure(AuthFailureKind.invalidEmail, 'This email address cannot be used.');
   }
+  if (statusCode == '429') {
+    return const AuthFailure(
+        AuthFailureKind.tooManyRequests, 'Too many attempts. Try again in a few minutes.');
+  }
+  if (passwordSignIn && statusCode == '400') {
+    return const AuthFailure(
+        AuthFailureKind.invalidCredentials, 'The email or password is incorrect.');
+  }
+  return AuthFailure(AuthFailureKind.other, message);
 }

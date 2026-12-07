@@ -125,6 +125,9 @@ class DriftAccountService implements AccountService {
       return const SignInFailed('Sign-in is not configured in this build.',
           kind: AuthFailureKind.notConfigured);
     }
+    final refused = _checkRequest(request);
+    if (refused != null) return refused;
+    request = _trimmed(request);
     final AuthSession session;
     try {
       session = await auth.signIn(request);
@@ -190,6 +193,54 @@ class DriftAccountService implements AccountService {
     await auth.signOut();
   }
 
+  // AUTH2 (ADR-0112): a new email account and a forgotten password. The
+  // input is checked here before anything reaches the provider.
+  @override
+  Future<EmailCodeOutcome> register({
+    required String email,
+    required String password,
+    String? displayName,
+  }) async {
+    if (!auth.isConfigured) {
+      return const CodeNotSent('Sign-in is not configured in this build.',
+          kind: AuthFailureKind.notConfigured);
+    }
+    final address = email.trim();
+    if (!isPlausibleEmail(address)) {
+      return const CodeNotSent('Enter a valid email address.', kind: AuthFailureKind.invalidEmail);
+    }
+    if (password.length < minPasswordLength) {
+      return const CodeNotSent('Use at least $minPasswordLength characters.',
+          kind: AuthFailureKind.weakPassword);
+    }
+    final name = displayName?.trim();
+    try {
+      final needsCode = await auth.registerEmail(address, password,
+          displayName: name == null || name.isEmpty ? null : name);
+      return needsCode ? CodeSent(address) : const NoCodeNeeded();
+    } on AuthFailure catch (f) {
+      return CodeNotSent(f.message, kind: f.kind);
+    }
+  }
+
+  @override
+  Future<EmailCodeOutcome> sendEmailCode(String email, EmailCodePurpose purpose) async {
+    if (!auth.isConfigured) {
+      return const CodeNotSent('Sign-in is not configured in this build.',
+          kind: AuthFailureKind.notConfigured);
+    }
+    final address = email.trim();
+    if (!isPlausibleEmail(address)) {
+      return const CodeNotSent('Enter a valid email address.', kind: AuthFailureKind.invalidEmail);
+    }
+    try {
+      await auth.sendEmailCode(address, purpose);
+      return CodeSent(address);
+    } on AuthFailure catch (f) {
+      return CodeNotSent(f.message, kind: f.kind);
+    }
+  }
+
   @override
   Future<CommandResult> signOut() async {
     final active = await _store.getActiveProfile();
@@ -212,6 +263,32 @@ class DriftAccountService implements AccountService {
   }
 
   // --- helpers --------------------------------------------------------------
+
+  /// AUTH2: the email and code as the provider expects them (a pasted code
+  /// often brings spaces). Passwords are never changed.
+  SignInRequest _trimmed(SignInRequest r) => switch (r) {
+        EmailCodeSignIn(:final email, :final code) => EmailCodeSignIn(email.trim(), code.trim()),
+        PasswordResetSignIn(:final email, :final code, :final newPassword) =>
+          PasswordResetSignIn(email.trim(), code.trim(), newPassword),
+        _ => r,
+      };
+
+  /// AUTH2 (ADR-0112): a code is six digits; a new password is long enough.
+  SignInFailed? _checkRequest(SignInRequest request) {
+    final code = switch (request) {
+      EmailCodeSignIn(:final code) || PasswordResetSignIn(:final code) => code.trim(),
+      _ => null,
+    };
+    if (code != null && !RegExp(r'^\d{6}$').hasMatch(code)) {
+      return const SignInFailed('Enter the 6-digit code from the email.',
+          kind: AuthFailureKind.wrongCode);
+    }
+    if (request is PasswordResetSignIn && request.newPassword.length < minPasswordLength) {
+      return const SignInFailed('Use at least $minPasswordLength characters.',
+          kind: AuthFailureKind.weakPassword);
+    }
+    return null;
+  }
 
   /// ADR-0024: keep the binding, lock the profile, move to a guest profile and
   /// the profile chooser. Data stays (OQ-S7).

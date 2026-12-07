@@ -1244,6 +1244,104 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get createAccount => '创建账户';
+
+  @override
+  String get createAccountButton => '创建账户';
+
+  @override
+  String get forgotPassword => '忘记密码?';
+
+  @override
+  String get yourName => '你的名字';
+
+  @override
+  String get confirmPassword => '确认密码';
+
+  @override
+  String get newPassword => '新密码';
+
+  @override
+  String passwordHint(int count) {
+    return '至少 $count 个字符';
+  }
+
+  @override
+  String passwordTooShort(int count) {
+    return '请至少使用 $count 个字符。';
+  }
+
+  @override
+  String get passwordsDiffer => '两次输入的密码不一致。';
+
+  @override
+  String get enterValidEmail => '请输入有效的电子邮件地址。';
+
+  @override
+  String get emailCodeTitle => '输入验证码';
+
+  @override
+  String codeSentConfirm(String email) {
+    return '我们已向 $email 发送 6 位验证码以确认新账户。如果该邮箱已有账户,则不会收到验证码:请登录或重置其密码。';
+  }
+
+  @override
+  String codeSentReset(String email) {
+    return '如果 $email 有账户,用于设置新密码的 6 位验证码正在发送。';
+  }
+
+  @override
+  String get checkSpam => '没有收到?请查看垃圾邮件文件夹,或重新发送验证码。';
+
+  @override
+  String get emailCode => '6 位验证码';
+
+  @override
+  String get enterSixDigits => '请输入邮件中的 6 位数字。';
+
+  @override
+  String get sendNewCode => '重新发送验证码';
+
+  @override
+  String get newCodeSent => '新的验证码正在发送。';
+
+  @override
+  String get confirmAndSignIn => '确认并登录';
+
+  @override
+  String get resetPasswordTitle => '重置密码';
+
+  @override
+  String get resetPasswordIntro => '请输入账户的电子邮件。我们会发送验证码,让你设置新密码。';
+
+  @override
+  String get sendCode => '发送验证码';
+
+  @override
+  String get savePasswordAndSignIn => '保存并登录';
+
+  @override
+  String get passwordChanged => '密码已更改。你已登录。';
+
+  @override
+  String get accountCreated => '账户已创建。你已登录。';
+
+  @override
+  String get authWrongCode => '验证码错误或已过期。请重新发送。';
+
+  @override
+  String get authTooMany => '尝试次数过多。请几分钟后再试。';
+
+  @override
+  String get authWeakPassword => '此密码太弱。请使用更长的密码,包含字母和数字。';
+
+  @override
+  String get authAccountExists => '该邮箱已有账户。请登录或重置其密码。';
+
+  @override
+  String get authInvalidEmail => '无法使用此电子邮件地址。';
+
+  @override
   String get navGoals => '目标';
 
   @override

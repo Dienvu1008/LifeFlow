@@ -24,22 +24,60 @@ class FakeAuthGateway implements AuthGateway {
   String? _secretToken; // the thing that must never reach the DB
   final List<String> calls = [];
 
+  /// AUTH2: the code the fake "emails"; any other is wrong.
+  String validCode = '123456';
+
+  /// AUTH2: whether [registerEmail] asks for a code (a project that confirms).
+  bool confirmsEmail = true;
+
   @override
   Future<AuthSession> signIn(SignInRequest request) async {
     final provider = switch (request) {
-      EmailPasswordSignIn() => 'email',
       OAuthSignIn(:final provider) => provider,
+      EmailPasswordSignIn() || EmailCodeSignIn() || PasswordResetSignIn() => 'email',
     };
-    calls.add('signIn:$provider');
+    calls.add(switch (request) {
+      EmailCodeSignIn() => 'signIn:code',
+      PasswordResetSignIn() => 'signIn:reset',
+      _ => 'signIn:$provider',
+    });
     final f = failNext;
     if (f != null) {
       failNext = null;
       throw f;
     }
+    final code = switch (request) {
+      EmailCodeSignIn(:final code) || PasswordResetSignIn(:final code) => code,
+      _ => null,
+    };
+    if (code != null && code != validCode) {
+      throw const AuthFailure(AuthFailureKind.wrongCode, 'wrong code');
+    }
     _secretToken = 'tok_${DateTime.now().microsecondsSinceEpoch}';
     _session = AuthSession(
         accountId: accountId, provider: provider, issuedAt: Instant.now());
     return _session!;
+  }
+
+  @override
+  Future<bool> registerEmail(String email, String password, {String? displayName}) async {
+    calls.add('register:$email:${displayName ?? '-'}');
+    final f = failNext;
+    if (f != null) {
+      failNext = null;
+      throw f;
+    }
+    return confirmsEmail;
+  }
+
+  @override
+  Future<void> sendEmailCode(String email, EmailCodePurpose purpose) async {
+    calls.add('sendCode:${purpose.name}:$email');
+    final f = failNext;
+    if (f != null) {
+      failNext = null;
+      throw f;
+    }
   }
 
   @override

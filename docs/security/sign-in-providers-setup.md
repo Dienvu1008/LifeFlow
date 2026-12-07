@@ -48,5 +48,22 @@ These steps follow [Supabase: Sign in with Azure](https://supabase.com/docs/guid
 ## GitHub (already set up, spike S-03a)
 GitHub > Settings > Developer settings > OAuth Apps. The callback is the Supabase callback URL, and the client ID and secret are in Supabase > Providers > GitHub.
 
+## Email accounts: create and reset with a 6-digit code (AUTH2, [ADR-0112](../adr/0112-email-sign-up-and-password-reset.md))
+The app asks for the code from the email; it never opens a link. The hosted project needs these settings:
+1. **Custom SMTP: required.** Set it in Authentication > Emails > SMTP Settings (or Project Settings > Auth > SMTP), using any sender such as Resend, Brevo, SendGrid or Mailgun. Fill in the host, port, user, password, a sender address on your own domain, and the sender name "LifeFlow".
+   - The built-in sender sends about 2 emails an hour, and only to members of the project's team ([Supabase: custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)). Without your own sender, nobody else receives a code.
+   - With your own sender, raise the email rate limit in Authentication > Rate Limits if needed. It starts at 30 an hour.
+2. **Authentication > Sign In / Providers > Email:**
+   - **Confirm email: on**;
+   - **Minimum password length: 8** (the app asks for 8 too);
+   - **Email OTP length: 6** (the app reads 6 digits);
+   - Email OTP expiration: 3600 seconds is fine.
+3. **Authentication > Emails > Templates:**
+   - **Confirm sign up:** subject "LifeFlow: your code / mã xác nhận"; body: paste `supabase/templates/confirmation.html`.
+   - **Reset password:** subject "LifeFlow: your reset code / mã đặt lại mật khẩu"; body: paste `supabase/templates/recovery.html`.
+   
+   Both show `{{ .Token }}` (the 6-digit code) and no link. If a template still has `{{ .ConfirmationURL }}`, people get a link that does not bring them back to the app.
+4. **Check it:** create an account with an address outside the team, and reset its password (checklist steps 30 to 35).
+
 ## Checking a provider
-Sign in on Windows and on Android with each button (checklist [ux-device-check.md](../testing/ux-device-check.md), steps 24 to 29). If the browser shows an error from the provider, its message names what is missing: most often the redirect URI, or an app still in testing or development mode.
+Sign in on Windows and on Android with each button (checklist [ux-device-check.md](../testing/ux-device-check.md), steps 24 to 29; email accounts 30 to 36). If the browser shows an error from the provider, its message names what is missing: most often the redirect URI, or an app still in testing or development mode.
