@@ -74,14 +74,14 @@ class TestHost implements ProfileHost {
 /// Services bound to the host's CURRENT store. Rebuild after a switch, as the
 /// app does by rebuilding its provider scope.
 class Services {
-  Services(this.host, this.auth) {
+  Services(this.host, this.auth, {AvatarFetcher? fetchAvatar}) {
     final db = host.db;
     final gw = DriftCommandGateway(db, WorkspaceOwnerAuthorization(db));
     tasks = DriftTaskService(db, gw);
     queries = DriftTaskQueries(db);
     profiles = DirectoryProfileService(host.directory, host);
     accounts = DriftAccountService(
-        db: db, gateway: gw, auth: auth, directory: host.directory, host: host);
+        db: db, gateway: gw, auth: auth, directory: host.directory, host: host, fetchAvatar: fetchAvatar);
   }
   final TestHost host;
   final AuthGateway auth;

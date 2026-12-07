@@ -38,6 +38,9 @@ class ProfileEntry {
     this.accountId,
     this.provider,
     this.signedOut = false,
+    this.accountName,
+    this.accountEmail,
+    this.accountAvatar,
   });
 
   final String id;
@@ -46,6 +49,12 @@ class ProfileEntry {
   final DateTime createdAt;
   final String? accountId;
   final String? provider;
+
+  /// AUTH3 (ADR-0113): the account's name, email and picture (PNG, JPEG,
+  /// GIF or WebP bytes) as the provider gave them at the last sign-in.
+  final String? accountName;
+  final String? accountEmail;
+  final Uint8List? accountAvatar;
 
   /// ADR-0024: the account signed out; the profile opens again only after
   /// that account signs in.
@@ -342,6 +351,23 @@ class ProfileDirectory {
     });
   }
 
+  /// AUTH3 (ADR-0113): remembers how [profileId]'s account presents itself.
+  /// [keepAvatar]: the picture could not be fetched (offline); the one from
+  /// an earlier sign-in stays. Otherwise [avatar] replaces it (null = none).
+  Future<void> setAccountIdentity(
+    String profileId, {
+    String? name,
+    String? email,
+    Uint8List? avatar,
+    bool keepAvatar = false,
+  }) =>
+      (_registry.update(_registry.registryProfiles)..where((p) => p.id.equals(profileId)))
+          .write(RegistryProfilesCompanion(
+        accountName: Value(name),
+        accountEmail: Value(email),
+        accountAvatar: keepAvatar ? const Value.absent() : Value(avatar),
+      ));
+
   /// Device-level app settings (not profile data): kept in the encrypted
   /// registry, never exported or synced. Keys are prefixed `setting.`.
   Future<String?> readSetting(String key) => _getMeta('setting.$key');
@@ -541,6 +567,9 @@ class ProfileDirectory {
         accountId: r.accountId,
         provider: r.accountProvider,
         signedOut: r.signedOut,
+        accountName: r.accountName,
+        accountEmail: r.accountEmail,
+        accountAvatar: r.accountAvatar,
       );
 
   static String _join(String a, String b, [String? c]) {

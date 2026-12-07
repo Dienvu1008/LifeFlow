@@ -670,7 +670,10 @@ class FakeWorld
         isActive: p.isActive,
         isBound: bound,
         provider: provider,
-        isSignedOut: signedOut);
+        isSignedOut: signedOut,
+        accountName: p.accountName,
+        email: p.email,
+        avatar: p.avatar);
   }
 
   /// P04 T6: notes changed on another device and pulled by sync (no call is
@@ -1393,6 +1396,9 @@ extension on ProfileView {
         isBound: isBound,
         provider: provider,
         isSignedOut: isSignedOut,
+        accountName: accountName,
+        email: email,
+        avatar: avatar,
       );
 }
 
@@ -1431,13 +1437,16 @@ final testToday = LocalDate(2026, 11, 9);
 const testZone = 'Asia/Ho_Chi_Minh';
 
 ProfileView profile(String id, String name,
-        {bool bound = false, String? provider}) =>
+        {bool bound = false, String? provider, String? accountName, String? email, Uint8List? avatar}) =>
     ProfileView(
         id: id,
         displayName: name,
         isActive: false,
         isBound: bound,
-        provider: provider);
+        provider: provider,
+        accountName: accountName,
+        email: email,
+        avatar: avatar);
 
 /// The full app with the ports overridden by [world].
 Widget appWith(FakeWorld world,

@@ -24,6 +24,11 @@ class FakeAuthGateway implements AuthGateway {
   String? _secretToken; // the thing that must never reach the DB
   final List<String> calls = [];
 
+  /// AUTH3: how the next signed-in account presents itself.
+  String? displayName;
+  String? email;
+  Uri? avatarUrl;
+
   /// AUTH2: the code the fake "emails"; any other is wrong.
   String validCode = '123456';
 
@@ -55,7 +60,12 @@ class FakeAuthGateway implements AuthGateway {
     }
     _secretToken = 'tok_${DateTime.now().microsecondsSinceEpoch}';
     _session = AuthSession(
-        accountId: accountId, provider: provider, issuedAt: Instant.now());
+        accountId: accountId,
+        provider: provider,
+        issuedAt: Instant.now(),
+        displayName: displayName,
+        email: email,
+        avatarUrl: avatarUrl);
     return _session!;
   }
 

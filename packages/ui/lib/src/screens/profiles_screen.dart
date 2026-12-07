@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../messages.dart';
-import '../shell.dart' show shellMenuButton;
+import '../shell.dart' show ProfileAvatar, shellMenuButton;
 import '../providers.dart';
 import 'account_card.dart';
 import 'data_card.dart';
@@ -46,21 +46,18 @@ class ProfilesScreen extends ConsumerWidget {
 }
 
 String _title(ProfileView p) {
-  if (p.displayName.trim().isNotEmpty) return p.displayName;
+  // AUTH3 (ADR-0113): the account's own name first.
+  if (p.shownName.trim().isNotEmpty) return p.shownName;
   return p.isBound ? 'Account profile' : 'Guest';
 }
 
 String _subtitle(ProfileView p) {
   if (!p.isBound) return 'Guest profile, data stays on this device';
-  final provider = switch (p.provider) {
-    'github' => 'GitHub',
-    'email' => 'email',
-    final other? => other,
-    null => 'an account',
-  };
+  final provider = providerLabel(p.provider) ?? p.provider ?? 'an account';
+  final email = p.email == null ? '' : '${p.email} · ';
   // ADR-0024: the account signed out; its data is kept but locked.
-  if (p.isLocked) return '$provider account · signed out. Sign in to open it.';
-  return 'Signed in with $provider';
+  if (p.isLocked) return '$email$provider account · signed out. Sign in to open it.';
+  return '${email}Signed in with $provider';
 }
 
 class _ProfileTile extends ConsumerWidget {
@@ -86,13 +83,22 @@ class _ProfileTile extends ConsumerWidget {
               );
     return ListTile(
       key: ValueKey('profile-${p.id}'),
-      leading: CircleAvatar(
-        child: Icon(p.isLocked
-            ? Icons.lock_outline
-            : p.isBound
-                ? Icons.account_circle
-                : Icons.person_outline),
-      ),
+      // AUTH3 (ADR-0113): the account's picture when it has one.
+      leading: p.avatar != null && !p.isLocked
+          ? ProfileAvatar(
+              profile: p,
+              name: _title(p),
+              radius: 20,
+              background: Theme.of(context).colorScheme.primaryContainer,
+              foreground: Theme.of(context).colorScheme.onPrimaryContainer,
+            )
+          : CircleAvatar(
+              child: Icon(p.isLocked
+                  ? Icons.lock_outline
+                  : p.isBound
+                      ? Icons.account_circle
+                      : Icons.person_outline),
+            ),
       title: Text(_title(p)),
       subtitle: Text(_subtitle(p)),
       trailing: Row(

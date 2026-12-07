@@ -6,6 +6,8 @@
 // Cross-store steps follow the ADR-0023 order: registry intent -> store
 // commit -> registry sync. Nothing here is on the data read path
 // (LF-INV-SEC-002).
+import 'dart:typed_data';
+
 import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:foundation/foundation.dart';
@@ -34,7 +36,26 @@ ProfileView profileViewOf(ProfileEntry e, {bool? active}) => ProfileView(
       isBound: e.isBound,
       provider: e.provider,
       isSignedOut: e.signedOut,
+      // AUTH3: only a bound profile has an account to show.
+      accountName: e.isBound ? e.accountName : null,
+      email: e.isBound ? e.accountEmail : null,
+      avatar: e.isBound ? e.accountAvatar : null,
     );
+
+/// AUTH3 (ADR-0113): the most a picture may weigh.
+const maxAvatarBytes = 1024 * 1024;
+
+/// AUTH3 (ADR-0113): bytes the app accepts as an account picture: PNG, JPEG,
+/// GIF or WebP by their signature, not empty, at most [maxAvatarBytes].
+bool isAvatarImage(Uint8List b) {
+  if (b.isEmpty || b.length > maxAvatarBytes) return false;
+  bool starts(List<int> sig, [int at = 0]) =>
+      b.length >= at + sig.length && [for (var i = 0; i < sig.length; i++) b[at + i] == sig[i]].every((x) => x);
+  return starts(const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) || // PNG
+      starts(const [0xFF, 0xD8, 0xFF]) || // JPEG
+      starts('GIF8'.codeUnits) ||
+      (starts('RIFF'.codeUnits) && starts('WEBP'.codeUnits, 8));
+}
 
 /// Profile chooser over the device registry (OQ-S7).
 class DirectoryProfileService implements ProfileService {
@@ -101,6 +122,7 @@ class DriftAccountService implements AccountService {
     required this.auth,
     required this.directory,
     required this.host,
+    this.fetchAvatar,
   }) : _store = ProfileStore(db);
 
   final AppDatabase db;
@@ -108,6 +130,10 @@ class DriftAccountService implements AccountService {
   final AuthGateway auth;
   final ProfileDirectory directory;
   final ProfileHost host;
+
+  /// AUTH3 (ADR-0113): downloads an account's picture at sign-in. Null: no
+  /// pictures (initials only).
+  final AvatarFetcher? fetchAvatar;
   final ProfileStore _store;
   final _handler = const ProfileCommandHandler();
   final _binder = const ProfileBinder();
@@ -134,7 +160,11 @@ class DriftAccountService implements AccountService {
     } on AuthFailure catch (f) {
       return SignInFailed(f.message, kind: f.kind);
     }
+    return _remember(session, await _route(session));
+  }
 
+  /// Which profile the signed-in [session] opens (or the move-or-new choice).
+  Future<SignInOutcome> _route(AuthSession session) async {
     final active = await _store.getActiveProfile();
     if (active == null) {
       await auth.signOut();
@@ -181,9 +211,46 @@ class DriftAccountService implements AccountService {
     _pending = null;
     final active = await _store.getActiveProfile();
     if (active == null) return const SignInFailed('No local profile is open.');
-    return moveData
-        ? _bindHere(active, session, hasData: true)
-        : _newSpace(active, session);
+    return _remember(
+        session,
+        await (moveData
+            ? _bindHere(active, session, hasData: true)
+            : _newSpace(active, session)));
+  }
+
+  /// AUTH3 (ADR-0113): once signed in, the account's name, email and
+  /// picture go to the profile's registry entry (refreshed at each sign-in;
+  /// nothing is fetched on the read path). An unusable picture is no
+  /// picture; one that cannot be fetched keeps the earlier one.
+  Future<SignInOutcome> _remember(AuthSession session, SignInOutcome outcome) async {
+    if (outcome is! SignedIn) return outcome;
+    final url = session.avatarUrl;
+    Uint8List? avatar;
+    var keep = false;
+    if (url != null && url.scheme == 'https' && fetchAvatar != null) {
+      final bytes = await fetchAvatar!(url);
+      if (bytes == null) {
+        keep = true; // offline or refused: keep what we had
+      } else if (isAvatarImage(bytes)) {
+        avatar = bytes;
+      }
+    }
+    final id = outcome.profile.id;
+    await directory.setAccountIdentity(id,
+        name: _clean(session.displayName, 200),
+        email: _clean(session.email, 320),
+        avatar: avatar,
+        keepAvatar: keep);
+    final entry = (await directory.list()).firstWhere((e) => e.id == id);
+    return SignedIn(profileViewOf(entry, active: true), switchedProfile: outcome.switchedProfile);
+  }
+
+  /// Provider text as the app shows it: trimmed, one line, bounded; blank
+  /// is none.
+  static String? _clean(String? s, int max) {
+    final t = s?.replaceAll(RegExp(r'\s+'), ' ').trim() ?? '';
+    if (t.isEmpty) return null;
+    return t.length > max ? t.substring(0, max) : t;
   }
 
   @override

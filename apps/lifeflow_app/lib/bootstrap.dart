@@ -137,6 +137,8 @@ Future<AppWiring> openSession({
   AiKeyStore Function(String profileId)? aiKeys,
   LocalRuntime Function()? localRuntime,
   Future<String?> Function()? pickModelFile,
+  // AUTH3 (ADR-0113): downloads an account's picture at sign-in.
+  AvatarFetcher? fetchAvatar,
 }) async {
   final store = await directory.openProfile(profileId);
   final db = store.db;
@@ -158,7 +160,7 @@ Future<AppWiring> openSession({
 
     final notice = storageNoticeFrom(status);
     final accounts = DriftAccountService(
-        db: db, gateway: gateway, auth: auth, directory: directory, host: host);
+        db: db, gateway: gateway, auth: auth, directory: directory, host: host, fetchAvatar: fetchAvatar);
 
     // P02 T6a: device settings (D1–D3) are read once so the agenda's query
     // limits are known before the first query; saving them updates the cache.

@@ -60,6 +60,24 @@ class $RegistryProfilesTable extends RegistryProfiles
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
       'created_at', aliasedName, false,
       type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _accountNameMeta =
+      const VerificationMeta('accountName');
+  @override
+  late final GeneratedColumn<String> accountName = GeneratedColumn<String>(
+      'account_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _accountEmailMeta =
+      const VerificationMeta('accountEmail');
+  @override
+  late final GeneratedColumn<String> accountEmail = GeneratedColumn<String>(
+      'account_email', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _accountAvatarMeta =
+      const VerificationMeta('accountAvatar');
+  @override
+  late final GeneratedColumn<Uint8List> accountAvatar =
+      GeneratedColumn<Uint8List>('account_avatar', aliasedName, true,
+          type: DriftSqlType.blob, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -68,7 +86,10 @@ class $RegistryProfilesTable extends RegistryProfiles
         accountProvider,
         isActive,
         signedOut,
-        createdAt
+        createdAt,
+        accountName,
+        accountEmail,
+        accountAvatar
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -115,6 +136,24 @@ class $RegistryProfilesTable extends RegistryProfiles
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('account_name')) {
+      context.handle(
+          _accountNameMeta,
+          accountName.isAcceptableOrUnknown(
+              data['account_name']!, _accountNameMeta));
+    }
+    if (data.containsKey('account_email')) {
+      context.handle(
+          _accountEmailMeta,
+          accountEmail.isAcceptableOrUnknown(
+              data['account_email']!, _accountEmailMeta));
+    }
+    if (data.containsKey('account_avatar')) {
+      context.handle(
+          _accountAvatarMeta,
+          accountAvatar.isAcceptableOrUnknown(
+              data['account_avatar']!, _accountAvatarMeta));
+    }
     return context;
   }
 
@@ -138,6 +177,12 @@ class $RegistryProfilesTable extends RegistryProfiles
           .read(DriftSqlType.bool, data['${effectivePrefix}signed_out'])!,
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      accountName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}account_name']),
+      accountEmail: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}account_email']),
+      accountAvatar: attachedDatabase.typeMapping
+          .read(DriftSqlType.blob, data['${effectivePrefix}account_avatar']),
     );
   }
 
@@ -155,6 +200,9 @@ class RegistryProfile extends DataClass implements Insertable<RegistryProfile> {
   final bool isActive;
   final bool signedOut;
   final DateTime createdAt;
+  final String? accountName;
+  final String? accountEmail;
+  final Uint8List? accountAvatar;
   const RegistryProfile(
       {required this.id,
       required this.displayName,
@@ -162,7 +210,10 @@ class RegistryProfile extends DataClass implements Insertable<RegistryProfile> {
       this.accountProvider,
       required this.isActive,
       required this.signedOut,
-      required this.createdAt});
+      required this.createdAt,
+      this.accountName,
+      this.accountEmail,
+      this.accountAvatar});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -177,6 +228,15 @@ class RegistryProfile extends DataClass implements Insertable<RegistryProfile> {
     map['is_active'] = Variable<bool>(isActive);
     map['signed_out'] = Variable<bool>(signedOut);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || accountName != null) {
+      map['account_name'] = Variable<String>(accountName);
+    }
+    if (!nullToAbsent || accountEmail != null) {
+      map['account_email'] = Variable<String>(accountEmail);
+    }
+    if (!nullToAbsent || accountAvatar != null) {
+      map['account_avatar'] = Variable<Uint8List>(accountAvatar);
+    }
     return map;
   }
 
@@ -193,6 +253,15 @@ class RegistryProfile extends DataClass implements Insertable<RegistryProfile> {
       isActive: Value(isActive),
       signedOut: Value(signedOut),
       createdAt: Value(createdAt),
+      accountName: accountName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accountName),
+      accountEmail: accountEmail == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accountEmail),
+      accountAvatar: accountAvatar == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accountAvatar),
     );
   }
 
@@ -207,6 +276,9 @@ class RegistryProfile extends DataClass implements Insertable<RegistryProfile> {
       isActive: serializer.fromJson<bool>(json['isActive']),
       signedOut: serializer.fromJson<bool>(json['signedOut']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      accountName: serializer.fromJson<String?>(json['accountName']),
+      accountEmail: serializer.fromJson<String?>(json['accountEmail']),
+      accountAvatar: serializer.fromJson<Uint8List?>(json['accountAvatar']),
     );
   }
   @override
@@ -220,6 +292,9 @@ class RegistryProfile extends DataClass implements Insertable<RegistryProfile> {
       'isActive': serializer.toJson<bool>(isActive),
       'signedOut': serializer.toJson<bool>(signedOut),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'accountName': serializer.toJson<String?>(accountName),
+      'accountEmail': serializer.toJson<String?>(accountEmail),
+      'accountAvatar': serializer.toJson<Uint8List?>(accountAvatar),
     };
   }
 
@@ -230,7 +305,10 @@ class RegistryProfile extends DataClass implements Insertable<RegistryProfile> {
           Value<String?> accountProvider = const Value.absent(),
           bool? isActive,
           bool? signedOut,
-          DateTime? createdAt}) =>
+          DateTime? createdAt,
+          Value<String?> accountName = const Value.absent(),
+          Value<String?> accountEmail = const Value.absent(),
+          Value<Uint8List?> accountAvatar = const Value.absent()}) =>
       RegistryProfile(
         id: id ?? this.id,
         displayName: displayName ?? this.displayName,
@@ -241,6 +319,11 @@ class RegistryProfile extends DataClass implements Insertable<RegistryProfile> {
         isActive: isActive ?? this.isActive,
         signedOut: signedOut ?? this.signedOut,
         createdAt: createdAt ?? this.createdAt,
+        accountName: accountName.present ? accountName.value : this.accountName,
+        accountEmail:
+            accountEmail.present ? accountEmail.value : this.accountEmail,
+        accountAvatar:
+            accountAvatar.present ? accountAvatar.value : this.accountAvatar,
       );
   RegistryProfile copyWithCompanion(RegistryProfilesCompanion data) {
     return RegistryProfile(
@@ -254,6 +337,14 @@ class RegistryProfile extends DataClass implements Insertable<RegistryProfile> {
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
       signedOut: data.signedOut.present ? data.signedOut.value : this.signedOut,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      accountName:
+          data.accountName.present ? data.accountName.value : this.accountName,
+      accountEmail: data.accountEmail.present
+          ? data.accountEmail.value
+          : this.accountEmail,
+      accountAvatar: data.accountAvatar.present
+          ? data.accountAvatar.value
+          : this.accountAvatar,
     );
   }
 
@@ -266,14 +357,26 @@ class RegistryProfile extends DataClass implements Insertable<RegistryProfile> {
           ..write('accountProvider: $accountProvider, ')
           ..write('isActive: $isActive, ')
           ..write('signedOut: $signedOut, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('accountName: $accountName, ')
+          ..write('accountEmail: $accountEmail, ')
+          ..write('accountAvatar: $accountAvatar')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, displayName, accountId, accountProvider,
-      isActive, signedOut, createdAt);
+  int get hashCode => Object.hash(
+      id,
+      displayName,
+      accountId,
+      accountProvider,
+      isActive,
+      signedOut,
+      createdAt,
+      accountName,
+      accountEmail,
+      $driftBlobEquality.hash(accountAvatar));
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -284,7 +387,10 @@ class RegistryProfile extends DataClass implements Insertable<RegistryProfile> {
           other.accountProvider == this.accountProvider &&
           other.isActive == this.isActive &&
           other.signedOut == this.signedOut &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.accountName == this.accountName &&
+          other.accountEmail == this.accountEmail &&
+          $driftBlobEquality.equals(other.accountAvatar, this.accountAvatar));
 }
 
 class RegistryProfilesCompanion extends UpdateCompanion<RegistryProfile> {
@@ -295,6 +401,9 @@ class RegistryProfilesCompanion extends UpdateCompanion<RegistryProfile> {
   final Value<bool> isActive;
   final Value<bool> signedOut;
   final Value<DateTime> createdAt;
+  final Value<String?> accountName;
+  final Value<String?> accountEmail;
+  final Value<Uint8List?> accountAvatar;
   final Value<int> rowid;
   const RegistryProfilesCompanion({
     this.id = const Value.absent(),
@@ -304,6 +413,9 @@ class RegistryProfilesCompanion extends UpdateCompanion<RegistryProfile> {
     this.isActive = const Value.absent(),
     this.signedOut = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.accountName = const Value.absent(),
+    this.accountEmail = const Value.absent(),
+    this.accountAvatar = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RegistryProfilesCompanion.insert({
@@ -314,6 +426,9 @@ class RegistryProfilesCompanion extends UpdateCompanion<RegistryProfile> {
     this.isActive = const Value.absent(),
     this.signedOut = const Value.absent(),
     required DateTime createdAt,
+    this.accountName = const Value.absent(),
+    this.accountEmail = const Value.absent(),
+    this.accountAvatar = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         createdAt = Value(createdAt);
@@ -325,6 +440,9 @@ class RegistryProfilesCompanion extends UpdateCompanion<RegistryProfile> {
     Expression<bool>? isActive,
     Expression<bool>? signedOut,
     Expression<DateTime>? createdAt,
+    Expression<String>? accountName,
+    Expression<String>? accountEmail,
+    Expression<Uint8List>? accountAvatar,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -335,6 +453,9 @@ class RegistryProfilesCompanion extends UpdateCompanion<RegistryProfile> {
       if (isActive != null) 'is_active': isActive,
       if (signedOut != null) 'signed_out': signedOut,
       if (createdAt != null) 'created_at': createdAt,
+      if (accountName != null) 'account_name': accountName,
+      if (accountEmail != null) 'account_email': accountEmail,
+      if (accountAvatar != null) 'account_avatar': accountAvatar,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -347,6 +468,9 @@ class RegistryProfilesCompanion extends UpdateCompanion<RegistryProfile> {
       Value<bool>? isActive,
       Value<bool>? signedOut,
       Value<DateTime>? createdAt,
+      Value<String?>? accountName,
+      Value<String?>? accountEmail,
+      Value<Uint8List?>? accountAvatar,
       Value<int>? rowid}) {
     return RegistryProfilesCompanion(
       id: id ?? this.id,
@@ -356,6 +480,9 @@ class RegistryProfilesCompanion extends UpdateCompanion<RegistryProfile> {
       isActive: isActive ?? this.isActive,
       signedOut: signedOut ?? this.signedOut,
       createdAt: createdAt ?? this.createdAt,
+      accountName: accountName ?? this.accountName,
+      accountEmail: accountEmail ?? this.accountEmail,
+      accountAvatar: accountAvatar ?? this.accountAvatar,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -384,6 +511,15 @@ class RegistryProfilesCompanion extends UpdateCompanion<RegistryProfile> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (accountName.present) {
+      map['account_name'] = Variable<String>(accountName.value);
+    }
+    if (accountEmail.present) {
+      map['account_email'] = Variable<String>(accountEmail.value);
+    }
+    if (accountAvatar.present) {
+      map['account_avatar'] = Variable<Uint8List>(accountAvatar.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -400,6 +536,9 @@ class RegistryProfilesCompanion extends UpdateCompanion<RegistryProfile> {
           ..write('isActive: $isActive, ')
           ..write('signedOut: $signedOut, ')
           ..write('createdAt: $createdAt, ')
+          ..write('accountName: $accountName, ')
+          ..write('accountEmail: $accountEmail, ')
+          ..write('accountAvatar: $accountAvatar, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -620,6 +759,9 @@ typedef $$RegistryProfilesTableCreateCompanionBuilder
   Value<bool> isActive,
   Value<bool> signedOut,
   required DateTime createdAt,
+  Value<String?> accountName,
+  Value<String?> accountEmail,
+  Value<Uint8List?> accountAvatar,
   Value<int> rowid,
 });
 typedef $$RegistryProfilesTableUpdateCompanionBuilder
@@ -631,6 +773,9 @@ typedef $$RegistryProfilesTableUpdateCompanionBuilder
   Value<bool> isActive,
   Value<bool> signedOut,
   Value<DateTime> createdAt,
+  Value<String?> accountName,
+  Value<String?> accountEmail,
+  Value<Uint8List?> accountAvatar,
   Value<int> rowid,
 });
 
@@ -664,6 +809,15 @@ class $$RegistryProfilesTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get accountName => $composableBuilder(
+      column: $table.accountName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get accountEmail => $composableBuilder(
+      column: $table.accountEmail, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<Uint8List> get accountAvatar => $composableBuilder(
+      column: $table.accountAvatar, builder: (column) => ColumnFilters(column));
 }
 
 class $$RegistryProfilesTableOrderingComposer
@@ -696,6 +850,17 @@ class $$RegistryProfilesTableOrderingComposer
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get accountName => $composableBuilder(
+      column: $table.accountName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get accountEmail => $composableBuilder(
+      column: $table.accountEmail,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<Uint8List> get accountAvatar => $composableBuilder(
+      column: $table.accountAvatar,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$RegistryProfilesTableAnnotationComposer
@@ -727,6 +892,15 @@ class $$RegistryProfilesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get accountName => $composableBuilder(
+      column: $table.accountName, builder: (column) => column);
+
+  GeneratedColumn<String> get accountEmail => $composableBuilder(
+      column: $table.accountEmail, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get accountAvatar => $composableBuilder(
+      column: $table.accountAvatar, builder: (column) => column);
 }
 
 class $$RegistryProfilesTableTableManager extends RootTableManager<
@@ -764,6 +938,9 @@ class $$RegistryProfilesTableTableManager extends RootTableManager<
             Value<bool> isActive = const Value.absent(),
             Value<bool> signedOut = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
+            Value<String?> accountName = const Value.absent(),
+            Value<String?> accountEmail = const Value.absent(),
+            Value<Uint8List?> accountAvatar = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               RegistryProfilesCompanion(
@@ -774,6 +951,9 @@ class $$RegistryProfilesTableTableManager extends RootTableManager<
             isActive: isActive,
             signedOut: signedOut,
             createdAt: createdAt,
+            accountName: accountName,
+            accountEmail: accountEmail,
+            accountAvatar: accountAvatar,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -784,6 +964,9 @@ class $$RegistryProfilesTableTableManager extends RootTableManager<
             Value<bool> isActive = const Value.absent(),
             Value<bool> signedOut = const Value.absent(),
             required DateTime createdAt,
+            Value<String?> accountName = const Value.absent(),
+            Value<String?> accountEmail = const Value.absent(),
+            Value<Uint8List?> accountAvatar = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               RegistryProfilesCompanion.insert(
@@ -794,6 +977,9 @@ class $$RegistryProfilesTableTableManager extends RootTableManager<
             isActive: isActive,
             signedOut: signedOut,
             createdAt: createdAt,
+            accountName: accountName,
+            accountEmail: accountEmail,
+            accountAvatar: accountAvatar,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

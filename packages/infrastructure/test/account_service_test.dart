@@ -9,6 +9,7 @@
 //   LF-INV-SEC-001 no token in any store
 //   LF-INV-SEC-002 sign-in failure leaves local data fully usable
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:application/application.dart';
 import 'package:foundation/foundation.dart';
@@ -383,6 +384,116 @@ void main() {
       final reset = '${const PasswordResetSignIn('a@b.co', '654321', 'secret pw')}';
       expect(reset, isNot(contains('654321')));
       expect(reset, isNot(contains('secret')));
+    });
+  });
+
+  // AUTH3 (ADR-0113): the account's name, email and picture.
+  group('account identity', () {
+    final png = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3]);
+    final pic = Uri.parse('https://lh3.example.com/me.png');
+    late List<Uri> fetched;
+    Uint8List? Function(Uri) answer = (_) => png;
+    Services sv() => Services(host, auth, fetchAvatar: (u) async {
+          fetched.add(u);
+          return answer(u);
+        });
+    setUp(() {
+      fetched = [];
+      answer = (_) => png;
+      auth
+        ..displayName = '  An   Nguyen '
+        ..email = 'an@example.com'
+        ..avatarUrl = pic;
+    });
+
+    test('a sign-in keeps the name, email and picture; the profile view shows them', () async {
+      final r = await sv().accounts.signIn(const OAuthSignIn('google')) as SignedIn;
+      expect(r.profile.accountName, 'An Nguyen');
+      expect(r.profile.shownName, 'An Nguyen');
+      expect(r.profile.email, 'an@example.com');
+      expect(r.profile.avatar, png);
+      expect(fetched, [pic]);
+      final listed = (await DirectoryProfileService(dir, host).active())!;
+      expect((listed.accountName, listed.email), ('An Nguyen', 'an@example.com'));
+      expect(listed.avatar, png);
+    });
+
+    test('a picture that cannot be fetched keeps the last one; a non-image is none', () async {
+      await sv().accounts.signIn(const OAuthSignIn('google'));
+      await s().accounts.signOut();
+      answer = (_) => null; // offline
+      auth.displayName = 'An N.';
+      final again = await sv().accounts.signIn(const OAuthSignIn('google')) as SignedIn;
+      expect(again.profile.avatar, png, reason: 'kept');
+      expect(again.profile.accountName, 'An N.', reason: 'the name is refreshed');
+      await s().accounts.signOut();
+      answer = (_) => Uint8List.fromList('<html>login</html>'.codeUnits);
+      final third = await sv().accounts.signIn(const OAuthSignIn('google')) as SignedIn;
+      expect(third.profile.avatar, isNull);
+    });
+
+    test('no https picture, nothing fetched; no picture now clears the old one', () async {
+      await sv().accounts.signIn(const OAuthSignIn('google'));
+      await s().accounts.signOut();
+      auth.avatarUrl = Uri.parse('http://insecure.example.com/me.png');
+      final r = await sv().accounts.signIn(const OAuthSignIn('google')) as SignedIn;
+      expect(fetched, [pic], reason: 'the http one was not fetched');
+      expect(r.profile.avatar, isNull);
+    });
+
+    test('a new space and a returning account get the identity too', () async {
+      var svc = sv();
+      await svc.tasks.create('Guest task');
+      expect(await svc.accounts.signIn(const OAuthSignIn('github')), isA<NeedsBindChoice>());
+      final made = await svc.accounts.completeBind(moveData: false) as SignedIn;
+      expect(made.switchedProfile, isTrue);
+      expect(made.profile.email, 'an@example.com');
+      svc = sv();
+      auth.email = 'an.new@example.com';
+      final back = await svc.accounts.signIn(const OAuthSignIn('github')) as SignedIn;
+      expect(back.profile.id, made.profile.id);
+      expect(back.profile.email, 'an.new@example.com');
+    });
+
+    test('blank or missing text is none; long text is cut; a guest shows no account', () async {
+      auth
+        ..displayName = '   '
+        ..email = null
+        ..avatarUrl = null;
+      final r = await sv().accounts.signIn(const OAuthSignIn('discord')) as SignedIn;
+      expect((r.profile.accountName, r.profile.email, r.profile.avatar), (null, null, null));
+      expect(r.profile.shownName, r.profile.displayName);
+      await s().accounts.signOut();
+      auth.displayName = 'x' * 500;
+      final long = await sv().accounts.signIn(const OAuthSignIn('discord')) as SignedIn;
+      expect(long.profile.accountName, hasLength(200));
+      // a guest entry never shows an account's identity
+      final guest = profileViewOf(ProfileEntry(
+          id: 'g', displayName: 'Guest', isActive: true, createdAt: DateTime(2026),
+          accountName: 'Stale', accountEmail: 's@x.co', accountAvatar: png));
+      expect((guest.accountName, guest.email, guest.avatar, guest.shownName), (null, null, null, 'Guest'));
+    });
+
+    test('a failed sign-in stores nothing', () async {
+      auth.failNext = const AuthFailure(AuthFailureKind.network, 'offline');
+      await sv().accounts.signIn(const OAuthSignIn('google'));
+      expect(fetched, isEmpty);
+      expect((await dir.active())!.accountEmail, isNull);
+    });
+
+    test('pictures are PNG, JPEG, GIF or WebP, not empty, at most 1 MB', () {
+      Uint8List b(List<int> l) => Uint8List.fromList(l);
+      expect(isAvatarImage(png), isTrue);
+      expect(isAvatarImage(b([0xFF, 0xD8, 0xFF, 0xE0])), isTrue);
+      expect(isAvatarImage(b('GIF89a'.codeUnits)), isTrue);
+      expect(isAvatarImage(b([...'RIFF'.codeUnits, 0, 0, 0, 0, ...'WEBP'.codeUnits])), isTrue);
+      expect(isAvatarImage(b([...'RIFF'.codeUnits, 0, 0, 0, 0, ...'WAVE'.codeUnits])), isFalse);
+      expect(isAvatarImage(b('<svg>'.codeUnits)), isFalse);
+      expect(isAvatarImage(b([0x89, 0x50])), isFalse);
+      expect(isAvatarImage(Uint8List(0)), isFalse);
+      final big = Uint8List(maxAvatarBytes + 1)..setAll(0, png);
+      expect(isAvatarImage(big), isFalse);
+      expect(isAvatarImage(Uint8List.sublistView(big, 0, maxAvatarBytes)), isTrue);
     });
   });
 
