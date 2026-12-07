@@ -37,3 +37,11 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 27 | Both | The same with Discord | "Signed in with Discord." | **anh** |
 | 28 | Both | The same with Facebook (the Meta app in Live mode) | "Signed in with Facebook." | **anh** |
 | 29 | Both | Sign out, then sign in again with the same provider; then with another provider that uses the same email | The same profile opens again, with its data (one account per email) | **auto (account_service_test: the same account returns to its profile) + anh** |
+| | | **AUTH2: create an email account, forgot password (ADR-0112)** | | |
+| 30 | Both | After the email setup ([setup](../security/sign-in-providers-setup.md), custom SMTP): Sign in > Create an account; a name, an email outside the team, a password twice | "Enter the code" names the email; an email arrives with a 6-digit code (English and Vietnamese, no link) | **auto (email_account_flow_test; auth_email_code_e2e_test: the template carries the code) + anh: the real email** |
+| 31 | Both | Type a wrong code, then the right one | The wrong one: "The code is wrong or has expired"; the dialog stays. The right one: "Account created. You are signed in."; the card says email | **auto + anh** |
+| 32 | Both | Create an account again, with an email that already has one | The same "Enter the code" (accounts stay private); no code arrives | **auto (e2e: the same answer) + anh** |
+| 33 | Both | Sign out; Sign in > type the email > Forgot password? | The email is already filled in; Send code; a reset email with a code | **auto (email_account_flow_test, e2e) + anh** |
+| 34 | Both | Type the code and a new password twice | "Password changed. You are signed in."; the same profile and data; the old password no longer works | **auto (e2e: old refused, new accepted) + anh** |
+| 35 | Both | Send a new code twice in a row; a 7-character password; two different passwords | "A new code is on its way" (or "Too many attempts" if Supabase limits it); the password rules show under the fields; nothing is sent | **auto + anh** |
+| 36 | Android | Paste the code from the email app (or the keyboard's suggestion) | The 6 digits fill the field; spaces are dropped | **anh** |

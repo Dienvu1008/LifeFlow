@@ -302,6 +302,12 @@ void main() {
       final svc = s();
       final bad = await svc.accounts.register(email: 'not-an-email', password: 'long enough');
       expect((bad as CodeNotSent).kind, AuthFailureKind.invalidEmail);
+      for (final e in ['a@b', 'a b@c.d', '@c.d', 'a@@c.d', 'a@c.']) {
+        expect(isPlausibleEmail(e), isFalse, reason: e);
+      }
+      for (final e in ['a@b.co', 'an.nguyen+lf@mail.example.vn']) {
+        expect(isPlausibleEmail(e), isTrue, reason: e);
+      }
       final short = await svc.accounts.register(email: 'a@b.co', password: '1234567');
       expect((short as CodeNotSent).kind, AuthFailureKind.weakPassword);
       expect(auth.calls, isEmpty);
