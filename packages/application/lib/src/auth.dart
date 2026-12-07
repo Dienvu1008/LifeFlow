@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:foundation/foundation.dart';
 
 import 'app_services.dart';
@@ -11,12 +13,25 @@ class AuthSession {
     required this.accountId,
     required this.provider, // an AccountProvider name: 'email', 'github', 'google', ...
     required this.issuedAt,
+    this.displayName,
+    this.email,
+    this.avatarUrl,
   });
 
   final String accountId; // opaque provider user id
   final String provider;
   final Instant issuedAt;
+
+  /// AUTH3 (ADR-0113): how the account presents itself at its provider
+  /// (not secrets). The picture is fetched once, at sign-in.
+  final String? displayName;
+  final String? email;
+  final Uri? avatarUrl;
 }
+
+/// AUTH3 (ADR-0113): the bytes of an account's picture, or null when it
+/// could not be fetched (offline, refused, too large). Never throws.
+typedef AvatarFetcher = Future<Uint8List?> Function(Uri url);
 
 /// How the user wants to sign in (ADR-0003 / S-03a: email + GitHub; AUTH1,
 /// ADR-0111: Google, Microsoft, Discord, Facebook).

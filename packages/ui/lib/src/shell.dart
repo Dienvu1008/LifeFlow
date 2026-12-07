@@ -250,14 +250,16 @@ class DrawerProfileHeader extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final p = profile;
-    final name = p?.displayName ?? 'Profile';
+    final name = p == null ? 'Profile' : p.shownName;
+    final email = p?.email;
     return Semantics(
       container: true,
       button: true,
       selected: selected,
       label: p == null
           ? context.l10n.drawerProfileLabel(name)
-          : context.l10n.drawerProfileLabelWithStatus(name, [statusOf(p), if (syncLine != null) syncLine].join(', ')),
+          : context.l10n.drawerProfileLabelWithStatus(
+              name, [if (email != null) email, statusOf(p), if (syncLine != null) syncLine].join(', ')),
       excludeSemantics: true,
       child: Material(
         key: const Key('drawer-profile'),
@@ -269,11 +271,13 @@ class DrawerProfileHeader extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 20, 16, 16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                CircleAvatar(
+                ProfileAvatar(
+                  profile: p,
+                  name: name,
                   radius: 32,
-                  backgroundColor: scheme.primary,
-                  foregroundColor: scheme.onPrimary,
-                  child: Text(initialsOf(name), style: text.headlineSmall?.copyWith(color: scheme.onPrimary)),
+                  background: scheme.primary,
+                  foreground: scheme.onPrimary,
+                  textStyle: text.headlineSmall?.copyWith(color: scheme.onPrimary),
                 ),
                 const SizedBox(height: 12),
                 Row(children: [
@@ -283,6 +287,13 @@ class DrawerProfileHeader extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: text.titleMedium?.copyWith(color: scheme.onPrimaryContainer)),
+                      // AUTH3 (ADR-0113): the account's email under its name.
+                      if (email != null)
+                        Text(email,
+                            key: const Key('drawer-email'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodyMedium?.copyWith(color: scheme.onPrimaryContainer)),
                       if (p != null)
                         Text(statusOf(p),
                             maxLines: 2,
@@ -312,7 +323,43 @@ class DrawerProfileHeader extends StatelessWidget {
   }
 }
 
-/// The profile at the top of the rail: its initials; a tap opens Profiles.
+/// AUTH3 (ADR-0113): the account's picture, or the initials of [name] when
+/// it has none or the bytes do not decode.
+class ProfileAvatar extends StatelessWidget {
+  const ProfileAvatar({
+    super.key,
+    required this.profile,
+    required this.name,
+    required this.radius,
+    required this.background,
+    required this.foreground,
+    this.textStyle,
+  });
+  final ProfileView? profile;
+  final String name;
+  final double radius;
+  final Color background;
+  final Color foreground;
+  final TextStyle? textStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = profile?.avatar;
+    final px = (radius * 2 * MediaQuery.devicePixelRatioOf(context)).round();
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: background,
+      foregroundColor: foreground,
+      // Decoded at the shown size; a broken picture falls back to the initials.
+      foregroundImage: bytes == null ? null : ResizeImage(MemoryImage(bytes), width: px, height: px),
+      onForegroundImageError: bytes == null ? null : (_, __) {},
+      child: Text(DrawerProfileHeader.initialsOf(name), style: textStyle),
+    );
+  }
+}
+
+/// The profile at the top of the rail: its picture or initials; a tap opens
+/// Profiles.
 class RailProfileButton extends StatelessWidget {
   const RailProfileButton({super.key, required this.profile, required this.onTap, this.selected = false, this.syncLine});
   final ProfileView? profile;
@@ -324,11 +371,14 @@ class RailProfileButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final p = profile;
-    final name = p?.displayName ?? context.l10n.navProfiles;
+    final name = p == null ? context.l10n.navProfiles : p.shownName;
     final label = p == null
         ? context.l10n.drawerProfileLabel(name)
-        : context.l10n.drawerProfileLabelWithStatus(
-            name, [DrawerProfileHeader.statusOf(p), if (syncLine != null) syncLine].join(', '));
+        : context.l10n.drawerProfileLabelWithStatus(name, [
+            if (p.email != null) p.email!,
+            DrawerProfileHeader.statusOf(p),
+            if (syncLine != null) syncLine,
+          ].join(', '));
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Tooltip(
@@ -342,11 +392,12 @@ class RailProfileButton extends StatelessWidget {
             key: const Key('rail-profile'),
             onTap: onTap,
             radius: 28,
-            child: CircleAvatar(
+            child: ProfileAvatar(
+              profile: p,
+              name: name,
               radius: 20,
-              backgroundColor: selected ? scheme.primary : scheme.primaryContainer,
-              foregroundColor: selected ? scheme.onPrimary : scheme.onPrimaryContainer,
-              child: Text(DrawerProfileHeader.initialsOf(name)),
+              background: selected ? scheme.primary : scheme.primaryContainer,
+              foreground: selected ? scheme.onPrimary : scheme.onPrimaryContainer,
             ),
           ),
         ),

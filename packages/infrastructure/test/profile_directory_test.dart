@@ -6,6 +6,7 @@
 //   migration              the pre-SR-03 shared DB is split by profile with
 //                          every id, task, audit and outbox row preserved
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:application/application.dart';
 import 'package:domain/domain.dart' show isValidOrderKey;
@@ -149,6 +150,41 @@ void main() {
     });
   });
 
+  // AUTH3 (ADR-0113)
+  test('a v2 registry gains the account identity columns; set and read back', () async {
+    var dir = await openDirectory(base, keys);
+    final id = (await dir.active())!.id;
+    await dir.close();
+    final reg = await openRegistryStore(
+        file: File('${base.path}${Platform.pathSeparator}${ProfileDirectory.registryFileName}'),
+        policy: AtRestPolicy.encrypt,
+        keys: keys(ProfileDirectory.registryKeyName),
+        background: false);
+    for (final c in ['account_name', 'account_email', 'account_avatar']) {
+      await reg.customStatement('ALTER TABLE registry_profiles DROP COLUMN $c');
+    }
+    await reg.customStatement('PRAGMA user_version = 2');
+    await reg.close();
+
+    dir = await openDirectory(base, keys);
+    addTearDown(dir.close);
+    var e = (await dir.active())!;
+    expect(e.id, id);
+    expect((e.accountName, e.accountEmail, e.accountAvatar), (null, null, null));
+    final pic = Uint8List.fromList([1, 2, 3]);
+    await dir.setAccountIdentity(id, name: 'An', email: 'an@x.co', avatar: pic);
+    e = (await dir.active())!;
+    expect((e.accountName, e.accountEmail), ('An', 'an@x.co'));
+    expect(e.accountAvatar, pic);
+    // keepAvatar leaves the picture; the text is replaced
+    await dir.setAccountIdentity(id, name: 'An N', keepAvatar: true);
+    e = (await dir.active())!;
+    expect((e.accountName, e.accountEmail), ('An N', null));
+    expect(e.accountAvatar, pic);
+    await dir.setAccountIdentity(id);
+    expect((await dir.active())!.accountAvatar, isNull);
+  });
+
   group('schema v1 -> v2 on existing files (ADR-0024)', () {
     test('an existing v1 profile store and registry upgrade, data intact',
         () async {
@@ -166,7 +202,9 @@ void main() {
           policy: AtRestPolicy.encrypt,
           keys: keys(ProfileDirectory.registryKeyName),
           background: false);
-      await reg.customStatement('ALTER TABLE registry_profiles DROP COLUMN signed_out');
+      for (final c in ['account_name', 'account_email', 'account_avatar', 'signed_out']) {
+        await reg.customStatement('ALTER TABLE registry_profiles DROP COLUMN $c');
+      }
       await reg.customStatement('PRAGMA user_version = 1');
       await reg.close();
 

@@ -111,6 +111,7 @@ Future<void> main() async {
       reminders: reminders,
       files: const FilePickerGateway(),
       pickModelFile: pickModelFilePath,
+      fetchAvatar: fetchAvatarOverHttps, // AUTH3 (ADR-0113)
       sync: sync,
       windowsPlainFallback: windowsPlainFallback,
       // Local log only; never uploaded (no telemetry, SR-15).

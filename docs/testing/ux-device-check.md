@@ -45,3 +45,9 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 34 | Both | Type the code and a new password twice | "Password changed. You are signed in."; the same profile and data; the old password no longer works | **auto (e2e: old refused, new accepted) + anh** |
 | 35 | Both | Send a new code twice in a row; a 7-character password; two different passwords | "A new code is on its way" (or "Too many attempts" if Supabase limits it); the password rules show under the fields; nothing is sent | **auto + anh** |
 | 36 | Android | Paste the code from the email app (or the keyboard's suggestion) | The 6 digits fill the field; spaces are dropped | **anh** |
+| | | **AUTH3: the account's name, email and picture (ADR-0113)** | | |
+| 37 | Android | Sign in with Google; open the drawer | Your Google picture in the circle; your Google name; your Gmail address under it; "Signed in with Google" | **auto (account_identity_test, account_service_test) + anh: the real picture** |
+| 38 | Both | The same with GitHub, Discord and Facebook | Each account's own picture, name and email | **auto + anh** |
+| 39 | Both | Sign in with Microsoft, and with an email account made in the app | The initials (no picture); the name (for email: the one typed at sign-up) and the email | **auto (fallback to initials) + anh** |
+| 40 | Windows | A wide window (the rail) | The picture in the rail's circle; hover: the name and the email | **auto + anh** |
+| 41 | Both | Turn off the network, sign out and sign in again with the same account (offline sign-in fails; then back online) | The picture from before stays when it cannot be fetched; no wait or error when opening the drawer offline | **auto (offline keeps the picture; no fetch on read) + anh** |

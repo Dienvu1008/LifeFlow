@@ -299,12 +299,27 @@ class ProfileView {
     required this.isBound,
     this.provider,
     this.isSignedOut = false,
+    this.accountName,
+    this.email,
+    this.avatar,
   });
 
   final String id;
   final String displayName;
   final bool isActive;
   final bool isBound;
+
+  /// AUTH3 (ADR-0113): the bound account as its provider presents it (its
+  /// last sign-in): name, email and picture bytes. Null when unknown.
+  final String? accountName;
+  final String? email;
+  final Uint8List? avatar;
+
+  /// The name to show: the account's, else the profile's own (may be empty).
+  String get shownName {
+    final a = accountName?.trim() ?? '';
+    return isBound && a.isNotEmpty ? a : displayName;
+  }
 
   /// ADR-0024: bound to an account that signed out; opens only after that
   /// account signs in again.

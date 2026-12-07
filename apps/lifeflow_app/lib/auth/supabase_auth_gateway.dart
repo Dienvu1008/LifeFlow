@@ -5,11 +5,13 @@
 // called on the data read path (LF-INV-SEC-002).
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:application/application.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:foundation/foundation.dart';
+import 'package:infrastructure/infrastructure.dart' show maxAvatarBytes;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth_config.dart';
@@ -308,13 +310,65 @@ class SupabaseAuthGateway implements AuthGateway {
   /// cached session) the account's first provider, from Supabase.
   AuthSession? _toSession(Session? s, {String? used}) {
     if (s == null) return null;
+    final who = identityOf(s.user.userMetadata, s.user.email);
     return AuthSession(
       accountId: s.user.id,
       provider: used ?? accountProviderOf(s.user.appMetadata['provider'] as String?),
       issuedAt: Instant.now(),
+      displayName: who.name,
+      email: who.email,
+      avatarUrl: who.avatar,
     );
   }
 
+}
+
+/// AUTH3 (ADR-0113): the name, email and picture in a Supabase user's
+/// metadata (what Google, GitHub, Discord, Facebook and Microsoft send; an
+/// email account's name from sign-up). Only an https picture is kept.
+({String? name, String? email, Uri? avatar}) identityOf(Map<String, dynamic>? meta, String? userEmail) {
+  String? text(String key) {
+    final v = meta?[key];
+    return v is String && v.trim().isNotEmpty ? v.trim() : null;
+  }
+
+  final avatar = Uri.tryParse(text('avatar_url') ?? text('picture') ?? '');
+  final email = (userEmail?.trim().isNotEmpty ?? false) ? userEmail!.trim() : text('email');
+  return (
+    name: text('full_name') ?? text('name') ?? text('user_name') ?? text('preferred_username'),
+    email: email,
+    avatar: avatar != null && avatar.scheme == 'https' && avatar.host.isNotEmpty ? avatar : null,
+  );
+}
+
+/// AUTH3 (ADR-0113): downloads an account picture: https only, 10 s, at most
+/// [maxAvatarBytes] (stops reading beyond), an image content type. Null on
+/// any failure; the account service also checks the bytes' format.
+Future<Uint8List?> fetchAvatarOverHttps(Uri url,
+    {HttpClient? client, @visibleForTesting bool allowPlainHttp = false}) async {
+  if (url.scheme != 'https' && !(allowPlainHttp && url.scheme == 'http')) return null;
+  final http = client ?? HttpClient();
+  http.connectionTimeout = const Duration(seconds: 10);
+  try {
+    final req = await http.getUrl(url).timeout(const Duration(seconds: 10));
+    final res = await req.close().timeout(const Duration(seconds: 10));
+    final type = res.headers.contentType?.primaryType;
+    if (res.statusCode != 200 || (type != null && type != 'image')) {
+      await res.drain<void>();
+      return null;
+    }
+    if (res.contentLength > maxAvatarBytes) return null;
+    final out = BytesBuilder(copy: false);
+    await for (final chunk in res.timeout(const Duration(seconds: 10))) {
+      out.add(chunk);
+      if (out.length > maxAvatarBytes) return null;
+    }
+    return out.takeBytes();
+  } catch (_) {
+    return null;
+  } finally {
+    if (client == null) http.close(force: true);
+  }
 }
 
 /// A Supabase Auth error as an [AuthFailure] (AUTH2, ADR-0112: by its error
