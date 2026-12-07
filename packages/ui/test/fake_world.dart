@@ -1455,9 +1455,12 @@ Widget appWith(FakeWorld world,
         SpaceService? spaces,
         SharingService? sharing,
         SpaceSyncRunner? spaceSync,
+        // AUTH4: none by default, so a test chooses (the app picks at random).
+        NinhBinhPainting? painting,
         List<Override> extra = const []}) =>
     ProviderScope(
       overrides: [
+        headerPaintingProvider.overrideWithValue(painting),
         syncServiceProvider.overrideWithValue(sync),
         spaceServiceProvider.overrideWithValue(spaces),
         sharingServiceProvider.overrideWithValue(sharing),

@@ -11,6 +11,7 @@ export 'src/layout.dart';
 export 'src/messages.dart';
 export 'src/providers.dart';
 export 'src/router.dart';
+export 'src/paintings.dart';
 export 'src/shell.dart';
 export 'src/task_tree.dart';
 export 'src/theme/lifeflow_theme.dart';

@@ -38,6 +38,9 @@ flutter:
     - fonts/Inter/OFL.txt
     - fonts/NotoSans/OFL.txt
     - fonts/BeVietnamPro/OFL.txt
+    # AUTH4 (ADR-0114): the Ninh Binh paintings (sources and licences in
+    # assets/paintings/SOURCES.md).
+    - assets/paintings/
   fonts:
     - family: Inter
       fonts:
