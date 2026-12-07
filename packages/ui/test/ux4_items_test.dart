@@ -5,7 +5,6 @@ import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foundation/foundation.dart';
-import 'package:ui/src/task_tree.dart';
 import 'package:ui/ui.dart';
 
 import 'fake_world.dart';
