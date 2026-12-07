@@ -311,7 +311,8 @@ class ProfileView {
   final bool isSignedOut;
   bool get isLocked => isBound && isSignedOut;
 
-  /// Auth provider name when bound ('email' | 'github'); never a token.
+  /// Auth provider name when bound (an AccountProvider name: 'email',
+  /// 'github', 'google', 'microsoft', 'discord', 'facebook'); never a token.
   final String? provider;
 }
 

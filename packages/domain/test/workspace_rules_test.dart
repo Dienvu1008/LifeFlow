@@ -138,4 +138,14 @@ void main() {
     expect(before.isBound, isFalse);
     expect(after.isBound, isTrue);
   });
+
+  // AUTH1 (ADR-0111): the persisted names, the first two unchanged.
+  test('account providers read back from their persisted names', () {
+    expect(AccountProvider.values.map((p) => p.name),
+        ['email', 'github', 'google', 'microsoft', 'discord', 'facebook']);
+    for (final p in AccountProvider.values) {
+      expect(AccountProvider.fromName(p.name), p);
+    }
+    expect(() => AccountProvider.fromName('azure'), throwsArgumentError);
+  });
 }

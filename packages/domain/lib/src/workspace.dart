@@ -4,11 +4,16 @@
 // live in infrastructure/schema.dart; the auth port lives in application.
 import 'package:foundation/foundation.dart';
 
-/// Which identity provider an account binding came from (ADR-0003 / S-03a).
-/// MVP supports email + GitHub; the string value is what we persist.
+/// Which identity provider an account binding came from (ADR-0003 / S-03a;
+/// AUTH1, ADR-0111: Google, Microsoft, Discord and Facebook added). The
+/// string value is what we persist; new values are only ever appended.
 enum AccountProvider {
   email,
-  github;
+  github,
+  google,
+  microsoft,
+  discord,
+  facebook;
 
   static AccountProvider fromName(String v) =>
       AccountProvider.values.byName(v);

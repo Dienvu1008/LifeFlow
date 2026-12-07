@@ -3,8 +3,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../messages.dart';
-import '../providers.dart';
+import '../providers.dart';
+
 import '../l10n.dart';
+
+/// The name of an OAuth provider as its owner writes it (brand names are not
+/// translated); null for email or an unknown provider (ADR-0111).
+String? providerLabel(String? provider) => switch (provider) {
+      'google' => 'Google',
+      'microsoft' => 'Microsoft',
+      'github' => 'GitHub',
+      'discord' => 'Discord',
+      'facebook' => 'Facebook',
+      _ => null,
+    };
+
+/// A Material icon for each provider (no brand artwork is bundled).
+IconData providerIcon(String provider) => switch (provider) {
+      'google' => Icons.g_mobiledata,
+      'microsoft' => Icons.window,
+      'github' => Icons.code,
+      'discord' => Icons.discord,
+      'facebook' => Icons.facebook,
+      _ => Icons.login,
+    };
 
 /// Sign-in state of the ACTIVE profile, with sign-in / sign-out (ADR-0008,
 /// OQ-S7). Signing in is optional: the app is fully usable as a guest.
@@ -16,11 +38,8 @@ class AccountCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final accounts = ref.watch(accountServiceProvider);
     final theme = Theme.of(context);
-    final provider = switch (profile.provider) {
-      'github' => 'GitHub',
-      'email' => 'email',
-      _ => 'an account',
-    };
+    final provider = providerLabel(profile.provider) ??
+        (profile.provider == 'email' ? 'email' : 'an account');
 
     return Card(
       key: const Key('account-card'),
@@ -228,13 +247,18 @@ class _SignInDialogState extends State<SignInDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              FilledButton.tonalIcon(
-                onPressed: () =>
-                    Navigator.pop(context, const OAuthSignIn('github')),
-                icon: const Icon(Icons.code),
-                label: Text(context.l10n.continueWithGithub),
-              ),
-              const SizedBox(height: 16),
+              // AUTH1 (ADR-0111): every provider the app offers, in order.
+              for (final p in oauthProviders)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: FilledButton.tonalIcon(
+                    key: Key('sign-in-$p'),
+                    onPressed: () => Navigator.pop(context, OAuthSignIn(p)),
+                    icon: Icon(providerIcon(p)),
+                    label: Text(context.l10n.continueWithProvider(providerLabel(p) ?? p)),
+                  ),
+                ),
+              const SizedBox(height: 8),
               Text(context.l10n.orUseEmail),
               TextField(
                 controller: _email,

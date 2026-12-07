@@ -204,9 +204,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get moveMyData => 'ย้ายข้อมูลของฉัน';
 
   @override
-  String get continueWithGithub => 'ดำเนินการต่อด้วย GitHub';
-
-  @override
   String get orUseEmail => 'หรือใช้อีเมล';
 
   @override
@@ -1266,6 +1263,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get fsRecent => 'เซสชันล่าสุด';
+
+  @override
+  String continueWithProvider(String provider) {
+    return 'ดำเนินการต่อด้วย $provider';
+  }
 
   @override
   String get navGoals => 'เป้าหมาย';

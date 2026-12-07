@@ -277,6 +277,25 @@ void main() {
     expect((await dir.list()).firstWhere((e) => e.id == first.id).provider, 'github');
   });
 
+  // AUTH1 (ADR-0111): the new providers bind like GitHub, in place and on a
+  // new profile, and the registry keeps their names.
+  test('Google binds in place; Microsoft, Discord and Facebook get their own profiles', () async {
+    var svc = s();
+    final g = (await svc.accounts.signIn(const OAuthSignIn('google')) as SignedIn).profile;
+    expect(g.provider, 'google');
+    final names = {g.id: 'google'};
+    for (final (i, p) in ['microsoft', 'discord', 'facebook'].indexed) {
+      auth.accountId = 'acc-$i';
+      final r = await svc.accounts.signIn(OAuthSignIn(p));
+      expect(r, isA<SignedIn>(), reason: p);
+      final created = (r as SignedIn).profile;
+      expect(created.provider, p);
+      names[created.id] = p;
+      svc = s();
+    }
+    expect({for (final e in await dir.list()) if (e.isBound) e.id: e.provider}, names);
+  });
+
   test('a provider failure is reported; local data stays usable (SEC-002)',
       () async {
     final svc = s();

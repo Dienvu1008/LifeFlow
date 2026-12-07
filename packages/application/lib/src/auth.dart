@@ -9,7 +9,7 @@ import 'command.dart';
 class AuthSession {
   const AuthSession({
     required this.accountId,
-    required this.provider, // 'email' | 'github'
+    required this.provider, // an AccountProvider name: 'email', 'github', 'google', ...
     required this.issuedAt,
   });
 
@@ -18,7 +18,8 @@ class AuthSession {
   final Instant issuedAt;
 }
 
-/// How the user wants to sign in (ADR-0003 / S-03a: email + GitHub).
+/// How the user wants to sign in (ADR-0003 / S-03a: email + GitHub; AUTH1,
+/// ADR-0111: Google, Microsoft, Discord, Facebook).
 sealed class SignInRequest {
   const SignInRequest();
 }
@@ -35,9 +36,12 @@ class EmailPasswordSignIn extends SignInRequest {
 class OAuthSignIn extends SignInRequest {
   const OAuthSignIn(this.provider);
 
-  /// Provider name, e.g. 'github'.
+  /// Provider name, one of [oauthProviders].
   final String provider;
 }
+
+/// The OAuth providers offered at sign-in, in the order shown (ADR-0111).
+const oauthProviders = ['google', 'microsoft', 'github', 'discord', 'facebook'];
 
 enum AuthFailureKind { notConfigured, cancelled, invalidCredentials, network, other }
 

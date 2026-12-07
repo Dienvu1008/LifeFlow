@@ -212,9 +212,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get moveMyData => 'Flytta min data';
 
   @override
-  String get continueWithGithub => 'Fortsätt med GitHub';
-
-  @override
   String get orUseEmail => 'eller använd e-post';
 
   @override
@@ -1283,6 +1280,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get fsRecent => 'Senaste passen';
+
+  @override
+  String continueWithProvider(String provider) {
+    return 'Fortsätt med $provider';
+  }
 
   @override
   String get navGoals => 'Mål';

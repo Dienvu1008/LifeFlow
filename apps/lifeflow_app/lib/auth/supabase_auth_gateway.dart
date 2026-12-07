@@ -52,6 +52,29 @@ class SecurePkceStorage extends GotrueAsyncStorage {
       _secure.delete(key: '$_prefix$key');
 }
 
+/// AUTH1 (ADR-0111): a provider as Supabase knows it, and the scopes to ask.
+typedef OAuthTarget = ({OAuthProvider provider, String? scopes});
+
+/// Our provider name (application `oauthProviders`) -> Supabase's; null for
+/// one this build does not offer. Supabase calls Microsoft "azure" and needs
+/// the `email` scope from it (it refuses an account without an email).
+OAuthTarget? oauthTargetOf(String provider) => switch (provider) {
+      'google' => (provider: OAuthProvider.google, scopes: null),
+      'microsoft' => (provider: OAuthProvider.azure, scopes: 'email'),
+      'github' => (provider: OAuthProvider.github, scopes: null),
+      'discord' => (provider: OAuthProvider.discord, scopes: null),
+      'facebook' => (provider: OAuthProvider.facebook, scopes: null),
+      _ => null,
+    };
+
+/// Supabase's provider name (`app_metadata.provider`) -> ours; anything
+/// else (email, phone, a provider this build does not know) counts as email.
+String accountProviderOf(String? supabaseName) => switch (supabaseName) {
+      'azure' => 'microsoft',
+      'google' || 'github' || 'discord' || 'facebook' => supabaseName!,
+      _ => 'email',
+    };
+
 class SupabaseAuthGateway implements AuthGateway {
   SupabaseAuthGateway._(this.isConfigured) {
     if (isConfigured) {
@@ -111,10 +134,11 @@ class SupabaseAuthGateway implements AuthGateway {
         case EmailPasswordSignIn(:final email, :final password):
           await _auth.signInWithPassword(email: email.trim(), password: password);
         case OAuthSignIn(:final provider):
-          if (provider != 'github') {
+          final target = oauthTargetOf(provider);
+          if (target == null) {
             throw AuthFailure(AuthFailureKind.other, 'Unsupported provider: $provider');
           }
-          await (_isDesktop ? _desktopGitHub() : _mobileGitHub());
+          await (_isDesktop ? _desktopOAuth(target) : _mobileOAuth(target));
       }
     } on AuthFailure {
       rethrow;
@@ -127,7 +151,11 @@ class SupabaseAuthGateway implements AuthGateway {
       throw const AuthFailure(
           AuthFailureKind.cancelled, 'Sign-in was not completed in time.');
     }
-    final session = _toSession(_auth.currentSession);
+    final session = _toSession(_auth.currentSession,
+        used: switch (request) {
+          EmailPasswordSignIn() => 'email',
+          OAuthSignIn(:final provider) => provider,
+        });
     if (session == null) {
       throw const AuthFailure(AuthFailureKind.other, 'Sign-in did not return a session.');
     }
@@ -137,13 +165,14 @@ class SupabaseAuthGateway implements AuthGateway {
   /// Windows: open a loopback on a free port, get the SDK's authorize URL for
   /// it (the SDK stores the verifier), capture the code, then let the SDK
   /// exchange it (S-03a).
-  Future<void> _desktopGitHub() async {
+  Future<void> _desktopOAuth(OAuthTarget target) async {
     final loopback = await DesktopLoopback.open();
     final String code;
     try {
       final res = await _auth.getOAuthSignInUrl(
-        provider: OAuthProvider.github,
+        provider: target.provider,
         redirectTo: loopback.redirect,
+        scopes: target.scopes,
       );
       code = await loopback.capture(authorizeUrl: Uri.parse(res.url));
     } finally {
@@ -154,13 +183,14 @@ class SupabaseAuthGateway implements AuthGateway {
 
   /// Android: the deep link returns to the app; supabase_flutter exchanges the
   /// code and emits signedIn.
-  Future<void> _mobileGitHub() async {
+  Future<void> _mobileOAuth(OAuthTarget target) async {
     final signedIn = _auth.onAuthStateChange
         .firstWhere((s) => s.event == AuthChangeEvent.signedIn)
         .timeout(AuthConfig.oauthTimeout);
     final launched = await _auth.signInWithOAuth(
-      OAuthProvider.github,
+      target.provider,
       redirectTo: AuthConfig.mobileRedirect,
+      scopes: target.scopes,
       authScreenLaunchMode: LaunchMode.externalApplication,
     );
     if (!launched) {
@@ -215,12 +245,13 @@ class SupabaseAuthGateway implements AuthGateway {
     }
   }
 
-  AuthSession? _toSession(Session? s) {
+  /// [used]: the provider of the sign-in that just happened. Without it (a
+  /// cached session) the account's first provider, from Supabase.
+  AuthSession? _toSession(Session? s, {String? used}) {
     if (s == null) return null;
-    final provider = s.user.appMetadata['provider'] as String? ?? 'email';
     return AuthSession(
       accountId: s.user.id,
-      provider: provider == 'github' ? 'github' : 'email',
+      provider: used ?? accountProviderOf(s.user.appMetadata['provider'] as String?),
       issuedAt: Instant.now(),
     );
   }

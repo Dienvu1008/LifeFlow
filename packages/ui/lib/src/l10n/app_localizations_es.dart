@@ -211,9 +211,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get moveMyData => 'Mover mis datos';
 
   @override
-  String get continueWithGithub => 'Continuar con GitHub';
-
-  @override
   String get orUseEmail => 'o usar correo electrónico';
 
   @override
@@ -1286,6 +1283,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fsRecent => 'Sesiones recientes';
+
+  @override
+  String continueWithProvider(String provider) {
+    return 'Continuar con $provider';
+  }
 
   @override
   String get navGoals => 'Metas';
