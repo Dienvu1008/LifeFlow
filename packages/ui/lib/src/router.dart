@@ -26,6 +26,7 @@ import 'screens/shelf_screens.dart';
 import 'screens/spaces_ui.dart';
 import 'screens/sync_screen.dart';
 import 'screens/tasks_screen.dart';
+import 'paintings.dart';
 import 'shell.dart';
 
 /// One route table for every layout class (ui-ux-architecture.md §3). The
@@ -55,6 +56,8 @@ GoRouter createRouter({String initialLocation = '/overview'}) => GoRouter(
                   shell.goBranch(i, initialLocation: i == shell.currentIndex),
               notice: ref.watch(storageNoticeProvider),
               profile: ref.watch(activeProfileProvider).valueOrNull,
+              // AUTH4 (ADR-0114): a painting of Ninh Binh, new at each start.
+              painting: ref.watch(headerPaintingProvider),
               // P04 T5 (D9): the sync status under the profile.
               syncLine: syncLineOf(context, ref.watch(syncStatusProvider).valueOrNull),
               // P04b T13: shared spaces.
@@ -174,5 +177,9 @@ final Object _registerFontLicenses = () {
       yield LicenseEntryWithLineBreaks(['$name (font)'], await rootBundle.loadString('packages/ui/fonts/$family/OFL.txt'));
     });
   }
+  // AUTH4 (ADR-0114): the photos the header paintings are made from.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(const [paintingsLicenseName], paintingCredits());
+  });
   return true;
 }();

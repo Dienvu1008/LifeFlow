@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'layout.dart';
 import 'l10n.dart';
+import 'paintings.dart';
 import 'screens/account_card.dart' show providerLabel;
 
 class _Destination {
@@ -82,7 +83,12 @@ class AdaptiveScaffold extends StatefulWidget {
     this.drawerSpaces,
     this.railSpaces,
     this.spaceBar,
+    this.painting,
   });
+
+  /// AUTH4 (ADR-0114): the painting behind the drawer's header, and at the
+  /// top of the rail when it is wide enough to show its labels. Null: none.
+  final NinhBinhPainting? painting;
 
   /// P04b T13: the spaces in the drawer (given a way to close it), under the
   /// profile in the rail, and the bar of a shown shared space.
@@ -109,6 +115,10 @@ class AdaptiveScaffold extends StatefulWidget {
   @override
   State<AdaptiveScaffold> createState() => _AdaptiveScaffoldState();
 }
+
+/// AUTH4: the painted header's width in the extended rail (its default
+/// width, 256, less the padding).
+const railHeaderWidth = 240.0;
 
 class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
   final _scaffold = GlobalKey<ScaffoldState>();
@@ -163,6 +173,7 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                 profile: widget.profile,
                 syncLine: widget.syncLine,
                 selected: selectedIndex == profilesIndex,
+                painting: widget.painting,
                 onTap: () => _go(profilesIndex),
               ),
               const SizedBox(height: 12),
@@ -189,6 +200,28 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                 onDestinationSelected: onSelected,
                 // The profile on top, as in the drawer (opens Profiles).
                 leading: Column(mainAxisSize: MainAxisSize.min, children: [
+                  // AUTH4 (ADR-0114): the wide rail (labels shown) gets the
+                  // painted header; the narrow one keeps the round button.
+                  if (extended && widget.painting != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                      child: SizedBox(
+                        width: railHeaderWidth,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: DrawerProfileHeader(
+                            profile: widget.profile,
+                            syncLine: widget.syncLine,
+                            selected: selectedIndex == profilesIndex,
+                            painting: widget.painting,
+                            tapKey: const Key('rail-profile'),
+                            topInset: false,
+                            onTap: () => onSelected(profilesIndex),
+                          ),
+                        ),
+                      ),
+                    )
+                  else
                   RailProfileButton(
                     profile: widget.profile,
                     syncLine: widget.syncLine,
@@ -225,11 +258,30 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
 /// (initials until profiles have a photo), its name and how it is signed in.
 /// A tap opens Profiles (switch, sign in, manage).
 class DrawerProfileHeader extends StatelessWidget {
-  const DrawerProfileHeader({super.key, required this.profile, required this.onTap, this.selected = false, this.syncLine});
+  const DrawerProfileHeader({
+    super.key,
+    required this.profile,
+    required this.onTap,
+    this.selected = false,
+    this.syncLine,
+    this.painting,
+    this.tapKey = const Key('drawer-profile'),
+    this.topInset = true,
+  });
   final ProfileView? profile;
   final String? syncLine;
   final VoidCallback onTap;
   final bool selected;
+
+  /// AUTH4 (ADR-0114): the painting behind the header; null = the plain
+  /// colour.
+  final NinhBinhPainting? painting;
+
+  /// The key of the tap target ('rail-profile' when it heads the rail).
+  final Key tapKey;
+
+  /// Pads for the status bar (the drawer); the rail is in a SafeArea already.
+  final bool topInset;
 
   static String initialsOf(String name) {
     final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
@@ -245,6 +297,9 @@ class DrawerProfileHeader extends StatelessWidget {
     return p.isSignedOut ? 'Signed out of $provider' : 'Signed in with $provider';
   }
 
+  /// The least height with a painting, so enough of it shows.
+  static const paintedMinHeight = 172.0;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -252,6 +307,83 @@ class DrawerProfileHeader extends StatelessWidget {
     final p = profile;
     final name = p == null ? 'Profile' : p.shownName;
     final email = p?.email;
+    final art = painting;
+    // On a painting the text is white over the darkening scrim.
+    final fg = art == null ? scheme.onPrimaryContainer : Colors.white;
+    final shadow = art == null ? null : const [Shadow(blurRadius: 4, color: Color(0x99000000))];
+    final Widget body = SafeArea(
+      top: topInset,
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            ProfileAvatar(
+              profile: p,
+              name: name,
+              radius: 32,
+              background: scheme.primary,
+              foreground: scheme.onPrimary,
+              textStyle: text.headlineSmall?.copyWith(color: scheme.onPrimary),
+            ),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleMedium?.copyWith(color: fg, shadows: shadow)),
+                  // AUTH3 (ADR-0113): the account's email under its name.
+                  if (email != null)
+                    Text(email,
+                        key: const Key('drawer-email'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodyMedium?.copyWith(color: fg, shadows: shadow)),
+                  if (p != null)
+                    Text(statusOf(p),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall?.copyWith(color: fg, shadows: shadow)),
+                  if (syncLine != null)
+                    Row(key: const Key('drawer-sync-line'), children: [
+                      Icon(Icons.sync, size: 14, color: fg),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(syncLine!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall?.copyWith(color: fg, shadows: shadow)),
+                      ),
+                    ]),
+                ]),
+              ),
+              Icon(Icons.chevron_right, color: fg),
+            ]),
+          ],
+        ),
+      ),
+    );
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    Widget tappable = InkWell(onTap: onTap, child: body);
+    if (art != null) {
+      tappable = Ink(
+        key: Key('painting-${art.file}'),
+        decoration: paintingDecoration(art, dark: dark),
+        child: Ink(
+          decoration: paintingScrim,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: paintedMinHeight, minWidth: double.infinity),
+                child: body),
+          ),
+        ),
+      );
+    }
     return Semantics(
       container: true,
       button: true,
@@ -262,62 +394,9 @@ class DrawerProfileHeader extends StatelessWidget {
               name, [if (email != null) email, statusOf(p), if (syncLine != null) syncLine].join(', ')),
       excludeSemantics: true,
       child: Material(
-        key: const Key('drawer-profile'),
-        color: scheme.primaryContainer,
-        child: InkWell(
-          onTap: onTap,
-          child: SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 16, 16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                ProfileAvatar(
-                  profile: p,
-                  name: name,
-                  radius: 32,
-                  background: scheme.primary,
-                  foreground: scheme.onPrimary,
-                  textStyle: text.headlineSmall?.copyWith(color: scheme.onPrimary),
-                ),
-                const SizedBox(height: 12),
-                Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.titleMedium?.copyWith(color: scheme.onPrimaryContainer)),
-                      // AUTH3 (ADR-0113): the account's email under its name.
-                      if (email != null)
-                        Text(email,
-                            key: const Key('drawer-email'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodyMedium?.copyWith(color: scheme.onPrimaryContainer)),
-                      if (p != null)
-                        Text(statusOf(p),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodySmall?.copyWith(color: scheme.onPrimaryContainer)),
-                      if (syncLine != null)
-                        Row(key: const Key('drawer-sync-line'), children: [
-                          Icon(Icons.sync, size: 14, color: scheme.onPrimaryContainer),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(syncLine!,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: text.bodySmall?.copyWith(color: scheme.onPrimaryContainer)),
-                          ),
-                        ]),
-                    ]),
-                  ),
-                  Icon(Icons.chevron_right, color: scheme.onPrimaryContainer),
-                ]),
-              ]),
-            ),
-          ),
-        ),
+        key: tapKey,
+        color: art == null ? scheme.primaryContainer : Colors.transparent,
+        child: tappable,
       ),
     );
   }

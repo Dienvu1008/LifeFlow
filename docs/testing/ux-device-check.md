@@ -51,3 +51,9 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 39 | Both | Sign in with Microsoft, and with an email account made in the app | The initials (no picture); the name (for email: the one typed at sign-up) and the email | **auto (fallback to initials) + anh** |
 | 40 | Windows | A wide window (the rail) | The picture in the rail's circle; hover: the name and the email | **auto + anh** |
 | 41 | Both | Turn off the network, sign out and sign in again with the same account (offline sign-in fails; then back online) | The picture from before stays when it cannot be fetched; no wait or error when opening the drawer offline | **auto (offline keeps the picture; no fetch on read) + anh** |
+| | | **AUTH4: paintings of Ninh Bình behind the header (ADR-0114)** | | |
+| 42 | Android | Open the drawer | A painting behind the header (Tràng An, Tam Cốc, Bái Đính or Hoa Lư); the picture, name, email and provider read clearly in white at the bottom | **auto (paintings_test: the painting, the scrim, white text) + anh: how it looks** |
+| 43 | Both | Close the app completely and open it again, a few times | The painting changes from start to start (sometimes the same one: it is random) | **auto (all four can be chosen) + anh** |
+| 44 | Windows | A wide window (the rail with labels) | The painted header at the top of the rail, rounded; a click opens Profiles. Make the window narrower until the labels go: the round button, no painting | **auto (paintings_test: wide, narrow) + anh** |
+| 45 | Both | Dark theme | The painting is a little darker; the text still reads | **auto (dimmed) + anh** |
+| 46 | Both | Settings > Open-source licenses > "Ninh Bình paintings" | The four photos with their authors, licences and links, and the note that they were turned into paintings | **auto (paintings_test: on the licenses page)** |
