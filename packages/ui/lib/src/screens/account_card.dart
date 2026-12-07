@@ -6,6 +6,7 @@ import '../messages.dart';
 import '../providers.dart';
 
 import '../l10n.dart';
+import 'email_account.dart' show startPasswordReset, startRegister;
 
 /// The name of an OAuth provider as its owner writes it (brand names are not
 /// translated); null for email or an unknown provider (ADR-0111).
@@ -113,17 +114,28 @@ class AccountCard extends ConsumerWidget {
 /// The whole sign-in flow: credentials -> provider -> (if needed) the
 /// move-or-new choice -> refresh. Exposed for tests.
 Future<void> startSignIn(BuildContext context, WidgetRef ref) async {
-  final request = await showDialog<SignInRequest>(
+  final choice = await showDialog<Object>(
     context: context,
     builder: (_) => const SignInDialog(),
   );
-  if (request == null || !context.mounted) return;
+  if (choice == null || !context.mounted) return;
+  // AUTH2 (ADR-0112): the dialog's two other ways.
+  if (choice is _RegisterChoice) return startRegister(context, ref);
+  if (choice is _ForgotChoice) return startPasswordReset(context, ref, email: choice.email);
+  final request = choice as SignInRequest;
 
   final accounts = ref.read(accountServiceProvider);
-  var outcome = await _withProgress(context, accounts.signIn(request),
+  final outcome = await runWithSignInProgress(context, accounts.signIn(request),
       waitingForBrowser: request is OAuthSignIn);
   if (!context.mounted) return;
+  await finishSignIn(context, ref, outcome);
+}
 
+/// After the provider answered: the move-or-new choice if needed, then the
+/// refresh and a note ([signedInMessage] instead of the usual one).
+Future<void> finishSignIn(BuildContext context, WidgetRef ref, SignInOutcome outcome,
+    {String? signedInMessage}) async {
+  final accounts = ref.read(accountServiceProvider);
   if (outcome is NeedsBindChoice) {
     final move = await showDialog<bool>(
       context: context,
@@ -163,9 +175,10 @@ Future<void> startSignIn(BuildContext context, WidgetRef ref) async {
       _refresh(ref);
       _snack(
           context,
-          switchedProfile
-              ? 'Signed in. Switched to this account\'s profile.'
-              : 'Signed in.');
+          signedInMessage ??
+              (switchedProfile
+                  ? 'Signed in. Switched to this account\'s profile.'
+                  : 'Signed in.'));
     case SignInFailed(:final message):
       _snack(context, message);
     case NeedsBindChoice():
@@ -173,7 +186,8 @@ Future<void> startSignIn(BuildContext context, WidgetRef ref) async {
   }
 }
 
-Future<T> _withProgress<T>(BuildContext context, Future<T> work,
+/// [work] behind a modal "signing in" note.
+Future<T> runWithSignInProgress<T>(BuildContext context, Future<T> work,
     {required bool waitingForBrowser}) async {
   showDialog<void>(
     context: context,
@@ -211,7 +225,18 @@ void _snack(BuildContext context, String message) {
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
-/// Email + password, or GitHub. Returns the request; never stores anything.
+/// AUTH2 (ADR-0112): the sign-in dialog's other answers.
+class _RegisterChoice {
+  const _RegisterChoice();
+}
+
+class _ForgotChoice {
+  const _ForgotChoice(this.email);
+  final String email;
+}
+
+/// Email + password or a provider (a [SignInRequest]), or creating an
+/// account or resetting a password. Never stores anything.
 class SignInDialog extends StatefulWidget {
   const SignInDialog({super.key});
   @override
@@ -272,6 +297,22 @@ class _SignInDialogState extends State<SignInDialog> {
                 autofillHints: const [AutofillHints.password],
                 decoration: InputDecoration(labelText: context.l10n.password, errorText: _error),
                 onSubmitted: (_) => _submitEmail(),
+              ),
+              // AUTH2 (ADR-0112)
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                children: [
+                  TextButton(
+                    key: const Key('forgot-password'),
+                    onPressed: () => Navigator.pop(context, _ForgotChoice(_email.text.trim())),
+                    child: Text(context.l10n.forgotPassword),
+                  ),
+                  TextButton(
+                    key: const Key('create-account'),
+                    onPressed: () => Navigator.pop(context, const _RegisterChoice()),
+                    child: Text(context.l10n.createAccount),
+                  ),
+                ],
               ),
             ],
           ),

@@ -43,7 +43,59 @@ class OAuthSignIn extends SignInRequest {
 /// The OAuth providers offered at sign-in, in the order shown (ADR-0111).
 const oauthProviders = ['google', 'microsoft', 'github', 'discord', 'facebook'];
 
-enum AuthFailureKind { notConfigured, cancelled, invalidCredentials, network, other }
+/// AUTH2 (ADR-0112): a new email account, confirmed with the 6-digit code the
+/// provider emailed ([AuthGateway.registerEmail]).
+class EmailCodeSignIn extends SignInRequest {
+  const EmailCodeSignIn(this.email, this.code);
+  final String email;
+  final String code;
+  // Never print the code.
+  @override
+  String toString() => 'EmailCodeSignIn($email)';
+}
+
+/// AUTH2 (ADR-0112): a forgotten password: the code from the reset email and
+/// the new password. Signs in with it.
+class PasswordResetSignIn extends SignInRequest {
+  const PasswordResetSignIn(this.email, this.code, this.newPassword);
+  final String email;
+  final String code;
+  final String newPassword;
+  // Never print the code or the password.
+  @override
+  String toString() => 'PasswordResetSignIn($email)';
+}
+
+/// AUTH2 (ADR-0112): one @, something before it, a dot in the domain, no
+/// spaces. The provider has the last word.
+bool isPlausibleEmail(String s) =>
+    RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s);
+
+/// What an emailed code is for (ADR-0112).
+enum EmailCodePurpose { confirmAccount, resetPassword }
+
+/// The shortest password the app accepts for a new account or a reset
+/// (ADR-0112). The provider may require more; its answer is shown then.
+const minPasswordLength = 8;
+
+enum AuthFailureKind {
+  notConfigured,
+  cancelled,
+  invalidCredentials,
+  network,
+  other,
+  // AUTH2 (ADR-0112)
+  /// The code is wrong, used or expired.
+  wrongCode,
+  /// Too many emails or attempts; try again later.
+  tooManyRequests,
+  /// The provider refused the password as too weak.
+  weakPassword,
+  /// An account with this email exists already.
+  accountExists,
+  /// The provider refused the email address.
+  invalidEmail,
+}
 
 /// A sign-in that did not produce a session. [message] is safe to show to the
 /// user: it never contains a token or password.
@@ -66,6 +118,18 @@ abstract interface class AuthGateway {
 
   /// Interactive sign-in. Throws [AuthFailure] on failure.
   Future<AuthSession> signIn(SignInRequest request);
+
+  /// AUTH2 (ADR-0112): creates an email account; the provider emails a code
+  /// to confirm it ([EmailCodeSignIn]). Returns false when the provider needs
+  /// no confirmation: the account can sign in with its password at once.
+  /// [displayName] is kept by the provider as the account's name. Starts no
+  /// session. Throws [AuthFailure].
+  Future<bool> registerEmail(String email, String password, {String? displayName});
+
+  /// AUTH2 (ADR-0112): emails a code: a new one to confirm an account, or
+  /// one to reset its password ([PasswordResetSignIn]). Says nothing about
+  /// whether the account exists. Throws [AuthFailure].
+  Future<void> sendEmailCode(String email, EmailCodePurpose purpose);
 
   /// The cached session from secure storage. MUST NOT hit the network.
   Future<AuthSession?> currentSession();
@@ -108,6 +172,28 @@ class SignInFailed extends SignInOutcome {
   final AuthFailureKind kind;
 }
 
+/// AUTH2 (ADR-0112): the result of asking for an emailed code.
+sealed class EmailCodeOutcome {
+  const EmailCodeOutcome();
+}
+
+/// The code is on its way to [email].
+class CodeSent extends EmailCodeOutcome {
+  const CodeSent(this.email);
+  final String email;
+}
+
+/// The new account needs no confirmation: sign in with its password.
+class NoCodeNeeded extends EmailCodeOutcome {
+  const NoCodeNeeded();
+}
+
+class CodeNotSent extends EmailCodeOutcome {
+  const CodeNotSent(this.message, {this.kind = AuthFailureKind.other});
+  final String message;
+  final AuthFailureKind kind;
+}
+
 /// Account operations for the UI (ADR-0008, OQ-S7). Writes go through the
 /// command gateway; the provider is reached only through [AuthGateway].
 abstract interface class AccountService {
@@ -123,6 +209,19 @@ abstract interface class AccountService {
   /// Abandon a [NeedsBindChoice]: the provider session is signed out, nothing
   /// is bound.
   Future<void> cancelPendingBind();
+
+  /// AUTH2 (ADR-0112): a new email account. [CodeSent]: confirm it with
+  /// `signIn(EmailCodeSignIn(...))`; [NoCodeNeeded]: sign in with the
+  /// password.
+  Future<EmailCodeOutcome> register({
+    required String email,
+    required String password,
+    String? displayName,
+  });
+
+  /// AUTH2 (ADR-0112): a (new) code by email, to confirm an account or to
+  /// reset its password (then `signIn(PasswordResetSignIn(...))`).
+  Future<EmailCodeOutcome> sendEmailCode(String email, EmailCodePurpose purpose);
 
   /// Sign out of the active profile (ADR-0024): the profile keeps its account
   /// and its data, becomes locked until that account signs in again, and the

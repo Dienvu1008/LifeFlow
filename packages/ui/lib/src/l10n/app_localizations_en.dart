@@ -1280,6 +1280,109 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get createAccount => 'Create an account';
+
+  @override
+  String get createAccountButton => 'Create account';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String get confirmPassword => 'Confirm the password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String passwordHint(int count) {
+    return 'At least $count characters';
+  }
+
+  @override
+  String passwordTooShort(int count) {
+    return 'Use at least $count characters.';
+  }
+
+  @override
+  String get passwordsDiffer => 'The two passwords are not the same.';
+
+  @override
+  String get enterValidEmail => 'Enter a valid email address.';
+
+  @override
+  String get emailCodeTitle => 'Enter the code';
+
+  @override
+  String codeSentConfirm(String email) {
+    return 'We sent a 6-digit code to $email to confirm the new account. If this email already has an account, no code comes: sign in, or reset its password.';
+  }
+
+  @override
+  String codeSentReset(String email) {
+    return 'If $email has an account, a 6-digit code to choose a new password is on its way.';
+  }
+
+  @override
+  String get checkSpam =>
+      'Not there? Look in the spam folder, or send a new code.';
+
+  @override
+  String get emailCode => '6-digit code';
+
+  @override
+  String get enterSixDigits => 'Enter the 6 digits from the email.';
+
+  @override
+  String get sendNewCode => 'Send a new code';
+
+  @override
+  String get newCodeSent => 'A new code is on its way.';
+
+  @override
+  String get confirmAndSignIn => 'Confirm and sign in';
+
+  @override
+  String get resetPasswordTitle => 'Reset your password';
+
+  @override
+  String get resetPasswordIntro =>
+      'Enter your account\'s email. We will send you a code to choose a new password.';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get savePasswordAndSignIn => 'Save and sign in';
+
+  @override
+  String get passwordChanged => 'Password changed. You are signed in.';
+
+  @override
+  String get accountCreated => 'Account created. You are signed in.';
+
+  @override
+  String get authWrongCode =>
+      'The code is wrong or has expired. Send a new one.';
+
+  @override
+  String get authTooMany => 'Too many attempts. Try again in a few minutes.';
+
+  @override
+  String get authWeakPassword =>
+      'This password is too weak. Use a longer one, with letters and digits.';
+
+  @override
+  String get authAccountExists =>
+      'An account with this email already exists. Sign in, or reset its password.';
+
+  @override
+  String get authInvalidEmail => 'This email address cannot be used.';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

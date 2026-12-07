@@ -1251,6 +1251,104 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get createAccount => '계정 만들기';
+
+  @override
+  String get createAccountButton => '계정 만들기';
+
+  @override
+  String get forgotPassword => '비밀번호를 잊으셨나요?';
+
+  @override
+  String get yourName => '이름';
+
+  @override
+  String get confirmPassword => '비밀번호 확인';
+
+  @override
+  String get newPassword => '새 비밀번호';
+
+  @override
+  String passwordHint(int count) {
+    return '$count자 이상';
+  }
+
+  @override
+  String passwordTooShort(int count) {
+    return '$count자 이상 사용하세요.';
+  }
+
+  @override
+  String get passwordsDiffer => '두 비밀번호가 같지 않습니다.';
+
+  @override
+  String get enterValidEmail => '올바른 이메일 주소를 입력하세요.';
+
+  @override
+  String get emailCodeTitle => '코드 입력';
+
+  @override
+  String codeSentConfirm(String email) {
+    return '새 계정을 확인하기 위한 6자리 코드를 $email(으)로 보냈습니다. 이 이메일에 이미 계정이 있으면 코드가 오지 않습니다. 로그인하거나 비밀번호를 재설정하세요.';
+  }
+
+  @override
+  String codeSentReset(String email) {
+    return '$email에 계정이 있으면 새 비밀번호를 정할 6자리 코드가 전송 중입니다.';
+  }
+
+  @override
+  String get checkSpam => '보이지 않나요? 스팸함을 확인하거나 새 코드를 보내세요.';
+
+  @override
+  String get emailCode => '6자리 코드';
+
+  @override
+  String get enterSixDigits => '이메일의 6자리 숫자를 입력하세요.';
+
+  @override
+  String get sendNewCode => '새 코드 보내기';
+
+  @override
+  String get newCodeSent => '새 코드를 보냈습니다.';
+
+  @override
+  String get confirmAndSignIn => '확인하고 로그인';
+
+  @override
+  String get resetPasswordTitle => '비밀번호 재설정';
+
+  @override
+  String get resetPasswordIntro => '계정의 이메일을 입력하세요. 새 비밀번호를 정할 코드를 보내 드립니다.';
+
+  @override
+  String get sendCode => '코드 보내기';
+
+  @override
+  String get savePasswordAndSignIn => '저장하고 로그인';
+
+  @override
+  String get passwordChanged => '비밀번호를 변경했습니다. 로그인되었습니다.';
+
+  @override
+  String get accountCreated => '계정을 만들었습니다. 로그인되었습니다.';
+
+  @override
+  String get authWrongCode => '코드가 틀렸거나 만료되었습니다. 새 코드를 보내세요.';
+
+  @override
+  String get authTooMany => '시도가 너무 많습니다. 몇 분 후에 다시 시도하세요.';
+
+  @override
+  String get authWeakPassword => '비밀번호가 너무 약합니다. 문자와 숫자를 넣어 더 길게 만드세요.';
+
+  @override
+  String get authAccountExists => '이 이메일로 된 계정이 이미 있습니다. 로그인하거나 비밀번호를 재설정하세요.';
+
+  @override
+  String get authInvalidEmail => '이 이메일 주소는 사용할 수 없습니다.';
+
+  @override
   String get navGoals => '목표';
 
   @override

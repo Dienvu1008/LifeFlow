@@ -545,18 +545,62 @@ class FakeWorld
   String? _pendingProvider;
 
   String _providerOf(SignInRequest r) => switch (r) {
-        EmailPasswordSignIn() => 'email',
         OAuthSignIn(:final provider) => provider,
+        EmailPasswordSignIn() || EmailCodeSignIn() || PasswordResetSignIn() => 'email',
       };
+
+  /// AUTH2: the code the fake "emails"; whether a new account needs one;
+  /// a failure for the next register / send code.
+  String validCode = '123456';
+  bool confirmsEmail = true;
+  CodeNotSent? codeFailure;
+
+  @override
+  Future<EmailCodeOutcome> register({
+    required String email,
+    required String password,
+    String? displayName,
+  }) async {
+    calls.add('register:$email:${displayName ?? '-'}:${password.length}');
+    final f = codeFailure;
+    if (f != null) {
+      codeFailure = null;
+      return f;
+    }
+    return confirmsEmail ? CodeSent(email) : const NoCodeNeeded();
+  }
+
+  @override
+  Future<EmailCodeOutcome> sendEmailCode(String email, EmailCodePurpose purpose) async {
+    calls.add('sendCode:${purpose.name}:$email');
+    final f = codeFailure;
+    if (f != null) {
+      codeFailure = null;
+      return f;
+    }
+    return CodeSent(email);
+  }
 
   @override
   Future<SignInOutcome> signIn(SignInRequest request) async {
     final provider = _providerOf(request);
-    calls.add('signIn:$provider');
+    calls.add(switch (request) {
+      EmailCodeSignIn(:final code) => 'signIn:code:$code',
+      PasswordResetSignIn(:final code, :final newPassword) => 'signIn:reset:$code:${newPassword.length}',
+      _ => 'signIn:$provider',
+    });
     final f = signInFailure;
     if (f != null) {
       signInFailure = null;
       return SignInFailed(f);
+    }
+    final code = switch (request) {
+      EmailCodeSignIn(:final code) || PasswordResetSignIn(:final code) => code,
+      _ => null,
+    };
+    if (code != null && code != validCode) {
+      return const SignInFailed('The code is wrong or has expired. Ask for a new one.',
+          kind: AuthFailureKind.wrongCode);
     }
     // ADR-0024: the account's own (locked) profile is unlocked and opened.
     final owned = profiles.where((p) => p.isBound && p.provider == provider).firstOrNull;

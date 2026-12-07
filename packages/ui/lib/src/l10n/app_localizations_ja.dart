@@ -1251,6 +1251,106 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get createAccount => 'アカウントを作成';
+
+  @override
+  String get createAccountButton => 'アカウントを作成';
+
+  @override
+  String get forgotPassword => 'パスワードをお忘れですか?';
+
+  @override
+  String get yourName => 'お名前';
+
+  @override
+  String get confirmPassword => 'パスワードの確認';
+
+  @override
+  String get newPassword => '新しいパスワード';
+
+  @override
+  String passwordHint(int count) {
+    return '$count 文字以上';
+  }
+
+  @override
+  String passwordTooShort(int count) {
+    return '$count 文字以上にしてください。';
+  }
+
+  @override
+  String get passwordsDiffer => '2 つのパスワードが一致しません。';
+
+  @override
+  String get enterValidEmail => '有効なメールアドレスを入力してください。';
+
+  @override
+  String get emailCodeTitle => 'コードを入力';
+
+  @override
+  String codeSentConfirm(String email) {
+    return '新しいアカウントを確認するための 6 桁のコードを $email に送りました。このメールに既にアカウントがある場合、コードは届きません。サインインするか、パスワードをリセットしてください。';
+  }
+
+  @override
+  String codeSentReset(String email) {
+    return '$email にアカウントがあれば、新しいパスワードを設定するための 6 桁のコードが届きます。';
+  }
+
+  @override
+  String get checkSpam => '届いていませんか? 迷惑メールフォルダを確認するか、新しいコードを送ってください。';
+
+  @override
+  String get emailCode => '6 桁のコード';
+
+  @override
+  String get enterSixDigits => 'メールに記載された 6 桁の数字を入力してください。';
+
+  @override
+  String get sendNewCode => '新しいコードを送る';
+
+  @override
+  String get newCodeSent => '新しいコードを送りました。';
+
+  @override
+  String get confirmAndSignIn => '確認してサインイン';
+
+  @override
+  String get resetPasswordTitle => 'パスワードのリセット';
+
+  @override
+  String get resetPasswordIntro =>
+      'アカウントのメールアドレスを入力してください。新しいパスワードを設定するためのコードを送ります。';
+
+  @override
+  String get sendCode => 'コードを送る';
+
+  @override
+  String get savePasswordAndSignIn => '保存してサインイン';
+
+  @override
+  String get passwordChanged => 'パスワードを変更しました。サインインしています。';
+
+  @override
+  String get accountCreated => 'アカウントを作成しました。サインインしています。';
+
+  @override
+  String get authWrongCode => 'コードが間違っているか、期限切れです。新しいコードを送ってください。';
+
+  @override
+  String get authTooMany => '試行回数が多すぎます。数分後にもう一度お試しください。';
+
+  @override
+  String get authWeakPassword => 'このパスワードは弱すぎます。文字と数字を含む、より長いものにしてください。';
+
+  @override
+  String get authAccountExists =>
+      'このメールのアカウントは既にあります。サインインするか、パスワードをリセットしてください。';
+
+  @override
+  String get authInvalidEmail => 'このメールアドレスは使用できません。';
+
+  @override
   String get navGoals => '目標';
 
   @override

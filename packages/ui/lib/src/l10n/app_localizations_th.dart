@@ -1270,6 +1270,107 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get createAccount => 'สร้างบัญชี';
+
+  @override
+  String get createAccountButton => 'สร้างบัญชี';
+
+  @override
+  String get forgotPassword => 'ลืมรหัสผ่าน?';
+
+  @override
+  String get yourName => 'ชื่อของคุณ';
+
+  @override
+  String get confirmPassword => 'ยืนยันรหัสผ่าน';
+
+  @override
+  String get newPassword => 'รหัสผ่านใหม่';
+
+  @override
+  String passwordHint(int count) {
+    return 'อย่างน้อย $count ตัวอักษร';
+  }
+
+  @override
+  String passwordTooShort(int count) {
+    return 'ใช้อย่างน้อย $count ตัวอักษร';
+  }
+
+  @override
+  String get passwordsDiffer => 'รหัสผ่านทั้งสองไม่ตรงกัน';
+
+  @override
+  String get enterValidEmail => 'ป้อนที่อยู่อีเมลที่ถูกต้อง';
+
+  @override
+  String get emailCodeTitle => 'ป้อนรหัส';
+
+  @override
+  String codeSentConfirm(String email) {
+    return 'เราส่งรหัส 6 หลักไปที่ $email เพื่อยืนยันบัญชีใหม่ หากอีเมลนี้มีบัญชีอยู่แล้ว จะไม่มีรหัสส่งไป: ให้ลงชื่อเข้าใช้ หรือรีเซ็ตรหัสผ่าน';
+  }
+
+  @override
+  String codeSentReset(String email) {
+    return 'หาก $email มีบัญชี รหัส 6 หลักสำหรับตั้งรหัสผ่านใหม่กำลังส่งไป';
+  }
+
+  @override
+  String get checkSpam => 'ไม่พบใช่ไหม ดูในโฟลเดอร์สแปม หรือส่งรหัสใหม่';
+
+  @override
+  String get emailCode => 'รหัส 6 หลัก';
+
+  @override
+  String get enterSixDigits => 'ป้อนตัวเลข 6 หลักจากอีเมล';
+
+  @override
+  String get sendNewCode => 'ส่งรหัสใหม่';
+
+  @override
+  String get newCodeSent => 'รหัสใหม่กำลังส่งไป';
+
+  @override
+  String get confirmAndSignIn => 'ยืนยันและลงชื่อเข้าใช้';
+
+  @override
+  String get resetPasswordTitle => 'รีเซ็ตรหัสผ่าน';
+
+  @override
+  String get resetPasswordIntro =>
+      'ป้อนอีเมลของบัญชี เราจะส่งรหัสให้คุณตั้งรหัสผ่านใหม่';
+
+  @override
+  String get sendCode => 'ส่งรหัส';
+
+  @override
+  String get savePasswordAndSignIn => 'บันทึกและลงชื่อเข้าใช้';
+
+  @override
+  String get passwordChanged => 'เปลี่ยนรหัสผ่านแล้ว คุณลงชื่อเข้าใช้แล้ว';
+
+  @override
+  String get accountCreated => 'สร้างบัญชีแล้ว คุณลงชื่อเข้าใช้แล้ว';
+
+  @override
+  String get authWrongCode => 'รหัสไม่ถูกต้องหรือหมดอายุ ส่งรหัสใหม่';
+
+  @override
+  String get authTooMany => 'ลองหลายครั้งเกินไป ลองอีกครั้งในอีกไม่กี่นาที';
+
+  @override
+  String get authWeakPassword =>
+      'รหัสผ่านนี้คาดเดาง่ายเกินไป ใช้รหัสที่ยาวขึ้น มีทั้งตัวอักษรและตัวเลข';
+
+  @override
+  String get authAccountExists =>
+      'มีบัญชีที่ใช้อีเมลนี้อยู่แล้ว ลงชื่อเข้าใช้ หรือรีเซ็ตรหัสผ่าน';
+
+  @override
+  String get authInvalidEmail => 'ใช้ที่อยู่อีเมลนี้ไม่ได้';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

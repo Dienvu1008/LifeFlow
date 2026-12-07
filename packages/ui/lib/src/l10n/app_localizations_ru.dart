@@ -1288,6 +1288,109 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get createAccount => 'Создать аккаунт';
+
+  @override
+  String get createAccountButton => 'Создать аккаунт';
+
+  @override
+  String get forgotPassword => 'Забыли пароль?';
+
+  @override
+  String get yourName => 'Ваше имя';
+
+  @override
+  String get confirmPassword => 'Повторите пароль';
+
+  @override
+  String get newPassword => 'Новый пароль';
+
+  @override
+  String passwordHint(int count) {
+    return 'Не менее $count символов';
+  }
+
+  @override
+  String passwordTooShort(int count) {
+    return 'Используйте не менее $count символов.';
+  }
+
+  @override
+  String get passwordsDiffer => 'Пароли не совпадают.';
+
+  @override
+  String get enterValidEmail => 'Введите правильный адрес эл. почты.';
+
+  @override
+  String get emailCodeTitle => 'Введите код';
+
+  @override
+  String codeSentConfirm(String email) {
+    return 'Мы отправили 6-значный код на $email, чтобы подтвердить новый аккаунт. Если у этого адреса уже есть аккаунт, код не придёт: войдите или сбросьте пароль.';
+  }
+
+  @override
+  String codeSentReset(String email) {
+    return 'Если у $email есть аккаунт, 6-значный код для нового пароля уже в пути.';
+  }
+
+  @override
+  String get checkSpam =>
+      'Не пришло? Проверьте папку «Спам» или отправьте новый код.';
+
+  @override
+  String get emailCode => '6-значный код';
+
+  @override
+  String get enterSixDigits => 'Введите 6 цифр из письма.';
+
+  @override
+  String get sendNewCode => 'Отправить новый код';
+
+  @override
+  String get newCodeSent => 'Новый код уже в пути.';
+
+  @override
+  String get confirmAndSignIn => 'Подтвердить и войти';
+
+  @override
+  String get resetPasswordTitle => 'Сброс пароля';
+
+  @override
+  String get resetPasswordIntro =>
+      'Введите адрес эл. почты аккаунта. Мы пришлём код, чтобы вы выбрали новый пароль.';
+
+  @override
+  String get sendCode => 'Отправить код';
+
+  @override
+  String get savePasswordAndSignIn => 'Сохранить и войти';
+
+  @override
+  String get passwordChanged => 'Пароль изменён. Вы вошли.';
+
+  @override
+  String get accountCreated => 'Аккаунт создан. Вы вошли.';
+
+  @override
+  String get authWrongCode => 'Код неверный или устарел. Отправьте новый.';
+
+  @override
+  String get authTooMany =>
+      'Слишком много попыток. Попробуйте через несколько минут.';
+
+  @override
+  String get authWeakPassword =>
+      'Пароль слишком простой. Используйте более длинный, с буквами и цифрами.';
+
+  @override
+  String get authAccountExists =>
+      'Аккаунт с этим адресом уже есть. Войдите или сбросьте пароль.';
+
+  @override
+  String get authInvalidEmail => 'Этот адрес эл. почты использовать нельзя.';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

@@ -1290,6 +1290,110 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get createAccount => 'Crear una cuenta';
+
+  @override
+  String get createAccountButton => 'Crear cuenta';
+
+  @override
+  String get forgotPassword => '¿Olvidaste la contraseña?';
+
+  @override
+  String get yourName => 'Tu nombre';
+
+  @override
+  String get confirmPassword => 'Confirma la contraseña';
+
+  @override
+  String get newPassword => 'Nueva contraseña';
+
+  @override
+  String passwordHint(int count) {
+    return 'Al menos $count caracteres';
+  }
+
+  @override
+  String passwordTooShort(int count) {
+    return 'Usa al menos $count caracteres.';
+  }
+
+  @override
+  String get passwordsDiffer => 'Las dos contraseñas no coinciden.';
+
+  @override
+  String get enterValidEmail => 'Introduce un correo electrónico válido.';
+
+  @override
+  String get emailCodeTitle => 'Introduce el código';
+
+  @override
+  String codeSentConfirm(String email) {
+    return 'Enviamos un código de 6 dígitos a $email para confirmar la cuenta nueva. Si este correo ya tiene una cuenta, no llegará ningún código: inicia sesión o restablece su contraseña.';
+  }
+
+  @override
+  String codeSentReset(String email) {
+    return 'Si $email tiene una cuenta, va en camino un código de 6 dígitos para elegir una contraseña nueva.';
+  }
+
+  @override
+  String get checkSpam =>
+      '¿No está? Mira en la carpeta de spam o envía un código nuevo.';
+
+  @override
+  String get emailCode => 'Código de 6 dígitos';
+
+  @override
+  String get enterSixDigits => 'Introduce los 6 dígitos del correo.';
+
+  @override
+  String get sendNewCode => 'Enviar un código nuevo';
+
+  @override
+  String get newCodeSent => 'Va en camino un código nuevo.';
+
+  @override
+  String get confirmAndSignIn => 'Confirmar e iniciar sesión';
+
+  @override
+  String get resetPasswordTitle => 'Restablecer la contraseña';
+
+  @override
+  String get resetPasswordIntro =>
+      'Introduce el correo de tu cuenta. Te enviaremos un código para elegir una contraseña nueva.';
+
+  @override
+  String get sendCode => 'Enviar código';
+
+  @override
+  String get savePasswordAndSignIn => 'Guardar e iniciar sesión';
+
+  @override
+  String get passwordChanged => 'Contraseña cambiada. Has iniciado sesión.';
+
+  @override
+  String get accountCreated => 'Cuenta creada. Has iniciado sesión.';
+
+  @override
+  String get authWrongCode =>
+      'El código es incorrecto o ha caducado. Envía uno nuevo.';
+
+  @override
+  String get authTooMany =>
+      'Demasiados intentos. Vuelve a intentarlo en unos minutos.';
+
+  @override
+  String get authWeakPassword =>
+      'Esta contraseña es demasiado débil. Usa una más larga, con letras y números.';
+
+  @override
+  String get authAccountExists =>
+      'Ya existe una cuenta con este correo. Inicia sesión o restablece su contraseña.';
+
+  @override
+  String get authInvalidEmail => 'No se puede usar esta dirección de correo.';
+
+  @override
   String get navGoals => 'Metas';
 
   @override

@@ -44,6 +44,16 @@ class RecordingAuth implements AuthGateway {
     calls.add('signIn');
     throw const AuthFailure(AuthFailureKind.network, 'offline');
   }
+  @override
+  Future<bool> registerEmail(String email, String password, {String? displayName}) async {
+    calls.add('register');
+    throw const AuthFailure(AuthFailureKind.network, 'offline');
+  }
+  @override
+  Future<void> sendEmailCode(String email, EmailCodePurpose purpose) async {
+    calls.add('sendCode');
+    throw const AuthFailure(AuthFailureKind.network, 'offline');
+  }
 
   @override
   Future<AuthSession?> currentSession() async {
@@ -66,6 +76,10 @@ class OkAuth implements AuthGateway {
   @override
   Future<AuthSession> signIn(SignInRequest request) async => AuthSession(
       accountId: account, provider: 'github', issuedAt: Instant.now());
+  @override
+  Future<bool> registerEmail(String email, String password, {String? displayName}) async => true;
+  @override
+  Future<void> sendEmailCode(String email, EmailCodePurpose purpose) async {}
   @override
   Future<AuthSession?> currentSession() async => null;
   @override

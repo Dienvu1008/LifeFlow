@@ -2288,6 +2288,186 @@ abstract class AppLocalizations {
   /// **'Continue with {provider}'**
   String continueWithProvider(String provider);
 
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get createAccount;
+
+  /// No description provided for @createAccountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccountButton;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @yourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get yourName;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the password'**
+  String get confirmPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count} characters'**
+  String passwordHint(int count);
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {count} characters.'**
+  String passwordTooShort(int count);
+
+  /// No description provided for @passwordsDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passwords are not the same.'**
+  String get passwordsDiffer;
+
+  /// No description provided for @enterValidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get enterValidEmail;
+
+  /// No description provided for @emailCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get emailCodeTitle;
+
+  /// No description provided for @codeSentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {email} to confirm the new account. If this email already has an account, no code comes: sign in, or reset its password.'**
+  String codeSentConfirm(String email);
+
+  /// No description provided for @codeSentReset.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has an account, a 6-digit code to choose a new password is on its way.'**
+  String codeSentReset(String email);
+
+  /// No description provided for @checkSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Not there? Look in the spam folder, or send a new code.'**
+  String get checkSpam;
+
+  /// No description provided for @emailCode.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get emailCode;
+
+  /// No description provided for @enterSixDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6 digits from the email.'**
+  String get enterSixDigits;
+
+  /// No description provided for @sendNewCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get sendNewCode;
+
+  /// No description provided for @newCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code is on its way.'**
+  String get newCodeSent;
+
+  /// No description provided for @confirmAndSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and sign in'**
+  String get confirmAndSignIn;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account\'s email. We will send you a code to choose a new password.'**
+  String get resetPasswordIntro;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @savePasswordAndSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and sign in'**
+  String get savePasswordAndSignIn;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. You are signed in.'**
+  String get passwordChanged;
+
+  /// No description provided for @accountCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. You are signed in.'**
+  String get accountCreated;
+
+  /// No description provided for @authWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or has expired. Send a new one.'**
+  String get authWrongCode;
+
+  /// No description provided for @authTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in a few minutes.'**
+  String get authTooMany;
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'This password is too weak. Use a longer one, with letters and digits.'**
+  String get authWeakPassword;
+
+  /// No description provided for @authAccountExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists. Sign in, or reset its password.'**
+  String get authAccountExists;
+
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'This email address cannot be used.'**
+  String get authInvalidEmail;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:
