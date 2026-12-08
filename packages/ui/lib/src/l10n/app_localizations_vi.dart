@@ -1536,19 +1536,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clEmptyOwn => 'Lần này danh sách trống.';
 
   @override
-  String get clEditingForAll => 'Đang sửa danh sách cho mọi lần.';
-
-  @override
   String get clCopyEarlier => 'Chép danh sách của một lần trước…';
-
-  @override
-  String get clUseTaskList => 'Dùng lại danh sách của công việc';
-
-  @override
-  String get clEditForAll => 'Sửa danh sách cho mọi lần';
-
-  @override
-  String get clBackToTime => 'Về danh sách của lần này';
 
   @override
   String get clEarlierTitle => 'Chép danh sách nào?';
@@ -1605,6 +1593,61 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get filesOnThisDevice =>
       'Tệp nằm trên thiết bị đã thêm nó; các thiết bị khác chỉ thấy tên.';
+
+  @override
+  String get tvScope => 'Thay đổi áp dụng cho';
+
+  @override
+  String get tvEveryTime => 'Mọi lần';
+
+  @override
+  String get tvThisRepeat => 'Lần lặp này';
+
+  @override
+  String tvOnlyDate(String date) {
+    return 'Chỉ $date';
+  }
+
+  @override
+  String get tvOnlyThisTime => 'Chỉ lần này';
+
+  @override
+  String get tvFromTask => 'Theo công việc';
+
+  @override
+  String get tvFromRepeat => 'Theo mọi lần của lần lặp này';
+
+  @override
+  String get tvSetHere => 'Đã đổi ở đây';
+
+  @override
+  String get tvClear => 'Bỏ thay đổi này';
+
+  @override
+  String get tvChooseSubtasks => 'Chọn công việc con…';
+
+  @override
+  String get tvSubtasksTitle => 'Công việc con của những lần này';
+
+  @override
+  String get tvAllSubtasks => 'Mọi công việc con';
+
+  @override
+  String tvSomeSubtasks(int shown, int total) {
+    return '$shown/$total công việc con';
+  }
+
+  @override
+  String get clRepeatOwnNote =>
+      'Mọi lần của lần lặp này bắt đầu từ danh sách này.';
+
+  @override
+  String get clRepeatFollowNote =>
+      'Danh sách của công việc. Thay đổi ở đây áp dụng cho mọi lần của lần lặp này.';
+
+  @override
+  String get clFollowRepeatNote =>
+      'Danh sách của lần lặp này, đánh dấu cho lần này. Thay đổi ở đây chỉ cho lần này.';
 
   @override
   String get navGoals => 'Mục tiêu';

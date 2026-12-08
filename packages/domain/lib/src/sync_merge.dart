@@ -59,7 +59,13 @@ const _appendOnlyKinds = {'measurement', 'executionRecord', 'documentRevision', 
 /// P05a T4 (ADR-0069): a document's body changed on both sides: the newer
 /// stays and the other is a review item. Nothing is lost either way: each
 /// side's save is a revision of its own, and revisions sync append-only.
-const _reviewedFields = {'task': {'notes'}, 'document': {'body'}};
+/// UX8 (ADR-0119): the notes of one time and of one repeat, as a task's.
+const _reviewedFields = {
+  'task': {'notes'},
+  'document': {'body'},
+  'timeChecklist': {'notes'},
+  'seriesVariation': {'notes'},
+};
 
 SyncMerge mergeRecord(
   String kind,
@@ -125,14 +131,14 @@ SyncMerge mergeRecord(
     } else if (kind == 'aiProposal' && f == 'changes' && lv is String && rv is String) {
       // P06 T3 (ADR-0082): per change, the further status (applied wins).
       out[f] = localWins ? mergeAiChanges(lv, rv) : mergeAiChanges(rv, lv);
-    } else if (((kind == 'task' && f == 'checklist') || (kind == 'timeChecklist' && f == 'items')) &&
+    } else if (((kind == 'task' && f == 'checklist') || ((kind == 'timeChecklist' || kind == 'seriesVariation') && f == 'items')) &&
         lv is String &&
         rv is String) {
       // UX6 (ADR-0117): line by line; lines added on both sides all stay.
       final b = base?[f] is String ? base![f] as String : null;
       final merged = localWins ? mergeChecklists(b, lv, rv) : mergeChecklists(b, rv, lv);
       // A time's own list stays its own when it ends up empty.
-      out[f] = merged ?? (kind == 'timeChecklist' ? '[]' : null);
+      out[f] = merged ?? (kind == 'task' ? null : '[]');
     } else if ((kind == 'task' || kind == 'event') && f == 'files') {
       // UX7 (ADR-0118): file by file; added on either side stays.
       final b = base?[f] is String ? base![f] as String : null;

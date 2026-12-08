@@ -1538,19 +1538,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get clEmptyOwn => 'Tälle kerralle ei ole listalla mitään.';
 
   @override
-  String get clEditingForAll => 'Muutetaan listaa jokaiselle kerralle.';
-
-  @override
   String get clCopyEarlier => 'Kopioi aiemman kerran lista…';
-
-  @override
-  String get clUseTaskList => 'Käytä taas tehtävän listaa';
-
-  @override
-  String get clEditForAll => 'Muuta listaa jokaiselle kerralle';
-
-  @override
-  String get clBackToTime => 'Takaisin tämän kerran listaan';
 
   @override
   String get clEarlierTitle => 'Mikä lista kopioidaan?';
@@ -1608,6 +1596,61 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get filesOnThisDevice =>
       'Tiedostot pysyvät laitteella, jolla ne lisättiin; muut laitteet näyttävät niiden nimet.';
+
+  @override
+  String get tvScope => 'Muutokset koskevat';
+
+  @override
+  String get tvEveryTime => 'Jokaista kertaa';
+
+  @override
+  String get tvThisRepeat => 'Tätä toistoa';
+
+  @override
+  String tvOnlyDate(String date) {
+    return 'Vain $date';
+  }
+
+  @override
+  String get tvOnlyThisTime => 'Vain tätä kertaa';
+
+  @override
+  String get tvFromTask => 'Kuten tehtävässä';
+
+  @override
+  String get tvFromRepeat => 'Kuten tämän toiston joka kerralla';
+
+  @override
+  String get tvSetHere => 'Muutettu tässä';
+
+  @override
+  String get tvClear => 'Poista tämä muutos';
+
+  @override
+  String get tvChooseSubtasks => 'Valitse alitehtävät…';
+
+  @override
+  String get tvSubtasksTitle => 'Näiden kertojen alitehtävät';
+
+  @override
+  String get tvAllSubtasks => 'Kaikki alitehtävät';
+
+  @override
+  String tvSomeSubtasks(int shown, int total) {
+    return '$shown/$total alitehtävää';
+  }
+
+  @override
+  String get clRepeatOwnNote =>
+      'Tämän toiston jokainen kerta alkaa tästä listasta.';
+
+  @override
+  String get clRepeatFollowNote =>
+      'Tehtävän lista. Muutos tässä koskee tämän toiston jokaista kertaa.';
+
+  @override
+  String get clFollowRepeatNote =>
+      'Tämän toiston lista, merkitty tälle kerralle. Muutos tässä koskee vain tätä kertaa.';
 
   @override
   String get navGoals => 'Tavoitteet';

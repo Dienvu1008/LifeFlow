@@ -1569,22 +1569,61 @@ String describeChecklist(List<ChecklistItem> items) => items.map((i) => '${i.don
 class FakeChecklists implements TaskChecklists {
   FakeChecklists(this.world);
   final FakeWorld world;
+
+  /// One time's row: its own list, ticks, notes, place, subtasks.
   final rows = <ChecklistTime, ({List<ChecklistItem>? items, Set<String> ticked})>{};
+
+  /// UX8: what differs per time, by layer: notes / place / subtasks / items.
+  final timeFields = <ChecklistTime, Map<String, Object?>>{};
+  final seriesFields = <String, Map<String, Object?>>{};
+
+  static String seriesKey(ChecklistTime t) => '${t.taskId}#${t.extraId ?? 'rule'}';
 
   List<ChecklistItem> _taskList(String taskId) =>
       world._mine().where((t) => t.id == taskId).firstOrNull?.checklist ?? const [];
+  TaskView? _task(String taskId) => world._mine().where((t) => t.id == taskId).firstOrNull;
 
-  TimeChecklist read(ChecklistTime time) {
-    final r = rows[time];
-    if (r?.items != null) return TimeChecklist(items: r!.items!, own: true);
+  TimeValue<T?> _layered<T>(ChecklistTime time, String field, T? task, TimeLayer at) {
+    final o = at == TimeLayer.occurrence ? (timeFields[time]?[field] as T?) : null;
+    if (o != null) return TimeValue(o, TimeLayer.occurrence);
+    final s = time.hasSeries ? (seriesFields[seriesKey(time)]?[field] as T?) : null;
+    if (s != null) return TimeValue(s, TimeLayer.series);
+    return TimeValue(task, TimeLayer.task);
+  }
+
+  TimeChecklist _checklist(ChecklistTime time, TimeLayer at) {
+    final r = at == TimeLayer.occurrence ? rows[time] : null;
+    if (r?.items != null) return TimeChecklist(items: r!.items!, from: TimeLayer.occurrence);
+    final series = time.hasSeries ? (seriesFields[seriesKey(time)]?['items'] as List<ChecklistItem>?) : null;
     final ticked = r?.ticked ?? const {};
-    return TimeChecklist(items: [for (final i in _taskList(time.taskId)) i.copyWith(done: ticked.contains(i.id))], own: false);
+    return TimeChecklist(
+      items: [for (final i in series ?? _taskList(time.taskId)) i.copyWith(done: ticked.contains(i.id))],
+      from: series != null ? TimeLayer.series : TimeLayer.task,
+    );
+  }
+
+  TimeChecklist read(ChecklistTime time) => _checklist(time, TimeLayer.occurrence);
+
+  TimeDetails details(ChecklistTime time, TimeLayer at) {
+    final t = _task(time.taskId);
+    return TimeDetails(
+      notes: _layered<String>(time, 'notes', t?.notes, at),
+      place: _layered<PlaceInput>(time, 'place', t?.place, at),
+      subtasks: _layered<List<String>>(time, 'subtasks', null, at),
+      checklist: _checklist(time, at),
+    );
   }
 
   @override
   Stream<TimeChecklist> watch(ChecklistTime time) async* {
     yield read(time);
     yield* world._changes.stream.map((_) => read(time));
+  }
+
+  @override
+  Stream<TimeDetails> watchDetails(ChecklistTime time, {TimeLayer at = TimeLayer.occurrence}) async* {
+    yield details(time, at);
+    yield* world._changes.stream.map((_) => details(time, at));
   }
 
   @override
@@ -1603,15 +1642,40 @@ class FakeChecklists implements TaskChecklists {
   }
 
   @override
-  Future<CommandResult> setOwn(ChecklistTime time, List<ChecklistItem>? items) async {
-    world.calls.add('cl.own:$time:${items == null ? '-' : describeChecklist(items)}');
-    final r = rows[time];
-    rows[time] = items == null
-        ? (items: null, ticked: {for (final i in r?.items ?? const <ChecklistItem>[]) if (i.done) i.id})
-        : (items: items, ticked: const {});
+  Future<CommandResult> setOwn(ChecklistTime time, List<ChecklistItem>? items, {TimeLayer layer = TimeLayer.occurrence}) async {
+    final where = layer == TimeLayer.series ? 'series' : '$time';
+    world.calls.add('cl.own:$where:${items == null ? '-' : describeChecklist(items)}');
+    if (layer == TimeLayer.series) {
+      (seriesFields[seriesKey(time)] ??= {})['items'] = items;
+    } else {
+      final r = rows[time];
+      rows[time] = items == null
+          ? (items: null, ticked: {for (final i in r?.items ?? const <ChecklistItem>[]) if (i.done) i.id})
+          : (items: items, ticked: const {});
+    }
     world._changes.add(null);
     return CommandOk(time.taskId, Version.initial, const []);
   }
+
+  Future<CommandResult> _set(ChecklistTime time, TimeLayer layer, String field, Object? value, String shown) async {
+    world.calls.add('tv.$field:${layer.name}:$shown');
+    final m = layer == TimeLayer.series ? (seriesFields[seriesKey(time)] ??= {}) : (timeFields[time] ??= {});
+    m[field] = value;
+    world._changes.add(null);
+    return CommandOk(time.taskId, Version.initial, const []);
+  }
+
+  @override
+  Future<CommandResult> setNotes(ChecklistTime time, TimeLayer layer, String? notes) =>
+      _set(time, layer, 'notes', notes, notes ?? '-');
+
+  @override
+  Future<CommandResult> setPlace(ChecklistTime time, TimeLayer layer, PlaceInput? place) =>
+      _set(time, layer, 'place', place?.normalized(), place?.normalized()?.summary ?? '-');
+
+  @override
+  Future<CommandResult> setSubtasks(ChecklistTime time, TimeLayer layer, List<String>? subtaskIds) =>
+      _set(time, layer, 'subtasks', subtaskIds, subtaskIds?.join('|') ?? '-');
 
   @override
   Future<List<EarlierChecklist>> earlier(String taskId, {ChecklistTime? except, int limit = 20}) async => [

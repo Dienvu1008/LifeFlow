@@ -6,6 +6,7 @@ import 'package:domain/domain.dart' show ChecklistItem;
 import 'package:foundation/foundation.dart';
 
 import 'command.dart';
+import 'places.dart';
 
 export 'package:domain/domain.dart'
     show
@@ -28,6 +29,11 @@ class ChecklistTime {
   final String? extraId;
   final LocalDate? originalDate;
 
+  /// UX8 (ADR-0119): this time belongs to a repeat (the task's rule, or a
+  /// repeating extra time) whose every time can share a variation. A
+  /// one-time extra time is its own and only time.
+  bool get hasSeries => originalDate != null;
+
   @override
   bool operator ==(Object other) =>
       other is ChecklistTime && other.taskId == taskId && other.extraId == extraId && other.originalDate == originalDate;
@@ -39,13 +45,40 @@ class ChecklistTime {
   String toString() => 'ChecklistTime($taskId${extraId == null ? '' : '#$extraId'}@$originalDate)';
 }
 
+/// UX8 (ADR-0119): where a value of one time comes from, each layer over the
+/// one before: the task, every time of its repeat (its rule or one repeating
+/// extra time), this one time.
+enum TimeLayer { task, series, occurrence }
+
+/// A value of one time and the layer it comes from.
+class TimeValue<T> {
+  const TimeValue(this.value, this.from);
+  final T value;
+  final TimeLayer from;
+}
+
 /// The checklist of one time: the lines with this time's ticks.
 class TimeChecklist {
-  const TimeChecklist({required this.items, required this.own});
+  const TimeChecklist({required this.items, required this.from});
   final List<ChecklistItem> items;
 
-  /// This time has a list of its own; false: the task's list, ticked here.
-  final bool own;
+  /// UX8: whose list it is (the task's, the repeat's, this time's own).
+  final TimeLayer from;
+
+  /// This time has a list of its own; false: the task's (or the repeat's)
+  /// list, ticked here.
+  bool get own => from == TimeLayer.occurrence;
+}
+
+/// UX8 (ADR-0119): what one time has, as seen from a layer: notes ('' =
+/// none), the place, the subtasks (their ids; null = all of them) and the
+/// checklist.
+class TimeDetails {
+  const TimeDetails({required this.notes, required this.place, required this.subtasks, required this.checklist});
+  final TimeValue<String?> notes;
+  final TimeValue<PlaceInput?> place;
+  final TimeValue<List<String>?> subtasks;
+  final TimeChecklist checklist;
 }
 
 /// The list of an earlier (or another) time, to copy.
@@ -65,8 +98,24 @@ abstract interface class TaskChecklists {
   Future<CommandResult> tick(ChecklistTime time, String itemId, {required bool done});
 
   /// Gives [time] a list of its own; null: it follows the task's list again
-  /// (the ticks of the lines both have are kept).
-  Future<CommandResult> setOwn(ChecklistTime time, List<ChecklistItem>? items);
+  /// (the ticks of the lines both have are kept). UX8: [layer] series gives
+  /// every time of its repeat the list (no ticks there).
+  Future<CommandResult> setOwn(ChecklistTime time, List<ChecklistItem>? items, {TimeLayer layer = TimeLayer.occurrence});
+
+  /// UX8 (ADR-0119): what [time] has, as seen from [at] (series: what every
+  /// time of its repeat has; this time's own changes are left out).
+  Stream<TimeDetails> watchDetails(ChecklistTime time, {TimeLayer at = TimeLayer.occurrence});
+
+  /// UX8: the notes of [time] at [layer] (series or occurrence); '' = none
+  /// there; null = as the layer before.
+  Future<CommandResult> setNotes(ChecklistTime time, TimeLayer layer, String? notes);
+
+  /// UX8: the place at [layer]; null = as the layer before.
+  Future<CommandResult> setPlace(ChecklistTime time, TimeLayer layer, PlaceInput? place);
+
+  /// UX8: the subtasks (ids of the task's own subtasks) at [layer]; null =
+  /// as the layer before.
+  Future<CommandResult> setSubtasks(ChecklistTime time, TimeLayer layer, List<String>? subtaskIds);
 
   /// The lists of the task's other times that had their own, the latest
   /// first (at most [limit]).

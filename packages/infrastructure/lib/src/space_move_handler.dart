@@ -284,6 +284,11 @@ Future<MoveSet> moveSetOf(AppDatabase db, String kind, String id) async {
           'SELECT id FROM time_checklists WHERE task_id = ? AND workspace_id = ? AND deleted_at IS NULL ORDER BY rowid', [rid, ws])) {
         await add('timeChecklist', c);
       }
+      // UX8 (ADR-0119): the variations of its repeats.
+      for (final c in await ids(
+          'SELECT id FROM series_variations WHERE task_id = ? AND workspace_id = ? AND deleted_at IS NULL ORDER BY rowid', [rid, ws])) {
+        await add('seriesVariation', c);
+      }
     }
   }
   String? blocker;

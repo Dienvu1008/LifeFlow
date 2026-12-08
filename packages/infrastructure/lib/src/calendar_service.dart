@@ -238,7 +238,7 @@ class DriftCalendarQueries implements CalendarQueries {
     yield* db
         .tableUpdates(TableUpdateQuery.onAllTables([
           db.tasks, db.events, db.calendars, db.schedules, db.occurrenceExceptions, db.occurrenceCompletions,
-          db.extraTimes
+          db.extraTimes, db.timeChecklists, db.seriesVariations // UX8
         ]))
         .asyncMap((_) => range(from, to));
   }

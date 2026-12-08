@@ -1496,19 +1496,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get clEmptyOwn => '이번 회차 목록이 비어 있습니다.';
 
   @override
-  String get clEditingForAll => '모든 회차의 목록을 바꾸는 중입니다.';
-
-  @override
   String get clCopyEarlier => '이전 회차의 목록 복사…';
-
-  @override
-  String get clUseTaskList => '할 일의 목록 다시 사용';
-
-  @override
-  String get clEditForAll => '모든 회차의 목록 변경';
-
-  @override
-  String get clBackToTime => '이번 회차 목록으로 돌아가기';
 
   @override
   String get clEarlierTitle => '어떤 목록을 복사할까요?';
@@ -1564,6 +1552,59 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get filesOnThisDevice => '파일은 추가한 기기에 남습니다. 다른 기기에는 이름만 표시됩니다.';
+
+  @override
+  String get tvScope => '변경 적용 대상';
+
+  @override
+  String get tvEveryTime => '모든 회차';
+
+  @override
+  String get tvThisRepeat => '이 반복';
+
+  @override
+  String tvOnlyDate(String date) {
+    return '$date만';
+  }
+
+  @override
+  String get tvOnlyThisTime => '이번 회차만';
+
+  @override
+  String get tvFromTask => '할 일과 같음';
+
+  @override
+  String get tvFromRepeat => '이 반복의 모든 회차와 같음';
+
+  @override
+  String get tvSetHere => '여기서 변경됨';
+
+  @override
+  String get tvClear => '이 변경 취소';
+
+  @override
+  String get tvChooseSubtasks => '하위 할 일 선택…';
+
+  @override
+  String get tvSubtasksTitle => '이 회차들의 하위 할 일';
+
+  @override
+  String get tvAllSubtasks => '모든 하위 할 일';
+
+  @override
+  String tvSomeSubtasks(int shown, int total) {
+    return '하위 할 일 $shown/$total';
+  }
+
+  @override
+  String get clRepeatOwnNote => '이 반복의 모든 회차는 이 목록에서 시작합니다.';
+
+  @override
+  String get clRepeatFollowNote => '할 일의 목록입니다. 여기서 바꾸면 이 반복의 모든 회차에 적용됩니다.';
+
+  @override
+  String get clFollowRepeatNote =>
+      '이 반복의 목록을 이번 회차용으로 체크합니다. 여기서 바꾸면 이번 회차에만 적용됩니다.';
 
   @override
   String get navGoals => '목표';

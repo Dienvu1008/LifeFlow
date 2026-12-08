@@ -3,8 +3,13 @@
 // TaskCommandHandler inside the gateway transaction:
 //
 //   setTimeTick  : payload id, originalDate?, extraId?, itemId, done
-//   setTimeItems : payload id, originalDate?, extraId?, items? (null = the
-//                  task's list again)
+//   setTimeItems : payload id, originalDate?, extraId?, layer?, items? (null =
+//                  the list before again)
+//   setTimeField : payload id, originalDate?, extraId?, layer, field (notes |
+//                  place | subtasks), value? (null = as the layer before);
+//                  UX8 (ADR-0119)
+// layer: 'occurrence' (this time; the default) or 'series' (every time of
+// its repeat: the task's rule, or one repeating extra time).
 import 'dart:convert';
 
 import 'package:application/application.dart';
@@ -12,7 +17,9 @@ import 'package:drift/drift.dart';
 import 'package:foundation/foundation.dart';
 
 import 'app_database.dart';
+import 'execution_rows.dart' show maxTaskNotesLength;
 import 'extra_time_rows.dart';
+import 'place_rows.dart';
 import 'schedule_mapping.dart';
 import 'schedule_rows.dart';
 
@@ -23,7 +30,17 @@ const maxStoredChecklistLength = maxChecklistItems * (2 * maxChecklistItemLength
 /// The longest stored list of ticked ids.
 const maxStoredTickedLength = maxChecklistItems * (2 * maxChecklistIdLength + 3) + 2;
 
-const timeChecklistOps = {'setTimeTick', 'setTimeItems'};
+const timeChecklistOps = {'setTimeTick', 'setTimeItems', 'setTimeField'};
+
+/// UX8 (ADR-0119): the id of the variation row of one repeat of a task.
+String seriesVariationIdOf(String taskId, {String? extraId}) =>
+    extraId == null ? 'series:task:$taskId' : 'series:extra:$extraId';
+
+/// The longest stored notes, place and subtasks of a time or a repeat.
+const maxStoredTimeNotesLength = 2 * maxTaskNotesLength;
+const maxStoredTimePlaceLength = maxStoredPlaceLength;
+const maxTimeSubtasks = 100;
+const maxStoredTimeSubtasksLength = maxTimeSubtasks * 80 + 2;
 
 /// The id of the checklist row of a time: the id of its tick.
 String timeChecklistIdOf(String taskId, {LocalDate? originalDate, String? extraId}) => extraId == null
@@ -66,6 +83,38 @@ String? _encodeTicked(Set<String> ids) => ids.isEmpty ? null : jsonEncode(ids.to
 /// The ticked ids of a time that follows the task's list, read leniently.
 Set<String> tickedOf(String? stored) => _tickedOf(stored);
 
+/// UX8 (ADR-0119): the subtask ids of a list (the task's own live subtasks
+/// only, once each), as stored.
+Future<String> subtasksOfPayload(AppDatabase db, String taskId, Object? raw) async {
+  if (raw is! List || raw.any((e) => e is! String)) throw DomainRejection('bad subtasks');
+  final ids = raw.cast<String>();
+  if (ids.length > maxTimeSubtasks || ids.toSet().length != ids.length) throw DomainRejection('bad subtasks');
+  final live = {
+    for (final t in await (db.select(db.tasks)..where((t) => t.parentTaskId.equals(taskId) & t.deletedAt.isNull())).get()) t.id
+  };
+  if (!ids.every(live.contains)) throw DomainRejection('only the task\'s own subtasks');
+  return jsonEncode(ids);
+}
+
+/// A stored list of subtask ids, read leniently (null: none set).
+List<String>? subtaskIdsOf(String? stored) {
+  if (stored == null) return null;
+  try {
+    final v = jsonDecode(stored);
+    return v is List ? [for (final e in v) if (e is String) e] : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+String? _notesOf(Object? raw) {
+  if (raw == null) return null;
+  if (raw is! String) throw DomainRejection('bad notes');
+  final t = raw.trim(); // '' = no notes for this time
+  if (t.length > maxTaskNotesLength) throw DomainRejection('the notes are too long');
+  return t;
+}
+
 Future<HandlerOutcome> applyTimeChecklistOp(AppDatabase db, Command cmd, Version newVersion, DateTime now) async {
   final op = cmd.payload['op'] as String;
   final taskId = cmd.payload['id'] as String;
@@ -82,13 +131,26 @@ Future<HandlerOutcome> applyTimeChecklistOp(AppDatabase db, Command cmd, Version
   } else {
     (_, date) = await ExtraTimeRows(db, cmd, 'task', taskId, task.ownerId, now).timeOf(extraId);
   }
+  final series = switch (cmd.payload['layer'] ?? 'occurrence') {
+    'occurrence' => false,
+    'series' => true,
+    _ => throw DomainRejection('bad layer'),
+  };
+  // A one-time extra time is its own and only time: it has no repeat.
+  if (series && date == null) throw DomainRejection('this time does not repeat');
+  if (series && op == 'setTimeTick') throw DomainRejection('a tick is of one time');
+
   final id = timeChecklistIdOf(taskId, originalDate: date, extraId: extraId);
+  final sid = seriesVariationIdOf(taskId, extraId: extraId);
   final existing = await (db.select(db.timeChecklists)..where((c) => c.id.equals(id))).getSingleOrNull();
   final live = existing != null && existing.deletedAt == null ? existing : null;
+  final sExisting = date == null ? null : await (db.select(db.seriesVariations)..where((c) => c.id.equals(sid))).getSingleOrNull();
+  final sLive = sExisting != null && sExisting.deletedAt == null ? sExisting : null;
   final own = live?.items == null ? null : decodeChecklist(live!.items);
 
-  final String? items;
-  final String? ticked;
+  // What this time's row (or the repeat's) holds after the command.
+  var items = live?.items, ticked = live?.ticked, notes = live?.notes, place = live?.place, subtasks = live?.subtasks;
+  var sItems = sLive?.items, sNotes = sLive?.notes, sPlace = sLive?.place, sSubtasks = sLive?.subtasks;
   final Map<String, Object?> change;
   switch (op) {
     case 'setTimeTick':
@@ -102,65 +164,123 @@ Future<HandlerOutcome> applyTimeChecklistOp(AppDatabase db, Command cmd, Version
         items = encodeChecklist([for (final i in own) i.id == itemId ? i.copyWith(done: done) : i]);
         ticked = null;
       } else {
-        if (!decodeChecklist(task.checklist).any((i) => i.id == itemId)) throw DomainRejection('no such checklist item');
-        final set = _tickedOf(live?.ticked);
+        // The repeat's list, else the task's.
+        final base = decodeChecklist(sItems ?? task.checklist);
+        if (!base.any((i) => i.id == itemId)) throw DomainRejection('no such checklist item');
+        final set = _tickedOf(ticked);
         if (set.contains(itemId) == done) throw DomainRejection(done ? 'already ticked' : 'not ticked');
         done ? set.add(itemId) : set.remove(itemId);
-        items = null;
         ticked = _encodeTicked(set);
       }
       change = {'item': itemId, 'done': done};
     case 'setTimeItems':
       final raw = cmd.payload['items'];
-      if (raw == null) {
-        // Back to the task's list: the ticks of the lines both have stay.
+      if (series) {
+        if (raw == null && sItems == null) throw DomainRejection('every time already has the task\'s list');
+        sItems = raw == null ? null : (checklistOfPayload(raw) ?? '[]');
+      } else if (raw == null) {
+        // Back to the list before: the ticks of the lines both have stay.
         if (own == null) throw DomainRejection('this time already follows the task\'s list');
         items = null;
         ticked = _encodeTicked({for (final i in own) if (i.done) i.id});
-        change = {'own': false};
       } else {
         // A list of its own may be empty: nothing to do this time.
         items = checklistOfPayload(raw) ?? '[]';
         ticked = null;
-        change = {'own': true};
       }
+      change = {'own': raw != null, if (series) 'series': true};
+    case 'setTimeField':
+      final field = cmd.payload['field'];
+      final raw = cmd.payload['value'];
+      final String? value = switch (field) {
+        'notes' => _notesOf(raw),
+        'place' => raw == null ? null : placeOfPayload({'place': raw}),
+        'subtasks' => raw == null ? null : await subtasksOfPayload(db, taskId, raw),
+        _ => throw DomainRejection('bad field'),
+      };
+      final before = switch (field) {
+        'notes' => series ? sNotes : notes,
+        'place' => series ? sPlace : place,
+        _ => series ? sSubtasks : subtasks,
+      };
+      if (before == value) throw DomainRejection('nothing changes');
+      switch ((field, series)) {
+        case ('notes', true):
+          sNotes = value;
+        case ('notes', false):
+          notes = value;
+        case ('place', true):
+          sPlace = value;
+        case ('place', false):
+          place = value;
+        case (_, true):
+          sSubtasks = value;
+        case (_, false):
+          subtasks = value;
+      }
+      change = {'field': field, 'set': value != null, if (series) 'series': true};
     default:
       throw DomainRejection('unknown op: $op');
   }
 
-  final row = TimeChecklistRow(
-    id: id,
-    workspaceId: cmd.workspaceId,
-    ownerId: task.ownerId,
-    version: (existing?.version ?? 0) + 1,
-    createdAt: existing?.createdAt ?? now,
-    updatedAt: now,
-    changedBy: cmd.actor.toString(),
-    taskId: taskId,
-    originalDate: date?.toString(),
-    extraId: extraId,
-    items: items,
-    ticked: ticked,
-  );
-  await db.into(db.timeChecklists).insertOnConflictUpdate(row.toCompanion(false));
-  await db.into(db.outbox).insert(OutboxCompanion.insert(
+  Future<void> outbox(String kind, String rowId, int? base, Object row) => db.into(db.outbox).insert(OutboxCompanion.insert(
         operationId: cmd.operationId,
-        entityId: id,
-        entityType: 'timeChecklist',
+        entityId: rowId,
+        entityType: kind,
         workspaceId: cmd.workspaceId,
         actorId: cmd.actor.toString(),
-        operationType: existing == null ? 'create' : 'update',
-        baseVersion: Value(existing?.version),
-        payload: jsonEncode(row.toJson()),
+        operationType: base == null ? 'create' : 'update',
+        baseVersion: Value(base),
+        payload: jsonEncode(row),
         createdAt: now,
       ));
+  if (series) {
+    final row = SeriesVariationRow(
+      id: sid,
+      workspaceId: cmd.workspaceId,
+      ownerId: task.ownerId,
+      version: (sExisting?.version ?? 0) + 1,
+      createdAt: sExisting?.createdAt ?? now,
+      updatedAt: now,
+      changedBy: cmd.actor.toString(),
+      taskId: taskId,
+      extraId: extraId,
+      notes: sNotes,
+      place: sPlace,
+      items: sItems,
+      subtasks: sSubtasks,
+    );
+    await db.into(db.seriesVariations).insertOnConflictUpdate(row.toCompanion(false));
+    await outbox('seriesVariation', sid, sExisting?.version, row.toJson());
+  } else {
+    final row = TimeChecklistRow(
+      id: id,
+      workspaceId: cmd.workspaceId,
+      ownerId: task.ownerId,
+      version: (existing?.version ?? 0) + 1,
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now,
+      changedBy: cmd.actor.toString(),
+      taskId: taskId,
+      originalDate: date?.toString(),
+      extraId: extraId,
+      items: items,
+      ticked: ticked,
+      notes: notes,
+      place: place,
+      subtasks: subtasks,
+    );
+    await db.into(db.timeChecklists).insertOnConflictUpdate(row.toCompanion(false));
+    await outbox('timeChecklist', id, existing?.version, row.toJson());
+  }
   // The task (aggregate) moves forward, as with its ticks.
   await (db.update(db.tasks)..where((t) => t.id.equals(taskId)))
       .write(TasksCompanion(version: Value(newVersion.value), updatedAt: Value(now)));
+  final time = series ? sid : id;
   return HandlerOutcome(
     entityId: taskId,
     operationType: 'update',
-    changeSet: {'id': taskId, 'time': id, ...change},
-    events: [DomainEvent('TimeChecklistChanged', {'id': taskId, 'time': id})],
+    changeSet: {'id': taskId, 'time': time, ...change},
+    events: [DomainEvent('TimeChecklistChanged', {'id': taskId, 'time': time})],
   );
 }

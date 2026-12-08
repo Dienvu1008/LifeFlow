@@ -1521,19 +1521,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get clEmptyOwn => 'ครั้งนี้ไม่มีรายการ';
 
   @override
-  String get clEditingForAll => 'กำลังเปลี่ยนรายการสำหรับทุกครั้ง';
-
-  @override
   String get clCopyEarlier => 'คัดลอกรายการของครั้งก่อน…';
-
-  @override
-  String get clUseTaskList => 'กลับไปใช้รายการของงาน';
-
-  @override
-  String get clEditForAll => 'เปลี่ยนรายการสำหรับทุกครั้ง';
-
-  @override
-  String get clBackToTime => 'กลับไปที่รายการของครั้งนี้';
 
   @override
   String get clEarlierTitle => 'คัดลอกรายการไหน';
@@ -1590,6 +1578,60 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get filesOnThisDevice =>
       'ไฟล์อยู่ในอุปกรณ์ที่เพิ่มไฟล์นั้น อุปกรณ์อื่นจะเห็นเพียงชื่อ';
+
+  @override
+  String get tvScope => 'การเปลี่ยนแปลงใช้กับ';
+
+  @override
+  String get tvEveryTime => 'ทุกครั้ง';
+
+  @override
+  String get tvThisRepeat => 'การทำซ้ำนี้';
+
+  @override
+  String tvOnlyDate(String date) {
+    return 'เฉพาะ $date';
+  }
+
+  @override
+  String get tvOnlyThisTime => 'เฉพาะครั้งนี้';
+
+  @override
+  String get tvFromTask => 'ตามงาน';
+
+  @override
+  String get tvFromRepeat => 'ตามทุกครั้งของการทำซ้ำนี้';
+
+  @override
+  String get tvSetHere => 'เปลี่ยนที่นี่';
+
+  @override
+  String get tvClear => 'ยกเลิกการเปลี่ยนแปลงนี้';
+
+  @override
+  String get tvChooseSubtasks => 'เลือกงานย่อย…';
+
+  @override
+  String get tvSubtasksTitle => 'งานย่อยของครั้งเหล่านี้';
+
+  @override
+  String get tvAllSubtasks => 'งานย่อยทั้งหมด';
+
+  @override
+  String tvSomeSubtasks(int shown, int total) {
+    return 'งานย่อย $shown/$total';
+  }
+
+  @override
+  String get clRepeatOwnNote => 'ทุกครั้งของการทำซ้ำนี้เริ่มจากรายการนี้';
+
+  @override
+  String get clRepeatFollowNote =>
+      'รายการของงาน การเปลี่ยนแปลงที่นี่ใช้กับทุกครั้งของการทำซ้ำนี้';
+
+  @override
+  String get clFollowRepeatNote =>
+      'รายการของการทำซ้ำนี้ ทำเครื่องหมายสำหรับครั้งนี้ การเปลี่ยนแปลงที่นี่ใช้กับครั้งนี้เท่านั้น';
 
   @override
   String get navGoals => 'เป้าหมาย';

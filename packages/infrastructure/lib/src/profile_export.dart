@@ -21,7 +21,15 @@ import 'document_rows.dart';
 import 'order_backfill.dart';
 import 'organize_rows.dart';
 import 'item_file_rows.dart' show maxStoredFilesLength;
-import 'checklist_rows.dart' show maxStoredChecklistLength, maxStoredTickedLength, timeChecklistIdOf;
+import 'checklist_rows.dart'
+    show
+        maxStoredChecklistLength,
+        maxStoredTickedLength,
+        maxStoredTimeNotesLength,
+        maxStoredTimePlaceLength,
+        maxStoredTimeSubtasksLength,
+        seriesVariationIdOf,
+        timeChecklistIdOf;
 import 'place_rows.dart' show maxStoredLinksLength, maxStoredPlaceLength;
 import 'record_kinds.dart';
 import 'schedule_mapping.dart';
@@ -321,6 +329,14 @@ class ProfileExport {
       // assistant's history v18, ADR-0082) did not exist: none of its rows.
       for (final k in recordKinds) {
         map.putIfAbsent(k.exportKey, () => <Object?>[]);
+      }
+    }
+    if (fromSchema < 25) {
+      // Schema v25 (ADR-0119): a time had no notes, place or subtasks of its own.
+      for (final r in (map['timeChecklists'] as List? ?? const []).whereType<Map>()) {
+        r.putIfAbsent('notes', () => null);
+        r.putIfAbsent('place', () => null);
+        r.putIfAbsent('subtasks', () => null);
       }
     }
     if (fromSchema < 24) {
@@ -629,7 +645,7 @@ class ProfileExport {
             // points to the extra time; so does the tick of one.
             'exception' => type == 'task' || type == 'event' || type == 'extraTime',
             'completion' => type == 'task' || type == 'extraTime',
-            'timeChecklist' => type == 'task' || type == 'extraTime', // UX6
+            'timeChecklist' || 'seriesVariation' => type == 'task' || type == 'extraTime', // UX6, UX8
             _ => type == 'task' || type == 'event',
           };
           if (!allowed || !known(type, id)) bad('a ${k.name} points to an unknown item');
@@ -691,6 +707,16 @@ class ProfileExport {
         }
         if ((c.items?.length ?? 0) > maxStoredChecklistLength || (c.ticked?.length ?? 0) > maxStoredTickedLength) {
           bad('a time has an unreadable checklist');
+        }
+        if (_tooLong(c.notes, c.place, c.subtasks)) bad('a time has unreadable variations');
+      }
+      // UX8 (ADR-0119): a repeat's variations are keyed to the task and the
+      // extra time, and are text of a bounded size.
+      for (final r in records['seriesVariation']!) {
+        final s = SeriesVariationRow.fromJson(r);
+        if (s.id != seriesVariationIdOf(s.taskId, extraId: s.extraId)) bad('a repeat\'s variation id does not match its task');
+        if ((s.items?.length ?? 0) > maxStoredChecklistLength || _tooLong(s.notes, s.place, s.subtasks)) {
+          bad('a repeat has unreadable variations');
         }
       }
     } on BadScheduleRow catch (e) {
@@ -791,3 +817,10 @@ Map<String, List<Row>> withinFile(Map<String, List<Row>> records) {
   }
   return out;
 }
+
+/// UX8 (ADR-0119): notes, a place or subtasks of a time or a repeat that are
+/// longer than any command writes.
+bool _tooLong(String? notes, String? place, String? subtasks) =>
+    (notes?.length ?? 0) > maxStoredTimeNotesLength ||
+    (place?.length ?? 0) > maxStoredTimePlaceLength ||
+    (subtasks?.length ?? 0) > maxStoredTimeSubtasksLength;

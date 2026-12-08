@@ -1538,19 +1538,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get clEmptyOwn => 'Ingenting på listen denne gangen.';
 
   @override
-  String get clEditingForAll => 'Endrer listen for hver gang.';
-
-  @override
   String get clCopyEarlier => 'Kopier listen fra en tidligere gang…';
-
-  @override
-  String get clUseTaskList => 'Bruk oppgavens liste igjen';
-
-  @override
-  String get clEditForAll => 'Endre listen for hver gang';
-
-  @override
-  String get clBackToTime => 'Tilbake til listen for denne gangen';
 
   @override
   String get clEarlierTitle => 'Hvilken liste skal kopieres?';
@@ -1608,6 +1596,61 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get filesOnThisDevice =>
       'Filer blir på enheten de ble lagt til på; andre enheter viser navnene deres.';
+
+  @override
+  String get tvScope => 'Endringer gjelder';
+
+  @override
+  String get tvEveryTime => 'Hver gang';
+
+  @override
+  String get tvThisRepeat => 'Denne gjentakelsen';
+
+  @override
+  String tvOnlyDate(String date) {
+    return 'Bare $date';
+  }
+
+  @override
+  String get tvOnlyThisTime => 'Bare denne gangen';
+
+  @override
+  String get tvFromTask => 'Som oppgaven har det';
+
+  @override
+  String get tvFromRepeat => 'Som hver gang i denne gjentakelsen har det';
+
+  @override
+  String get tvSetHere => 'Endret her';
+
+  @override
+  String get tvClear => 'Fjern denne endringen';
+
+  @override
+  String get tvChooseSubtasks => 'Velg deloppgavene…';
+
+  @override
+  String get tvSubtasksTitle => 'Deloppgaver for disse gangene';
+
+  @override
+  String get tvAllSubtasks => 'Alle deloppgaver';
+
+  @override
+  String tvSomeSubtasks(int shown, int total) {
+    return '$shown av $total deloppgaver';
+  }
+
+  @override
+  String get clRepeatOwnNote =>
+      'Hver gang i denne gjentakelsen starter fra denne listen.';
+
+  @override
+  String get clRepeatFollowNote =>
+      'Oppgavens liste. En endring her gjelder hver gang i denne gjentakelsen.';
+
+  @override
+  String get clFollowRepeatNote =>
+      'Listen til denne gjentakelsen, krysset av for denne gangen. En endring her gjelder bare denne gangen.';
 
   @override
   String get navGoals => 'Mål';

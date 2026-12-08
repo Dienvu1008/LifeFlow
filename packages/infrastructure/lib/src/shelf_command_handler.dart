@@ -362,7 +362,15 @@ class ShelfCommandHandler implements CommandHandler {
         for (final s in await (db.select(db.timeChecklists)..where((s) => s.taskId.equals(item.id) & s.deletedAt.isNull())).get())
           (s.id, s.version)
       ], (rid, v) => (db.update(db.timeChecklists)..where((x) => x.id.equals(rid))).write(TimeChecklistsCompanion(
-          items: const Value(null), ticked: const Value(null), deletedAt: Value(now), deletedBy: Value(by), version: Value(v), updatedAt: Value(now))));
+          items: const Value(null), ticked: const Value(null), notes: const Value(null), place: const Value(null),
+          subtasks: const Value(null), deletedAt: Value(now), deletedBy: Value(by), version: Value(v), updatedAt: Value(now))));
+      // UX8 (ADR-0119): the variations of its repeats.
+      await tomb('seriesVariation', [
+        for (final s in await (db.select(db.seriesVariations)..where((s) => s.taskId.equals(item.id) & s.deletedAt.isNull())).get())
+          (s.id, s.version)
+      ], (rid, v) => (db.update(db.seriesVariations)..where((x) => x.id.equals(rid))).write(SeriesVariationsCompanion(
+          notes: const Value(null), place: const Value(null), items: const Value(null), subtasks: const Value(null),
+          deletedAt: Value(now), deletedBy: Value(by), version: Value(v), updatedAt: Value(now))));
     }
     if (item.kind == 'document') {
       // Every revision, trashed or not: each holds a title and a body.

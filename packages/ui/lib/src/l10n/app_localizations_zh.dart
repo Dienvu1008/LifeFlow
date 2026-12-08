@@ -1487,19 +1487,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clEmptyOwn => '这一次的清单是空的。';
 
   @override
-  String get clEditingForAll => '正在修改每一次的清单。';
-
-  @override
   String get clCopyEarlier => '复制之前某一次的清单…';
-
-  @override
-  String get clUseTaskList => '重新使用任务的清单';
-
-  @override
-  String get clEditForAll => '修改每一次的清单';
-
-  @override
-  String get clBackToTime => '返回这一次的清单';
 
   @override
   String get clEarlierTitle => '复制哪个清单？';
@@ -1555,6 +1543,58 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get filesOnThisDevice => '文件保存在添加它的设备上；其他设备只显示名称。';
+
+  @override
+  String get tvScope => '更改适用于';
+
+  @override
+  String get tvEveryTime => '每一次';
+
+  @override
+  String get tvThisRepeat => '这个重复';
+
+  @override
+  String tvOnlyDate(String date) {
+    return '仅 $date';
+  }
+
+  @override
+  String get tvOnlyThisTime => '仅这一次';
+
+  @override
+  String get tvFromTask => '与任务相同';
+
+  @override
+  String get tvFromRepeat => '与这个重复的每一次相同';
+
+  @override
+  String get tvSetHere => '已在此更改';
+
+  @override
+  String get tvClear => '撤销此更改';
+
+  @override
+  String get tvChooseSubtasks => '选择子任务…';
+
+  @override
+  String get tvSubtasksTitle => '这些次的子任务';
+
+  @override
+  String get tvAllSubtasks => '全部子任务';
+
+  @override
+  String tvSomeSubtasks(int shown, int total) {
+    return '子任务 $shown/$total';
+  }
+
+  @override
+  String get clRepeatOwnNote => '这个重复的每一次都从这个清单开始。';
+
+  @override
+  String get clRepeatFollowNote => '任务的清单。在这里的修改适用于这个重复的每一次。';
+
+  @override
+  String get clFollowRepeatNote => '这个重复的清单，为这一次勾选。在这里的修改只适用于这一次。';
 
   @override
   String get navGoals => '目标';

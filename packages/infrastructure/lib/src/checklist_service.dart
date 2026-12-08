@@ -1,6 +1,7 @@
-// UX6 (ADR-0117): the checklists of a task's times: read (the task's list
-// with this time's ticks, or the time's own list) and changed through the
-// task's commands (checklist_rows.dart).
+// UX6 (ADR-0117), UX8 (ADR-0119): what one time of a task has, each layer
+// over the one before: the task; every time of its repeat (the task's rule,
+// or one repeating extra time: a series variation); this one time (its row).
+// Read here; changed through the task's commands (checklist_rows.dart).
 import 'dart:async';
 
 import 'package:application/application.dart';
@@ -13,6 +14,13 @@ import 'checklist_rows.dart';
 import 'profile_store.dart';
 import 'task_command_handler.dart';
 
+/// UX8: a value set at a layer (non-null), else the one before.
+TimeValue<T?> layered<T>(T? occurrence, T? series, T? task) {
+  if (occurrence != null) return TimeValue(occurrence, TimeLayer.occurrence);
+  if (series != null) return TimeValue(series, TimeLayer.series);
+  return TimeValue(task, TimeLayer.task);
+}
+
 class DriftTaskChecklists implements TaskChecklists {
   DriftTaskChecklists(this.db, this.gateway) : _store = ProfileStore(db);
   final AppDatabase db;
@@ -23,8 +31,11 @@ class DriftTaskChecklists implements TaskChecklists {
 
   String _id(ChecklistTime t) => timeChecklistIdOf(t.taskId, originalDate: t.originalDate, extraId: t.extraId);
 
-  Map<String, Object?> _where(ChecklistTime t) =>
-      {'originalDate': t.originalDate?.toString(), if (t.extraId != null) 'extraId': t.extraId};
+  Map<String, Object?> _where(ChecklistTime t, [TimeLayer layer = TimeLayer.occurrence]) => {
+        'originalDate': t.originalDate?.toString(),
+        if (t.extraId != null) 'extraId': t.extraId,
+        'layer': layer == TimeLayer.series ? 'series' : 'occurrence',
+      };
 
   Future<CommandResult> _run(String type, String taskId, Map<String, Object?> payload) async {
     final task = await (db.select(db.tasks)..where((t) => t.id.equals(taskId))).getSingleOrNull();
@@ -46,26 +57,72 @@ class DriftTaskChecklists implements TaskChecklists {
     );
   }
 
-  Future<TimeChecklist> _read(ChecklistTime time) async {
+  CommandResult? _badLayer(ChecklistTime time, TimeLayer layer) {
+    if (layer == TimeLayer.task) {
+      return const CommandFailure(CommandFailureKind.validationFailed, reason: 'the task is changed with TaskService');
+    }
+    if (layer == TimeLayer.series && !time.hasSeries) {
+      return const CommandFailure(CommandFailureKind.validationFailed, reason: 'this time does not repeat');
+    }
+    return null;
+  }
+
+  Future<TimeDetails> _read(ChecklistTime time, TimeLayer at) async {
+    const none = TimeDetails(
+      notes: TimeValue(null, TimeLayer.task),
+      place: TimeValue(null, TimeLayer.task),
+      subtasks: TimeValue(null, TimeLayer.task),
+      checklist: TimeChecklist(items: [], from: TimeLayer.task),
+    );
     final task = await (db.select(db.tasks)..where((t) => t.id.equals(time.taskId))).getSingleOrNull();
-    if (task == null) return const TimeChecklist(items: [], own: false);
-    final row = await (db.select(db.timeChecklists)
-          ..where((c) => c.id.equals(_id(time)) & c.workspaceId.equals(task.workspaceId) & c.deletedAt.isNull()))
-        .getSingleOrNull();
-    if (row?.items != null) return TimeChecklist(items: decodeChecklist(row!.items), own: true);
-    final ticked = tickedOf(row?.ticked);
-    return TimeChecklist(
-      items: [for (final i in decodeChecklist(task.checklist)) i.copyWith(done: ticked.contains(i.id))],
-      own: false,
+    if (task == null) return none;
+    final ws = task.workspaceId;
+    final row = at == TimeLayer.occurrence
+        ? await (db.select(db.timeChecklists)
+              ..where((c) => c.id.equals(_id(time)) & c.workspaceId.equals(ws) & c.deletedAt.isNull()))
+            .getSingleOrNull()
+        : null;
+    final s = time.hasSeries && at != TimeLayer.task
+        ? await (db.select(db.seriesVariations)
+              ..where((c) =>
+                  c.id.equals(seriesVariationIdOf(time.taskId, extraId: time.extraId)) &
+                  c.workspaceId.equals(ws) &
+                  c.deletedAt.isNull()))
+            .getSingleOrNull()
+        : null;
+
+    final TimeChecklist checklist;
+    if (row?.items != null) {
+      checklist = TimeChecklist(items: decodeChecklist(row!.items), from: TimeLayer.occurrence);
+    } else {
+      final base = s?.items != null ? decodeChecklist(s!.items) : decodeChecklist(task.checklist);
+      // Ticks are of one time: seen from the repeat no time's row is read,
+      // so nothing is ticked.
+      final ticked = tickedOf(row?.ticked);
+      checklist = TimeChecklist(
+        items: [for (final i in base) i.copyWith(done: ticked.contains(i.id))],
+        from: s?.items != null ? TimeLayer.series : TimeLayer.task,
+      );
+    }
+    final p = layered(PlaceInput.decode(row?.place), PlaceInput.decode(s?.place), PlaceInput.decode(task.place));
+    final st = layered(subtaskIdsOf(row?.subtasks), subtaskIdsOf(s?.subtasks), null);
+    return TimeDetails(
+      notes: layered(row?.notes, s?.notes, task.notes),
+      place: p,
+      subtasks: st,
+      checklist: checklist,
     );
   }
 
   @override
-  Stream<TimeChecklist> watch(ChecklistTime time) async* {
-    yield await _read(time);
+  Stream<TimeChecklist> watch(ChecklistTime time) => watchDetails(time).map((d) => d.checklist);
+
+  @override
+  Stream<TimeDetails> watchDetails(ChecklistTime time, {TimeLayer at = TimeLayer.occurrence}) async* {
+    yield await _read(time, at);
     yield* db
-        .tableUpdates(TableUpdateQuery.onAllTables([db.tasks, db.timeChecklists]))
-        .asyncMap((_) => _read(time));
+        .tableUpdates(TableUpdateQuery.onAllTables([db.tasks, db.timeChecklists, db.seriesVariations]))
+        .asyncMap((_) => _read(time, at));
   }
 
   @override
@@ -75,16 +132,39 @@ class DriftTaskChecklists implements TaskChecklists {
       {'op': 'setTimeTick', ..._where(time), 'itemId': itemId, 'done': done});
 
   @override
-  Future<CommandResult> setOwn(ChecklistTime time, List<ChecklistItem>? items) {
+  Future<CommandResult> setOwn(ChecklistTime time, List<ChecklistItem>? items, {TimeLayer layer = TimeLayer.occurrence}) {
+    final bad = _badLayer(time, layer);
+    if (bad != null) return Future.value(bad);
     if (items == null) {
-      return _run('FollowTaskChecklist', time.taskId, {'op': 'setTimeItems', ..._where(time), 'items': null});
+      return _run('FollowTaskChecklist', time.taskId, {'op': 'setTimeItems', ..._where(time, layer), 'items': null});
     }
     final list = normalizeChecklist(items);
     final problem = checklistProblem(list);
     if (problem != null) return Future.value(CommandFailure(CommandFailureKind.validationFailed, reason: problem));
     return _run('SetTimeChecklist', time.taskId,
-        {'op': 'setTimeItems', ..._where(time), 'items': [for (final i in list) i.toJson()]});
+        {'op': 'setTimeItems', ..._where(time, layer), 'items': [for (final i in list) i.toJson()]});
   }
+
+  Future<CommandResult> _field(ChecklistTime time, TimeLayer layer, String field, Object? value) {
+    final bad = _badLayer(time, layer);
+    if (bad != null) return Future.value(bad);
+    return _run('SetTimeVariation', time.taskId, {'op': 'setTimeField', ..._where(time, layer), 'field': field, 'value': value});
+  }
+
+  @override
+  Future<CommandResult> setNotes(ChecklistTime time, TimeLayer layer, String? notes) => _field(time, layer, 'notes', notes);
+
+  @override
+  Future<CommandResult> setPlace(ChecklistTime time, TimeLayer layer, PlaceInput? place) {
+    final p = place?.normalized();
+    final problem = p?.problem;
+    if (problem != null) return Future.value(CommandFailure(CommandFailureKind.validationFailed, reason: problem));
+    return _field(time, layer, 'place', p?.toJson());
+  }
+
+  @override
+  Future<CommandResult> setSubtasks(ChecklistTime time, TimeLayer layer, List<String>? subtaskIds) =>
+      _field(time, layer, 'subtasks', subtaskIds);
 
   @override
   Future<List<EarlierChecklist>> earlier(String taskId, {ChecklistTime? except, int limit = 20}) async {
