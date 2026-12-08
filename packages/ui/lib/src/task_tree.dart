@@ -88,3 +88,54 @@ int? shownColorIndexOf(Map<String, TaskView> byId, String id) {
   final line = lineageOf(byId, id);
   return line.isEmpty ? null : line.first.colorIndex;
 }
+
+/// UX9 (ADR-0120): [parentId] or a task above it locks its subtasks, so
+/// nothing moves among them (a cycle or a missing task stops the walk).
+bool isLockedUnder(Map<String, TaskView> byId, String? parentId) {
+  final seen = <String>{};
+  var at = parentId;
+  while (at != null && seen.add(at)) {
+    final t = byId[at];
+    if (t == null) return false;
+    if (t.lockSubtasks) return true;
+    at = t.parentId;
+  }
+  return false;
+}
+
+/// UX9: the row of [id] keeps its place (a task above it locks its subtasks).
+bool isLockedRow(Map<String, TaskView> byId, String id) => isLockedUnder(byId, byId[id]?.parentId);
+
+/// UX9: a subtask shown under a time of [rootId], and its level below it (1 =
+/// a direct subtask).
+typedef SubtreeRow = ({TaskView task, int depth});
+
+/// UX9 (ADR-0120): the subtasks a time of [rootId] carries, depth first in
+/// their order: of the direct ones, only [chosen] (null = all, ADR-0119); a
+/// subtask with its own schedule is its own item (with its parents' titles),
+/// so it is left out with what is below it.
+List<SubtreeRow> subtreeOf(Iterable<TaskView> tasks, String rootId, {List<String>? chosen}) {
+  final children = <String, List<TaskView>>{};
+  for (final t in tasks) {
+    final p = t.parentId;
+    if (p != null) children.putIfAbsent(p, () => []).add(t);
+  }
+  for (final l in children.values) {
+    l.sort((a, b) {
+      final c = a.orderKey.compareTo(b.orderKey);
+      return c != 0 ? c : a.id.compareTo(b.id);
+    });
+  }
+  final out = <SubtreeRow>[];
+  final seen = <String>{rootId};
+  void visit(String id, int depth) {
+    for (final c in children[id] ?? const <TaskView>[]) {
+      if (!seen.add(c.id) || c.schedule != null) continue;
+      if (depth == 1 && chosen != null && !chosen.contains(c.id)) continue;
+      out.add((task: c, depth: depth));
+      visit(c.id, depth + 1);
+    }
+  }
+  visit(rootId, 1);
+  return out;
+}

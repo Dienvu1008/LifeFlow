@@ -114,6 +114,16 @@ class FakeWorld
     return CommandOk(id, Version.initial, const []);
   }
 
+  // UX9 (ADR-0120): lock:<id>:<true|false>
+  @override
+  Future<CommandResult> setLockSubtasks(String id, {required bool locked}) async {
+    calls.add('lock:$id:$locked');
+    final f = _failure();
+    if (f != null) return f;
+    _replace(id, (t) => _copy(t, lockSubtasks: locked));
+    return CommandOk(id, Version.initial, const []);
+  }
+
   // UX7 (ADR-0118): files:<id>:<name|name...>
   @override
   Future<CommandResult> setFiles(String id, List<AttachmentRef> files) async {
@@ -744,7 +754,8 @@ class FakeWorld
           PlaceInput? where,
           List<LinkInput>? links,
           List<ChecklistItem>? checklist,
-          List<AttachmentRef>? files}) =>
+          List<AttachmentRef>? files,
+          bool? lockSubtasks}) =>
       TaskView(
         id: t.id,
         title: title ?? t.title,
@@ -763,6 +774,7 @@ class FakeWorld
         links: links ?? t.links,
         checklist: checklist ?? t.checklist,
         files: files ?? t.files,
+        lockSubtasks: lockSubtasks ?? t.lockSubtasks,
       );
 
   /// The checklists of tasks' times (UX6).
@@ -1577,6 +1589,18 @@ class FakeChecklists implements TaskChecklists {
   final timeFields = <ChecklistTime, Map<String, Object?>>{};
   final seriesFields = <String, Map<String, Object?>>{};
 
+  /// UX9: the subtasks ticked for one time.
+  final doneSubtasks = <ChecklistTime, Set<String>>{};
+
+  @override
+  Future<CommandResult> tickSubtask(ChecklistTime time, String subtaskId, {required bool done}) async {
+    world.calls.add('tv.subtick:$time:$subtaskId:$done');
+    final s = doneSubtasks[time] ??= {};
+    done ? s.add(subtaskId) : s.remove(subtaskId);
+    world._changes.add(null);
+    return CommandOk(time.taskId, Version.initial, const []);
+  }
+
   static String seriesKey(ChecklistTime t) => '${t.taskId}#${t.extraId ?? 'rule'}';
 
   List<ChecklistItem> _taskList(String taskId) =>
@@ -1611,6 +1635,7 @@ class FakeChecklists implements TaskChecklists {
       place: _layered<PlaceInput>(time, 'place', t?.place, at),
       subtasks: _layered<List<String>>(time, 'subtasks', null, at),
       checklist: _checklist(time, at),
+      doneSubtasks: at == TimeLayer.occurrence ? {...?doneSubtasks[time]} : const {},
     );
   }
 

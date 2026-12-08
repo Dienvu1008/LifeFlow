@@ -1665,6 +1665,29 @@ class AppLocalizationsFr extends AppLocalizations {
       'La liste de cette répétition, cochée pour cette fois. Un changement ici vaut pour cette fois seulement.';
 
   @override
+  String get lockTitle => 'Verrouiller les sous-tâches';
+
+  @override
+  String get lockHint =>
+      'Elles gardent leur place dans la Vue d’ensemble : ni glisser ni déplacer.';
+
+  @override
+  String get lockLock => 'Verrouiller les sous-tâches';
+
+  @override
+  String get lockUnlock => 'Déverrouiller les sous-tâches';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return '$done sur $total sous-tâches';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return 'Retirer $title de cette fois';
+  }
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

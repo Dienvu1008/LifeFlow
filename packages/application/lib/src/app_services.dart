@@ -34,6 +34,7 @@ class TaskView {
     this.links = const [],
     this.checklist = const [],
     this.files = const [],
+    this.lockSubtasks = false,
   });
 
   /// P04b T13 (B9, B10): in a shared space, the member it is assigned to
@@ -78,6 +79,10 @@ class TaskView {
   /// device that added it).
   final List<AttachmentRef> files;
 
+  /// UX9 (ADR-0120): its subtasks keep their place in the Overview (no drag,
+  /// no move entries, nothing dropped among them).
+  final bool lockSubtasks;
+
   bool get isDone => status == 'done';
 }
 
@@ -113,6 +118,9 @@ abstract interface class TaskService {
   /// UX7 (ADR-0118): its files (at most [maxItemFiles]), kept with
   /// AttachmentService.add first.
   Future<CommandResult> setFiles(String id, List<AttachmentRef> files);
+
+  /// UX9 (ADR-0120): locks (or unlocks) the place of its subtasks.
+  Future<CommandResult> setLockSubtasks(String id, {required bool locked});
 
   /// [withDescendants] true = CompleteTaskWithDescendants, false =
   /// CompleteTaskOnly (open subtasks are recorded in the audit, OQ-R3).

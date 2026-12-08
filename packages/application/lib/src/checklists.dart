@@ -74,11 +74,20 @@ class TimeChecklist {
 /// none), the place, the subtasks (their ids; null = all of them) and the
 /// checklist.
 class TimeDetails {
-  const TimeDetails({required this.notes, required this.place, required this.subtasks, required this.checklist});
+  const TimeDetails({
+    required this.notes,
+    required this.place,
+    required this.subtasks,
+    required this.checklist,
+    this.doneSubtasks = const {},
+  });
   final TimeValue<String?> notes;
   final TimeValue<PlaceInput?> place;
   final TimeValue<List<String>?> subtasks;
   final TimeChecklist checklist;
+
+  /// UX9 (ADR-0120): the subtasks (at any level) ticked for this one time.
+  final Set<String> doneSubtasks;
 }
 
 /// The list of an earlier (or another) time, to copy.
@@ -116,6 +125,10 @@ abstract interface class TaskChecklists {
   /// UX8: the subtasks (ids of the task's own subtasks) at [layer]; null =
   /// as the layer before.
   Future<CommandResult> setSubtasks(ChecklistTime time, TimeLayer layer, List<String>? subtaskIds);
+
+  /// UX9 (ADR-0120): ticks the subtask [subtaskId] (one below the task, at any
+  /// level) for [time] only; the subtask stays open.
+  Future<CommandResult> tickSubtask(ChecklistTime time, String subtaskId, {required bool done});
 
   /// The lists of the task's other times that had their own, the latest
   /// first (at most [limit]).

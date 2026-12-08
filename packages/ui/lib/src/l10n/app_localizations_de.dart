@@ -1665,6 +1665,29 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Liste dieser Wiederholung, für diesen Termin abgehakt. Eine Änderung hier gilt nur für diesen Termin.';
 
   @override
+  String get lockTitle => 'Unteraufgaben sperren';
+
+  @override
+  String get lockHint =>
+      'Sie bleiben in der Übersicht an ihrem Platz: kein Ziehen, kein Verschieben.';
+
+  @override
+  String get lockLock => 'Unteraufgaben sperren';
+
+  @override
+  String get lockUnlock => 'Unteraufgaben entsperren';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return '$done von $total Unteraufgaben';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return '$title aus diesem Termin nehmen';
+  }
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

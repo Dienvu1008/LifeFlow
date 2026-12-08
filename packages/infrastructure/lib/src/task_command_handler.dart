@@ -33,6 +33,7 @@ import 'task_target_ops.dart';
 ///   setLinks : payload id, links? ([{url, title}]; UX5)
 ///   setChecklist : payload id, checklist? ([{id, text, done}]; UX6, ADR-0117)
 ///   setFiles : payload id, files? ([{hash, name, size, mime}]; UX7, ADR-0118)
+///   setLockSubtasks : payload id, locked (UX9, ADR-0120)
 ///   UX6 time checklist ops (checklist_rows.dart): setTimeTick, setTimeItems
 ///   trash    : payload id, cascade ('all'|'parentOnly'; default parentOnly)
 ///   P02 T4 schedule ops (task_schedule_ops.dart): setSchedule,
@@ -309,6 +310,16 @@ class TaskCommandHandler implements CommandHandler {
         await (db.update(db.tasks)..where((t) => t.id.equals(id))).write(
             TasksCompanion(files: Value(files), version: Value(newVersion.value), updatedAt: Value(now)));
         return HandlerOutcome(entityId: id, operationType: 'update', changeSet: {'id': id, 'files': decodeItemFiles(files).length}, events: [DomainEvent('TaskUpdated', {'id': id})]);
+
+      case 'setLockSubtasks':
+        // UX9 (ADR-0120): its subtasks keep their place in the Overview.
+        final current = await _liveTask(db, id);
+        final locked = cmd.payload['locked'];
+        if (locked is! bool) throw DomainRejection('bad lock');
+        if (current.lockSubtasks == locked) throw DomainRejection(locked ? 'already locked' : 'not locked');
+        await (db.update(db.tasks)..where((t) => t.id.equals(id))).write(
+            TasksCompanion(lockSubtasks: Value(locked), version: Value(newVersion.value), updatedAt: Value(now)));
+        return HandlerOutcome(entityId: id, operationType: 'update', changeSet: {'id': id, 'lockSubtasks': locked}, events: [DomainEvent('TaskUpdated', {'id': id})]);
 
       case 'assign':
         // P04b T12 (B9, ADR-0064): a task of a shared space, to one member

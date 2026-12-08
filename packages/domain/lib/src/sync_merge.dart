@@ -120,6 +120,16 @@ SyncMerge mergeRecord(
   final reviewed = _reviewedFields[kind] ?? const <String>{};
   for (final f in contentFields()) {
     final lv = local[f], rv = remote[f];
+    // UX9 (ADR-0120): a record of an older build does not have a field added
+    // since; it did not change it, so the other side's value stays.
+    if (!remote.containsKey(f)) {
+      out[f] = lv;
+      continue;
+    }
+    if (!local.containsKey(f)) {
+      out[f] = rv;
+      continue;
+    }
     if (_same(lv, rv)) {
       out[f] = lv;
     } else if (!changed(local, f)) {
@@ -143,7 +153,7 @@ SyncMerge mergeRecord(
       // UX7 (ADR-0118): file by file; added on either side stays.
       final b = base?[f] is String ? base![f] as String : null;
       out[f] = localWins ? mergeItemFiles(b, lv as String?, rv as String?) : mergeItemFiles(b, rv as String?, lv as String?);
-    } else if (kind == 'timeChecklist' && f == 'ticked') {
+    } else if (kind == 'timeChecklist' && (f == 'ticked' || f == 'doneSubtasks')) {
       // UX6: the ticks of one time, one by one.
       out[f] = mergeTicked(base?[f] as String?, lv as String?, rv as String?);
     } else {

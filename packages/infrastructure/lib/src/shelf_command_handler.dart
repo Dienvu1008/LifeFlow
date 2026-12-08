@@ -363,7 +363,8 @@ class ShelfCommandHandler implements CommandHandler {
           (s.id, s.version)
       ], (rid, v) => (db.update(db.timeChecklists)..where((x) => x.id.equals(rid))).write(TimeChecklistsCompanion(
           items: const Value(null), ticked: const Value(null), notes: const Value(null), place: const Value(null),
-          subtasks: const Value(null), deletedAt: Value(now), deletedBy: Value(by), version: Value(v), updatedAt: Value(now))));
+          subtasks: const Value(null), doneSubtasks: const Value(null), // UX9
+          deletedAt: Value(now), deletedBy: Value(by), version: Value(v), updatedAt: Value(now))));
       // UX8 (ADR-0119): the variations of its repeats.
       await tomb('seriesVariation', [
         for (final s in await (db.select(db.seriesVariations)..where((s) => s.taskId.equals(item.id) & s.deletedAt.isNull())).get())

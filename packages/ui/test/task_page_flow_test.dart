@@ -53,7 +53,11 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(const Key('task-page-notes'))).controller!.text, 'Forms');
     expect(find.text('Not scheduled'), findsOneWidget);
     expect(find.text('Not tracked'), findsOneWidget);
+    // UX9: the lock switch is above the subtasks; they may be further down.
+    final page = find.descendant(of: find.byKey(const Key('task-page')), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('task-page-sub-k')), 200, scrollable: page);
     expect(find.byKey(const ValueKey('task-page-sub-k')), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('task-page-sub-d')), 200, scrollable: page);
     expect(find.byKey(const ValueKey('task-page-sub-d')), findsOneWidget);
   });
 

@@ -97,6 +97,11 @@ class Services {
 /// Turns a current profile store back into what a build with schema [version]
 /// wrote (for migration tests). Data in the tables that remain is kept.
 Future<void> rewindProfileStore(AppDatabase db, int version) async {
+  if (version < 26) {
+    // UX9 (ADR-0120): no subtask locks; no subtasks ticked for one time.
+    await db.customStatement('ALTER TABLE tasks DROP COLUMN lock_subtasks');
+    await db.customStatement('ALTER TABLE time_checklists DROP COLUMN done_subtasks');
+  }
   if (version < 25) {
     // UX8 (ADR-0119): no per-time notes, places or subtasks; no repeat variations.
     for (final c in ['notes', 'place', 'subtasks']) {

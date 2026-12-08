@@ -1659,6 +1659,29 @@ class AppLocalizationsRu extends AppLocalizations {
       'Список этого повтора, отмеченный для этого раза. Изменение здесь — только для этого раза.';
 
   @override
+  String get lockTitle => 'Закрепить подзадачи';
+
+  @override
+  String get lockHint =>
+      'Они остаются на своих местах в Обзоре: их нельзя перетащить или переместить.';
+
+  @override
+  String get lockLock => 'Закрепить подзадачи';
+
+  @override
+  String get lockUnlock => 'Открепить подзадачи';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return 'Подзадачи: $done из $total';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return 'Убрать «$title» из этого раза';
+  }
+
+  @override
   String get navGoals => 'Цели';
 
   @override

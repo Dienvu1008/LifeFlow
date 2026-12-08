@@ -396,7 +396,35 @@ class _TaskPageState extends ConsumerState<TaskPage> {
           ),
           section(l.tpSubtasks),
           if (atTime && d != null) TimeSubtasksControl(time: time, layer: _layer, chosen: d.subtasks, all: subtasks),
+          // UX9 (ADR-0120): its subtasks keep their place in the Overview.
+          if (subtasks.isNotEmpty && !atTime)
+            SwitchListTile(
+              key: const Key('task-page-lock'),
+              secondary: Icon(t.lockSubtasks ? Icons.lock_outline : Icons.lock_open_outlined),
+              title: Text(l.lockTitle),
+              subtitle: Text(l.lockHint),
+              value: t.lockSubtasks,
+              onChanged: (v) => reportResult(context, ref.read(taskServiceProvider).setLockSubtasks(t.id, locked: v)),
+            ),
           for (final s in shownSubtasks)
+            // UX9 (ADR-0120): opened from one time, a subtask is ticked for that
+            // time only (it stays open).
+            if (time != null && _layer == TimeLayer.occurrence && d != null)
+              ListTile(
+                key: ValueKey('task-page-sub-${s.id}'),
+                leading: Checkbox(
+                  key: ValueKey('time-sub-${s.id}'),
+                  value: d.doneSubtasks.contains(s.id),
+                  semanticLabel: d.doneSubtasks.contains(s.id) ? l.ovMarkNotDone(s.title) : l.ovComplete(s.title),
+                  onChanged: (v) => reportResult(
+                      context, ref.read(taskChecklistsProvider).tickSubtask(time, s.id, done: v ?? false)),
+                ),
+                title: Text(s.title,
+                    style: d.doneSubtasks.contains(s.id) ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openTaskPage(context, s.id),
+              )
+            else
             ListTile(
               key: ValueKey('task-page-sub-${s.id}'),
               leading: Checkbox(

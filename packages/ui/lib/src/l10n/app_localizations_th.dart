@@ -1634,6 +1634,28 @@ class AppLocalizationsTh extends AppLocalizations {
       'รายการของการทำซ้ำนี้ ทำเครื่องหมายสำหรับครั้งนี้ การเปลี่ยนแปลงที่นี่ใช้กับครั้งนี้เท่านั้น';
 
   @override
+  String get lockTitle => 'ล็อกงานย่อย';
+
+  @override
+  String get lockHint => 'งานย่อยอยู่ที่เดิมในภาพรวม: ลากหรือย้ายไม่ได้';
+
+  @override
+  String get lockLock => 'ล็อกงานย่อย';
+
+  @override
+  String get lockUnlock => 'ปลดล็อกงานย่อย';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return 'งานย่อย $done/$total';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return 'นำ $title ออกจากครั้งนี้';
+  }
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

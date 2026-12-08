@@ -1661,6 +1661,29 @@ class AppLocalizationsEs extends AppLocalizations {
       'La lista de esta repetición, marcada para esta vez. Un cambio aquí es solo para esta vez.';
 
   @override
+  String get lockTitle => 'Bloquear las subtareas';
+
+  @override
+  String get lockHint =>
+      'Conservan su lugar en el Resumen: no se arrastran ni se mueven.';
+
+  @override
+  String get lockLock => 'Bloquear las subtareas';
+
+  @override
+  String get lockUnlock => 'Desbloquear las subtareas';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return '$done de $total subtareas';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return 'Quitar $title de esta vez';
+  }
+
+  @override
   String get navGoals => 'Metas';
 
   @override

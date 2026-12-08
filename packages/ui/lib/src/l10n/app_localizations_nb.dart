@@ -1653,6 +1653,29 @@ class AppLocalizationsNb extends AppLocalizations {
       'Listen til denne gjentakelsen, krysset av for denne gangen. En endring her gjelder bare denne gangen.';
 
   @override
+  String get lockTitle => 'Lås deloppgavene';
+
+  @override
+  String get lockHint =>
+      'De beholder plassen sin i Oversikt: ingen dra eller flytt.';
+
+  @override
+  String get lockLock => 'Lås deloppgavene';
+
+  @override
+  String get lockUnlock => 'Lås opp deloppgavene';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return '$done av $total deloppgaver';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return 'Ta $title ut av denne gangen';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override

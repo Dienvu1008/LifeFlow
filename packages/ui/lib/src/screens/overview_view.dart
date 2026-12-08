@@ -16,7 +16,7 @@ import '../overview_tree.dart';
 import '../providers.dart';
 import '../schedule_text.dart';
 import '../task_actions.dart';
-import '../task_tree.dart' show shownColorIndexOf;
+import '../task_tree.dart' show isLockedRow, isLockedUnder, shownColorIndexOf;
 import '../theme/lifeflow_theme.dart';
 import '../widgets/row_drag.dart';
 import 'event_editor.dart';
@@ -318,13 +318,15 @@ class _OverviewViewState extends ConsumerState<OverviewView> {
                 plan: _hover?.index == i ? _planFor(ix, rows, _dragging, _hover!) : null,
                 lineIndent: _hover?.index == i ? _landingIndent(ix, rows, _planFor(ix, rows, _dragging, _hover!)) : 0,
                 fade: _dragging != null && (rows[i].id == _dragging || ix.isWithin(rows[i].id, _dragging!)),
+                // UX9 (ADR-0120): a subtask of a locked task keeps its place.
+                locked: rows[i] is TaskItemRow && isLockedRow(ix.tasks, rows[i].id),
                 onHover: (h) => setState(() => _hover = h),
                 onLeave: () {
                   if (_hover?.index == i) setState(() => _hover = null);
                 },
                 onDrop: (id, h) {
                   setState(() => _hover = null);
-                  final plan = resolveDrop(ix, rows, id, h.index, h.zone, h.shift);
+                  final plan = lockedOut(ix, resolveDrop(ix, rows, id, h.index, h.zone, h.shift));
                   if (plan != null) runMove(context, ref, plan);
                 },
                 dragStartX: () => _downX,
@@ -360,7 +362,7 @@ class _OverviewViewState extends ConsumerState<OverviewView> {
   }
 
   MovePlan? _planFor(OverviewIndex ix, List<OverviewRow> rows, String? dragged, _Hover h) =>
-      dragged == null ? null : resolveDrop(ix, rows, dragged, h.index, h.zone, h.shift);
+      dragged == null ? null : lockedOut(ix, resolveDrop(ix, rows, dragged, h.index, h.zone, h.shift));
 
   Widget _rowWidget(OverviewIndex ix, OverviewRow r) => switch (r) {
         ListRow() => _ListHeader(ix: ix, row: r),
@@ -385,6 +387,7 @@ class _DropSlot extends StatefulWidget {
     required this.plan,
     required this.lineIndent,
     required this.fade,
+    this.locked = false,
     required this.onHover,
     required this.onLeave,
     required this.onDrop,
@@ -405,6 +408,9 @@ class _DropSlot extends StatefulWidget {
 
   /// This row is the dragged one, or inside it.
   final bool fade;
+
+  /// UX9: it is not dragged (a task above it locks its subtasks).
+  final bool locked;
   final ValueChanged<_Hover> onHover;
   final VoidCallback onLeave;
   final void Function(String id, _Hover hover) onDrop;
@@ -489,7 +495,7 @@ class _DropSlotState extends State<_DropSlot> {
         ],
       ),
     );
-    if (row is LooseHeaderRow) return target;
+    if (row is LooseHeaderRow || widget.locked) return target;
     return RowDragScope(
       id: row.id,
       title: _titleOf(row),
@@ -546,14 +552,24 @@ Widget _toggle(BuildContext context, WidgetRef ref, String id, String title, {re
 
 PopupMenuItem<String> _item(String value, String label) => PopupMenuItem(value: value, child: Text(label));
 
-/// The menu entries that move [id] (only those that are possible).
+/// UX9 (ADR-0120): [plan] unless it moves a subtask of a locked task or puts
+/// something among them.
+MovePlan? lockedOut(OverviewIndex ix, MovePlan? plan) {
+  if (plan is! MoveItemPlan) return plan;
+  if (isLockedRow(ix.tasks, plan.id) || isLockedUnder(ix.tasks, plan.place.parentId)) return null;
+  return plan;
+}
+
+/// The menu entries that move [id] (only those that are possible; none for a
+/// subtask of a locked task, UX9: [lockedOut] refuses each of its moves, and
+/// a subtask has no list to move to).
 List<PopupMenuItem<String>> _moveItems(BuildContext context, OverviewIndex ix, String id) {
   final l = context.l10n;
   return [
-    if (moveUp(ix, id) != null) _item('up', l.ovMoveUp),
-    if (moveDown(ix, id) != null) _item('down', l.ovMoveDown),
-    if (indent(ix, id) != null) _item('indent', l.ovIndent),
-    if (outdent(ix, id) != null) _item('outdent', l.ovOutdent),
+    if (lockedOut(ix, moveUp(ix, id)) != null) _item('up', l.ovMoveUp),
+    if (lockedOut(ix, moveDown(ix, id)) != null) _item('down', l.ovMoveDown),
+    if (lockedOut(ix, indent(ix, id)) != null) _item('indent', l.ovIndent),
+    if (lockedOut(ix, outdent(ix, id)) != null) _item('outdent', l.ovOutdent),
     if (ix.kindOf(id) != ItemKind.list && ix.containerOf[id]?.startsWith('in:') == true) _item('list', l.ovMoveToList),
   ];
 }
@@ -747,6 +763,8 @@ class _TaskItem extends ConsumerWidget {
             _item('tracking', l.ovHabitAndTarget),
             _item('goals', l.ovGoals),
             if (ix.levelOf(t.id) < maxTaskLevel) _item('subtask', l.ovAddSubtask),
+            // UX9 (ADR-0120): keep its subtasks in place.
+            if (row.hasChildren) _item(t.lockSubtasks ? 'unlock' : 'lock', t.lockSubtasks ? l.lockUnlock : l.lockLock),
             // UX4: a subtask takes its level-1 task's colour.
             if (t.parentId == null) _item('colour', l.ovColour),
             ..._moveItems(context, ix, t.id),
@@ -765,6 +783,8 @@ class _TaskItem extends ConsumerWidget {
     final t = row.task;
     if (await _onMoveAction(context, ref, ix, t.id, a) || !context.mounted) return;
     switch (a) {
+      case 'lock' || 'unlock':
+        await reportResult(context, ref.read(taskServiceProvider).setLockSubtasks(t.id, locked: a == 'lock'));
       case 'space':
         await moveItemFlow(context, ref, kind: 'task', id: t.id);
       case 'focus':
