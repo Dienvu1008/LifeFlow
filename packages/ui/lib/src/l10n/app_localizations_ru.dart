@@ -1488,6 +1488,105 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get clSection => 'Чек-лист';
+
+  @override
+  String clForDate(String date) {
+    return 'Чек-лист на $date';
+  }
+
+  @override
+  String get clForThisTime => 'Чек-лист на этот раз';
+
+  @override
+  String get clAddHint => 'Добавить пункт';
+
+  @override
+  String get clAdd => 'Добавить';
+
+  @override
+  String get clEdit => 'Изменить пункт';
+
+  @override
+  String clRemove(String text) {
+    return 'Удалить «$text»';
+  }
+
+  @override
+  String clTick(String text) {
+    return 'Отметить «$text»';
+  }
+
+  @override
+  String clUntick(String text) {
+    return 'Снять отметку «$text»';
+  }
+
+  @override
+  String clProgress(int done, int total) {
+    return '$done из $total';
+  }
+
+  @override
+  String get clPerTimeHint =>
+      'Отмечается для каждого раза: откройте раз в Ленте или в Календаре. Изменения здесь — для всех раз.';
+
+  @override
+  String get clOwnNote => 'У этого раза свой список.';
+
+  @override
+  String get clFollowNote =>
+      'Список задачи, отмеченный для этого раза. Изменение здесь — только для этого раза.';
+
+  @override
+  String get clEmptyOwn => 'На этот раз в списке ничего нет.';
+
+  @override
+  String get clEditingForAll => 'Изменяется список для всех раз.';
+
+  @override
+  String get clCopyEarlier => 'Скопировать список прошлого раза…';
+
+  @override
+  String get clUseTaskList => 'Снова использовать список задачи';
+
+  @override
+  String get clEditForAll => 'Изменить список для всех раз';
+
+  @override
+  String get clBackToTime => 'Вернуться к списку этого раза';
+
+  @override
+  String get clEarlierTitle => 'Какой список скопировать?';
+
+  @override
+  String get clNoEarlier => 'Пока ни у одного другого раза нет своего списка.';
+
+  @override
+  String get clAnotherTime => 'Другой раз';
+
+  @override
+  String clItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пункта',
+      many: '$count пунктов',
+      few: '$count пункта',
+      one: '$count пункт',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clMenu => 'Действия с чек-листом';
+
+  @override
+  String clTooMany(int max) {
+    return 'В чек-листе не больше $max пунктов.';
+  }
+
+  @override
   String get navGoals => 'Цели';
 
   @override

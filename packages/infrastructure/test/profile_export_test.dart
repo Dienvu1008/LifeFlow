@@ -150,6 +150,7 @@ void main() {
         ...['document_file_index', 'pdf_text_state'],
         // P06 T3 (schema v18): the assistant's history (record kinds, D7)
         ...['ai_sessions', 'ai_messages', 'ai_proposals'],
+        'time_checklists', // UX6 (schema v23): a record kind
       });
       expect(host.db.allTables.length,
           exportedTables.length + notExportedTables.length);

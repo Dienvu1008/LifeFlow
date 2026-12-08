@@ -1489,6 +1489,103 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get clSection => 'Lista de verificação';
+
+  @override
+  String clForDate(String date) {
+    return 'Lista para $date';
+  }
+
+  @override
+  String get clForThisTime => 'Lista para esta vez';
+
+  @override
+  String get clAddHint => 'Adicionar um item';
+
+  @override
+  String get clAdd => 'Adicionar';
+
+  @override
+  String get clEdit => 'Alterar o item';
+
+  @override
+  String clRemove(String text) {
+    return 'Remover $text';
+  }
+
+  @override
+  String clTick(String text) {
+    return 'Marcar $text';
+  }
+
+  @override
+  String clUntick(String text) {
+    return 'Desmarcar $text';
+  }
+
+  @override
+  String clProgress(int done, int total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get clPerTimeHint =>
+      'Marcada a cada vez: abra uma vez na Linha do tempo ou no Calendário. As alterações aqui valem para todas as vezes.';
+
+  @override
+  String get clOwnNote => 'Esta vez tem uma lista própria.';
+
+  @override
+  String get clFollowNote =>
+      'A lista da tarefa, marcada para esta vez. Uma alteração aqui vale só para esta vez.';
+
+  @override
+  String get clEmptyOwn => 'Nada na lista para esta vez.';
+
+  @override
+  String get clEditingForAll => 'Alterando a lista para todas as vezes.';
+
+  @override
+  String get clCopyEarlier => 'Copiar a lista de uma vez anterior…';
+
+  @override
+  String get clUseTaskList => 'Voltar a usar a lista da tarefa';
+
+  @override
+  String get clEditForAll => 'Alterar a lista para todas as vezes';
+
+  @override
+  String get clBackToTime => 'Voltar à lista desta vez';
+
+  @override
+  String get clEarlierTitle => 'Copiar qual lista?';
+
+  @override
+  String get clNoEarlier => 'Nenhuma outra vez tem ainda uma lista própria.';
+
+  @override
+  String get clAnotherTime => 'Outra vez';
+
+  @override
+  String clItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clMenu => 'Ações da lista';
+
+  @override
+  String clTooMany(int max) {
+    return 'Uma lista tem no máximo $max itens.';
+  }
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

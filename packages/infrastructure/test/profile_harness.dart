@@ -97,6 +97,11 @@ class Services {
 /// Turns a current profile store back into what a build with schema [version]
 /// wrote (for migration tests). Data in the tables that remain is kept.
 Future<void> rewindProfileStore(AppDatabase db, int version) async {
+  if (version < 23) {
+    // UX6 (ADR-0117): no checklists.
+    await db.customStatement('ALTER TABLE tasks DROP COLUMN checklist');
+    await db.customStatement('DROP TABLE time_checklists');
+  }
   if (version < 22) {
     // UX5 (ADR-0116): no place, no links.
     for (final t in ['tasks', 'events']) {
@@ -189,9 +194,10 @@ Future<void> rewindProfileStore(AppDatabase db, int version) async {
     }
     await db.customStatement('ALTER TABLE tasks DROP COLUMN assignee_id');
     for (final k in recordKinds) {
-      if (const {'memberCard', 'document', 'documentRevision', 'documentLink', 'aiSession', 'aiMessage', 'aiProposal', 'extraTime'}
+      if (const {'memberCard', 'document', 'documentRevision', 'documentLink', 'aiSession', 'aiMessage', 'aiProposal', 'extraTime',
+        'timeChecklist'}
           .contains(k.name)) {
-        continue; // v15-v20, gone
+        continue; // v15-v23, gone
       }
       await db.customStatement('ALTER TABLE ${k.tableName} DROP COLUMN changed_by');
     }

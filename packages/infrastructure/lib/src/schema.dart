@@ -144,6 +144,9 @@ class Tasks extends Table with SyncableColumns {
   // (a JSON list of {url, title}). Null = none.
   TextColumn get place => text().nullable()();
   TextColumn get links => text().nullable()();
+  // UX6 (schema v23, ADR-0117): its checklist, a JSON list of {id, text,
+  // done}; a one-off task is ticked here. Null = none.
+  TextColumn get checklist => text().nullable()();
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -357,6 +360,23 @@ class OccurrenceCompletions extends Table with SyncableColumns {
   // P06c E3 (schema v21): set when the tick is of one time of a task's REPEATING
   // extra time (id = 'extra:<extraId>@<date>'); null for the task's own rule.
   TextColumn get extraId => text().nullable()();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// UX6 (schema v23, ADR-0117): the checklist of one time of a task: an
+/// occurrence of its repeat (id = 'task:<taskId>@<originalDate>', as its
+/// tick), one of a repeating extra time ('extra:<extraId>@<date>') or a
+/// one-time extra time ('extra:<extraId>', no date). [ticked] holds the
+/// ticked lines of the task's list (a JSON list of ids) while [items] is
+/// null; [items] is the time's own list (JSON, as a task's checklist).
+@DataClassName('TimeChecklistRow')
+class TimeChecklists extends Table with SyncableColumns {
+  TextColumn get taskId => text()();
+  TextColumn get originalDate => text().nullable()();
+  TextColumn get extraId => text().nullable()();
+  TextColumn get items => text().nullable()();
+  TextColumn get ticked => text().nullable()();
   @override
   Set<Column> get primaryKey => {id};
 }

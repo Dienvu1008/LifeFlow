@@ -1484,6 +1484,103 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get clSection => 'Tarkistuslista';
+
+  @override
+  String clForDate(String date) {
+    return 'Tarkistuslista: $date';
+  }
+
+  @override
+  String get clForThisTime => 'Tämän kerran tarkistuslista';
+
+  @override
+  String get clAddHint => 'Lisää kohta';
+
+  @override
+  String get clAdd => 'Lisää';
+
+  @override
+  String get clEdit => 'Muuta kohtaa';
+
+  @override
+  String clRemove(String text) {
+    return 'Poista $text';
+  }
+
+  @override
+  String clTick(String text) {
+    return 'Merkitse $text';
+  }
+
+  @override
+  String clUntick(String text) {
+    return 'Poista merkintä: $text';
+  }
+
+  @override
+  String clProgress(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String get clPerTimeHint =>
+      'Merkitään kerta kerralta: avaa kerta aikajanalta tai kalenterista. Muutokset tässä koskevat jokaista kertaa.';
+
+  @override
+  String get clOwnNote => 'Tällä kerralla on oma lista.';
+
+  @override
+  String get clFollowNote =>
+      'Tehtävän lista, merkitty tälle kerralle. Muutos tässä koskee vain tätä kertaa.';
+
+  @override
+  String get clEmptyOwn => 'Tälle kerralle ei ole listalla mitään.';
+
+  @override
+  String get clEditingForAll => 'Muutetaan listaa jokaiselle kerralle.';
+
+  @override
+  String get clCopyEarlier => 'Kopioi aiemman kerran lista…';
+
+  @override
+  String get clUseTaskList => 'Käytä taas tehtävän listaa';
+
+  @override
+  String get clEditForAll => 'Muuta listaa jokaiselle kerralle';
+
+  @override
+  String get clBackToTime => 'Takaisin tämän kerran listaan';
+
+  @override
+  String get clEarlierTitle => 'Mikä lista kopioidaan?';
+
+  @override
+  String get clNoEarlier => 'Millään muulla kerralla ei vielä ole omaa listaa.';
+
+  @override
+  String get clAnotherTime => 'Muu kerta';
+
+  @override
+  String clItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kohtaa',
+      one: '1 kohta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clMenu => 'Tarkistuslistan toiminnot';
+
+  @override
+  String clTooMany(int max) {
+    return 'Tarkistuslistassa on enintään $max kohtaa.';
+  }
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

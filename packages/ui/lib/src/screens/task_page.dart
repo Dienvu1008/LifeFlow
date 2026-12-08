@@ -15,6 +15,7 @@ import '../schedule_text.dart';
 import '../task_actions.dart';
 import '../task_tree.dart';
 import '../theme/lifeflow_theme.dart';
+import '../widgets/checklist.dart';
 import '../widgets/place_links.dart';
 import '../documents/document_page.dart' show ItemDocumentsSection;
 import 'focus_page.dart';
@@ -27,15 +28,19 @@ import 'extra_time_editor.dart';
 import 'schedule_editor.dart';
 import 'tasks_screen.dart' show addTaskWithDialog, showTextDialog, trashTask;
 
-Future<void> openTaskPage(BuildContext context, String taskId) =>
+/// UX6 (ADR-0117): [time], the time it was opened from (its checklist ticks).
+Future<void> openTaskPage(BuildContext context, String taskId, {ChecklistTime? time}) =>
     Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
       fullscreenDialog: true,
-      builder: (_) => TaskPage(taskId: taskId),
+      builder: (_) => TaskPage(taskId: taskId, time: time),
     ));
 
 class TaskPage extends ConsumerStatefulWidget {
-  const TaskPage({super.key, required this.taskId});
+  const TaskPage({super.key, required this.taskId, this.time});
   final String taskId;
+
+  /// UX6: opened from this time of a repeating task or of an extra time.
+  final ChecklistTime? time;
 
   @override
   ConsumerState<TaskPage> createState() => _TaskPageState();
@@ -309,6 +314,8 @@ class _TaskPageState extends ConsumerState<TaskPage> {
                 ),
               ),
             ),
+          // UX6 (ADR-0117): its checklist, under the notes.
+          ChecklistSection(task: t, repeats: t.schedule?.repeat != null, time: widget.time),
           // UX5 (ADR-0116): where it happens.
           section(l.placeSection),
           PlaceTile(

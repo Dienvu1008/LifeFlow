@@ -10,6 +10,7 @@ import 'command_gateway.dart';
 import 'execution_rows.dart';
 import 'habit_tracking.dart';
 import 'organize_ops.dart';
+import 'checklist_rows.dart';
 import 'place_rows.dart';
 import 'task_schedule_ops.dart';
 import 'task_target_ops.dart';
@@ -29,6 +30,8 @@ import 'task_target_ops.dart';
 ///   setNotes : payload id, notes? (dogfooding F3; trimmed, empty = none)
 ///   setPlace : payload id, place? ({name, detail, lat, lng}; UX5, ADR-0116)
 ///   setLinks : payload id, links? ([{url, title}]; UX5)
+///   setChecklist : payload id, checklist? ([{id, text, done}]; UX6, ADR-0117)
+///   UX6 time checklist ops (checklist_rows.dart): setTimeTick, setTimeItems
 ///   trash    : payload id, cascade ('all'|'parentOnly'; default parentOnly)
 ///   P02 T4 schedule ops (task_schedule_ops.dart): setSchedule,
 ///   clearSchedule, setException, clearException, setOccurrenceDone,
@@ -211,6 +214,8 @@ class TaskCommandHandler implements CommandHandler {
     if (scheduleOps.contains(op)) return applyScheduleOp(db, cmd, newVersion, now);
     // P03 T4: habit flag, target and completion policy.
     if (targetOps.contains(op)) return applyTargetOp(db, cmd, newVersion, now);
+    // UX6 (ADR-0117): the checklist of one time.
+    if (timeChecklistOps.contains(op)) return applyTimeChecklistOp(db, cmd, newVersion, now);
 
     switch (op) {
       case 'create':
@@ -286,6 +291,14 @@ class TaskCommandHandler implements CommandHandler {
         await (db.update(db.tasks)..where((t) => t.id.equals(id))).write(
             TasksCompanion(links: Value(links), version: Value(newVersion.value), updatedAt: Value(now)));
         return HandlerOutcome(entityId: id, operationType: 'update', changeSet: {'id': id, 'links': links != null}, events: [DomainEvent('TaskUpdated', {'id': id})]);
+
+      case 'setChecklist':
+        // UX6 (ADR-0117): its checklist (a one-off task is ticked here).
+        await _liveTask(db, id);
+        final checklist = checklistOfPayload(cmd.payload['checklist']);
+        await (db.update(db.tasks)..where((t) => t.id.equals(id))).write(
+            TasksCompanion(checklist: Value(checklist), version: Value(newVersion.value), updatedAt: Value(now)));
+        return HandlerOutcome(entityId: id, operationType: 'update', changeSet: {'id': id, 'checklist': decodeChecklist(checklist).length}, events: [DomainEvent('TaskUpdated', {'id': id})]);
 
       case 'assign':
         // P04b T12 (B9, ADR-0064): a task of a shared space, to one member

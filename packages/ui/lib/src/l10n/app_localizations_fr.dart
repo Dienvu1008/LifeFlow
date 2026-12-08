@@ -1496,6 +1496,104 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get clSection => 'Liste de contrôle';
+
+  @override
+  String clForDate(String date) {
+    return 'Liste pour $date';
+  }
+
+  @override
+  String get clForThisTime => 'Liste pour cette fois';
+
+  @override
+  String get clAddHint => 'Ajouter un élément';
+
+  @override
+  String get clAdd => 'Ajouter';
+
+  @override
+  String get clEdit => 'Modifier l’élément';
+
+  @override
+  String clRemove(String text) {
+    return 'Retirer $text';
+  }
+
+  @override
+  String clTick(String text) {
+    return 'Cocher $text';
+  }
+
+  @override
+  String clUntick(String text) {
+    return 'Décocher $text';
+  }
+
+  @override
+  String clProgress(int done, int total) {
+    return '$done sur $total';
+  }
+
+  @override
+  String get clPerTimeHint =>
+      'Cochée à chaque fois : ouvrez une fois dans la Chronologie ou le Calendrier. Les changements ici valent pour toutes les fois.';
+
+  @override
+  String get clOwnNote => 'Cette fois a sa propre liste.';
+
+  @override
+  String get clFollowNote =>
+      'La liste de la tâche, cochée pour cette fois. Un changement ici vaut pour cette fois seulement.';
+
+  @override
+  String get clEmptyOwn => 'Rien sur la liste pour cette fois.';
+
+  @override
+  String get clEditingForAll =>
+      'Modification de la liste pour toutes les fois.';
+
+  @override
+  String get clCopyEarlier => 'Copier la liste d’une fois précédente…';
+
+  @override
+  String get clUseTaskList => 'Reprendre la liste de la tâche';
+
+  @override
+  String get clEditForAll => 'Modifier la liste pour toutes les fois';
+
+  @override
+  String get clBackToTime => 'Revenir à la liste de cette fois';
+
+  @override
+  String get clEarlierTitle => 'Copier quelle liste ?';
+
+  @override
+  String get clNoEarlier => 'Aucune autre fois n’a encore sa propre liste.';
+
+  @override
+  String get clAnotherTime => 'Autre fois';
+
+  @override
+  String clItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments',
+      one: '1 élément',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clMenu => 'Actions de la liste';
+
+  @override
+  String clTooMany(int max) {
+    return 'Une liste compte au plus $max éléments.';
+  }
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

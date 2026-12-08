@@ -1443,6 +1443,101 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get clSection => '체크리스트';
+
+  @override
+  String clForDate(String date) {
+    return '$date 체크리스트';
+  }
+
+  @override
+  String get clForThisTime => '이번 회차 체크리스트';
+
+  @override
+  String get clAddHint => '항목 추가';
+
+  @override
+  String get clAdd => '추가';
+
+  @override
+  String get clEdit => '항목 변경';
+
+  @override
+  String clRemove(String text) {
+    return '$text 삭제';
+  }
+
+  @override
+  String clTick(String text) {
+    return '$text 체크';
+  }
+
+  @override
+  String clUntick(String text) {
+    return '$text 체크 해제';
+  }
+
+  @override
+  String clProgress(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String get clPerTimeHint =>
+      '회차마다 따로 체크합니다. 타임라인이나 캘린더에서 회차를 여세요. 여기서 바꾸면 모든 회차에 적용됩니다.';
+
+  @override
+  String get clOwnNote => '이번 회차에는 별도의 목록이 있습니다.';
+
+  @override
+  String get clFollowNote => '할 일의 목록을 이번 회차용으로 체크합니다. 여기서 바꾸면 이번 회차에만 적용됩니다.';
+
+  @override
+  String get clEmptyOwn => '이번 회차 목록이 비어 있습니다.';
+
+  @override
+  String get clEditingForAll => '모든 회차의 목록을 바꾸는 중입니다.';
+
+  @override
+  String get clCopyEarlier => '이전 회차의 목록 복사…';
+
+  @override
+  String get clUseTaskList => '할 일의 목록 다시 사용';
+
+  @override
+  String get clEditForAll => '모든 회차의 목록 변경';
+
+  @override
+  String get clBackToTime => '이번 회차 목록으로 돌아가기';
+
+  @override
+  String get clEarlierTitle => '어떤 목록을 복사할까요?';
+
+  @override
+  String get clNoEarlier => '아직 별도의 목록이 있는 다른 회차가 없습니다.';
+
+  @override
+  String get clAnotherTime => '다른 회차';
+
+  @override
+  String clItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 항목',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clMenu => '체크리스트 작업';
+
+  @override
+  String clTooMany(int max) {
+    return '체크리스트 항목은 최대 $max개입니다.';
+  }
+
+  @override
   String get navGoals => '목표';
 
   @override

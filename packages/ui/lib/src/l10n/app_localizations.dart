@@ -2642,6 +2642,156 @@ abstract class AppLocalizations {
   /// **'Remove the link to {title}'**
   String docUnlinkFrom(String title);
 
+  /// No description provided for @clSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get clSection;
+
+  /// No description provided for @clForDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist for {date}'**
+  String clForDate(String date);
+
+  /// No description provided for @clForThisTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist for this time'**
+  String get clForThisTime;
+
+  /// No description provided for @clAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an item'**
+  String get clAddHint;
+
+  /// No description provided for @clAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get clAdd;
+
+  /// No description provided for @clEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the item'**
+  String get clEdit;
+
+  /// No description provided for @clRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {text}'**
+  String clRemove(String text);
+
+  /// No description provided for @clTick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick {text}'**
+  String clTick(String text);
+
+  /// No description provided for @clUntick.
+  ///
+  /// In en, this message translates to:
+  /// **'Untick {text}'**
+  String clUntick(String text);
+
+  /// No description provided for @clProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String clProgress(int done, int total);
+
+  /// No description provided for @clPerTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticked for each time: open a time on the Timeline or in the Calendar. Changes here are for every time.'**
+  String get clPerTimeHint;
+
+  /// No description provided for @clOwnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This time has a list of its own.'**
+  String get clOwnNote;
+
+  /// No description provided for @clFollowNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The task\'s list, ticked for this time. A change here is for this time only.'**
+  String get clFollowNote;
+
+  /// No description provided for @clEmptyOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on the list for this time.'**
+  String get clEmptyOwn;
+
+  /// No description provided for @clEditingForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the list for every time.'**
+  String get clEditingForAll;
+
+  /// No description provided for @clCopyEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the list of an earlier time…'**
+  String get clCopyEarlier;
+
+  /// No description provided for @clUseTaskList.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the task\'s list again'**
+  String get clUseTaskList;
+
+  /// No description provided for @clEditForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the list for every time'**
+  String get clEditForAll;
+
+  /// No description provided for @clBackToTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to this time\'s list'**
+  String get clBackToTime;
+
+  /// No description provided for @clEarlierTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy which list?'**
+  String get clEarlierTitle;
+
+  /// No description provided for @clNoEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'No other time has a list of its own yet.'**
+  String get clNoEarlier;
+
+  /// No description provided for @clAnotherTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Another time'**
+  String get clAnotherTime;
+
+  /// No description provided for @clItemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String clItemsCount(int count);
+
+  /// No description provided for @clMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist actions'**
+  String get clMenu;
+
+  /// No description provided for @clTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'A checklist has at most {max} items.'**
+  String clTooMany(int max);
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

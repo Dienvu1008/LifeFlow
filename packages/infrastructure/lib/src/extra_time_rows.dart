@@ -177,6 +177,15 @@ class ExtraTimeRows {
     return (x, original);
   }
 
+  /// UX6 (ADR-0117): the live extra time [id] of this item and, when it
+  /// repeats, the payload's date checked to be one of its times (null: a
+  /// one-time extra time, which is its only time).
+  Future<(ExtraTime, LocalDate?)> timeOf(String id) async {
+    final x = await _live(id);
+    if (x.frequency == null) return (x, null);
+    return _occurrence(id);
+  }
+
   /// A move from the payload (moveDate, moveTime?), checked.
   tk.MoveOccurrence _move(ExtraTime x) {
     final LocalDate to;
@@ -213,6 +222,20 @@ class ExtraTimeRows {
           deletedAt: Value(now), deletedBy: Value(cmd.actor.toString()), version: c.version + 1, updatedAt: now);
       await db.into(db.occurrenceCompletions).insertOnConflictUpdate(gone.toCompanion(false));
       await _outboxOf('completion', c.id, 'delete', c.version, gone.toJson());
+    }
+    // UX6 (ADR-0117): the checklists of its times.
+    for (final c in await (db.select(db.timeChecklists)
+          ..where((c) => c.extraId.equals(extraId) & c.deletedAt.isNull()))
+        .get()) {
+      final gone = c.copyWith(
+          deletedAt: Value(now),
+          deletedBy: Value(cmd.actor.toString()),
+          items: const Value(null),
+          ticked: const Value(null),
+          version: c.version + 1,
+          updatedAt: now);
+      await db.into(db.timeChecklists).insertOnConflictUpdate(gone.toCompanion(false));
+      await _outboxOf('timeChecklist', c.id, 'delete', c.version, gone.toJson());
     }
   }
 

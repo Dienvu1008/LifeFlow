@@ -6,6 +6,7 @@
 // its rule, and where a value gives way it is kept as a review item ("Changes
 // to review", D9), never dropped.
 import 'ai.dart' show mergeAiChanges;
+import 'checklist.dart' show mergeChecklists, mergeTicked;
 
 /// Bookkeeping columns of every record, not content.
 /// P04b (v13): `changedBy`, who changed it last in a shared space, follows the
@@ -123,6 +124,17 @@ SyncMerge mergeRecord(
     } else if (kind == 'aiProposal' && f == 'changes' && lv is String && rv is String) {
       // P06 T3 (ADR-0082): per change, the further status (applied wins).
       out[f] = localWins ? mergeAiChanges(lv, rv) : mergeAiChanges(rv, lv);
+    } else if (((kind == 'task' && f == 'checklist') || (kind == 'timeChecklist' && f == 'items')) &&
+        lv is String &&
+        rv is String) {
+      // UX6 (ADR-0117): line by line; lines added on both sides all stay.
+      final b = base?[f] is String ? base![f] as String : null;
+      final merged = localWins ? mergeChecklists(b, lv, rv) : mergeChecklists(b, rv, lv);
+      // A time's own list stays its own when it ends up empty.
+      out[f] = merged ?? (kind == 'timeChecklist' ? '[]' : null);
+    } else if (kind == 'timeChecklist' && f == 'ticked') {
+      // UX6: the ticks of one time, one by one.
+      out[f] = mergeTicked(base?[f] as String?, lv as String?, rv as String?);
     } else {
       out[f] = newer[f];
       if (reviewed.contains(f)) {

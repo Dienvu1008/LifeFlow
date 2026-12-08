@@ -1479,6 +1479,103 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get clSection => 'Checklist';
+
+  @override
+  String clForDate(String date) {
+    return 'Checklist for $date';
+  }
+
+  @override
+  String get clForThisTime => 'Checklist for this time';
+
+  @override
+  String get clAddHint => 'Add an item';
+
+  @override
+  String get clAdd => 'Add';
+
+  @override
+  String get clEdit => 'Change the item';
+
+  @override
+  String clRemove(String text) {
+    return 'Remove $text';
+  }
+
+  @override
+  String clTick(String text) {
+    return 'Tick $text';
+  }
+
+  @override
+  String clUntick(String text) {
+    return 'Untick $text';
+  }
+
+  @override
+  String clProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get clPerTimeHint =>
+      'Ticked for each time: open a time on the Timeline or in the Calendar. Changes here are for every time.';
+
+  @override
+  String get clOwnNote => 'This time has a list of its own.';
+
+  @override
+  String get clFollowNote =>
+      'The task\'s list, ticked for this time. A change here is for this time only.';
+
+  @override
+  String get clEmptyOwn => 'Nothing on the list for this time.';
+
+  @override
+  String get clEditingForAll => 'Changing the list for every time.';
+
+  @override
+  String get clCopyEarlier => 'Copy the list of an earlier time…';
+
+  @override
+  String get clUseTaskList => 'Use the task\'s list again';
+
+  @override
+  String get clEditForAll => 'Change the list for every time';
+
+  @override
+  String get clBackToTime => 'Back to this time\'s list';
+
+  @override
+  String get clEarlierTitle => 'Copy which list?';
+
+  @override
+  String get clNoEarlier => 'No other time has a list of its own yet.';
+
+  @override
+  String get clAnotherTime => 'Another time';
+
+  @override
+  String clItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clMenu => 'Checklist actions';
+
+  @override
+  String clTooMany(int max) {
+    return 'A checklist has at most $max items.';
+  }
+
+  @override
   String get navGoals => 'Goals';
 
   @override

@@ -73,3 +73,12 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 58 | Both | New event: title, location "Tòa E", details "phòng 404", map point; "Open in map"; add a link; Save; open it again | All fields are back; the map opens at the point | **auto + anh** |
 | 59 | Both | Timeline and Calendar (day sheet) items of that task and event | "Tòa E · phòng 404" under the title; the menu has "Open in map" | **auto + anh: how it looks** |
 | 60 | Both | Sync to the other device with this build; then to one still on the older build | The place and links arrive; the older build asks to be updated | **anh** |
+| | | **UX6: a checklist on a task, ticked for each time (ADR-0117)** | | |
+| 61 | Both | Open a one-off task "Đi chợ"; under the notes, type "Sữa" + Enter, "Bánh mì" + Enter | Both lines appear, the field keeps the focus for the next line; tick "Sữa": "1 of 2"; tap a line to change it, × removes it | **auto (checklist_flow_test) + anh** |
+| 62 | Both | Make "Đi chợ" repeat every Tuesday; open it from the Overview | The list shows without boxes and says it is ticked for each time; lines added here are for every time | **auto + anh** |
+| 63 | Both | Timeline: open this Tuesday's "Đi chợ"; tick "Sữa"; open next Tuesday's | "Checklist for …" with this time's ticks; next Tuesday's is not ticked; the task's list in the Overview is not ticked | **auto + anh** |
+| 64 | Both | This Tuesday: remove "Bánh mì", add "Cà phê" | Only this time changes ("This time has a list of its own"); next Tuesday still has the task's list. Menu > "Use the task's list again" brings it back, "Sữa" still ticked | **auto + anh** |
+| 65 | Both | Next Tuesday: menu > "Copy the list of an earlier time…"; pick this Tuesday; change one line | The list of this Tuesday arrives unticked and can be changed for next Tuesday | **auto + anh** |
+| 66 | Both | From a time: menu > "Change the list for every time"; add "Trứng"; "Back to this time's list" | Every time that follows the task's list shows "Trứng" | **auto + anh** |
+| 67 | Both | An extra time of the task (one-time and repeating): open it from the Timeline and tick | Its own ticks, separate from the task's times | **auto + anh** |
+| 68 | Both | Two devices: add a different line on each while offline, then sync | Both lines are on both devices; ticks of one time stay with that time; an older build asks to be updated | **auto (merge) + anh** |

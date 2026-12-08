@@ -265,6 +265,7 @@ class ShelfCommandHandler implements CommandHandler {
             notes: const Value(null),
             place: const Value(null), // UX5
             links: const Value(null),
+            checklist: const Value(null), // UX6
             tags: const Value('[]'),
             unit: const Value(null),
             purgedAt: p,
@@ -354,6 +355,12 @@ class ShelfCommandHandler implements CommandHandler {
           (s.id, s.version)
       ], (rid, v) => (db.update(db.occurrenceCompletions)..where((x) => x.id.equals(rid)))
           .write(OccurrenceCompletionsCompanion(deletedAt: Value(now), deletedBy: Value(by), version: Value(v), updatedAt: Value(now))));
+      // UX6 (ADR-0117): the checklists of its times hold its text.
+      await tomb('timeChecklist', [
+        for (final s in await (db.select(db.timeChecklists)..where((s) => s.taskId.equals(item.id) & s.deletedAt.isNull())).get())
+          (s.id, s.version)
+      ], (rid, v) => (db.update(db.timeChecklists)..where((x) => x.id.equals(rid))).write(TimeChecklistsCompanion(
+          items: const Value(null), ticked: const Value(null), deletedAt: Value(now), deletedBy: Value(by), version: Value(v), updatedAt: Value(now))));
     }
     if (item.kind == 'document') {
       // Every revision, trashed or not: each holds a title and a body.

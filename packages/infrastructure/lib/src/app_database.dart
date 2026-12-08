@@ -44,7 +44,7 @@ part 'app_database.g.dart';
     Profiles, Workspaces, TaskLists, Tasks, AuditLog, Outbox, EventLog,
     OpDedupe, RestoreSnapshots,
     Calendars, Events, Schedules, ExtraTimes, OccurrenceExceptions, OccurrenceCompletions,
-    Reminders,
+    TimeChecklists, Reminders,
     FocusSessions, ExecutionRecords, Measurements, PeriodResults, Goals,
     Milestones, GoalLinks,
     WorkspaceSettings, SyncBase, SyncState, SyncReviews,
@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// The schema this build writes (and the newest export it accepts).
-  static const currentSchemaVersion = 22;
+  static const currentSchemaVersion = 23;
 
   /// The last schema that changed a synced record's shape: what a sealed
   /// record says it is (ADR-0056). v12 changed only the local outbox. v13
@@ -72,8 +72,9 @@ class AppDatabase extends _$AppDatabase {
   /// purgedAt to lists, tasks, events and documents. v20 (ADR-0095) adds the
   /// extra times of tasks and events. v21 (ADR-0097) lets an extra time repeat (its own
   /// rule columns, last_date may be null) and gives a done tick an extra id.
-  /// v22 (ADR-0116) adds a place and web links to tasks and events.
-  static const recordSchemaVersion = 22;
+  /// v22 (ADR-0116) adds a place and web links to tasks and events. v23
+  /// (ADR-0117) adds a task's checklist and the checklists of its times.
+  static const recordSchemaVersion = 23;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -90,8 +91,15 @@ class AppDatabase extends _$AppDatabase {
           await _createSyncIndexes();
           await _createAiIndexes();
           await _createExtraTimeIndexes();
+          await _createChecklistIndexes();
         },
         onUpgrade: (m, from, to) async {
+          if (from < 23) {
+            // UX6 (ADR-0117): a task's checklist; the checklists of its times.
+            await m.addColumn(tasks, tasks.checklist);
+            await m.createTable(timeChecklists);
+            await _createChecklistIndexes();
+          }
           if (from < 22) {
             // UX5 (ADR-0116): a place and web links on tasks and events. A table
             // made in an earlier step of this upgrade already has them.
@@ -338,6 +346,11 @@ class AppDatabase extends _$AppDatabase {
   Future<void> _createExtraTimeIndexes() async {
     await customStatement('CREATE INDEX extra_times_subject ON extra_times (subject_type, subject_id)');
     await customStatement('CREATE INDEX extra_times_range ON extra_times (workspace_id, first_date, last_date)');
+  }
+
+  /// UX6: the checklists of a task's times.
+  Future<void> _createChecklistIndexes() async {
+    await customStatement('CREATE INDEX time_checklists_task ON time_checklists (task_id)');
   }
 
   /// P03: lookups by task, by period, by state and by goal.
