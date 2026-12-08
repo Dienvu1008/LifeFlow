@@ -7,6 +7,7 @@
 // to review", D9), never dropped.
 import 'ai.dart' show mergeAiChanges;
 import 'checklist.dart' show mergeChecklists, mergeTicked;
+import 'item_files.dart' show mergeItemFiles;
 
 /// Bookkeeping columns of every record, not content.
 /// P04b (v13): `changedBy`, who changed it last in a shared space, follows the
@@ -132,6 +133,10 @@ SyncMerge mergeRecord(
       final merged = localWins ? mergeChecklists(b, lv, rv) : mergeChecklists(b, rv, lv);
       // A time's own list stays its own when it ends up empty.
       out[f] = merged ?? (kind == 'timeChecklist' ? '[]' : null);
+    } else if ((kind == 'task' || kind == 'event') && f == 'files') {
+      // UX7 (ADR-0118): file by file; added on either side stays.
+      final b = base?[f] is String ? base![f] as String : null;
+      out[f] = localWins ? mergeItemFiles(b, lv as String?, rv as String?) : mergeItemFiles(b, rv as String?, lv as String?);
     } else if (kind == 'timeChecklist' && f == 'ticked') {
       // UX6: the ticks of one time, one by one.
       out[f] = mergeTicked(base?[f] as String?, lv as String?, rv as String?);

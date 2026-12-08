@@ -12,6 +12,7 @@ import 'dart:typed_data';
 
 import 'package:application/application.dart';
 import 'package:archive/archive.dart';
+import 'package:foundation/foundation.dart' show LocalDate, TimeOfDayValue;
 import 'package:infrastructure/infrastructure.dart';
 import 'package:test/test.dart';
 
@@ -136,6 +137,28 @@ void main() {
       expect(utf8.decode(f.readAsBytesSync(), allowMalformed: true), isNot(contains('bảng trắng')));
     }
     expect(await store.db.searchDocumentIds((await ProfileStore(store.db).personalWorkspaceId())!, 'xem ảnh'), [s.doc]);
+  });
+
+  test('UX7: the .zip carries the files of tasks and events; a clean install gets them', () async {
+    final gw = DriftCommandGateway(host.db, WorkspaceOwnerAuthorization(host.db));
+    final files = filesOf(dir, profileId, host.db);
+    final p = (await files.add(photo, name: 'hộ chiếu.png', mime: 'image/png')).ref!;
+    final f = (await files.add(pdf, name: 'slides.pdf', mime: 'application/pdf')).ref!;
+    final t = ok(await DriftTaskService(host.db, gw).create('Visa'));
+    ok(await DriftTaskService(host.db, gw).setFiles(t, [p]));
+    final day = LocalDate(2026, 12, 7);
+    ok(await DriftEventService(host.db, gw).create(EventInput(
+        title: 'Lecture', start: SchedulePointInput.at(day, TimeOfDayValue(9, 0), 'Asia/Ho_Chi_Minh'), files: [f])));
+    final file = await transfer.exportActiveProfile();
+    expect(file.fileCount, 2);
+    final clean = await cleanInstall(MemoryKeys());
+    final h = TestHost(clean);
+    await h.openActive();
+    cleanups.add(h.close);
+    expect(await DriftDataTransferService(h.db, clean).restoreFile(file.archive!), isA<Restored>());
+    final there = filesOf(clean, profileId);
+    expect((await there.open(p.hash)).bytes, photo);
+    expect((await there.open(f.hash)).bytes, pdf);
   });
 
   test('without files on this device the export stays a plain JSON file, read as before', () async {

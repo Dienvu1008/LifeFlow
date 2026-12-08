@@ -835,6 +835,9 @@ void main() {
     await w.documents.link(d, DocumentItemType.task, 't1');
     await pumpApp(tester, w);
     await openTaskPageFor(tester, 'Nấu phở bò');
+    // UX7: the documents are under the files, further down the page.
+    await tester.scrollUntilVisible(find.byKey(ValueKey('item-doc-$d')), 200,
+        scrollable: find.descendant(of: find.byKey(const Key('task-page')), matching: find.byType(Scrollable)).first);
     expect(find.byKey(ValueKey('item-doc-$d')), findsOneWidget);
     await tapKey(tester, 'item-doc-$d');
     expect(find.byType(DocumentPage), findsOneWidget);

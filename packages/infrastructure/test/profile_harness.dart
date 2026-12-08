@@ -97,6 +97,11 @@ class Services {
 /// Turns a current profile store back into what a build with schema [version]
 /// wrote (for migration tests). Data in the tables that remain is kept.
 Future<void> rewindProfileStore(AppDatabase db, int version) async {
+  if (version < 24) {
+    // UX7 (ADR-0118): no files on tasks and events.
+    await db.customStatement('ALTER TABLE tasks DROP COLUMN files');
+    await db.customStatement('ALTER TABLE events DROP COLUMN files');
+  }
   if (version < 23) {
     // UX6 (ADR-0117): no checklists.
     await db.customStatement('ALTER TABLE tasks DROP COLUMN checklist');

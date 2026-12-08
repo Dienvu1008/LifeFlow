@@ -12,6 +12,7 @@
 //              changed file is "unreadable", never an error that breaks
 //              the document
 // The database is not touched: the body's AttachmentRef is the reference.
+// UX7 (ADR-0118): tasks and events name files too (their iles column).
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -19,7 +20,7 @@ import 'dart:typed_data';
 import 'package:application/application.dart';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:cryptography/cryptography.dart';
-import 'package:domain/domain.dart' show relationsOf;
+import 'package:domain/domain.dart' show decodeItemFiles, relationsOf;
 
 import 'app_database.dart';
 import 'local_store.dart' show DatabaseKeyStore;
@@ -142,6 +143,14 @@ class DriftAttachmentService implements AttachmentService {
         }
         for (final h in relationsOf(parentId: null, body: body).attachments) {
           named.add(await _nameOf(k.names, h));
+        }
+      }
+    }
+    // UX7 (ADR-0118): the files of tasks and events, trashed or archived too.
+    for (final table in const ['tasks', 'events']) {
+      for (final r in await db.customSelect('SELECT files FROM $table WHERE files IS NOT NULL').get()) {
+        for (final f in decodeItemFiles(r.read<String>('files'))) {
+          named.add(await _nameOf(k.names, f.hash));
         }
       }
     }

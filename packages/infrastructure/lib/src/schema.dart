@@ -147,6 +147,9 @@ class Tasks extends Table with SyncableColumns {
   // UX6 (schema v23, ADR-0117): its checklist, a JSON list of {id, text,
   // done}; a one-off task is ticked here. Null = none.
   TextColumn get checklist => text().nullable()();
+  // UX7 (schema v24, ADR-0118): its files, a JSON list of attachment
+  // references {hash, name, size, mime}. Null = none.
+  TextColumn get files => text().nullable()();
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -267,6 +270,8 @@ class Events extends Table with SyncableColumns {
   // also in [location], written with it) and the web links.
   TextColumn get place => text().nullable()();
   TextColumn get links => text().nullable()();
+  // UX7 (schema v24, ADR-0118): its files (as a task's).
+  TextColumn get files => text().nullable()();
   @override
   Set<Column> get primaryKey => {id};
 }

@@ -10,6 +10,7 @@ export 'src/documents.dart';
 export 'src/focus.dart';
 export 'src/goals.dart';
 export 'src/item_color.dart';
+export 'src/item_files.dart';
 export 'src/lexicon.dart';
 export 'src/lookup_egress.dart';
 export 'src/measurement.dart';

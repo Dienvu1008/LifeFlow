@@ -1538,6 +1538,34 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get filesSection => '파일';
+
+  @override
+  String get filesAdd => '파일 또는 사진 추가';
+
+  @override
+  String get filesRemove => '파일 제거';
+
+  @override
+  String filesAlready(String name) {
+    return '$name은(는) 이미 있습니다.';
+  }
+
+  @override
+  String filesElsewhere(String size) {
+    return '$size · 다른 기기에 있음';
+  }
+
+  @override
+  String get filesElsewhereShort => '다른 기기에 있음';
+
+  @override
+  String get filesUnreadableShort => '읽을 수 없음';
+
+  @override
+  String get filesOnThisDevice => '파일은 추가한 기기에 남습니다. 다른 기기에는 이름만 표시됩니다.';
+
+  @override
   String get navGoals => '목표';
 
   @override

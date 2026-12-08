@@ -114,6 +114,16 @@ class FakeWorld
     return CommandOk(id, Version.initial, const []);
   }
 
+  // UX7 (ADR-0118): files:<id>:<name|name...>
+  @override
+  Future<CommandResult> setFiles(String id, List<AttachmentRef> files) async {
+    calls.add('files:$id:${files.map((f) => f.name).join('|')}');
+    final f = _failure();
+    if (f != null) return f;
+    _replace(id, (t) => _copy(t, files: files));
+    return CommandOk(id, Version.initial, const []);
+  }
+
   // UX6 (ADR-0117): checklist:<id>:<line|[x]line|...>
   @override
   Future<CommandResult> setChecklist(String id, List<ChecklistItem> items) async {
@@ -733,7 +743,8 @@ class FakeWorld
           bool setWhere = false,
           PlaceInput? where,
           List<LinkInput>? links,
-          List<ChecklistItem>? checklist}) =>
+          List<ChecklistItem>? checklist,
+          List<AttachmentRef>? files}) =>
       TaskView(
         id: t.id,
         title: title ?? t.title,
@@ -751,6 +762,7 @@ class FakeWorld
         place: setWhere ? where : t.place,
         links: links ?? t.links,
         checklist: checklist ?? t.checklist,
+        files: files ?? t.files,
       );
 
   /// The checklists of tasks' times (UX6).

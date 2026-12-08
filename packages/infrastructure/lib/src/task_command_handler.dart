@@ -11,6 +11,7 @@ import 'execution_rows.dart';
 import 'habit_tracking.dart';
 import 'organize_ops.dart';
 import 'checklist_rows.dart';
+import 'item_file_rows.dart';
 import 'place_rows.dart';
 import 'task_schedule_ops.dart';
 import 'task_target_ops.dart';
@@ -31,6 +32,7 @@ import 'task_target_ops.dart';
 ///   setPlace : payload id, place? ({name, detail, lat, lng}; UX5, ADR-0116)
 ///   setLinks : payload id, links? ([{url, title}]; UX5)
 ///   setChecklist : payload id, checklist? ([{id, text, done}]; UX6, ADR-0117)
+///   setFiles : payload id, files? ([{hash, name, size, mime}]; UX7, ADR-0118)
 ///   UX6 time checklist ops (checklist_rows.dart): setTimeTick, setTimeItems
 ///   trash    : payload id, cascade ('all'|'parentOnly'; default parentOnly)
 ///   P02 T4 schedule ops (task_schedule_ops.dart): setSchedule,
@@ -299,6 +301,14 @@ class TaskCommandHandler implements CommandHandler {
         await (db.update(db.tasks)..where((t) => t.id.equals(id))).write(
             TasksCompanion(checklist: Value(checklist), version: Value(newVersion.value), updatedAt: Value(now)));
         return HandlerOutcome(entityId: id, operationType: 'update', changeSet: {'id': id, 'checklist': decodeChecklist(checklist).length}, events: [DomainEvent('TaskUpdated', {'id': id})]);
+
+      case 'setFiles':
+        // UX7 (ADR-0118): its files (references; the files stay on this device).
+        await _liveTask(db, id);
+        final files = filesOfPayload(cmd.payload);
+        await (db.update(db.tasks)..where((t) => t.id.equals(id))).write(
+            TasksCompanion(files: Value(files), version: Value(newVersion.value), updatedAt: Value(now)));
+        return HandlerOutcome(entityId: id, operationType: 'update', changeSet: {'id': id, 'files': decodeItemFiles(files).length}, events: [DomainEvent('TaskUpdated', {'id': id})]);
 
       case 'assign':
         // P04b T12 (B9, ADR-0064): a task of a shared space, to one member

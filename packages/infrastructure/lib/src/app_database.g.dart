@@ -2022,6 +2022,11 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
   late final GeneratedColumn<String> checklist = GeneratedColumn<String>(
       'checklist', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _filesMeta = const VerificationMeta('files');
+  @override
+  late final GeneratedColumn<String> files = GeneratedColumn<String>(
+      'files', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -2056,7 +2061,8 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         purgedAt,
         place,
         links,
-        checklist
+        checklist,
+        files
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2233,6 +2239,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
       context.handle(_checklistMeta,
           checklist.isAcceptableOrUnknown(data['checklist']!, _checklistMeta));
     }
+    if (data.containsKey('files')) {
+      context.handle(
+          _filesMeta, files.isAcceptableOrUnknown(data['files']!, _filesMeta));
+    }
     return context;
   }
 
@@ -2308,6 +2318,8 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
           .read(DriftSqlType.string, data['${effectivePrefix}links']),
       checklist: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}checklist']),
+      files: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}files']),
     );
   }
 
@@ -2351,6 +2363,7 @@ class Task extends DataClass implements Insertable<Task> {
   final String? place;
   final String? links;
   final String? checklist;
+  final String? files;
   const Task(
       {required this.id,
       required this.workspaceId,
@@ -2384,7 +2397,8 @@ class Task extends DataClass implements Insertable<Task> {
       this.purgedAt,
       this.place,
       this.links,
-      this.checklist});
+      this.checklist,
+      this.files});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2457,6 +2471,9 @@ class Task extends DataClass implements Insertable<Task> {
     if (!nullToAbsent || checklist != null) {
       map['checklist'] = Variable<String>(checklist);
     }
+    if (!nullToAbsent || files != null) {
+      map['files'] = Variable<String>(files);
+    }
     return map;
   }
 
@@ -2526,6 +2543,8 @@ class Task extends DataClass implements Insertable<Task> {
       checklist: checklist == null && nullToAbsent
           ? const Value.absent()
           : Value(checklist),
+      files:
+          files == null && nullToAbsent ? const Value.absent() : Value(files),
     );
   }
 
@@ -2566,6 +2585,7 @@ class Task extends DataClass implements Insertable<Task> {
       place: serializer.fromJson<String?>(json['place']),
       links: serializer.fromJson<String?>(json['links']),
       checklist: serializer.fromJson<String?>(json['checklist']),
+      files: serializer.fromJson<String?>(json['files']),
     );
   }
   @override
@@ -2605,6 +2625,7 @@ class Task extends DataClass implements Insertable<Task> {
       'place': serializer.toJson<String?>(place),
       'links': serializer.toJson<String?>(links),
       'checklist': serializer.toJson<String?>(checklist),
+      'files': serializer.toJson<String?>(files),
     };
   }
 
@@ -2641,7 +2662,8 @@ class Task extends DataClass implements Insertable<Task> {
           Value<DateTime?> purgedAt = const Value.absent(),
           Value<String?> place = const Value.absent(),
           Value<String?> links = const Value.absent(),
-          Value<String?> checklist = const Value.absent()}) =>
+          Value<String?> checklist = const Value.absent(),
+          Value<String?> files = const Value.absent()}) =>
       Task(
         id: id ?? this.id,
         workspaceId: workspaceId ?? this.workspaceId,
@@ -2678,6 +2700,7 @@ class Task extends DataClass implements Insertable<Task> {
         place: place.present ? place.value : this.place,
         links: links.present ? links.value : this.links,
         checklist: checklist.present ? checklist.value : this.checklist,
+        files: files.present ? files.value : this.files,
       );
   Task copyWithCompanion(TasksCompanion data) {
     return Task(
@@ -2729,6 +2752,7 @@ class Task extends DataClass implements Insertable<Task> {
       place: data.place.present ? data.place.value : this.place,
       links: data.links.present ? data.links.value : this.links,
       checklist: data.checklist.present ? data.checklist.value : this.checklist,
+      files: data.files.present ? data.files.value : this.files,
     );
   }
 
@@ -2767,7 +2791,8 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('purgedAt: $purgedAt, ')
           ..write('place: $place, ')
           ..write('links: $links, ')
-          ..write('checklist: $checklist')
+          ..write('checklist: $checklist, ')
+          ..write('files: $files')
           ..write(')'))
         .toString();
   }
@@ -2806,7 +2831,8 @@ class Task extends DataClass implements Insertable<Task> {
         purgedAt,
         place,
         links,
-        checklist
+        checklist,
+        files
       ]);
   @override
   bool operator ==(Object other) =>
@@ -2844,7 +2870,8 @@ class Task extends DataClass implements Insertable<Task> {
           other.purgedAt == this.purgedAt &&
           other.place == this.place &&
           other.links == this.links &&
-          other.checklist == this.checklist);
+          other.checklist == this.checklist &&
+          other.files == this.files);
 }
 
 class TasksCompanion extends UpdateCompanion<Task> {
@@ -2881,6 +2908,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<String?> place;
   final Value<String?> links;
   final Value<String?> checklist;
+  final Value<String?> files;
   final Value<int> rowid;
   const TasksCompanion({
     this.id = const Value.absent(),
@@ -2916,6 +2944,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.place = const Value.absent(),
     this.links = const Value.absent(),
     this.checklist = const Value.absent(),
+    this.files = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TasksCompanion.insert({
@@ -2952,6 +2981,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.place = const Value.absent(),
     this.links = const Value.absent(),
     this.checklist = const Value.absent(),
+    this.files = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         workspaceId = Value(workspaceId),
@@ -2993,6 +3023,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<String>? place,
     Expression<String>? links,
     Expression<String>? checklist,
+    Expression<String>? files,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3029,6 +3060,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (place != null) 'place': place,
       if (links != null) 'links': links,
       if (checklist != null) 'checklist': checklist,
+      if (files != null) 'files': files,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3067,6 +3099,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       Value<String?>? place,
       Value<String?>? links,
       Value<String?>? checklist,
+      Value<String?>? files,
       Value<int>? rowid}) {
     return TasksCompanion(
       id: id ?? this.id,
@@ -3102,6 +3135,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       place: place ?? this.place,
       links: links ?? this.links,
       checklist: checklist ?? this.checklist,
+      files: files ?? this.files,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3208,6 +3242,9 @@ class TasksCompanion extends UpdateCompanion<Task> {
     if (checklist.present) {
       map['checklist'] = Variable<String>(checklist.value);
     }
+    if (files.present) {
+      map['files'] = Variable<String>(files.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3250,6 +3287,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('place: $place, ')
           ..write('links: $links, ')
           ..write('checklist: $checklist, ')
+          ..write('files: $files, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6035,6 +6073,11 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
   late final GeneratedColumn<String> links = GeneratedColumn<String>(
       'links', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _filesMeta = const VerificationMeta('files');
+  @override
+  late final GeneratedColumn<String> files = GeneratedColumn<String>(
+      'files', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -6056,7 +6099,8 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
         archivedAt,
         purgedAt,
         place,
-        links
+        links,
+        files
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6167,6 +6211,10 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
       context.handle(
           _linksMeta, links.isAcceptableOrUnknown(data['links']!, _linksMeta));
     }
+    if (data.containsKey('files')) {
+      context.handle(
+          _filesMeta, files.isAcceptableOrUnknown(data['files']!, _filesMeta));
+    }
     return context;
   }
 
@@ -6216,6 +6264,8 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
           .read(DriftSqlType.string, data['${effectivePrefix}place']),
       links: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}links']),
+      files: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}files']),
     );
   }
 
@@ -6246,6 +6296,7 @@ class Event extends DataClass implements Insertable<Event> {
   final DateTime? purgedAt;
   final String? place;
   final String? links;
+  final String? files;
   const Event(
       {required this.id,
       required this.workspaceId,
@@ -6266,7 +6317,8 @@ class Event extends DataClass implements Insertable<Event> {
       this.archivedAt,
       this.purgedAt,
       this.place,
-      this.links});
+      this.links,
+      this.files});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -6312,6 +6364,9 @@ class Event extends DataClass implements Insertable<Event> {
     if (!nullToAbsent || links != null) {
       map['links'] = Variable<String>(links);
     }
+    if (!nullToAbsent || files != null) {
+      map['files'] = Variable<String>(files);
+    }
     return map;
   }
 
@@ -6356,6 +6411,8 @@ class Event extends DataClass implements Insertable<Event> {
           place == null && nullToAbsent ? const Value.absent() : Value(place),
       links:
           links == null && nullToAbsent ? const Value.absent() : Value(links),
+      files:
+          files == null && nullToAbsent ? const Value.absent() : Value(files),
     );
   }
 
@@ -6383,6 +6440,7 @@ class Event extends DataClass implements Insertable<Event> {
       purgedAt: serializer.fromJson<DateTime?>(json['purgedAt']),
       place: serializer.fromJson<String?>(json['place']),
       links: serializer.fromJson<String?>(json['links']),
+      files: serializer.fromJson<String?>(json['files']),
     );
   }
   @override
@@ -6409,6 +6467,7 @@ class Event extends DataClass implements Insertable<Event> {
       'purgedAt': serializer.toJson<DateTime?>(purgedAt),
       'place': serializer.toJson<String?>(place),
       'links': serializer.toJson<String?>(links),
+      'files': serializer.toJson<String?>(files),
     };
   }
 
@@ -6432,7 +6491,8 @@ class Event extends DataClass implements Insertable<Event> {
           Value<DateTime?> archivedAt = const Value.absent(),
           Value<DateTime?> purgedAt = const Value.absent(),
           Value<String?> place = const Value.absent(),
-          Value<String?> links = const Value.absent()}) =>
+          Value<String?> links = const Value.absent(),
+          Value<String?> files = const Value.absent()}) =>
       Event(
         id: id ?? this.id,
         workspaceId: workspaceId ?? this.workspaceId,
@@ -6454,6 +6514,7 @@ class Event extends DataClass implements Insertable<Event> {
         purgedAt: purgedAt.present ? purgedAt.value : this.purgedAt,
         place: place.present ? place.value : this.place,
         links: links.present ? links.value : this.links,
+        files: files.present ? files.value : this.files,
       );
   Event copyWithCompanion(EventsCompanion data) {
     return Event(
@@ -6481,6 +6542,7 @@ class Event extends DataClass implements Insertable<Event> {
       purgedAt: data.purgedAt.present ? data.purgedAt.value : this.purgedAt,
       place: data.place.present ? data.place.value : this.place,
       links: data.links.present ? data.links.value : this.links,
+      files: data.files.present ? data.files.value : this.files,
     );
   }
 
@@ -6506,33 +6568,36 @@ class Event extends DataClass implements Insertable<Event> {
           ..write('archivedAt: $archivedAt, ')
           ..write('purgedAt: $purgedAt, ')
           ..write('place: $place, ')
-          ..write('links: $links')
+          ..write('links: $links, ')
+          ..write('files: $files')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-      id,
-      workspaceId,
-      ownerId,
-      version,
-      createdAt,
-      updatedAt,
-      deletedAt,
-      deletedBy,
-      changedBy,
-      title,
-      location,
-      calendarId,
-      status,
-      listId,
-      colorIndex,
-      orderKey,
-      archivedAt,
-      purgedAt,
-      place,
-      links);
+  int get hashCode => Object.hashAll([
+        id,
+        workspaceId,
+        ownerId,
+        version,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        deletedBy,
+        changedBy,
+        title,
+        location,
+        calendarId,
+        status,
+        listId,
+        colorIndex,
+        orderKey,
+        archivedAt,
+        purgedAt,
+        place,
+        links,
+        files
+      ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6556,7 +6621,8 @@ class Event extends DataClass implements Insertable<Event> {
           other.archivedAt == this.archivedAt &&
           other.purgedAt == this.purgedAt &&
           other.place == this.place &&
-          other.links == this.links);
+          other.links == this.links &&
+          other.files == this.files);
 }
 
 class EventsCompanion extends UpdateCompanion<Event> {
@@ -6580,6 +6646,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
   final Value<DateTime?> purgedAt;
   final Value<String?> place;
   final Value<String?> links;
+  final Value<String?> files;
   final Value<int> rowid;
   const EventsCompanion({
     this.id = const Value.absent(),
@@ -6602,6 +6669,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.purgedAt = const Value.absent(),
     this.place = const Value.absent(),
     this.links = const Value.absent(),
+    this.files = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   EventsCompanion.insert({
@@ -6625,6 +6693,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.purgedAt = const Value.absent(),
     this.place = const Value.absent(),
     this.links = const Value.absent(),
+    this.files = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         workspaceId = Value(workspaceId),
@@ -6653,6 +6722,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Expression<DateTime>? purgedAt,
     Expression<String>? place,
     Expression<String>? links,
+    Expression<String>? files,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -6676,6 +6746,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       if (purgedAt != null) 'purged_at': purgedAt,
       if (place != null) 'place': place,
       if (links != null) 'links': links,
+      if (files != null) 'files': files,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6701,6 +6772,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       Value<DateTime?>? purgedAt,
       Value<String?>? place,
       Value<String?>? links,
+      Value<String?>? files,
       Value<int>? rowid}) {
     return EventsCompanion(
       id: id ?? this.id,
@@ -6723,6 +6795,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       purgedAt: purgedAt ?? this.purgedAt,
       place: place ?? this.place,
       links: links ?? this.links,
+      files: files ?? this.files,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6790,6 +6863,9 @@ class EventsCompanion extends UpdateCompanion<Event> {
     if (links.present) {
       map['links'] = Variable<String>(links.value);
     }
+    if (files.present) {
+      map['files'] = Variable<String>(files.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6819,6 +6895,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
           ..write('purgedAt: $purgedAt, ')
           ..write('place: $place, ')
           ..write('links: $links, ')
+          ..write('files: $files, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -26227,6 +26304,7 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<String?> place,
   Value<String?> links,
   Value<String?> checklist,
+  Value<String?> files,
   Value<int> rowid,
 });
 typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
@@ -26263,6 +26341,7 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<String?> place,
   Value<String?> links,
   Value<String?> checklist,
+  Value<String?> files,
   Value<int> rowid,
 });
 
@@ -26374,6 +26453,9 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<String> get checklist => $composableBuilder(
       column: $table.checklist, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get files => $composableBuilder(
+      column: $table.files, builder: (column) => ColumnFilters(column));
 }
 
 class $$TasksTableOrderingComposer
@@ -26487,6 +26569,9 @@ class $$TasksTableOrderingComposer
 
   ColumnOrderings<String> get checklist => $composableBuilder(
       column: $table.checklist, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get files => $composableBuilder(
+      column: $table.files, builder: (column) => ColumnOrderings(column));
 }
 
 class $$TasksTableAnnotationComposer
@@ -26596,6 +26681,9 @@ class $$TasksTableAnnotationComposer
 
   GeneratedColumn<String> get checklist =>
       $composableBuilder(column: $table.checklist, builder: (column) => column);
+
+  GeneratedColumn<String> get files =>
+      $composableBuilder(column: $table.files, builder: (column) => column);
 }
 
 class $$TasksTableTableManager extends RootTableManager<
@@ -26654,6 +26742,7 @@ class $$TasksTableTableManager extends RootTableManager<
             Value<String?> place = const Value.absent(),
             Value<String?> links = const Value.absent(),
             Value<String?> checklist = const Value.absent(),
+            Value<String?> files = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TasksCompanion(
@@ -26690,6 +26779,7 @@ class $$TasksTableTableManager extends RootTableManager<
             place: place,
             links: links,
             checklist: checklist,
+            files: files,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -26726,6 +26816,7 @@ class $$TasksTableTableManager extends RootTableManager<
             Value<String?> place = const Value.absent(),
             Value<String?> links = const Value.absent(),
             Value<String?> checklist = const Value.absent(),
+            Value<String?> files = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TasksCompanion.insert(
@@ -26762,6 +26853,7 @@ class $$TasksTableTableManager extends RootTableManager<
             place: place,
             links: links,
             checklist: checklist,
+            files: files,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -28107,6 +28199,7 @@ typedef $$EventsTableCreateCompanionBuilder = EventsCompanion Function({
   Value<DateTime?> purgedAt,
   Value<String?> place,
   Value<String?> links,
+  Value<String?> files,
   Value<int> rowid,
 });
 typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
@@ -28130,6 +28223,7 @@ typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
   Value<DateTime?> purgedAt,
   Value<String?> place,
   Value<String?> links,
+  Value<String?> files,
   Value<int> rowid,
 });
 
@@ -28201,6 +28295,9 @@ class $$EventsTableFilterComposer
 
   ColumnFilters<String> get links => $composableBuilder(
       column: $table.links, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get files => $composableBuilder(
+      column: $table.files, builder: (column) => ColumnFilters(column));
 }
 
 class $$EventsTableOrderingComposer
@@ -28271,6 +28368,9 @@ class $$EventsTableOrderingComposer
 
   ColumnOrderings<String> get links => $composableBuilder(
       column: $table.links, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get files => $composableBuilder(
+      column: $table.files, builder: (column) => ColumnOrderings(column));
 }
 
 class $$EventsTableAnnotationComposer
@@ -28341,6 +28441,9 @@ class $$EventsTableAnnotationComposer
 
   GeneratedColumn<String> get links =>
       $composableBuilder(column: $table.links, builder: (column) => column);
+
+  GeneratedColumn<String> get files =>
+      $composableBuilder(column: $table.files, builder: (column) => column);
 }
 
 class $$EventsTableTableManager extends RootTableManager<
@@ -28386,6 +28489,7 @@ class $$EventsTableTableManager extends RootTableManager<
             Value<DateTime?> purgedAt = const Value.absent(),
             Value<String?> place = const Value.absent(),
             Value<String?> links = const Value.absent(),
+            Value<String?> files = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               EventsCompanion(
@@ -28409,6 +28513,7 @@ class $$EventsTableTableManager extends RootTableManager<
             purgedAt: purgedAt,
             place: place,
             links: links,
+            files: files,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -28432,6 +28537,7 @@ class $$EventsTableTableManager extends RootTableManager<
             Value<DateTime?> purgedAt = const Value.absent(),
             Value<String?> place = const Value.absent(),
             Value<String?> links = const Value.absent(),
+            Value<String?> files = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               EventsCompanion.insert(
@@ -28455,6 +28561,7 @@ class $$EventsTableTableManager extends RootTableManager<
             purgedAt: purgedAt,
             place: place,
             links: links,
+            files: files,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

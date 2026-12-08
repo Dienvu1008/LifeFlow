@@ -2792,6 +2792,54 @@ abstract class AppLocalizations {
   /// **'A checklist has at most {max} items.'**
   String clTooMany(int max);
 
+  /// No description provided for @filesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get filesSection;
+
+  /// No description provided for @filesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a file or picture'**
+  String get filesAdd;
+
+  /// No description provided for @filesRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the file'**
+  String get filesRemove;
+
+  /// No description provided for @filesAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already here.'**
+  String filesAlready(String name);
+
+  /// No description provided for @filesElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} · on another device'**
+  String filesElsewhere(String size);
+
+  /// No description provided for @filesElsewhereShort.
+  ///
+  /// In en, this message translates to:
+  /// **'On another device'**
+  String get filesElsewhereShort;
+
+  /// No description provided for @filesUnreadableShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be read'**
+  String get filesUnreadableShort;
+
+  /// No description provided for @filesOnThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Files stay on the device they were added on; other devices show their names.'**
+  String get filesOnThisDevice;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

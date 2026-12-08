@@ -1563,6 +1563,35 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get filesSection => 'ไฟล์';
+
+  @override
+  String get filesAdd => 'เพิ่มไฟล์หรือรูปภาพ';
+
+  @override
+  String get filesRemove => 'นำไฟล์ออก';
+
+  @override
+  String filesAlready(String name) {
+    return 'มี $name อยู่แล้ว';
+  }
+
+  @override
+  String filesElsewhere(String size) {
+    return '$size · อยู่ในอุปกรณ์อื่น';
+  }
+
+  @override
+  String get filesElsewhereShort => 'อยู่ในอุปกรณ์อื่น';
+
+  @override
+  String get filesUnreadableShort => 'อ่านไม่ได้';
+
+  @override
+  String get filesOnThisDevice =>
+      'ไฟล์อยู่ในอุปกรณ์ที่เพิ่มไฟล์นั้น อุปกรณ์อื่นจะเห็นเพียงชื่อ';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

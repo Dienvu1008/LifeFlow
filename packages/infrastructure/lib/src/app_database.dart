@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// The schema this build writes (and the newest export it accepts).
-  static const currentSchemaVersion = 23;
+  static const currentSchemaVersion = 24;
 
   /// The last schema that changed a synced record's shape: what a sealed
   /// record says it is (ADR-0056). v12 changed only the local outbox. v13
@@ -73,8 +73,9 @@ class AppDatabase extends _$AppDatabase {
   /// extra times of tasks and events. v21 (ADR-0097) lets an extra time repeat (its own
   /// rule columns, last_date may be null) and gives a done tick an extra id.
   /// v22 (ADR-0116) adds a place and web links to tasks and events. v23
-  /// (ADR-0117) adds a task's checklist and the checklists of its times.
-  static const recordSchemaVersion = 23;
+  /// (ADR-0117) adds a task's checklist and the checklists of its times. v24
+  /// (ADR-0118) adds the files of tasks and events.
+  static const recordSchemaVersion = 24;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -94,6 +95,11 @@ class AppDatabase extends _$AppDatabase {
           await _createChecklistIndexes();
         },
         onUpgrade: (m, from, to) async {
+          if (from < 24) {
+            // UX7 (ADR-0118): the files of tasks and events.
+            await m.addColumn(tasks, tasks.files);
+            if (from >= 4) await m.addColumn(events, events.files);
+          }
           if (from < 23) {
             // UX6 (ADR-0117): a task's checklist; the checklists of its times.
             await m.addColumn(tasks, tasks.checklist);

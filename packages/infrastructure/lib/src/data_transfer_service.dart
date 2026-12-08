@@ -74,6 +74,15 @@ class DriftDataTransferService implements DataTransferService {
         }
       }
     }
+    // UX7 (ADR-0118): the files of its tasks and events.
+    for (final table in const ['tasks', 'events']) {
+      for (final r in await db
+          .customSelect('SELECT files FROM $table WHERE workspace_id = ? AND files IS NOT NULL',
+              variables: [Variable<String>(workspaceId)])
+          .get()) {
+        named.addAll(decodeItemFiles(r.read<String>('files')).map((f) => f.hash));
+      }
+    }
     final files = _attachmentsOf(profileId);
     final out = <String, Uint8List>{};
     for (final h in named) {

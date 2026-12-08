@@ -1529,6 +1529,34 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get filesSection => '文件';
+
+  @override
+  String get filesAdd => '添加文件或图片';
+
+  @override
+  String get filesRemove => '移除文件';
+
+  @override
+  String filesAlready(String name) {
+    return '$name 已在这里。';
+  }
+
+  @override
+  String filesElsewhere(String size) {
+    return '$size · 在另一台设备上';
+  }
+
+  @override
+  String get filesElsewhereShort => '在另一台设备上';
+
+  @override
+  String get filesUnreadableShort => '无法读取';
+
+  @override
+  String get filesOnThisDevice => '文件保存在添加它的设备上；其他设备只显示名称。';
+
+  @override
   String get navGoals => '目标';
 
   @override

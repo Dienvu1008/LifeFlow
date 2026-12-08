@@ -1578,6 +1578,35 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get filesSection => 'Tệp';
+
+  @override
+  String get filesAdd => 'Thêm tệp hoặc ảnh';
+
+  @override
+  String get filesRemove => 'Gỡ tệp';
+
+  @override
+  String filesAlready(String name) {
+    return '$name đã có ở đây.';
+  }
+
+  @override
+  String filesElsewhere(String size) {
+    return '$size · trên thiết bị khác';
+  }
+
+  @override
+  String get filesElsewhereShort => 'Trên thiết bị khác';
+
+  @override
+  String get filesUnreadableShort => 'Không đọc được';
+
+  @override
+  String get filesOnThisDevice =>
+      'Tệp nằm trên thiết bị đã thêm nó; các thiết bị khác chỉ thấy tên.';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override
