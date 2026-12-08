@@ -108,8 +108,8 @@ void main() {
       };
 
   test('a new store has the v5 tables; tasks default to sum and not a habit', () async {
-    expect(AppDatabase.currentSchemaVersion, 24, reason: "v24 adds files to tasks and events");
-    expect(AppDatabase.recordSchemaVersion, 24, reason: "v24 changed the task and event kinds");
+    expect(AppDatabase.currentSchemaVersion, 25, reason: "v25 adds what differs per time");
+    expect(AppDatabase.recordSchemaVersion, 25, reason: "v25 changed the time checklist kind and added the series variation kind");
     final id = (await svc.tasks.create('Plain') as CommandOk).entityId;
     final t = await (host.db.select(host.db.tasks)..where((x) => x.id.equals(id))).getSingle();
     expect((t.targetAggregation, t.isHabit), ('sum', false));

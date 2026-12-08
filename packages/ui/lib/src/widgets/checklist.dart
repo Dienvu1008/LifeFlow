@@ -20,39 +20,38 @@ final _random = Random();
 String newChecklistItemId() =>
     '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${_random.nextInt(1 << 30).toRadixString(36)}';
 
-enum _ClAction { copyEarlier, useTaskList, editForAll, backToTime }
+enum _ClAction { copyEarlier, useTaskList }
 
 /// The checklist section of [task]'s page. [time]: the page was opened from
-/// that time (its own ticks). [repeats]: the task repeats, so without a time
-/// its list is edited for every time and not ticked.
+/// that time. [repeats]: the task repeats, so its own list is edited for
+/// every time and not ticked. UX8 (ADR-0119): [layer] is what the page
+/// changes (the task, every time of this repeat, this time), and [list] that
+/// layer's list of [time] (null: not read yet).
 class ChecklistSection extends ConsumerStatefulWidget {
-  const ChecklistSection({super.key, required this.task, required this.repeats, this.time});
+  const ChecklistSection({
+    super.key,
+    required this.task,
+    required this.repeats,
+    this.time,
+    this.layer = TimeLayer.task,
+    this.list,
+  });
   final TaskView task;
   final bool repeats;
   final ChecklistTime? time;
+  final TimeLayer layer;
+  final TimeChecklist? list;
 
   @override
   ConsumerState<ChecklistSection> createState() => _ChecklistSectionState();
 }
 
 class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
-  Stream<TimeChecklist>? _stream;
-
-  /// Opened from a time, but changing the task's list for every time.
-  bool _allTimes = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final t = widget.time;
-    if (t != null) _stream = ref.read(taskChecklistsProvider).watch(t);
-  }
-
   Future<void> _setTaskList(List<ChecklistItem> items) =>
       reportResult(context, ref.read(taskServiceProvider).setChecklist(widget.task.id, items));
 
   Future<void> _setOwn(List<ChecklistItem>? items) =>
-      reportResult(context, ref.read(taskChecklistsProvider).setOwn(widget.time!, items));
+      reportResult(context, ref.read(taskChecklistsProvider).setOwn(widget.time!, items, layer: widget.layer));
 
   Future<void> _copyEarlier() async {
     final l = context.l10n;
@@ -94,7 +93,7 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final time = widget.time;
-    if (time == null || _allTimes) {
+    if (time == null || widget.layer == TimeLayer.task) {
       // The task's list: ticked here for a one-off task; for a repeating one,
       // the list every time starts from.
       final ticks = !widget.repeats && time == null;
@@ -102,52 +101,53 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
         title: l.clSection,
         items: widget.task.checklist,
         ticks: ticks,
-        note: _allTimes ? l.clEditingForAll : (widget.repeats ? l.clPerTimeHint : null),
-        actions: [if (_allTimes) _ClAction.backToTime],
-        // Back to this time: a new watch (a stream is listened to once).
-        onAction: (_) async => setState(() {
-          _allTimes = false;
-          _stream = ref.read(taskChecklistsProvider).watch(time!);
-        }),
+        note: widget.repeats ? l.clPerTimeHint : null,
+        actions: const [],
+        onAction: (_) async {},
         onChanged: _setTaskList,
         onTick: (id, done) =>
             _setTaskList([for (final i in widget.task.checklist) i.id == id ? i.copyWith(done: done) : i]),
       );
     }
-    return StreamBuilder<TimeChecklist>(
-      stream: _stream,
-      builder: (context, snap) {
-        final v = snap.data;
-        if (v == null) return const SizedBox.shrink();
-        final today = ref.watch(todayProvider)();
-        final date = time.originalDate;
-        return _ChecklistBody(
-          title: date == null ? l.clForThisTime : l.clForDate(formatDate(date, today: today)),
-          items: v.items,
-          ticks: true,
-          note: v.own ? (v.items.isEmpty ? l.clEmptyOwn : l.clOwnNote) : l.clFollowNote,
-          actions: [
-            _ClAction.copyEarlier,
-            if (v.own) _ClAction.useTaskList,
-            _ClAction.editForAll,
-          ],
-          onAction: (a) async {
-            switch (a) {
-              case _ClAction.copyEarlier:
-                await _copyEarlier();
-              case _ClAction.useTaskList:
-                await _setOwn(null);
-              case _ClAction.editForAll:
-                setState(() => _allTimes = true);
-              case _ClAction.backToTime:
-                break;
-            }
-          },
-          // A change made here is for this time only.
-          onChanged: _setOwn,
-          onTick: (id, done) => reportResult(context, ref.read(taskChecklistsProvider).tick(time, id, done: done)),
-        );
+    final v = widget.list;
+    if (v == null) return const SizedBox.shrink();
+    if (widget.layer == TimeLayer.series) {
+      // Every time of this repeat: its list, not ticked here.
+      final own = v.from == TimeLayer.series;
+      return _ChecklistBody(
+        title: l.clSection,
+        items: v.items,
+        ticks: false,
+        note: own ? l.clRepeatOwnNote : l.clRepeatFollowNote,
+        actions: [if (own) _ClAction.useTaskList],
+        onAction: (_) => _setOwn(null),
+        onChanged: _setOwn,
+        onTick: (_, __) async {},
+      );
+    }
+    final today = ref.watch(todayProvider)();
+    final date = time.originalDate;
+    return _ChecklistBody(
+      title: date == null ? l.clForThisTime : l.clForDate(formatDate(date, today: today)),
+      items: v.items,
+      ticks: true,
+      note: switch (v.from) {
+        TimeLayer.occurrence => v.items.isEmpty ? l.clEmptyOwn : l.clOwnNote,
+        TimeLayer.series => l.clFollowRepeatNote,
+        TimeLayer.task => l.clFollowNote,
       },
+      actions: [_ClAction.copyEarlier, if (v.own) _ClAction.useTaskList],
+      onAction: (a) async {
+        switch (a) {
+          case _ClAction.copyEarlier:
+            await _copyEarlier();
+          case _ClAction.useTaskList:
+            await _setOwn(null);
+        }
+      },
+      // A change made here is for this time only.
+      onChanged: _setOwn,
+      onTick: (id, done) => reportResult(context, ref.read(taskChecklistsProvider).tick(time, id, done: done)),
     );
   }
 }
@@ -232,9 +232,7 @@ class _ChecklistBodyState extends State<_ChecklistBody> {
                     value: a,
                     child: Text(switch (a) {
                       _ClAction.copyEarlier => l.clCopyEarlier,
-                      _ClAction.useTaskList => l.clUseTaskList,
-                      _ClAction.editForAll => l.clEditForAll,
-                      _ClAction.backToTime => l.clBackToTime,
+                      _ClAction.useTaskList => l.tvClear,
                     }),
                   ),
               ],

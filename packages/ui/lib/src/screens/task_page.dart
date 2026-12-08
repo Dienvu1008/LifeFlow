@@ -18,6 +18,7 @@ import '../theme/lifeflow_theme.dart';
 import '../widgets/checklist.dart';
 import '../widgets/item_files.dart';
 import '../widgets/place_links.dart';
+import '../widgets/time_layers.dart';
 import '../documents/document_page.dart' show ItemDocumentsSection;
 import 'focus_page.dart';
 import 'focus_stats.dart' show TaskFocusSection;
@@ -50,6 +51,22 @@ class TaskPage extends ConsumerStatefulWidget {
 class _TaskPageState extends ConsumerState<TaskPage> {
   final _notes = TextEditingController();
   final _notesFocus = FocusNode();
+
+  /// UX8 (ADR-0119): opened from a time, what a change applies to (this time
+  /// first), and what [widget.time] has at that layer.
+  late TimeLayer _layer = widget.time == null ? TimeLayer.task : TimeLayer.occurrence;
+  late Stream<TimeDetails>? _details = _watch(_layer);
+
+  Stream<TimeDetails>? _watch(TimeLayer layer) {
+    final time = widget.time;
+    if (time == null || layer == TimeLayer.task) return null;
+    return ref.read(taskChecklistsProvider).watchDetails(time, at: layer);
+  }
+
+  void _setLayer(TimeLayer layer) => setState(() {
+        _layer = layer;
+        _details = _watch(layer);
+      });
 
   /// The notes as stored (to know whether the field changed).
   String? _stored;
@@ -195,7 +212,15 @@ class _TaskPageState extends ConsumerState<TaskPage> {
           ),
         ],
       ),
-      body: ListView(
+      body: StreamBuilder<TimeDetails>(
+        stream: _details,
+        builder: (context, snap) {
+        final time = widget.time;
+        final atTime = time != null && _layer != TimeLayer.task;
+        final d = atTime ? snap.data : null;
+        final chosen = d?.subtasks.value;
+        final shownSubtasks = chosen == null ? subtasks : [for (final s in subtasks) if (chosen.contains(s.id)) s];
+        return ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           ListTile(
@@ -288,7 +313,12 @@ class _TaskPageState extends ConsumerState<TaskPage> {
                 await reportResult(context, ref.read(overviewServiceProvider).setTaskColor(t.id, c.index));
               },
             ),
+          // UX8 (ADR-0119): what the changes below apply to.
+          if (time != null) TimeLayerBar(time: time, layer: _layer, onChanged: _setLayer),
           section(l.tpNotes),
+          if (atTime) ...[
+            if (d != null) TimeNotesField(key: ValueKey('tv-notes-$_layer'), time: time, layer: _layer, notes: d.notes),
+          ] else ...[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: TextField(
@@ -315,10 +345,20 @@ class _TaskPageState extends ConsumerState<TaskPage> {
                 ),
               ),
             ),
+          ],
           // UX6 (ADR-0117): its checklist, under the notes.
-          ChecklistSection(task: t, repeats: t.schedule?.repeat != null, time: widget.time),
+          ChecklistSection(
+            task: t,
+            repeats: t.schedule?.repeat != null,
+            time: time,
+            layer: _layer,
+            list: d?.checklist,
+          ),
           // UX5 (ADR-0116): where it happens.
           section(l.placeSection),
+          if (atTime) ...[
+            if (d != null) TimePlaceTile(time: time, layer: _layer, place: d.place),
+          ] else
           PlaceTile(
             place: t.place,
             onEdit: () async {
@@ -355,7 +395,8 @@ class _TaskPageState extends ConsumerState<TaskPage> {
             onTap: () => showGoalsOfTask(context, ref, taskId: t.id, title: t.title),
           ),
           section(l.tpSubtasks),
-          for (final s in subtasks)
+          if (atTime && d != null) TimeSubtasksControl(time: time, layer: _layer, chosen: d.subtasks, all: subtasks),
+          for (final s in shownSubtasks)
             ListTile(
               key: ValueKey('task-page-sub-${s.id}'),
               leading: Checkbox(
@@ -399,6 +440,8 @@ class _TaskPageState extends ConsumerState<TaskPage> {
           ),
           ItemDocumentsSection(type: DocumentItemType.task, itemId: t.id, editable: true),
         ],
+        );
+        },
       ),
     );
   }

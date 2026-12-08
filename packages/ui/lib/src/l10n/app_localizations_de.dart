@@ -1550,19 +1550,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get clEmptyOwn => 'Für diesen Termin steht nichts auf der Liste.';
 
   @override
-  String get clEditingForAll => 'Die Liste wird für jeden Termin geändert.';
-
-  @override
   String get clCopyEarlier => 'Liste eines früheren Termins kopieren…';
-
-  @override
-  String get clUseTaskList => 'Wieder die Liste der Aufgabe verwenden';
-
-  @override
-  String get clEditForAll => 'Liste für jeden Termin ändern';
-
-  @override
-  String get clBackToTime => 'Zurück zur Liste dieses Termins';
 
   @override
   String get clEarlierTitle => 'Welche Liste kopieren?';
@@ -1620,6 +1608,61 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get filesOnThisDevice =>
       'Dateien bleiben auf dem Gerät, auf dem sie hinzugefügt wurden; andere Geräte zeigen ihre Namen.';
+
+  @override
+  String get tvScope => 'Änderungen gelten für';
+
+  @override
+  String get tvEveryTime => 'Jeden Termin';
+
+  @override
+  String get tvThisRepeat => 'Diese Wiederholung';
+
+  @override
+  String tvOnlyDate(String date) {
+    return 'Nur $date';
+  }
+
+  @override
+  String get tvOnlyThisTime => 'Nur diesen Termin';
+
+  @override
+  String get tvFromTask => 'Wie bei der Aufgabe';
+
+  @override
+  String get tvFromRepeat => 'Wie bei jedem Termin dieser Wiederholung';
+
+  @override
+  String get tvSetHere => 'Hier geändert';
+
+  @override
+  String get tvClear => 'Diese Änderung entfernen';
+
+  @override
+  String get tvChooseSubtasks => 'Unteraufgaben wählen…';
+
+  @override
+  String get tvSubtasksTitle => 'Unteraufgaben dieser Termine';
+
+  @override
+  String get tvAllSubtasks => 'Alle Unteraufgaben';
+
+  @override
+  String tvSomeSubtasks(int shown, int total) {
+    return '$shown von $total Unteraufgaben';
+  }
+
+  @override
+  String get clRepeatOwnNote =>
+      'Jeder Termin dieser Wiederholung beginnt mit dieser Liste.';
+
+  @override
+  String get clRepeatFollowNote =>
+      'Die Liste der Aufgabe. Eine Änderung hier gilt für jeden Termin dieser Wiederholung.';
+
+  @override
+  String get clFollowRepeatNote =>
+      'Die Liste dieser Wiederholung, für diesen Termin abgehakt. Eine Änderung hier gilt nur für diesen Termin.';
 
   @override
   String get navGoals => 'Ziele';

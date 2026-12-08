@@ -1542,19 +1542,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get clEmptyOwn => 'На этот раз в списке ничего нет.';
 
   @override
-  String get clEditingForAll => 'Изменяется список для всех раз.';
-
-  @override
   String get clCopyEarlier => 'Скопировать список прошлого раза…';
-
-  @override
-  String get clUseTaskList => 'Снова использовать список задачи';
-
-  @override
-  String get clEditForAll => 'Изменить список для всех раз';
-
-  @override
-  String get clBackToTime => 'Вернуться к списку этого раза';
 
   @override
   String get clEarlierTitle => 'Какой список скопировать?';
@@ -1614,6 +1602,61 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get filesOnThisDevice =>
       'Файлы остаются на устройстве, где их добавили; другие устройства показывают их названия.';
+
+  @override
+  String get tvScope => 'Изменения касаются';
+
+  @override
+  String get tvEveryTime => 'Всех раз';
+
+  @override
+  String get tvThisRepeat => 'Этого повтора';
+
+  @override
+  String tvOnlyDate(String date) {
+    return 'Только $date';
+  }
+
+  @override
+  String get tvOnlyThisTime => 'Только этого раза';
+
+  @override
+  String get tvFromTask => 'Как у задачи';
+
+  @override
+  String get tvFromRepeat => 'Как у всех раз этого повтора';
+
+  @override
+  String get tvSetHere => 'Изменено здесь';
+
+  @override
+  String get tvClear => 'Отменить это изменение';
+
+  @override
+  String get tvChooseSubtasks => 'Выбрать подзадачи…';
+
+  @override
+  String get tvSubtasksTitle => 'Подзадачи этих раз';
+
+  @override
+  String get tvAllSubtasks => 'Все подзадачи';
+
+  @override
+  String tvSomeSubtasks(int shown, int total) {
+    return 'Подзадачи: $shown из $total';
+  }
+
+  @override
+  String get clRepeatOwnNote =>
+      'Каждый раз этого повтора начинается с этого списка.';
+
+  @override
+  String get clRepeatFollowNote =>
+      'Список задачи. Изменение здесь — для всех раз этого повтора.';
+
+  @override
+  String get clFollowRepeatNote =>
+      'Список этого повтора, отмеченный для этого раза. Изменение здесь — только для этого раза.';
 
   @override
   String get navGoals => 'Цели';

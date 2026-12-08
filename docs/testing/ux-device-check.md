@@ -90,3 +90,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 73 | Both | New event in the Calendar: add a file, save; open it again | The file is there | **auto + anh** |
 | 74 | Both | Sync to the other device | The files' names show with "On another device"; no save or open there; removing one there removes it here after sync | **auto (merge) + anh** |
 | 75 | Both | Settings > Export (with files on this device) | A .zip; restored on a clean install, the task's and the event's files open | **auto (export_archive_test) + anh** |
+| | | **UX8: what differs per time, in three layers (ADR-0119)** | | |
+| 76 | Both | "English" every Thursday 9–11 (rule) and every Tuesday (a repeating extra time), with notes, room D-505 and four subtasks. Timeline: open this Thursday | The bar "Changes apply to: Every time / This repeat / Only …", the last one chosen; each section says where its value comes from | **auto (time_variations_flow_test) + anh** |
+| 77 | Both | Only this Thursday: change the room to E-404 | That item on the Timeline shows E-404; next Thursday and the Tuesdays keep D-505; the task's page from the Overview keeps D-505 | **auto + anh** |
+| 78 | Both | A Tuesday: "This repeat" > Choose the subtasks: Reading and Speaking | Every Tuesday's page lists those two ("2 of 4 subtasks"); the Thursdays list all four | **auto + anh** |
+| 79 | Both | A Thursday: "This repeat" > notes "Test on Thursdays"; then only this Thursday notes "Quiz" | Next Thursday: "Test on Thursdays" (as every time of this repeat); this one: "Quiz"; "Remove this change" brings back the one before | **auto + anh** |
+| 80 | Both | Shopping every Tuesday: "This repeat" > a list; then one Tuesday ticks it; another time its own list | The repeat's list is what each Tuesday ticks; one Tuesday's own list is over it | **auto + anh** |
+| 81 | Both | Two devices change the notes of the same Thursday while offline, then sync | One stays, the other is in "Changes to review"; an older build asks to be updated | **auto (merge) + anh** |

@@ -232,10 +232,29 @@ class ExtraTimeRows {
           deletedBy: Value(cmd.actor.toString()),
           items: const Value(null),
           ticked: const Value(null),
+          notes: const Value(null),
+          place: const Value(null),
+          subtasks: const Value(null),
           version: c.version + 1,
           updatedAt: now);
       await db.into(db.timeChecklists).insertOnConflictUpdate(gone.toCompanion(false));
       await _outboxOf('timeChecklist', c.id, 'delete', c.version, gone.toJson());
+    }
+    // UX8 (ADR-0119): what every time of it had.
+    for (final s in await (db.select(db.seriesVariations)
+          ..where((s) => s.extraId.equals(extraId) & s.deletedAt.isNull()))
+        .get()) {
+      final gone = s.copyWith(
+          deletedAt: Value(now),
+          deletedBy: Value(cmd.actor.toString()),
+          notes: const Value(null),
+          place: const Value(null),
+          items: const Value(null),
+          subtasks: const Value(null),
+          version: s.version + 1,
+          updatedAt: now);
+      await db.into(db.seriesVariations).insertOnConflictUpdate(gone.toCompanion(false));
+      await _outboxOf('seriesVariation', s.id, 'delete', s.version, gone.toJson());
     }
   }
 

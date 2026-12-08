@@ -198,15 +198,15 @@ void main() {
       expect(find.text('No other time has a list of its own yet.'), findsOneWidget);
     });
 
-    testWidgets('from a time, the list for every time can be changed, then back', (tester) async {
+    testWidgets('from a time, the list for every time is changed with the layer bar (UX8), then back', (tester) async {
       final w = world(shopping(schedule: weekly));
       await openFromTimeline(tester, w, [occurrence()]);
-      await menu(tester, 'editForAll');
-      expect(find.text('Changing the list for every time.'), findsOneWidget);
+      await tapKey(tester, 'tv-task');
+      expect(find.textContaining('Ticked for each time'), findsOneWidget);
       expect(find.byKey(const Key('cl-tick-m')), findsNothing);
       await addLine(tester, 'Eggs');
       expect(w.calls.last, 'checklist:t:Milk|Bread|Eggs');
-      await menu(tester, 'backToTime');
+      await tapKey(tester, 'tv-occurrence');
       expect(find.text('Checklist for Today'), findsOneWidget);
       expect(find.text('Eggs'), findsOneWidget, reason: 'this time follows the task\'s list');
     });

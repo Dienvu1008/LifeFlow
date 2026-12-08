@@ -1533,19 +1533,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clEmptyOwn => 'Nothing on the list for this time.';
 
   @override
-  String get clEditingForAll => 'Changing the list for every time.';
-
-  @override
   String get clCopyEarlier => 'Copy the list of an earlier time…';
-
-  @override
-  String get clUseTaskList => 'Use the task\'s list again';
-
-  @override
-  String get clEditForAll => 'Change the list for every time';
-
-  @override
-  String get clBackToTime => 'Back to this time\'s list';
 
   @override
   String get clEarlierTitle => 'Copy which list?';
@@ -1603,6 +1591,61 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get filesOnThisDevice =>
       'Files stay on the device they were added on; other devices show their names.';
+
+  @override
+  String get tvScope => 'Changes apply to';
+
+  @override
+  String get tvEveryTime => 'Every time';
+
+  @override
+  String get tvThisRepeat => 'This repeat';
+
+  @override
+  String tvOnlyDate(String date) {
+    return 'Only $date';
+  }
+
+  @override
+  String get tvOnlyThisTime => 'Only this time';
+
+  @override
+  String get tvFromTask => 'As the task has it';
+
+  @override
+  String get tvFromRepeat => 'As every time of this repeat has it';
+
+  @override
+  String get tvSetHere => 'Changed here';
+
+  @override
+  String get tvClear => 'Remove this change';
+
+  @override
+  String get tvChooseSubtasks => 'Choose the subtasks…';
+
+  @override
+  String get tvSubtasksTitle => 'Subtasks of these times';
+
+  @override
+  String get tvAllSubtasks => 'All subtasks';
+
+  @override
+  String tvSomeSubtasks(int shown, int total) {
+    return '$shown of $total subtasks';
+  }
+
+  @override
+  String get clRepeatOwnNote =>
+      'Every time of this repeat starts from this list.';
+
+  @override
+  String get clRepeatFollowNote =>
+      'The task\'s list. A change here is for every time of this repeat.';
+
+  @override
+  String get clFollowRepeatNote =>
+      'This repeat\'s list, ticked for this time. A change here is for this time only.';
 
   @override
   String get navGoals => 'Goals';

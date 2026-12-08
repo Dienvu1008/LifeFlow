@@ -65,6 +65,7 @@ class RecordKind {
     'exception': OccurrenceException.fromJson,
     'completion': OccurrenceCompletion.fromJson,
     'timeChecklist': TimeChecklistRow.fromJson,
+    'seriesVariation': SeriesVariationRow.fromJson,
     'reminder': Reminder.fromJson,
     'focusSession': FocusSessionRow.fromJson,
     'executionRecord': ExecutionRecordRow.fromJson,
@@ -129,6 +130,9 @@ final List<RecordKind> recordKinds = [
   // UX6 (schema v23, ADR-0117): after its task and its extra time.
   _kind('timeChecklist', 'timeChecklists', (db) => db.timeChecklists, TimeChecklistRow.fromJson,
       (d) => d.toCompanion(false)),
+  // UX8 (schema v25, ADR-0119): after its task and its extra time.
+  _kind('seriesVariation', 'seriesVariations', (db) => db.seriesVariations, SeriesVariationRow.fromJson,
+      (d) => d.toCompanion(false)),
   _kind('reminder', 'reminders', (db) => db.reminders, Reminder.fromJson,
       (d) => d.toCompanion(false)),
   // P03 (schema v5, ADR-0037).
@@ -173,6 +177,7 @@ final Map<String, RecordKind> recordKindByName = {for (final k in recordKinds) k
 const sharedSpaceKinds = {
   'taskList', 'task', 'calendar', 'event', 'schedule', 'extraTime', 'exception', 'completion', 'goal', 'milestone', 'goalLink',
   'timeChecklist', // UX6 (ADR-0117)
+  'seriesVariation', // UX8 (ADR-0119)
   'workspaceSettings', 'memberCard',
   // P05a T5 (ADR-0070, owner's C2): documents, their history and their links.
   'document', 'documentRevision', 'documentLink',
@@ -191,7 +196,7 @@ const referableKinds = {
 /// The record a dependent row belongs to, as (kind, id), or null.
 (String, String)? subjectOf(String kind, Row r) => switch (kind) {
       'schedule' || 'extraTime' || 'exception' || 'reminder' => (r['subjectType'] as String, r['subjectId'] as String),
-      'completion' || 'timeChecklist' || 'measurement' || 'periodResult' => ('task', r['taskId'] as String),
+      'completion' || 'timeChecklist' || 'seriesVariation' || 'measurement' || 'periodResult' => ('task', r['taskId'] as String),
       'milestone' => ('goal', r['goalId'] as String),
       'documentRevision' => ('document', r['documentId'] as String),
       'aiMessage' || 'aiProposal' => ('aiSession', r['sessionId'] as String),
@@ -202,7 +207,8 @@ const referableKinds = {
 /// them. A goal link needs both its goal and its item.
 List<(String, String)> requiredRefsOf(String kind, Row r) => [
       if (subjectOf(kind, r) case final s?) s,
-      if ((kind == 'completion' || kind == 'timeChecklist') && r['extraId'] is String) ('extraTime', r['extraId'] as String),
+      if ((kind == 'completion' || kind == 'timeChecklist' || kind == 'seriesVariation') && r['extraId'] is String)
+        ('extraTime', r['extraId'] as String),
       if (kind == 'goalLink') ...[('goal', r['goalId'] as String), (r['itemType'] as String, r['itemId'] as String)],
       if (kind == 'documentLink') ...[
         ('document', r['documentId'] as String),
@@ -239,6 +245,8 @@ const kindClasses = <String, DataClassification>{
   'completion': DataClassification.personal,
   // UX6 (ADR-0117): its lines are a task's text, as its notes.
   'timeChecklist': DataClassification.confidential,
+  // UX8 (ADR-0119): notes, a place and a list of one repeat, as the task's.
+  'seriesVariation': DataClassification.confidential,
   'reminder': DataClassification.personal,
   'focusSession': DataClassification.personal,
   'executionRecord': DataClassification.personal,

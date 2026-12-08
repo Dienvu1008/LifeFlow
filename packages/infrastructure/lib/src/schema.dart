@@ -382,6 +382,28 @@ class TimeChecklists extends Table with SyncableColumns {
   TextColumn get extraId => text().nullable()();
   TextColumn get items => text().nullable()();
   TextColumn get ticked => text().nullable()();
+  // UX8 (schema v25, ADR-0119): what differs for this time only; null =
+  // as the time's repeat (or the task) has it. Notes ('' = none this time),
+  // the place (JSON, as a task's) and the subtasks of this time (a JSON list
+  // of their ids).
+  TextColumn get notes => text().nullable()();
+  TextColumn get place => text().nullable()();
+  TextColumn get subtasks => text().nullable()();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// UX8 (schema v25, ADR-0119): what differs for every time of one repeat of
+/// a task: its own rule (id = 'series:task:<taskId>') or one of its repeating
+/// extra times ('series:extra:<extraId>'). Each column null = as the task.
+@DataClassName('SeriesVariationRow')
+class SeriesVariations extends Table with SyncableColumns {
+  TextColumn get taskId => text()();
+  TextColumn get extraId => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get place => text().nullable()();
+  TextColumn get items => text().nullable()();
+  TextColumn get subtasks => text().nullable()();
   @override
   Set<Column> get primaryKey => {id};
 }

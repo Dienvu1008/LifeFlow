@@ -4,6 +4,7 @@
 import 'package:foundation/foundation.dart';
 
 import 'command.dart';
+import 'places.dart';
 
 /// A point of a schedule as the user enters or sees it: a date, optionally a
 /// time in a named zone. A date without a time is date-only and never
@@ -130,6 +131,7 @@ class AgendaItem {
     this.deviceStart,
     this.deviceEnd,
     this.extraId,
+    this.place,
   });
 
   final String taskId;
@@ -160,6 +162,28 @@ class AgendaItem {
   /// Null when date-only (or no such point).
   final SchedulePointInput? deviceStart;
   final SchedulePointInput? deviceEnd;
+
+  /// UX8 (ADR-0119): the place of this time when this time or its repeat has
+  /// its own (null: the task's place).
+  final PlaceInput? place;
+
+  /// A copy with [place] for this time.
+  AgendaItem withPlace(PlaceInput? place) => AgendaItem(
+        taskId: taskId,
+        title: title,
+        originalDate: originalDate,
+        start: start,
+        end: end,
+        deadline: deadline,
+        isRepeating: isRepeating,
+        isDone: isDone,
+        isMoved: isMoved,
+        isOverdue: isOverdue,
+        deviceStart: deviceStart,
+        deviceEnd: deviceEnd,
+        extraId: extraId,
+        place: place,
+      );
 
   /// The first date the item is on.
   LocalDate get date => (start ?? end ?? deadline)!.date;

@@ -13,6 +13,7 @@ import 'package:time_kernel/time_kernel.dart' as tk;
 import 'package:uuid/uuid.dart';
 
 import 'app_database.dart';
+import 'checklist_rows.dart' show seriesVariationIdOf, timeChecklistIdOf;
 import 'profile_store.dart';
 import 'schedule_inputs.dart';
 import 'schedule_mapping.dart';
@@ -127,7 +128,9 @@ class DriftAgendaQueries implements AgendaQueries {
     yield await compute();
     yield* db
         .tableUpdates(TableUpdateQuery.onAllTables(
-            [db.tasks, db.schedules, db.occurrenceExceptions, db.occurrenceCompletions, db.extraTimes]))
+            [db.tasks, db.schedules, db.occurrenceExceptions, db.occurrenceCompletions, db.extraTimes,
+              // UX8: a place of one time shows on its item.
+              db.timeChecklists, db.seriesVariations]))
         .asyncMap((_) => compute());
   }
 
@@ -271,12 +274,43 @@ class DriftAgendaQueries implements AgendaQueries {
             extraDone: rule == null ? x.doneAt != null : extraDone.contains(extraCompletionIdOf(x.id, o.originalDate))));
       }
     }
+    _withTimePlaces(items, await _timePlaces(ws, {for (final i in items) i.taskId}));
     items.sort(_byTime);
     if (items.length > limits.maxOccurrences) {
       truncated = true;
       items.removeRange(limits.maxOccurrences, items.length);
     }
     return Agenda(items, truncated: truncated);
+  }
+
+  /// UX8 (ADR-0119): the places set for one time or one repeat of [taskIds],
+  /// by row id.
+  Future<Map<String, PlaceInput>> _timePlaces(String ws, Set<String> taskIds) async {
+    final out = <String, PlaceInput>{};
+    if (taskIds.isEmpty) return out;
+    for (final r in await (db.select(db.timeChecklists)
+          ..where((c) => c.workspaceId.equals(ws) & c.deletedAt.isNull() & c.place.isNotNull() & c.taskId.isIn(taskIds)))
+        .get()) {
+      if (PlaceInput.decode(r.place) case final p?) out[r.id] = p;
+    }
+    for (final r in await (db.select(db.seriesVariations)
+          ..where((c) => c.workspaceId.equals(ws) & c.deletedAt.isNull() & c.place.isNotNull() & c.taskId.isIn(taskIds)))
+        .get()) {
+      if (PlaceInput.decode(r.place) case final p?) out[r.id] = p;
+    }
+    return out;
+  }
+
+  /// Gives each item of a repeat the place of its time, else of its repeat.
+  static void _withTimePlaces(List<AgendaItem> items, Map<String, PlaceInput> places) {
+    if (places.isEmpty) return;
+    for (var k = 0; k < items.length; k++) {
+      final i = items[k];
+      if (!i.isRepeating && !i.isExtra) continue; // a one-off task has its own place
+      final one = places[timeChecklistIdOf(i.taskId, originalDate: i.isRepeating ? i.originalDate : null, extraId: i.extraId)];
+      final all = i.isRepeating ? places[seriesVariationIdOf(i.taskId, extraId: i.extraId)] : null;
+      if ((one ?? all) case final p?) items[k] = i.withPlace(p);
+    }
   }
 
   AgendaItem _item(Task task, tk.Occurrence o, bool repeating, Set<String> done,

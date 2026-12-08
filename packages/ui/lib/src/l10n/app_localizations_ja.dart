@@ -1498,19 +1498,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get clEmptyOwn => 'この回のリストは空です。';
 
   @override
-  String get clEditingForAll => 'すべての回のリストを変更しています。';
-
-  @override
   String get clCopyEarlier => '以前の回のリストをコピー…';
-
-  @override
-  String get clUseTaskList => 'タスクのリストに戻す';
-
-  @override
-  String get clEditForAll => 'すべての回のリストを変更';
-
-  @override
-  String get clBackToTime => 'この回のリストに戻る';
 
   @override
   String get clEarlierTitle => 'どのリストをコピーしますか？';
@@ -1566,6 +1554,59 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get filesOnThisDevice => 'ファイルは追加した端末に保存されます。他の端末には名前だけが表示されます。';
+
+  @override
+  String get tvScope => '変更の適用先';
+
+  @override
+  String get tvEveryTime => 'すべての回';
+
+  @override
+  String get tvThisRepeat => 'この繰り返し';
+
+  @override
+  String tvOnlyDate(String date) {
+    return '$date のみ';
+  }
+
+  @override
+  String get tvOnlyThisTime => 'この回のみ';
+
+  @override
+  String get tvFromTask => 'タスクと同じ';
+
+  @override
+  String get tvFromRepeat => 'この繰り返しのすべての回と同じ';
+
+  @override
+  String get tvSetHere => 'ここで変更';
+
+  @override
+  String get tvClear => 'この変更を取り消す';
+
+  @override
+  String get tvChooseSubtasks => 'サブタスクを選ぶ…';
+
+  @override
+  String get tvSubtasksTitle => 'これらの回のサブタスク';
+
+  @override
+  String get tvAllSubtasks => 'すべてのサブタスク';
+
+  @override
+  String tvSomeSubtasks(int shown, int total) {
+    return 'サブタスク $shown/$total';
+  }
+
+  @override
+  String get clRepeatOwnNote => 'この繰り返しのすべての回はこのリストから始まります。';
+
+  @override
+  String get clRepeatFollowNote => 'タスクのリストです。ここでの変更はこの繰り返しのすべての回に反映されます。';
+
+  @override
+  String get clFollowRepeatNote =>
+      'この繰り返しのリストを、この回の分としてチェックします。ここでの変更はこの回だけです。';
 
   @override
   String get navGoals => '目標';

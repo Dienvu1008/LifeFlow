@@ -1543,19 +1543,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clEmptyOwn => 'Nada na lista para esta vez.';
 
   @override
-  String get clEditingForAll => 'Alterando a lista para todas as vezes.';
-
-  @override
   String get clCopyEarlier => 'Copiar a lista de uma vez anterior…';
-
-  @override
-  String get clUseTaskList => 'Voltar a usar a lista da tarefa';
-
-  @override
-  String get clEditForAll => 'Alterar a lista para todas as vezes';
-
-  @override
-  String get clBackToTime => 'Voltar à lista desta vez';
 
   @override
   String get clEarlierTitle => 'Copiar qual lista?';
@@ -1613,6 +1601,61 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get filesOnThisDevice =>
       'Os arquivos ficam no dispositivo onde foram adicionados; os outros mostram os nomes.';
+
+  @override
+  String get tvScope => 'As alterações valem para';
+
+  @override
+  String get tvEveryTime => 'Todas as vezes';
+
+  @override
+  String get tvThisRepeat => 'Esta repetição';
+
+  @override
+  String tvOnlyDate(String date) {
+    return 'Só $date';
+  }
+
+  @override
+  String get tvOnlyThisTime => 'Só esta vez';
+
+  @override
+  String get tvFromTask => 'Como na tarefa';
+
+  @override
+  String get tvFromRepeat => 'Como em todas as vezes desta repetição';
+
+  @override
+  String get tvSetHere => 'Alterado aqui';
+
+  @override
+  String get tvClear => 'Remover esta alteração';
+
+  @override
+  String get tvChooseSubtasks => 'Escolher as subtarefas…';
+
+  @override
+  String get tvSubtasksTitle => 'Subtarefas destas vezes';
+
+  @override
+  String get tvAllSubtasks => 'Todas as subtarefas';
+
+  @override
+  String tvSomeSubtasks(int shown, int total) {
+    return '$shown de $total subtarefas';
+  }
+
+  @override
+  String get clRepeatOwnNote =>
+      'Cada vez desta repetição começa por esta lista.';
+
+  @override
+  String get clRepeatFollowNote =>
+      'A lista da tarefa. Uma alteração aqui vale para todas as vezes desta repetição.';
+
+  @override
+  String get clFollowRepeatNote =>
+      'A lista desta repetição, marcada para esta vez. Uma alteração aqui vale só para esta vez.';
 
   @override
   String get navGoals => 'Objetivos';

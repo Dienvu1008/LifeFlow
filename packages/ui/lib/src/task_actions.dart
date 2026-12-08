@@ -142,7 +142,8 @@ class TaskOccurrenceTile extends ConsumerWidget {
     final byId = ref.watch(tasksByIdProvider);
     final ancestors = ancestorTitlesOf(byId, i.taskId);
     // UX5 (ADR-0116): where it happens, and the map.
-    final place = byId[i.taskId]?.place;
+    // UX8 (ADR-0119): this time's place, else its repeat's, else the task's.
+    final place = i.place ?? byId[i.taskId]?.place;
     final placeLine = place?.summary ?? '';
     final titleText = Text(
       i.title,
@@ -273,7 +274,7 @@ class TaskOccurrenceTile extends ConsumerWidget {
       case _OccurrenceAction.toggleDone:
         await _toggle(context, ref);
       case _OccurrenceAction.openMap:
-        final place = ref.read(tasksByIdProvider)[i.taskId]?.place;
+        final place = i.place ?? ref.read(tasksByIdProvider)[i.taskId]?.place;
         if (place != null) await openPlaceOnMap(context, ref, place);
       case _OccurrenceAction.skip when i.isExtra && i.isRepeating:
         await reportResult(

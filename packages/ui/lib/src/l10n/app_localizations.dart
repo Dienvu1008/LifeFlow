@@ -2726,35 +2726,11 @@ abstract class AppLocalizations {
   /// **'Nothing on the list for this time.'**
   String get clEmptyOwn;
 
-  /// No description provided for @clEditingForAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Changing the list for every time.'**
-  String get clEditingForAll;
-
   /// No description provided for @clCopyEarlier.
   ///
   /// In en, this message translates to:
   /// **'Copy the list of an earlier time…'**
   String get clCopyEarlier;
-
-  /// No description provided for @clUseTaskList.
-  ///
-  /// In en, this message translates to:
-  /// **'Use the task\'s list again'**
-  String get clUseTaskList;
-
-  /// No description provided for @clEditForAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Change the list for every time'**
-  String get clEditForAll;
-
-  /// No description provided for @clBackToTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to this time\'s list'**
-  String get clBackToTime;
 
   /// No description provided for @clEarlierTitle.
   ///
@@ -2839,6 +2815,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Files stay on the device they were added on; other devices show their names.'**
   String get filesOnThisDevice;
+
+  /// No description provided for @tvScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes apply to'**
+  String get tvScope;
+
+  /// No description provided for @tvEveryTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Every time'**
+  String get tvEveryTime;
+
+  /// No description provided for @tvThisRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'This repeat'**
+  String get tvThisRepeat;
+
+  /// No description provided for @tvOnlyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {date}'**
+  String tvOnlyDate(String date);
+
+  /// No description provided for @tvOnlyThisTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this time'**
+  String get tvOnlyThisTime;
+
+  /// No description provided for @tvFromTask.
+  ///
+  /// In en, this message translates to:
+  /// **'As the task has it'**
+  String get tvFromTask;
+
+  /// No description provided for @tvFromRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'As every time of this repeat has it'**
+  String get tvFromRepeat;
+
+  /// No description provided for @tvSetHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed here'**
+  String get tvSetHere;
+
+  /// No description provided for @tvClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this change'**
+  String get tvClear;
+
+  /// No description provided for @tvChooseSubtasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the subtasks…'**
+  String get tvChooseSubtasks;
+
+  /// No description provided for @tvSubtasksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtasks of these times'**
+  String get tvSubtasksTitle;
+
+  /// No description provided for @tvAllSubtasks.
+  ///
+  /// In en, this message translates to:
+  /// **'All subtasks'**
+  String get tvAllSubtasks;
+
+  /// No description provided for @tvSomeSubtasks.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} of {total} subtasks'**
+  String tvSomeSubtasks(int shown, int total);
+
+  /// No description provided for @clRepeatOwnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Every time of this repeat starts from this list.'**
+  String get clRepeatOwnNote;
+
+  /// No description provided for @clRepeatFollowNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The task\'s list. A change here is for every time of this repeat.'**
+  String get clRepeatFollowNote;
+
+  /// No description provided for @clFollowRepeatNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This repeat\'s list, ticked for this time. A change here is for this time only.'**
+  String get clFollowRepeatNote;
 
   /// No description provided for @navGoals.
   ///

@@ -10975,6 +10975,22 @@ class $TimeChecklistsTable extends TimeChecklists
   late final GeneratedColumn<String> ticked = GeneratedColumn<String>(
       'ticked', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _placeMeta = const VerificationMeta('place');
+  @override
+  late final GeneratedColumn<String> place = GeneratedColumn<String>(
+      'place', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _subtasksMeta =
+      const VerificationMeta('subtasks');
+  @override
+  late final GeneratedColumn<String> subtasks = GeneratedColumn<String>(
+      'subtasks', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -10990,7 +11006,10 @@ class $TimeChecklistsTable extends TimeChecklists
         originalDate,
         extraId,
         items,
-        ticked
+        ticked,
+        notes,
+        place,
+        subtasks
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -11073,6 +11092,18 @@ class $TimeChecklistsTable extends TimeChecklists
       context.handle(_tickedMeta,
           ticked.isAcceptableOrUnknown(data['ticked']!, _tickedMeta));
     }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('place')) {
+      context.handle(
+          _placeMeta, place.isAcceptableOrUnknown(data['place']!, _placeMeta));
+    }
+    if (data.containsKey('subtasks')) {
+      context.handle(_subtasksMeta,
+          subtasks.isAcceptableOrUnknown(data['subtasks']!, _subtasksMeta));
+    }
     return context;
   }
 
@@ -11110,6 +11141,12 @@ class $TimeChecklistsTable extends TimeChecklists
           .read(DriftSqlType.string, data['${effectivePrefix}items']),
       ticked: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}ticked']),
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      place: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}place']),
+      subtasks: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}subtasks']),
     );
   }
 
@@ -11135,6 +11172,9 @@ class TimeChecklistRow extends DataClass
   final String? extraId;
   final String? items;
   final String? ticked;
+  final String? notes;
+  final String? place;
+  final String? subtasks;
   const TimeChecklistRow(
       {required this.id,
       required this.workspaceId,
@@ -11149,7 +11189,10 @@ class TimeChecklistRow extends DataClass
       this.originalDate,
       this.extraId,
       this.items,
-      this.ticked});
+      this.ticked,
+      this.notes,
+      this.place,
+      this.subtasks});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -11180,6 +11223,15 @@ class TimeChecklistRow extends DataClass
     }
     if (!nullToAbsent || ticked != null) {
       map['ticked'] = Variable<String>(ticked);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || place != null) {
+      map['place'] = Variable<String>(place);
+    }
+    if (!nullToAbsent || subtasks != null) {
+      map['subtasks'] = Variable<String>(subtasks);
     }
     return map;
   }
@@ -11212,6 +11264,13 @@ class TimeChecklistRow extends DataClass
           items == null && nullToAbsent ? const Value.absent() : Value(items),
       ticked:
           ticked == null && nullToAbsent ? const Value.absent() : Value(ticked),
+      notes:
+          notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      place:
+          place == null && nullToAbsent ? const Value.absent() : Value(place),
+      subtasks: subtasks == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtasks),
     );
   }
 
@@ -11233,6 +11292,9 @@ class TimeChecklistRow extends DataClass
       extraId: serializer.fromJson<String?>(json['extraId']),
       items: serializer.fromJson<String?>(json['items']),
       ticked: serializer.fromJson<String?>(json['ticked']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      place: serializer.fromJson<String?>(json['place']),
+      subtasks: serializer.fromJson<String?>(json['subtasks']),
     );
   }
   @override
@@ -11253,6 +11315,9 @@ class TimeChecklistRow extends DataClass
       'extraId': serializer.toJson<String?>(extraId),
       'items': serializer.toJson<String?>(items),
       'ticked': serializer.toJson<String?>(ticked),
+      'notes': serializer.toJson<String?>(notes),
+      'place': serializer.toJson<String?>(place),
+      'subtasks': serializer.toJson<String?>(subtasks),
     };
   }
 
@@ -11270,7 +11335,10 @@ class TimeChecklistRow extends DataClass
           Value<String?> originalDate = const Value.absent(),
           Value<String?> extraId = const Value.absent(),
           Value<String?> items = const Value.absent(),
-          Value<String?> ticked = const Value.absent()}) =>
+          Value<String?> ticked = const Value.absent(),
+          Value<String?> notes = const Value.absent(),
+          Value<String?> place = const Value.absent(),
+          Value<String?> subtasks = const Value.absent()}) =>
       TimeChecklistRow(
         id: id ?? this.id,
         workspaceId: workspaceId ?? this.workspaceId,
@@ -11287,6 +11355,9 @@ class TimeChecklistRow extends DataClass
         extraId: extraId.present ? extraId.value : this.extraId,
         items: items.present ? items.value : this.items,
         ticked: ticked.present ? ticked.value : this.ticked,
+        notes: notes.present ? notes.value : this.notes,
+        place: place.present ? place.value : this.place,
+        subtasks: subtasks.present ? subtasks.value : this.subtasks,
       );
   TimeChecklistRow copyWithCompanion(TimeChecklistsCompanion data) {
     return TimeChecklistRow(
@@ -11307,6 +11378,9 @@ class TimeChecklistRow extends DataClass
       extraId: data.extraId.present ? data.extraId.value : this.extraId,
       items: data.items.present ? data.items.value : this.items,
       ticked: data.ticked.present ? data.ticked.value : this.ticked,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      place: data.place.present ? data.place.value : this.place,
+      subtasks: data.subtasks.present ? data.subtasks.value : this.subtasks,
     );
   }
 
@@ -11326,7 +11400,10 @@ class TimeChecklistRow extends DataClass
           ..write('originalDate: $originalDate, ')
           ..write('extraId: $extraId, ')
           ..write('items: $items, ')
-          ..write('ticked: $ticked')
+          ..write('ticked: $ticked, ')
+          ..write('notes: $notes, ')
+          ..write('place: $place, ')
+          ..write('subtasks: $subtasks')
           ..write(')'))
         .toString();
   }
@@ -11346,7 +11423,10 @@ class TimeChecklistRow extends DataClass
       originalDate,
       extraId,
       items,
-      ticked);
+      ticked,
+      notes,
+      place,
+      subtasks);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -11364,7 +11444,10 @@ class TimeChecklistRow extends DataClass
           other.originalDate == this.originalDate &&
           other.extraId == this.extraId &&
           other.items == this.items &&
-          other.ticked == this.ticked);
+          other.ticked == this.ticked &&
+          other.notes == this.notes &&
+          other.place == this.place &&
+          other.subtasks == this.subtasks);
 }
 
 class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
@@ -11382,6 +11465,9 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
   final Value<String?> extraId;
   final Value<String?> items;
   final Value<String?> ticked;
+  final Value<String?> notes;
+  final Value<String?> place;
+  final Value<String?> subtasks;
   final Value<int> rowid;
   const TimeChecklistsCompanion({
     this.id = const Value.absent(),
@@ -11398,6 +11484,9 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
     this.extraId = const Value.absent(),
     this.items = const Value.absent(),
     this.ticked = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.place = const Value.absent(),
+    this.subtasks = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TimeChecklistsCompanion.insert({
@@ -11415,6 +11504,9 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
     this.extraId = const Value.absent(),
     this.items = const Value.absent(),
     this.ticked = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.place = const Value.absent(),
+    this.subtasks = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         workspaceId = Value(workspaceId),
@@ -11437,6 +11529,9 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
     Expression<String>? extraId,
     Expression<String>? items,
     Expression<String>? ticked,
+    Expression<String>? notes,
+    Expression<String>? place,
+    Expression<String>? subtasks,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -11454,6 +11549,9 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
       if (extraId != null) 'extra_id': extraId,
       if (items != null) 'items': items,
       if (ticked != null) 'ticked': ticked,
+      if (notes != null) 'notes': notes,
+      if (place != null) 'place': place,
+      if (subtasks != null) 'subtasks': subtasks,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -11473,6 +11571,9 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
       Value<String?>? extraId,
       Value<String?>? items,
       Value<String?>? ticked,
+      Value<String?>? notes,
+      Value<String?>? place,
+      Value<String?>? subtasks,
       Value<int>? rowid}) {
     return TimeChecklistsCompanion(
       id: id ?? this.id,
@@ -11489,6 +11590,9 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
       extraId: extraId ?? this.extraId,
       items: items ?? this.items,
       ticked: ticked ?? this.ticked,
+      notes: notes ?? this.notes,
+      place: place ?? this.place,
+      subtasks: subtasks ?? this.subtasks,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -11538,6 +11642,15 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
     if (ticked.present) {
       map['ticked'] = Variable<String>(ticked.value);
     }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (place.present) {
+      map['place'] = Variable<String>(place.value);
+    }
+    if (subtasks.present) {
+      map['subtasks'] = Variable<String>(subtasks.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -11561,6 +11674,722 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
           ..write('extraId: $extraId, ')
           ..write('items: $items, ')
           ..write('ticked: $ticked, ')
+          ..write('notes: $notes, ')
+          ..write('place: $place, ')
+          ..write('subtasks: $subtasks, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SeriesVariationsTable extends SeriesVariations
+    with TableInfo<$SeriesVariationsTable, SeriesVariationRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SeriesVariationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _workspaceIdMeta =
+      const VerificationMeta('workspaceId');
+  @override
+  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
+      'workspace_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _ownerIdMeta =
+      const VerificationMeta('ownerId');
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+      'owner_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _deletedByMeta =
+      const VerificationMeta('deletedBy');
+  @override
+  late final GeneratedColumn<String> deletedBy = GeneratedColumn<String>(
+      'deleted_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _changedByMeta =
+      const VerificationMeta('changedBy');
+  @override
+  late final GeneratedColumn<String> changedBy = GeneratedColumn<String>(
+      'changed_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  @override
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+      'task_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _extraIdMeta =
+      const VerificationMeta('extraId');
+  @override
+  late final GeneratedColumn<String> extraId = GeneratedColumn<String>(
+      'extra_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _placeMeta = const VerificationMeta('place');
+  @override
+  late final GeneratedColumn<String> place = GeneratedColumn<String>(
+      'place', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _itemsMeta = const VerificationMeta('items');
+  @override
+  late final GeneratedColumn<String> items = GeneratedColumn<String>(
+      'items', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _subtasksMeta =
+      const VerificationMeta('subtasks');
+  @override
+  late final GeneratedColumn<String> subtasks = GeneratedColumn<String>(
+      'subtasks', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        workspaceId,
+        ownerId,
+        version,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        deletedBy,
+        changedBy,
+        taskId,
+        extraId,
+        notes,
+        place,
+        items,
+        subtasks
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'series_variations';
+  @override
+  VerificationContext validateIntegrity(Insertable<SeriesVariationRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('workspace_id')) {
+      context.handle(
+          _workspaceIdMeta,
+          workspaceId.isAcceptableOrUnknown(
+              data['workspace_id']!, _workspaceIdMeta));
+    } else if (isInserting) {
+      context.missing(_workspaceIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(_ownerIdMeta,
+          ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta));
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('deleted_by')) {
+      context.handle(_deletedByMeta,
+          deletedBy.isAcceptableOrUnknown(data['deleted_by']!, _deletedByMeta));
+    }
+    if (data.containsKey('changed_by')) {
+      context.handle(_changedByMeta,
+          changedBy.isAcceptableOrUnknown(data['changed_by']!, _changedByMeta));
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(_taskIdMeta,
+          taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta));
+    } else if (isInserting) {
+      context.missing(_taskIdMeta);
+    }
+    if (data.containsKey('extra_id')) {
+      context.handle(_extraIdMeta,
+          extraId.isAcceptableOrUnknown(data['extra_id']!, _extraIdMeta));
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('place')) {
+      context.handle(
+          _placeMeta, place.isAcceptableOrUnknown(data['place']!, _placeMeta));
+    }
+    if (data.containsKey('items')) {
+      context.handle(
+          _itemsMeta, items.isAcceptableOrUnknown(data['items']!, _itemsMeta));
+    }
+    if (data.containsKey('subtasks')) {
+      context.handle(_subtasksMeta,
+          subtasks.isAcceptableOrUnknown(data['subtasks']!, _subtasksMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SeriesVariationRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SeriesVariationRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      workspaceId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}workspace_id'])!,
+      ownerId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}owner_id'])!,
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      deletedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}deleted_by']),
+      changedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}changed_by']),
+      taskId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}task_id'])!,
+      extraId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}extra_id']),
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      place: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}place']),
+      items: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}items']),
+      subtasks: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}subtasks']),
+    );
+  }
+
+  @override
+  $SeriesVariationsTable createAlias(String alias) {
+    return $SeriesVariationsTable(attachedDatabase, alias);
+  }
+}
+
+class SeriesVariationRow extends DataClass
+    implements Insertable<SeriesVariationRow> {
+  final String id;
+  final String workspaceId;
+  final String ownerId;
+  final int version;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String? deletedBy;
+  final String? changedBy;
+  final String taskId;
+  final String? extraId;
+  final String? notes;
+  final String? place;
+  final String? items;
+  final String? subtasks;
+  const SeriesVariationRow(
+      {required this.id,
+      required this.workspaceId,
+      required this.ownerId,
+      required this.version,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt,
+      this.deletedBy,
+      this.changedBy,
+      required this.taskId,
+      this.extraId,
+      this.notes,
+      this.place,
+      this.items,
+      this.subtasks});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['workspace_id'] = Variable<String>(workspaceId);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['version'] = Variable<int>(version);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || deletedBy != null) {
+      map['deleted_by'] = Variable<String>(deletedBy);
+    }
+    if (!nullToAbsent || changedBy != null) {
+      map['changed_by'] = Variable<String>(changedBy);
+    }
+    map['task_id'] = Variable<String>(taskId);
+    if (!nullToAbsent || extraId != null) {
+      map['extra_id'] = Variable<String>(extraId);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || place != null) {
+      map['place'] = Variable<String>(place);
+    }
+    if (!nullToAbsent || items != null) {
+      map['items'] = Variable<String>(items);
+    }
+    if (!nullToAbsent || subtasks != null) {
+      map['subtasks'] = Variable<String>(subtasks);
+    }
+    return map;
+  }
+
+  SeriesVariationsCompanion toCompanion(bool nullToAbsent) {
+    return SeriesVariationsCompanion(
+      id: Value(id),
+      workspaceId: Value(workspaceId),
+      ownerId: Value(ownerId),
+      version: Value(version),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      deletedBy: deletedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedBy),
+      changedBy: changedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(changedBy),
+      taskId: Value(taskId),
+      extraId: extraId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extraId),
+      notes:
+          notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      place:
+          place == null && nullToAbsent ? const Value.absent() : Value(place),
+      items:
+          items == null && nullToAbsent ? const Value.absent() : Value(items),
+      subtasks: subtasks == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtasks),
+    );
+  }
+
+  factory SeriesVariationRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SeriesVariationRow(
+      id: serializer.fromJson<String>(json['id']),
+      workspaceId: serializer.fromJson<String>(json['workspaceId']),
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      version: serializer.fromJson<int>(json['version']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      deletedBy: serializer.fromJson<String?>(json['deletedBy']),
+      changedBy: serializer.fromJson<String?>(json['changedBy']),
+      taskId: serializer.fromJson<String>(json['taskId']),
+      extraId: serializer.fromJson<String?>(json['extraId']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      place: serializer.fromJson<String?>(json['place']),
+      items: serializer.fromJson<String?>(json['items']),
+      subtasks: serializer.fromJson<String?>(json['subtasks']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'workspaceId': serializer.toJson<String>(workspaceId),
+      'ownerId': serializer.toJson<String>(ownerId),
+      'version': serializer.toJson<int>(version),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'deletedBy': serializer.toJson<String?>(deletedBy),
+      'changedBy': serializer.toJson<String?>(changedBy),
+      'taskId': serializer.toJson<String>(taskId),
+      'extraId': serializer.toJson<String?>(extraId),
+      'notes': serializer.toJson<String?>(notes),
+      'place': serializer.toJson<String?>(place),
+      'items': serializer.toJson<String?>(items),
+      'subtasks': serializer.toJson<String?>(subtasks),
+    };
+  }
+
+  SeriesVariationRow copyWith(
+          {String? id,
+          String? workspaceId,
+          String? ownerId,
+          int? version,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          Value<String?> deletedBy = const Value.absent(),
+          Value<String?> changedBy = const Value.absent(),
+          String? taskId,
+          Value<String?> extraId = const Value.absent(),
+          Value<String?> notes = const Value.absent(),
+          Value<String?> place = const Value.absent(),
+          Value<String?> items = const Value.absent(),
+          Value<String?> subtasks = const Value.absent()}) =>
+      SeriesVariationRow(
+        id: id ?? this.id,
+        workspaceId: workspaceId ?? this.workspaceId,
+        ownerId: ownerId ?? this.ownerId,
+        version: version ?? this.version,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        deletedBy: deletedBy.present ? deletedBy.value : this.deletedBy,
+        changedBy: changedBy.present ? changedBy.value : this.changedBy,
+        taskId: taskId ?? this.taskId,
+        extraId: extraId.present ? extraId.value : this.extraId,
+        notes: notes.present ? notes.value : this.notes,
+        place: place.present ? place.value : this.place,
+        items: items.present ? items.value : this.items,
+        subtasks: subtasks.present ? subtasks.value : this.subtasks,
+      );
+  SeriesVariationRow copyWithCompanion(SeriesVariationsCompanion data) {
+    return SeriesVariationRow(
+      id: data.id.present ? data.id.value : this.id,
+      workspaceId:
+          data.workspaceId.present ? data.workspaceId.value : this.workspaceId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      version: data.version.present ? data.version.value : this.version,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      deletedBy: data.deletedBy.present ? data.deletedBy.value : this.deletedBy,
+      changedBy: data.changedBy.present ? data.changedBy.value : this.changedBy,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      extraId: data.extraId.present ? data.extraId.value : this.extraId,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      place: data.place.present ? data.place.value : this.place,
+      items: data.items.present ? data.items.value : this.items,
+      subtasks: data.subtasks.present ? data.subtasks.value : this.subtasks,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeriesVariationRow(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deletedBy: $deletedBy, ')
+          ..write('changedBy: $changedBy, ')
+          ..write('taskId: $taskId, ')
+          ..write('extraId: $extraId, ')
+          ..write('notes: $notes, ')
+          ..write('place: $place, ')
+          ..write('items: $items, ')
+          ..write('subtasks: $subtasks')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      workspaceId,
+      ownerId,
+      version,
+      createdAt,
+      updatedAt,
+      deletedAt,
+      deletedBy,
+      changedBy,
+      taskId,
+      extraId,
+      notes,
+      place,
+      items,
+      subtasks);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SeriesVariationRow &&
+          other.id == this.id &&
+          other.workspaceId == this.workspaceId &&
+          other.ownerId == this.ownerId &&
+          other.version == this.version &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.deletedBy == this.deletedBy &&
+          other.changedBy == this.changedBy &&
+          other.taskId == this.taskId &&
+          other.extraId == this.extraId &&
+          other.notes == this.notes &&
+          other.place == this.place &&
+          other.items == this.items &&
+          other.subtasks == this.subtasks);
+}
+
+class SeriesVariationsCompanion extends UpdateCompanion<SeriesVariationRow> {
+  final Value<String> id;
+  final Value<String> workspaceId;
+  final Value<String> ownerId;
+  final Value<int> version;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String?> deletedBy;
+  final Value<String?> changedBy;
+  final Value<String> taskId;
+  final Value<String?> extraId;
+  final Value<String?> notes;
+  final Value<String?> place;
+  final Value<String?> items;
+  final Value<String?> subtasks;
+  final Value<int> rowid;
+  const SeriesVariationsCompanion({
+    this.id = const Value.absent(),
+    this.workspaceId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.deletedBy = const Value.absent(),
+    this.changedBy = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.extraId = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.place = const Value.absent(),
+    this.items = const Value.absent(),
+    this.subtasks = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SeriesVariationsCompanion.insert({
+    required String id,
+    required String workspaceId,
+    required String ownerId,
+    this.version = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.deletedBy = const Value.absent(),
+    this.changedBy = const Value.absent(),
+    required String taskId,
+    this.extraId = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.place = const Value.absent(),
+    this.items = const Value.absent(),
+    this.subtasks = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        workspaceId = Value(workspaceId),
+        ownerId = Value(ownerId),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt),
+        taskId = Value(taskId);
+  static Insertable<SeriesVariationRow> custom({
+    Expression<String>? id,
+    Expression<String>? workspaceId,
+    Expression<String>? ownerId,
+    Expression<int>? version,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? deletedBy,
+    Expression<String>? changedBy,
+    Expression<String>? taskId,
+    Expression<String>? extraId,
+    Expression<String>? notes,
+    Expression<String>? place,
+    Expression<String>? items,
+    Expression<String>? subtasks,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workspaceId != null) 'workspace_id': workspaceId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (version != null) 'version': version,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (deletedBy != null) 'deleted_by': deletedBy,
+      if (changedBy != null) 'changed_by': changedBy,
+      if (taskId != null) 'task_id': taskId,
+      if (extraId != null) 'extra_id': extraId,
+      if (notes != null) 'notes': notes,
+      if (place != null) 'place': place,
+      if (items != null) 'items': items,
+      if (subtasks != null) 'subtasks': subtasks,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SeriesVariationsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? workspaceId,
+      Value<String>? ownerId,
+      Value<int>? version,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<String?>? deletedBy,
+      Value<String?>? changedBy,
+      Value<String>? taskId,
+      Value<String?>? extraId,
+      Value<String?>? notes,
+      Value<String?>? place,
+      Value<String?>? items,
+      Value<String?>? subtasks,
+      Value<int>? rowid}) {
+    return SeriesVariationsCompanion(
+      id: id ?? this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
+      ownerId: ownerId ?? this.ownerId,
+      version: version ?? this.version,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      deletedBy: deletedBy ?? this.deletedBy,
+      changedBy: changedBy ?? this.changedBy,
+      taskId: taskId ?? this.taskId,
+      extraId: extraId ?? this.extraId,
+      notes: notes ?? this.notes,
+      place: place ?? this.place,
+      items: items ?? this.items,
+      subtasks: subtasks ?? this.subtasks,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (workspaceId.present) {
+      map['workspace_id'] = Variable<String>(workspaceId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (deletedBy.present) {
+      map['deleted_by'] = Variable<String>(deletedBy.value);
+    }
+    if (changedBy.present) {
+      map['changed_by'] = Variable<String>(changedBy.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (extraId.present) {
+      map['extra_id'] = Variable<String>(extraId.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (place.present) {
+      map['place'] = Variable<String>(place.value);
+    }
+    if (items.present) {
+      map['items'] = Variable<String>(items.value);
+    }
+    if (subtasks.present) {
+      map['subtasks'] = Variable<String>(subtasks.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeriesVariationsCompanion(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deletedBy: $deletedBy, ')
+          ..write('changedBy: $changedBy, ')
+          ..write('taskId: $taskId, ')
+          ..write('extraId: $extraId, ')
+          ..write('notes: $notes, ')
+          ..write('place: $place, ')
+          ..write('items: $items, ')
+          ..write('subtasks: $subtasks, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -25361,6 +26190,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $OccurrenceCompletionsTable occurrenceCompletions =
       $OccurrenceCompletionsTable(this);
   late final $TimeChecklistsTable timeChecklists = $TimeChecklistsTable(this);
+  late final $SeriesVariationsTable seriesVariations =
+      $SeriesVariationsTable(this);
   late final $RemindersTable reminders = $RemindersTable(this);
   late final $FocusSessionsTable focusSessions = $FocusSessionsTable(this);
   late final $ExecutionRecordsTable executionRecords =
@@ -25412,6 +26243,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         occurrenceExceptions,
         occurrenceCompletions,
         timeChecklists,
+        seriesVariations,
         reminders,
         focusSessions,
         executionRecords,
@@ -30322,6 +31154,9 @@ typedef $$TimeChecklistsTableCreateCompanionBuilder = TimeChecklistsCompanion
   Value<String?> extraId,
   Value<String?> items,
   Value<String?> ticked,
+  Value<String?> notes,
+  Value<String?> place,
+  Value<String?> subtasks,
   Value<int> rowid,
 });
 typedef $$TimeChecklistsTableUpdateCompanionBuilder = TimeChecklistsCompanion
@@ -30340,6 +31175,9 @@ typedef $$TimeChecklistsTableUpdateCompanionBuilder = TimeChecklistsCompanion
   Value<String?> extraId,
   Value<String?> items,
   Value<String?> ticked,
+  Value<String?> notes,
+  Value<String?> place,
+  Value<String?> subtasks,
   Value<int> rowid,
 });
 
@@ -30393,6 +31231,15 @@ class $$TimeChecklistsTableFilterComposer
 
   ColumnFilters<String> get ticked => $composableBuilder(
       column: $table.ticked, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get place => $composableBuilder(
+      column: $table.place, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get subtasks => $composableBuilder(
+      column: $table.subtasks, builder: (column) => ColumnFilters(column));
 }
 
 class $$TimeChecklistsTableOrderingComposer
@@ -30446,6 +31293,15 @@ class $$TimeChecklistsTableOrderingComposer
 
   ColumnOrderings<String> get ticked => $composableBuilder(
       column: $table.ticked, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get place => $composableBuilder(
+      column: $table.place, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get subtasks => $composableBuilder(
+      column: $table.subtasks, builder: (column) => ColumnOrderings(column));
 }
 
 class $$TimeChecklistsTableAnnotationComposer
@@ -30498,6 +31354,15 @@ class $$TimeChecklistsTableAnnotationComposer
 
   GeneratedColumn<String> get ticked =>
       $composableBuilder(column: $table.ticked, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get place =>
+      $composableBuilder(column: $table.place, builder: (column) => column);
+
+  GeneratedColumn<String> get subtasks =>
+      $composableBuilder(column: $table.subtasks, builder: (column) => column);
 }
 
 class $$TimeChecklistsTableTableManager extends RootTableManager<
@@ -30541,6 +31406,9 @@ class $$TimeChecklistsTableTableManager extends RootTableManager<
             Value<String?> extraId = const Value.absent(),
             Value<String?> items = const Value.absent(),
             Value<String?> ticked = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<String?> place = const Value.absent(),
+            Value<String?> subtasks = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TimeChecklistsCompanion(
@@ -30558,6 +31426,9 @@ class $$TimeChecklistsTableTableManager extends RootTableManager<
             extraId: extraId,
             items: items,
             ticked: ticked,
+            notes: notes,
+            place: place,
+            subtasks: subtasks,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -30575,6 +31446,9 @@ class $$TimeChecklistsTableTableManager extends RootTableManager<
             Value<String?> extraId = const Value.absent(),
             Value<String?> items = const Value.absent(),
             Value<String?> ticked = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<String?> place = const Value.absent(),
+            Value<String?> subtasks = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TimeChecklistsCompanion.insert(
@@ -30592,6 +31466,9 @@ class $$TimeChecklistsTableTableManager extends RootTableManager<
             extraId: extraId,
             items: items,
             ticked: ticked,
+            notes: notes,
+            place: place,
+            subtasks: subtasks,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -30619,6 +31496,335 @@ typedef $$TimeChecklistsTableProcessedTableManager = ProcessedTableManager<
       BaseReferences<_$AppDatabase, $TimeChecklistsTable, TimeChecklistRow>
     ),
     TimeChecklistRow,
+    PrefetchHooks Function()>;
+typedef $$SeriesVariationsTableCreateCompanionBuilder
+    = SeriesVariationsCompanion Function({
+  required String id,
+  required String workspaceId,
+  required String ownerId,
+  Value<int> version,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> deletedBy,
+  Value<String?> changedBy,
+  required String taskId,
+  Value<String?> extraId,
+  Value<String?> notes,
+  Value<String?> place,
+  Value<String?> items,
+  Value<String?> subtasks,
+  Value<int> rowid,
+});
+typedef $$SeriesVariationsTableUpdateCompanionBuilder
+    = SeriesVariationsCompanion Function({
+  Value<String> id,
+  Value<String> workspaceId,
+  Value<String> ownerId,
+  Value<int> version,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> deletedBy,
+  Value<String?> changedBy,
+  Value<String> taskId,
+  Value<String?> extraId,
+  Value<String?> notes,
+  Value<String?> place,
+  Value<String?> items,
+  Value<String?> subtasks,
+  Value<int> rowid,
+});
+
+class $$SeriesVariationsTableFilterComposer
+    extends Composer<_$AppDatabase, $SeriesVariationsTable> {
+  $$SeriesVariationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+      column: $table.ownerId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deletedBy => $composableBuilder(
+      column: $table.deletedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get changedBy => $composableBuilder(
+      column: $table.changedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get taskId => $composableBuilder(
+      column: $table.taskId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get extraId => $composableBuilder(
+      column: $table.extraId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get place => $composableBuilder(
+      column: $table.place, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get items => $composableBuilder(
+      column: $table.items, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get subtasks => $composableBuilder(
+      column: $table.subtasks, builder: (column) => ColumnFilters(column));
+}
+
+class $$SeriesVariationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SeriesVariationsTable> {
+  $$SeriesVariationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+      column: $table.ownerId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deletedBy => $composableBuilder(
+      column: $table.deletedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get changedBy => $composableBuilder(
+      column: $table.changedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get taskId => $composableBuilder(
+      column: $table.taskId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get extraId => $composableBuilder(
+      column: $table.extraId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get place => $composableBuilder(
+      column: $table.place, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get items => $composableBuilder(
+      column: $table.items, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get subtasks => $composableBuilder(
+      column: $table.subtasks, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SeriesVariationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SeriesVariationsTable> {
+  $$SeriesVariationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deletedBy =>
+      $composableBuilder(column: $table.deletedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get changedBy =>
+      $composableBuilder(column: $table.changedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get extraId =>
+      $composableBuilder(column: $table.extraId, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get place =>
+      $composableBuilder(column: $table.place, builder: (column) => column);
+
+  GeneratedColumn<String> get items =>
+      $composableBuilder(column: $table.items, builder: (column) => column);
+
+  GeneratedColumn<String> get subtasks =>
+      $composableBuilder(column: $table.subtasks, builder: (column) => column);
+}
+
+class $$SeriesVariationsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $SeriesVariationsTable,
+    SeriesVariationRow,
+    $$SeriesVariationsTableFilterComposer,
+    $$SeriesVariationsTableOrderingComposer,
+    $$SeriesVariationsTableAnnotationComposer,
+    $$SeriesVariationsTableCreateCompanionBuilder,
+    $$SeriesVariationsTableUpdateCompanionBuilder,
+    (
+      SeriesVariationRow,
+      BaseReferences<_$AppDatabase, $SeriesVariationsTable, SeriesVariationRow>
+    ),
+    SeriesVariationRow,
+    PrefetchHooks Function()> {
+  $$SeriesVariationsTableTableManager(
+      _$AppDatabase db, $SeriesVariationsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SeriesVariationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SeriesVariationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SeriesVariationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> workspaceId = const Value.absent(),
+            Value<String> ownerId = const Value.absent(),
+            Value<int> version = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String?> deletedBy = const Value.absent(),
+            Value<String?> changedBy = const Value.absent(),
+            Value<String> taskId = const Value.absent(),
+            Value<String?> extraId = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<String?> place = const Value.absent(),
+            Value<String?> items = const Value.absent(),
+            Value<String?> subtasks = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SeriesVariationsCompanion(
+            id: id,
+            workspaceId: workspaceId,
+            ownerId: ownerId,
+            version: version,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            deletedBy: deletedBy,
+            changedBy: changedBy,
+            taskId: taskId,
+            extraId: extraId,
+            notes: notes,
+            place: place,
+            items: items,
+            subtasks: subtasks,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String workspaceId,
+            required String ownerId,
+            Value<int> version = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String?> deletedBy = const Value.absent(),
+            Value<String?> changedBy = const Value.absent(),
+            required String taskId,
+            Value<String?> extraId = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<String?> place = const Value.absent(),
+            Value<String?> items = const Value.absent(),
+            Value<String?> subtasks = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SeriesVariationsCompanion.insert(
+            id: id,
+            workspaceId: workspaceId,
+            ownerId: ownerId,
+            version: version,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            deletedBy: deletedBy,
+            changedBy: changedBy,
+            taskId: taskId,
+            extraId: extraId,
+            notes: notes,
+            place: place,
+            items: items,
+            subtasks: subtasks,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$SeriesVariationsTable, SeriesVariationRow>(
+                        table),
+                    BaseReferences<_$AppDatabase, $SeriesVariationsTable,
+                        SeriesVariationRow>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$SeriesVariationsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $SeriesVariationsTable,
+    SeriesVariationRow,
+    $$SeriesVariationsTableFilterComposer,
+    $$SeriesVariationsTableOrderingComposer,
+    $$SeriesVariationsTableAnnotationComposer,
+    $$SeriesVariationsTableCreateCompanionBuilder,
+    $$SeriesVariationsTableUpdateCompanionBuilder,
+    (
+      SeriesVariationRow,
+      BaseReferences<_$AppDatabase, $SeriesVariationsTable, SeriesVariationRow>
+    ),
+    SeriesVariationRow,
     PrefetchHooks Function()>;
 typedef $$RemindersTableCreateCompanionBuilder = RemindersCompanion Function({
   required String id,
@@ -37276,6 +38482,8 @@ class $AppDatabaseManager {
       $$OccurrenceCompletionsTableTableManager(_db, _db.occurrenceCompletions);
   $$TimeChecklistsTableTableManager get timeChecklists =>
       $$TimeChecklistsTableTableManager(_db, _db.timeChecklists);
+  $$SeriesVariationsTableTableManager get seriesVariations =>
+      $$SeriesVariationsTableTableManager(_db, _db.seriesVariations);
   $$RemindersTableTableManager get reminders =>
       $$RemindersTableTableManager(_db, _db.reminders);
   $$FocusSessionsTableTableManager get focusSessions =>
