@@ -20,6 +20,7 @@ import 'ai_rows.dart';
 import 'document_rows.dart';
 import 'order_backfill.dart';
 import 'organize_rows.dart';
+import 'item_file_rows.dart' show maxStoredFilesLength;
 import 'checklist_rows.dart' show maxStoredChecklistLength, maxStoredTickedLength, timeChecklistIdOf;
 import 'place_rows.dart' show maxStoredLinksLength, maxStoredPlaceLength;
 import 'record_kinds.dart';
@@ -322,6 +323,14 @@ class ProfileExport {
         map.putIfAbsent(k.exportKey, () => <Object?>[]);
       }
     }
+    if (fromSchema < 24) {
+      // Schema v24 (ADR-0118): tasks and events had no files.
+      for (final key in const ['tasks', 'events']) {
+        for (final r in (map[key] as List? ?? const []).whereType<Map>()) {
+          r.putIfAbsent('files', () => null);
+        }
+      }
+    }
     if (fromSchema < 23) {
       // Schema v23 (ADR-0117): tasks had no checklist (and their times none).
       for (final r in (map['tasks'] as List? ?? const []).whereType<Map>()) {
@@ -590,6 +599,9 @@ class ProfileExport {
         final place = r['place'], links = r['links'];
         if (place != null && (place is! String || place.length > maxStoredPlaceLength)) bad('a $kind has an unreadable place');
         if (links != null && (links is! String || links.length > maxStoredLinksLength)) bad('a $kind has unreadable links');
+        // UX7 (ADR-0118): its files, text of a bounded size.
+        final files = r['files'];
+        if (files != null && (files is! String || files.length > maxStoredFilesLength)) bad('a $kind has unreadable files');
       }
     }
     // UX6 (ADR-0117): a task's checklist is text of a bounded size.

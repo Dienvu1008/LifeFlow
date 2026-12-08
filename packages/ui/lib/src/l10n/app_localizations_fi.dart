@@ -1581,6 +1581,35 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get filesSection => 'Tiedostot';
+
+  @override
+  String get filesAdd => 'Lisää tiedosto tai kuva';
+
+  @override
+  String get filesRemove => 'Poista tiedosto';
+
+  @override
+  String filesAlready(String name) {
+    return '$name on jo täällä.';
+  }
+
+  @override
+  String filesElsewhere(String size) {
+    return '$size · toisella laitteella';
+  }
+
+  @override
+  String get filesElsewhereShort => 'Toisella laitteella';
+
+  @override
+  String get filesUnreadableShort => 'Ei voi lukea';
+
+  @override
+  String get filesOnThisDevice =>
+      'Tiedostot pysyvät laitteella, jolla ne lisättiin; muut laitteet näyttävät niiden nimet.';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

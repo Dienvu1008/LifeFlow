@@ -1584,6 +1584,35 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get filesSection => 'Filer';
+
+  @override
+  String get filesAdd => 'Lägg till en fil eller bild';
+
+  @override
+  String get filesRemove => 'Ta bort filen';
+
+  @override
+  String filesAlready(String name) {
+    return '$name finns redan här.';
+  }
+
+  @override
+  String filesElsewhere(String size) {
+    return '$size · på en annan enhet';
+  }
+
+  @override
+  String get filesElsewhereShort => 'På en annan enhet';
+
+  @override
+  String get filesUnreadableShort => 'Kan inte läsas';
+
+  @override
+  String get filesOnThisDevice =>
+      'Filer stannar på enheten där de lades till; andra enheter visar deras namn.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

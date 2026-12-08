@@ -1,6 +1,7 @@
 // P02 T5 (ADR-0031): events, calendars and the calendar view, as the UI sees
 // them. `foundation` types only (FF-ARCH-04). An event is never a task and a
 // task is never an event (LF-INV-CAL-001, owner decision D6).
+import 'package:domain/domain.dart' show AttachmentRef;
 import 'package:foundation/foundation.dart';
 
 import 'command.dart';
@@ -29,6 +30,7 @@ class EventInput {
     this.listId,
     this.place,
     this.links = const [],
+    this.files = const [],
   });
   final String title;
   final SchedulePointInput start;
@@ -41,6 +43,9 @@ class EventInput {
   /// UX5 (ADR-0116): where it happens, and its web links.
   final PlaceInput? place;
   final List<LinkInput> links;
+
+  /// UX7 (ADR-0118): its files and pictures.
+  final List<AttachmentRef> files;
 
   /// The place to store: [place], else a [location] name alone.
   PlaceInput? get effectivePlace =>

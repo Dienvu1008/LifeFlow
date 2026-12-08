@@ -266,6 +266,7 @@ class ShelfCommandHandler implements CommandHandler {
             place: const Value(null), // UX5
             links: const Value(null),
             checklist: const Value(null), // UX6
+            files: const Value(null), // UX7
             tags: const Value('[]'),
             unit: const Value(null),
             purgedAt: p,
@@ -277,6 +278,7 @@ class ShelfCommandHandler implements CommandHandler {
             location: const Value(null),
             place: const Value(null), // UX5
             links: const Value(null),
+            files: const Value(null), // UX7
             purgedAt: p,
             version: Value(version),
             updatedAt: Value(now)));

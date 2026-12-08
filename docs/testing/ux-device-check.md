@@ -82,3 +82,11 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 66 | Both | From a time: menu > "Change the list for every time"; add "Trứng"; "Back to this time's list" | Every time that follows the task's list shows "Trứng" | **auto + anh** |
 | 67 | Both | An extra time of the task (one-time and repeating): open it from the Timeline and tick | Its own ticks, separate from the task's times | **auto + anh** |
 | 68 | Both | Two devices: add a different line on each while offline, then sync | Both lines are on both devices; ticks of one time stay with that time; an older build asks to be updated | **auto (merge) + anh** |
+| | | **UX7: files and pictures on tasks and events (ADR-0118)** | | |
+| 69 | Both | Task page > Files > "Add a file or picture": pick a photo, then a PDF, then a .docx | The photo shows as a small square; the PDF and the .docx as rows with their size; the note says files stay on this device | **auto (item_files_flow_test) + anh** |
+| 70 | Both | Tap the photo; zoom; "Save a copy" | The whole picture opens and zooms; the copy is saved where chosen | **auto + anh** |
+| 71 | Both | Tap the PDF row; open the .docx's menu | The PDF opens in the app; the .docx offers "Save a copy" and "Remove the file" | **auto + anh** |
+| 72 | Both | Add the same photo again; pick a file over 25 MB | "… is already here."; "This file is larger than 25.0 MB."; nothing added | **auto** |
+| 73 | Both | New event in the Calendar: add a file, save; open it again | The file is there | **auto + anh** |
+| 74 | Both | Sync to the other device | The files' names show with "On another device"; no save or open there; removing one there removes it here after sync | **auto (merge) + anh** |
+| 75 | Both | Settings > Export (with files on this device) | A .zip; restored on a clean install, the task's and the event's files open | **auto (export_archive_test) + anh** |

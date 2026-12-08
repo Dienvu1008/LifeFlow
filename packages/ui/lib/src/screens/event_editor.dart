@@ -11,6 +11,7 @@ import 'package:foundation/foundation.dart';
 import '../messages.dart';
 import '../providers.dart';
 import '../documents/document_page.dart' show ItemDocumentsSection;
+import '../widgets/item_files.dart';
 import '../widgets/place_links.dart';
 import '../widgets/schedule_fields.dart';
 import 'extra_time_editor.dart';
@@ -71,6 +72,8 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
   // UX5 (ADR-0116): the place (name, details, map point) and the links.
   late final _place = PlaceDraft(_in?.effectivePlace);
   late var _links = List<LinkInput>.of(_in?.links ?? const []);
+  // UX7 (ADR-0118): its files, saved with the event.
+  late var _files = List<AttachmentRef>.of(_in?.files ?? const []);
   late final PointDraft _start;
   late final PointDraft _end;
   late String _zone;
@@ -135,6 +138,7 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
       location: place?.name,
       place: place,
       links: _links,
+      files: _files,
       calendarId: _calendarId,
       repeat: r.value,
       listId: widget.listId,
@@ -271,6 +275,7 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
             links: _links,
             onChanged: (links) async => setState(() => _links = links),
           ),
+          ItemFilesSection(files: _files, onChanged: (files) async => setState(() => _files = files)),
           // UX5: the documents of a saved event, linked from here too.
           if (widget.existing case final e?)
             ItemDocumentsSection(type: DocumentItemType.event, itemId: e.id, editable: true),

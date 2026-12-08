@@ -1540,6 +1540,34 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get filesSection => 'ファイル';
+
+  @override
+  String get filesAdd => 'ファイルまたは画像を追加';
+
+  @override
+  String get filesRemove => 'ファイルを外す';
+
+  @override
+  String filesAlready(String name) {
+    return '$name はすでにあります。';
+  }
+
+  @override
+  String filesElsewhere(String size) {
+    return '$size · 別の端末にあります';
+  }
+
+  @override
+  String get filesElsewhereShort => '別の端末にあります';
+
+  @override
+  String get filesUnreadableShort => '読み取れません';
+
+  @override
+  String get filesOnThisDevice => 'ファイルは追加した端末に保存されます。他の端末には名前だけが表示されます。';
+
+  @override
   String get navGoals => '目標';
 
   @override

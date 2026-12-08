@@ -4,6 +4,8 @@
 // infrastructure and are wired in the app composition root.
 import 'dart:typed_data';
 
+import 'package:domain/domain.dart' show AttachmentRef;
+
 import 'package:foundation/foundation.dart';
 
 import 'checklists.dart';
@@ -31,6 +33,7 @@ class TaskView {
     this.place,
     this.links = const [],
     this.checklist = const [],
+    this.files = const [],
   });
 
   /// P04b T13 (B9, B10): in a shared space, the member it is assigned to
@@ -71,6 +74,10 @@ class TaskView {
   /// task's times are ticked one by one (TaskChecklists).
   final List<ChecklistItem> checklist;
 
+  /// UX7 (ADR-0118): its files and pictures (references; each file is on the
+  /// device that added it).
+  final List<AttachmentRef> files;
+
   bool get isDone => status == 'done';
 }
 
@@ -102,6 +109,10 @@ abstract interface class TaskService {
 
   /// UX6 (ADR-0117): its checklist (at most [maxChecklistItems] lines).
   Future<CommandResult> setChecklist(String id, List<ChecklistItem> items);
+
+  /// UX7 (ADR-0118): its files (at most [maxItemFiles]), kept with
+  /// AttachmentService.add first.
+  Future<CommandResult> setFiles(String id, List<AttachmentRef> files);
 
   /// [withDescendants] true = CompleteTaskWithDescendants, false =
   /// CompleteTaskOnly (open subtasks are recorded in the audit, OQ-R3).

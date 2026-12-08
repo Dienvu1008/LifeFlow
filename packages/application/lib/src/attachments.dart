@@ -7,6 +7,9 @@ import 'dart:typed_data';
 
 import 'package:domain/domain.dart' show AttachmentRef;
 
+// UX7 (ADR-0118): the files of a task or an event.
+export 'package:domain/domain.dart' show decodeItemFiles, encodeItemFiles, itemFilesProblem, maxItemFiles;
+
 /// The largest file a document takes (it is held in memory to be encrypted).
 const maxAttachmentBytes = 25 * 1024 * 1024;
 

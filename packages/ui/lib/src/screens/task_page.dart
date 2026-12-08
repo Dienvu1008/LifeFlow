@@ -16,6 +16,7 @@ import '../task_actions.dart';
 import '../task_tree.dart';
 import '../theme/lifeflow_theme.dart';
 import '../widgets/checklist.dart';
+import '../widgets/item_files.dart';
 import '../widgets/place_links.dart';
 import '../documents/document_page.dart' show ItemDocumentsSection;
 import 'focus_page.dart';
@@ -390,6 +391,11 @@ class _TaskPageState extends ConsumerState<TaskPage> {
           LinksSection(
             links: t.links,
             onChanged: (links) => reportResult(context, ref.read(taskServiceProvider).setLinks(t.id, links)),
+          ),
+          // UX7 (ADR-0118): its files and pictures.
+          ItemFilesSection(
+            files: t.files,
+            onChanged: (files) => reportResult(context, ref.read(taskServiceProvider).setFiles(t.id, files)),
           ),
           ItemDocumentsSection(type: DocumentItemType.task, itemId: t.id, editable: true),
         ],

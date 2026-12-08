@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:application/application.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:foundation/foundation.dart';
 
 class FakeDoc {
@@ -324,7 +325,9 @@ class FakeDocuments implements DocumentService, DocumentQueries, SearchQueries, 
   Future<AttachmentAdded> add(Uint8List bytes, {required String name, required String mime}) async {
     calls.add('file.add:$name');
     if (bytes.length > maxAttachmentBytes) return const AttachmentAdded.failed(AttachmentProblem.tooLarge);
-    final hash = 'sha256:${(bytes.length + files.length).toRadixString(16).padLeft(64, '0')}';
+    // The same bytes are kept once, under the same name (as the store does).
+    final same = files.entries.where((e) => listEquals(e.value, bytes)).firstOrNull?.key;
+    final hash = same ?? 'sha256:${(bytes.length + files.length).toRadixString(16).padLeft(64, '0')}';
     files[hash] = bytes;
     return AttachmentAdded.ok(AttachmentRef(hash: hash, name: name, size: bytes.length, mime: mime));
   }

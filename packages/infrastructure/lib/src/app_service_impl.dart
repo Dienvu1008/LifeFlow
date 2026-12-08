@@ -359,6 +359,7 @@ class DriftTaskQueries implements TaskQueries {
                 place: PlaceInput.decode(r.place),
                 links: LinkInput.decodeAll(r.links),
               checklist: decodeChecklist(r.checklist),
+              files: decodeItemFiles(r.files),
               );
             }(),
         ]);
@@ -483,6 +484,13 @@ class DriftTaskService implements TaskService {
     final problem = LinkInput.problemOf(links);
     if (problem != null) return Future.value(CommandFailure(CommandFailureKind.validationFailed, reason: problem));
     return _update('SetTaskLinks', id, {'op': 'setLinks', 'links': links.isEmpty ? null : [for (final l in links) l.toJson()]});
+  }
+
+  @override
+  Future<CommandResult> setFiles(String id, List<AttachmentRef> files) {
+    final problem = itemFilesProblem(files);
+    if (problem != null) return Future.value(CommandFailure(CommandFailureKind.validationFailed, reason: problem));
+    return _update('SetTaskFiles', id, {'op': 'setFiles', 'files': files.isEmpty ? null : [for (final f in files) f.toJson()]});
   }
 
   @override

@@ -78,7 +78,7 @@ class DriftEventService implements EventService {
       return const CommandFailure(CommandFailureKind.validationFailed, reason: 'title is empty');
     }
     // UX5 (ADR-0116): the place and the links, checked before the command.
-    final placeProblem = input.effectivePlace?.problem ?? LinkInput.problemOf(input.links);
+    final placeProblem = input.effectivePlace?.problem ?? LinkInput.problemOf(input.links) ?? itemFilesProblem(input.files);
     if (placeProblem != null) return CommandFailure(CommandFailureKind.validationFailed, reason: placeProblem);
     String? error;
     final fields = _fields(id, input, (e) => error = e);
@@ -91,6 +91,8 @@ class DriftEventService implements EventService {
       'location': input.effectivePlace?.name,
       'place': input.effectivePlace?.toJson(),
       'links': input.links.isEmpty ? null : [for (final l in input.links) l.toJson()],
+      // UX7 (ADR-0118): its files.
+      'files': input.files.isEmpty ? null : [for (final f in input.files) f.toJson()],
       'calendarId': input.calendarId,
       if (op == 'create') 'listId': input.listId,
       'schedule': fields,
@@ -160,6 +162,7 @@ class DriftEventService implements EventService {
         // UX5: the stored place, else the name alone (before v22).
         place: PlaceInput.decode(e.place) ?? (e.location == null ? null : PlaceInput(name: e.location)),
         links: LinkInput.decodeAll(e.links),
+        files: decodeItemFiles(e.files),
         calendarId: e.calendarId,
         repeat: repeatOf(rule),
         listId: e.listId,

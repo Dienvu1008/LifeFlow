@@ -5,7 +5,8 @@
 // EventCommandHandler, payload['op']:
 //   create        id, title, location?, place?, links?, calendarId?, listId?, schedule (columns JSON)
 //   update        id, title, location?, place?, links?, calendarId?, schedule
-//                 (UX5, ADR-0116: place {name, detail, lat, lng}, links [{url, title}])
+//                 (UX5, ADR-0116: place {name, detail, lat, lng}, links [{url, title}];
+//                 UX7, ADR-0118: files [{hash, name, size, mime}])
 //   setCancelled  id, cancelled
 //   trash | restore  id
 //   setException  id, originalDate, kind (skip|cancel|move|edit),
@@ -25,6 +26,7 @@ import 'package:time_kernel/time_kernel.dart' as tk;
 import 'app_database.dart';
 import 'command_gateway.dart';
 import 'extra_time_rows.dart';
+import 'item_file_rows.dart';
 import 'organize_ops.dart';
 import 'place_rows.dart';
 import 'reminder_rows.dart';
@@ -108,6 +110,7 @@ class EventCommandHandler implements CommandHandler {
               // UX5 (ADR-0116): the place (its name is the location) and links.
               place: Value(placeOfPayload(cmd.payload)),
               links: Value(linksOfPayload(cmd.payload)),
+              files: Value(filesOfPayload(cmd.payload)), // UX7
               calendarId: Value(await _calendar(db, cmd)),
               listId: Value(listId),
               colorIndex: Value(colorOf(cmd.payload)),
@@ -125,6 +128,7 @@ class EventCommandHandler implements CommandHandler {
             location: Value(_optText(cmd, 'location')),
             place: Value(placeOfPayload(cmd.payload)),
             links: Value(linksOfPayload(cmd.payload)),
+            files: Value(filesOfPayload(cmd.payload)),
             calendarId: Value(await _calendar(db, cmd)),
             version: Value(newVersion.value),
             updatedAt: Value(now)));

@@ -1587,6 +1587,35 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get filesSection => 'Файлы';
+
+  @override
+  String get filesAdd => 'Добавить файл или изображение';
+
+  @override
+  String get filesRemove => 'Убрать файл';
+
+  @override
+  String filesAlready(String name) {
+    return '«$name» уже здесь.';
+  }
+
+  @override
+  String filesElsewhere(String size) {
+    return '$size · на другом устройстве';
+  }
+
+  @override
+  String get filesElsewhereShort => 'На другом устройстве';
+
+  @override
+  String get filesUnreadableShort => 'Не читается';
+
+  @override
+  String get filesOnThisDevice =>
+      'Файлы остаются на устройстве, где их добавили; другие устройства показывают их названия.';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

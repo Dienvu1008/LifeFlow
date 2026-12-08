@@ -1589,6 +1589,35 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get filesSection => 'Archivos';
+
+  @override
+  String get filesAdd => 'Añadir un archivo o una imagen';
+
+  @override
+  String get filesRemove => 'Quitar el archivo';
+
+  @override
+  String filesAlready(String name) {
+    return '$name ya está aquí.';
+  }
+
+  @override
+  String filesElsewhere(String size) {
+    return '$size · en otro dispositivo';
+  }
+
+  @override
+  String get filesElsewhereShort => 'En otro dispositivo';
+
+  @override
+  String get filesUnreadableShort => 'No se puede leer';
+
+  @override
+  String get filesOnThisDevice =>
+      'Los archivos quedan en el dispositivo donde se añadieron; los demás muestran sus nombres.';
+
+  @override
   String get navGoals => 'Metas';
 
   @override
