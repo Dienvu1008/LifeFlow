@@ -1404,6 +1404,86 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get placeSection => 'Paikka';
+
+  @override
+  String get placeNameHint => 'Esimerkiksi: Rakennus A';
+
+  @override
+  String get placeDetail => 'Lisätiedot';
+
+  @override
+  String get placeDetailHint => 'Esimerkiksi: portti B, 10. kerros, huone 1016';
+
+  @override
+  String get placePoint => 'Karttapiste';
+
+  @override
+  String get placePointHint =>
+      'Liitä karttalinkki tai kirjoita 21.0285, 105.8542';
+
+  @override
+  String placeFound(String point) {
+    return 'Kartalla kohdassa $point';
+  }
+
+  @override
+  String get placeNotFound =>
+      'Tekstissä ei ole karttapistettä. Liitä karttalinkki tai kaksi lukua.';
+
+  @override
+  String get placeReadShortLink => 'Lue tämä lyhytlinkki';
+
+  @override
+  String get placeShortLinkFailed =>
+      'Lyhytlinkkiä ei voitu lukea. Avaa se selaimessa ja kopioi koko osoite.';
+
+  @override
+  String get placeAdd => 'Lisää paikka';
+
+  @override
+  String get placeEdit => 'Muuta paikkaa';
+
+  @override
+  String get placeRemove => 'Poista';
+
+  @override
+  String get placeOpenMap => 'Avaa kartalla';
+
+  @override
+  String get linksSection => 'Linkit';
+
+  @override
+  String get linkAdd => 'Lisää linkki';
+
+  @override
+  String get linkEdit => 'Muuta linkkiä';
+
+  @override
+  String get linkRemove => 'Poista linkki';
+
+  @override
+  String get linkUrl => 'Verkko-osoite';
+
+  @override
+  String get linkTitle => 'Otsikko (valinnainen)';
+
+  @override
+  String get linkInvalid =>
+      'Kirjoita verkko-osoite, esimerkiksi https://example.com.';
+
+  @override
+  String get linkOpenFailed => 'Tätä ei voitu avata.';
+
+  @override
+  String get docLinkOne => 'Linkitä asiakirja';
+
+  @override
+  String docUnlinkFrom(String title) {
+    return 'Poista linkki kohteeseen $title';
+  }
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

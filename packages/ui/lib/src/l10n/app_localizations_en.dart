@@ -1401,6 +1401,84 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get placeSection => 'Location';
+
+  @override
+  String get placeNameHint => 'For example: Building A';
+
+  @override
+  String get placeDetail => 'Details';
+
+  @override
+  String get placeDetailHint => 'For example: gate B, floor 10, room 1016';
+
+  @override
+  String get placePoint => 'Map point';
+
+  @override
+  String get placePointHint => 'Paste a map link, or type 21.0285, 105.8542';
+
+  @override
+  String placeFound(String point) {
+    return 'On the map at $point';
+  }
+
+  @override
+  String get placeNotFound =>
+      'No map point in this text. Paste a map link or two numbers.';
+
+  @override
+  String get placeReadShortLink => 'Read this short link';
+
+  @override
+  String get placeShortLinkFailed =>
+      'This short link could not be read. Open it in the browser and copy the full address.';
+
+  @override
+  String get placeAdd => 'Add a location';
+
+  @override
+  String get placeEdit => 'Change the location';
+
+  @override
+  String get placeRemove => 'Remove';
+
+  @override
+  String get placeOpenMap => 'Open in map';
+
+  @override
+  String get linksSection => 'Links';
+
+  @override
+  String get linkAdd => 'Add a link';
+
+  @override
+  String get linkEdit => 'Change the link';
+
+  @override
+  String get linkRemove => 'Remove the link';
+
+  @override
+  String get linkUrl => 'Web address';
+
+  @override
+  String get linkTitle => 'Title (optional)';
+
+  @override
+  String get linkInvalid => 'Enter a web address, such as https://example.com.';
+
+  @override
+  String get linkOpenFailed => 'This could not be opened.';
+
+  @override
+  String get docLinkOne => 'Link a document';
+
+  @override
+  String docUnlinkFrom(String title) {
+    return 'Remove the link to $title';
+  }
+
+  @override
   String get navGoals => 'Goals';
 
   @override

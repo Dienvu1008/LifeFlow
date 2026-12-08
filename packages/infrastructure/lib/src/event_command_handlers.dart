@@ -3,8 +3,9 @@
 // aggregate with its own ids, never a task (LF-INV-CAL-001, owner D6).
 //
 // EventCommandHandler, payload['op']:
-//   create        id, title, location?, calendarId?, listId?, schedule (columns JSON)
-//   update        id, title, location?, calendarId?, schedule
+//   create        id, title, location?, place?, links?, calendarId?, listId?, schedule (columns JSON)
+//   update        id, title, location?, place?, links?, calendarId?, schedule
+//                 (UX5, ADR-0116: place {name, detail, lat, lng}, links [{url, title}])
 //   setCancelled  id, cancelled
 //   trash | restore  id
 //   setException  id, originalDate, kind (skip|cancel|move|edit),
@@ -25,6 +26,7 @@ import 'app_database.dart';
 import 'command_gateway.dart';
 import 'extra_time_rows.dart';
 import 'organize_ops.dart';
+import 'place_rows.dart';
 import 'reminder_rows.dart';
 import 'schedule_rows.dart';
 
@@ -103,6 +105,9 @@ class EventCommandHandler implements CommandHandler {
               updatedAt: now,
               title: title,
               location: Value(_optText(cmd, 'location')),
+              // UX5 (ADR-0116): the place (its name is the location) and links.
+              place: Value(placeOfPayload(cmd.payload)),
+              links: Value(linksOfPayload(cmd.payload)),
               calendarId: Value(await _calendar(db, cmd)),
               listId: Value(listId),
               colorIndex: Value(colorOf(cmd.payload)),
@@ -118,6 +123,8 @@ class EventCommandHandler implements CommandHandler {
         await (db.update(db.events)..where((e) => e.id.equals(id))).write(EventsCompanion(
             title: Value(title),
             location: Value(_optText(cmd, 'location')),
+            place: Value(placeOfPayload(cmd.payload)),
+            links: Value(linksOfPayload(cmd.payload)),
             calendarId: Value(await _calendar(db, cmd)),
             version: Value(newVersion.value),
             updatedAt: Value(now)));

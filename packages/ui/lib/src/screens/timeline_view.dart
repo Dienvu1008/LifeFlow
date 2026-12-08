@@ -525,7 +525,11 @@ class _EventRow extends ConsumerWidget {
     final e = item.end;
     final parts = [
       if (e != null && e.isTimed) '– ${formatTimeOnly(e, deviceZone: zone)}',
-      if (item.location != null) item.location!,
+      // UX5 (ADR-0116): the place's name and details.
+      if (item.place != null && item.place!.summary.isNotEmpty)
+        item.place!.summary
+      else if (item.location != null)
+        item.location!,
     ];
     return ListTile(
       key: ValueKey('timeline-event-${item.eventId}@${item.originalDate}${item.extraId == null ? '' : '#${item.extraId}'}'),

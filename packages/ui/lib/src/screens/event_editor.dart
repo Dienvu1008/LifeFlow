@@ -10,6 +10,8 @@ import 'package:foundation/foundation.dart';
 
 import '../messages.dart';
 import '../providers.dart';
+import '../documents/document_page.dart' show ItemDocumentsSection;
+import '../widgets/place_links.dart';
 import '../widgets/schedule_fields.dart';
 import 'extra_time_editor.dart';
 import 'schedule_editor.dart';
@@ -66,7 +68,9 @@ class EventEditorPage extends ConsumerStatefulWidget {
 class _EventEditorPageState extends ConsumerState<EventEditorPage> {
   late final EventInput? _in = widget.existing?.input;
   late final _title = TextEditingController(text: _in?.title ?? '');
-  late final _location = TextEditingController(text: _in?.location ?? '');
+  // UX5 (ADR-0116): the place (name, details, map point) and the links.
+  late final _place = PlaceDraft(_in?.effectivePlace);
+  late var _links = List<LinkInput>.of(_in?.links ?? const []);
   late final PointDraft _start;
   late final PointDraft _end;
   late String _zone;
@@ -82,6 +86,8 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
   @override
   void initState() {
     super.initState();
+    // UX5: the map button follows what the place fields hold.
+    _place.addListener(_placeChanged);
     final i = _in;
     final device = ref.read(deviceZoneProvider);
     if (i == null) {
@@ -101,10 +107,14 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
     }
   }
 
+  void _placeChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     _title.dispose();
-    _location.dispose();
+    _place.dispose();
     _repeat.dispose();
     super.dispose();
   }
@@ -116,12 +126,15 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
     if (start == null) return setState(() => _error = 'Choose when it starts.');
     final r = _repeat.build();
     if (r.error != null) return setState(() => _error = r.error);
-    final location = _location.text.trim();
+    if (_place.pointUnread) return setState(() => _error = context.l10n.placeNotFound);
+    final place = _place.build();
     final input = EventInput(
       title: title,
       start: start,
       end: _end.input(_zone),
-      location: location.isEmpty ? null : location,
+      location: place?.name,
+      place: place,
+      links: _links,
       calendarId: _calendarId,
       repeat: r.value,
       listId: widget.listId,
@@ -239,12 +252,28 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
           const EditorSection('Details'),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: TextField(
-              key: const Key('event-location'),
-              controller: _location,
-              decoration: InputDecoration(labelText: context.l10n.locationOptional),
-            ),
+            child: PlaceFields(draft: _place, nameKey: const Key('event-location')),
           ),
+          if (_place.build() case final p? when mapUrlOf(p) != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: TextButton.icon(
+                  key: const Key('event-open-map'),
+                  onPressed: () => openPlaceOnMap(context, ref, p),
+                  icon: const Icon(Icons.map_outlined),
+                  label: Text(context.l10n.placeOpenMap),
+                ),
+              ),
+            ),
+          LinksSection(
+            links: _links,
+            onChanged: (links) async => setState(() => _links = links),
+          ),
+          // UX5: the documents of a saved event, linked from here too.
+          if (widget.existing case final e?)
+            ItemDocumentsSection(type: DocumentItemType.event, itemId: e.id, editable: true),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
             child: DropdownButtonFormField<String?>(

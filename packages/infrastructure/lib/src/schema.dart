@@ -139,6 +139,11 @@ class Tasks extends Table with SyncableColumns {
   // later drops the row (GS-14).
   DateTimeColumn get archivedAt => dateTime().nullable()();
   DateTimeColumn get purgedAt => dateTime().nullable()();
+  // UX5 (schema v22, ADR-0116): where it happens, as one JSON value (name,
+  // detail, lat, lng) so a merge never mixes two places; and its web links
+  // (a JSON list of {url, title}). Null = none.
+  TextColumn get place => text().nullable()();
+  TextColumn get links => text().nullable()();
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -255,6 +260,10 @@ class Events extends Table with SyncableColumns {
   // later drops the row (GS-14).
   DateTimeColumn get archivedAt => dateTime().nullable()();
   DateTimeColumn get purgedAt => dateTime().nullable()();
+  // UX5 (schema v22, ADR-0116): the place as one JSON value (its name is
+  // also in [location], written with it) and the web links.
+  TextColumn get place => text().nullable()();
+  TextColumn get links => text().nullable()();
   @override
   Set<Column> get primaryKey => {id};
 }

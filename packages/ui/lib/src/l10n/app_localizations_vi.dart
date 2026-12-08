@@ -1403,6 +1403,85 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get placeSection => 'Địa điểm';
+
+  @override
+  String get placeNameHint => 'Ví dụ: Toà nhà A';
+
+  @override
+  String get placeDetail => 'Thông tin bổ sung';
+
+  @override
+  String get placeDetailHint => 'Ví dụ: cổng B, tầng 10, phòng 1016';
+
+  @override
+  String get placePoint => 'Vị trí trên bản đồ';
+
+  @override
+  String get placePointHint => 'Dán link bản đồ, hoặc gõ 21.0285, 105.8542';
+
+  @override
+  String placeFound(String point) {
+    return 'Trên bản đồ tại $point';
+  }
+
+  @override
+  String get placeNotFound =>
+      'Không thấy vị trí nào trong nội dung này. Hãy dán link bản đồ hoặc hai con số.';
+
+  @override
+  String get placeReadShortLink => 'Đọc link rút gọn này';
+
+  @override
+  String get placeShortLinkFailed =>
+      'Không đọc được link rút gọn này. Hãy mở nó trong trình duyệt và sao chép địa chỉ đầy đủ.';
+
+  @override
+  String get placeAdd => 'Thêm địa điểm';
+
+  @override
+  String get placeEdit => 'Sửa địa điểm';
+
+  @override
+  String get placeRemove => 'Xoá';
+
+  @override
+  String get placeOpenMap => 'Mở bản đồ';
+
+  @override
+  String get linksSection => 'Liên kết';
+
+  @override
+  String get linkAdd => 'Thêm liên kết';
+
+  @override
+  String get linkEdit => 'Sửa liên kết';
+
+  @override
+  String get linkRemove => 'Xoá liên kết';
+
+  @override
+  String get linkUrl => 'Địa chỉ web';
+
+  @override
+  String get linkTitle => 'Tiêu đề (không bắt buộc)';
+
+  @override
+  String get linkInvalid =>
+      'Hãy nhập một địa chỉ web, ví dụ https://example.com.';
+
+  @override
+  String get linkOpenFailed => 'Không mở được.';
+
+  @override
+  String get docLinkOne => 'Gắn tài liệu';
+
+  @override
+  String docUnlinkFrom(String title) {
+    return 'Bỏ gắn $title';
+  }
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

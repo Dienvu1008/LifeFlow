@@ -1389,6 +1389,84 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get placeSection => 'สถานที่';
+
+  @override
+  String get placeNameHint => 'เช่น อาคาร A';
+
+  @override
+  String get placeDetail => 'รายละเอียด';
+
+  @override
+  String get placeDetailHint => 'เช่น ประตู B ชั้น 10 ห้อง 1016';
+
+  @override
+  String get placePoint => 'จุดบนแผนที่';
+
+  @override
+  String get placePointHint => 'วางลิงก์แผนที่ หรือพิมพ์ 21.0285, 105.8542';
+
+  @override
+  String placeFound(String point) {
+    return 'บนแผนที่ที่ $point';
+  }
+
+  @override
+  String get placeNotFound =>
+      'ไม่พบจุดบนแผนที่ในข้อความนี้ วางลิงก์แผนที่หรือตัวเลขสองค่า';
+
+  @override
+  String get placeReadShortLink => 'อ่านลิงก์แบบสั้นนี้';
+
+  @override
+  String get placeShortLinkFailed =>
+      'อ่านลิงก์แบบสั้นนี้ไม่ได้ เปิดในเบราว์เซอร์แล้วคัดลอกที่อยู่แบบเต็ม';
+
+  @override
+  String get placeAdd => 'เพิ่มสถานที่';
+
+  @override
+  String get placeEdit => 'เปลี่ยนสถานที่';
+
+  @override
+  String get placeRemove => 'ลบ';
+
+  @override
+  String get placeOpenMap => 'เปิดในแผนที่';
+
+  @override
+  String get linksSection => 'ลิงก์';
+
+  @override
+  String get linkAdd => 'เพิ่มลิงก์';
+
+  @override
+  String get linkEdit => 'เปลี่ยนลิงก์';
+
+  @override
+  String get linkRemove => 'ลบลิงก์';
+
+  @override
+  String get linkUrl => 'ที่อยู่เว็บ';
+
+  @override
+  String get linkTitle => 'ชื่อ (ไม่บังคับ)';
+
+  @override
+  String get linkInvalid => 'ป้อนที่อยู่เว็บ เช่น https://example.com';
+
+  @override
+  String get linkOpenFailed => 'เปิดไม่ได้';
+
+  @override
+  String get docLinkOne => 'เชื่อมโยงเอกสาร';
+
+  @override
+  String docUnlinkFrom(String title) {
+    return 'เลิกเชื่อมโยง $title';
+  }
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

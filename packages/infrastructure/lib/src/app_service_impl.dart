@@ -355,6 +355,9 @@ class DriftTaskQueries implements TaskQueries {
                 assigneeId: r.assigneeId,
                 changedBy: r.changedBy,
                 updatedAt: r.updatedAt,
+                // UX5: read leniently (a damaged value is none).
+                place: PlaceInput.decode(r.place),
+                links: LinkInput.decodeAll(r.links),
               );
             }(),
         ]);
@@ -465,6 +468,21 @@ class DriftTaskService implements TaskService {
   @override
   Future<CommandResult> setNotes(String id, String? notes) =>
       _update('SetTaskNotes', id, {'op': 'setNotes', 'notes': notes});
+
+  @override
+  Future<CommandResult> setPlace(String id, PlaceInput? place) {
+    final p = place?.normalized();
+    final problem = p?.problem;
+    if (problem != null) return Future.value(CommandFailure(CommandFailureKind.validationFailed, reason: problem));
+    return _update('SetTaskPlace', id, {'op': 'setPlace', 'place': p?.toJson()});
+  }
+
+  @override
+  Future<CommandResult> setLinks(String id, List<LinkInput> links) {
+    final problem = LinkInput.problemOf(links);
+    if (problem != null) return Future.value(CommandFailure(CommandFailureKind.validationFailed, reason: problem));
+    return _update('SetTaskLinks', id, {'op': 'setLinks', 'links': links.isEmpty ? null : [for (final l in links) l.toJson()]});
+  }
 
   @override
   Future<CommandResult> complete(String id, {required bool withDescendants}) =>

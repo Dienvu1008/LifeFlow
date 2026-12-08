@@ -77,6 +77,9 @@ class DriftEventService implements EventService {
     if (input.title.trim().isEmpty) {
       return const CommandFailure(CommandFailureKind.validationFailed, reason: 'title is empty');
     }
+    // UX5 (ADR-0116): the place and the links, checked before the command.
+    final placeProblem = input.effectivePlace?.problem ?? LinkInput.problemOf(input.links);
+    if (placeProblem != null) return CommandFailure(CommandFailureKind.validationFailed, reason: placeProblem);
     String? error;
     final fields = _fields(id, input, (e) => error = e);
     if (fields == null) return CommandFailure(CommandFailureKind.validationFailed, reason: error);
@@ -84,7 +87,10 @@ class DriftEventService implements EventService {
       'op': op,
       'id': id,
       'title': input.title,
-      'location': input.location,
+      // UX5 (ADR-0116): the place, its name also the location; the links.
+      'location': input.effectivePlace?.name,
+      'place': input.effectivePlace?.toJson(),
+      'links': input.links.isEmpty ? null : [for (final l in input.links) l.toJson()],
       'calendarId': input.calendarId,
       if (op == 'create') 'listId': input.listId,
       'schedule': fields,
@@ -151,6 +157,9 @@ class DriftEventService implements EventService {
         start: inputOf(spec.start)!,
         end: inputOf(spec.end),
         location: e.location,
+        // UX5: the stored place, else the name alone (before v22).
+        place: PlaceInput.decode(e.place) ?? (e.location == null ? null : PlaceInput(name: e.location)),
+        links: LinkInput.decodeAll(e.links),
         calendarId: e.calendarId,
         repeat: repeatOf(rule),
         listId: e.listId,
@@ -289,6 +298,10 @@ class DriftCalendarQueries implements CalendarQueries {
           start: inputOf(o.schedule.start)!,
           end: inputOf(o.schedule.end),
           location: patch.containsKey('location') ? patch['location'] as String? : event.location,
+          // UX5: a time renamed elsewhere has that name only.
+          place: patch.containsKey('location')
+              ? PlaceInput(name: patch['location'] as String?).normalized()
+              : PlaceInput.decode(event.place) ?? PlaceInput(name: event.location).normalized(),
           calendarId: event.calendarId,
           isRepeating: rule != null,
           isCancelled: cancelled,

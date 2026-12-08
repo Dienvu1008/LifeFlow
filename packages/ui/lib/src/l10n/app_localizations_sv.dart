@@ -1407,6 +1407,86 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get placeSection => 'Plats';
+
+  @override
+  String get placeNameHint => 'Till exempel: Byggnad A';
+
+  @override
+  String get placeDetail => 'Detaljer';
+
+  @override
+  String get placeDetailHint => 'Till exempel: port B, våning 10, rum 1016';
+
+  @override
+  String get placePoint => 'Kartpunkt';
+
+  @override
+  String get placePointHint =>
+      'Klistra in en kartlänk, eller skriv 21.0285, 105.8542';
+
+  @override
+  String placeFound(String point) {
+    return 'På kartan vid $point';
+  }
+
+  @override
+  String get placeNotFound =>
+      'Ingen kartpunkt i texten. Klistra in en kartlänk eller två tal.';
+
+  @override
+  String get placeReadShortLink => 'Läs den här kortlänken';
+
+  @override
+  String get placeShortLinkFailed =>
+      'Kortlänken kunde inte läsas. Öppna den i webbläsaren och kopiera hela adressen.';
+
+  @override
+  String get placeAdd => 'Lägg till plats';
+
+  @override
+  String get placeEdit => 'Ändra platsen';
+
+  @override
+  String get placeRemove => 'Ta bort';
+
+  @override
+  String get placeOpenMap => 'Öppna i karta';
+
+  @override
+  String get linksSection => 'Länkar';
+
+  @override
+  String get linkAdd => 'Lägg till länk';
+
+  @override
+  String get linkEdit => 'Ändra länken';
+
+  @override
+  String get linkRemove => 'Ta bort länken';
+
+  @override
+  String get linkUrl => 'Webbadress';
+
+  @override
+  String get linkTitle => 'Rubrik (valfritt)';
+
+  @override
+  String get linkInvalid =>
+      'Ange en webbadress, till exempel https://example.com.';
+
+  @override
+  String get linkOpenFailed => 'Det gick inte att öppna.';
+
+  @override
+  String get docLinkOne => 'Länka ett dokument';
+
+  @override
+  String docUnlinkFrom(String title) {
+    return 'Ta bort länken till $title';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override

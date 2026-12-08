@@ -2006,6 +2006,16 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
   late final GeneratedColumn<DateTime> purgedAt = GeneratedColumn<DateTime>(
       'purged_at', aliasedName, true,
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _placeMeta = const VerificationMeta('place');
+  @override
+  late final GeneratedColumn<String> place = GeneratedColumn<String>(
+      'place', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _linksMeta = const VerificationMeta('links');
+  @override
+  late final GeneratedColumn<String> links = GeneratedColumn<String>(
+      'links', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -2037,7 +2047,9 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         orderKey,
         assigneeId,
         archivedAt,
-        purgedAt
+        purgedAt,
+        place,
+        links
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2202,6 +2214,14 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
       context.handle(_purgedAtMeta,
           purgedAt.isAcceptableOrUnknown(data['purged_at']!, _purgedAtMeta));
     }
+    if (data.containsKey('place')) {
+      context.handle(
+          _placeMeta, place.isAcceptableOrUnknown(data['place']!, _placeMeta));
+    }
+    if (data.containsKey('links')) {
+      context.handle(
+          _linksMeta, links.isAcceptableOrUnknown(data['links']!, _linksMeta));
+    }
     return context;
   }
 
@@ -2271,6 +2291,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
           .read(DriftSqlType.dateTime, data['${effectivePrefix}archived_at']),
       purgedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}purged_at']),
+      place: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}place']),
+      links: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}links']),
     );
   }
 
@@ -2311,6 +2335,8 @@ class Task extends DataClass implements Insertable<Task> {
   final String? assigneeId;
   final DateTime? archivedAt;
   final DateTime? purgedAt;
+  final String? place;
+  final String? links;
   const Task(
       {required this.id,
       required this.workspaceId,
@@ -2341,7 +2367,9 @@ class Task extends DataClass implements Insertable<Task> {
       required this.orderKey,
       this.assigneeId,
       this.archivedAt,
-      this.purgedAt});
+      this.purgedAt,
+      this.place,
+      this.links});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2405,6 +2433,12 @@ class Task extends DataClass implements Insertable<Task> {
     if (!nullToAbsent || purgedAt != null) {
       map['purged_at'] = Variable<DateTime>(purgedAt);
     }
+    if (!nullToAbsent || place != null) {
+      map['place'] = Variable<String>(place);
+    }
+    if (!nullToAbsent || links != null) {
+      map['links'] = Variable<String>(links);
+    }
     return map;
   }
 
@@ -2467,6 +2501,10 @@ class Task extends DataClass implements Insertable<Task> {
       purgedAt: purgedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(purgedAt),
+      place:
+          place == null && nullToAbsent ? const Value.absent() : Value(place),
+      links:
+          links == null && nullToAbsent ? const Value.absent() : Value(links),
     );
   }
 
@@ -2504,6 +2542,8 @@ class Task extends DataClass implements Insertable<Task> {
       assigneeId: serializer.fromJson<String?>(json['assigneeId']),
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
       purgedAt: serializer.fromJson<DateTime?>(json['purgedAt']),
+      place: serializer.fromJson<String?>(json['place']),
+      links: serializer.fromJson<String?>(json['links']),
     );
   }
   @override
@@ -2540,6 +2580,8 @@ class Task extends DataClass implements Insertable<Task> {
       'assigneeId': serializer.toJson<String?>(assigneeId),
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
       'purgedAt': serializer.toJson<DateTime?>(purgedAt),
+      'place': serializer.toJson<String?>(place),
+      'links': serializer.toJson<String?>(links),
     };
   }
 
@@ -2573,7 +2615,9 @@ class Task extends DataClass implements Insertable<Task> {
           String? orderKey,
           Value<String?> assigneeId = const Value.absent(),
           Value<DateTime?> archivedAt = const Value.absent(),
-          Value<DateTime?> purgedAt = const Value.absent()}) =>
+          Value<DateTime?> purgedAt = const Value.absent(),
+          Value<String?> place = const Value.absent(),
+          Value<String?> links = const Value.absent()}) =>
       Task(
         id: id ?? this.id,
         workspaceId: workspaceId ?? this.workspaceId,
@@ -2607,6 +2651,8 @@ class Task extends DataClass implements Insertable<Task> {
         assigneeId: assigneeId.present ? assigneeId.value : this.assigneeId,
         archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
         purgedAt: purgedAt.present ? purgedAt.value : this.purgedAt,
+        place: place.present ? place.value : this.place,
+        links: links.present ? links.value : this.links,
       );
   Task copyWithCompanion(TasksCompanion data) {
     return Task(
@@ -2655,6 +2701,8 @@ class Task extends DataClass implements Insertable<Task> {
       archivedAt:
           data.archivedAt.present ? data.archivedAt.value : this.archivedAt,
       purgedAt: data.purgedAt.present ? data.purgedAt.value : this.purgedAt,
+      place: data.place.present ? data.place.value : this.place,
+      links: data.links.present ? data.links.value : this.links,
     );
   }
 
@@ -2690,7 +2738,9 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('orderKey: $orderKey, ')
           ..write('assigneeId: $assigneeId, ')
           ..write('archivedAt: $archivedAt, ')
-          ..write('purgedAt: $purgedAt')
+          ..write('purgedAt: $purgedAt, ')
+          ..write('place: $place, ')
+          ..write('links: $links')
           ..write(')'))
         .toString();
   }
@@ -2726,7 +2776,9 @@ class Task extends DataClass implements Insertable<Task> {
         orderKey,
         assigneeId,
         archivedAt,
-        purgedAt
+        purgedAt,
+        place,
+        links
       ]);
   @override
   bool operator ==(Object other) =>
@@ -2761,7 +2813,9 @@ class Task extends DataClass implements Insertable<Task> {
           other.orderKey == this.orderKey &&
           other.assigneeId == this.assigneeId &&
           other.archivedAt == this.archivedAt &&
-          other.purgedAt == this.purgedAt);
+          other.purgedAt == this.purgedAt &&
+          other.place == this.place &&
+          other.links == this.links);
 }
 
 class TasksCompanion extends UpdateCompanion<Task> {
@@ -2795,6 +2849,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<String?> assigneeId;
   final Value<DateTime?> archivedAt;
   final Value<DateTime?> purgedAt;
+  final Value<String?> place;
+  final Value<String?> links;
   final Value<int> rowid;
   const TasksCompanion({
     this.id = const Value.absent(),
@@ -2827,6 +2883,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.assigneeId = const Value.absent(),
     this.archivedAt = const Value.absent(),
     this.purgedAt = const Value.absent(),
+    this.place = const Value.absent(),
+    this.links = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TasksCompanion.insert({
@@ -2860,6 +2918,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.assigneeId = const Value.absent(),
     this.archivedAt = const Value.absent(),
     this.purgedAt = const Value.absent(),
+    this.place = const Value.absent(),
+    this.links = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         workspaceId = Value(workspaceId),
@@ -2898,6 +2958,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<String>? assigneeId,
     Expression<DateTime>? archivedAt,
     Expression<DateTime>? purgedAt,
+    Expression<String>? place,
+    Expression<String>? links,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2931,6 +2993,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (assigneeId != null) 'assignee_id': assigneeId,
       if (archivedAt != null) 'archived_at': archivedAt,
       if (purgedAt != null) 'purged_at': purgedAt,
+      if (place != null) 'place': place,
+      if (links != null) 'links': links,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2966,6 +3030,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
       Value<String?>? assigneeId,
       Value<DateTime?>? archivedAt,
       Value<DateTime?>? purgedAt,
+      Value<String?>? place,
+      Value<String?>? links,
       Value<int>? rowid}) {
     return TasksCompanion(
       id: id ?? this.id,
@@ -2998,6 +3064,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
       assigneeId: assigneeId ?? this.assigneeId,
       archivedAt: archivedAt ?? this.archivedAt,
       purgedAt: purgedAt ?? this.purgedAt,
+      place: place ?? this.place,
+      links: links ?? this.links,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3095,6 +3163,12 @@ class TasksCompanion extends UpdateCompanion<Task> {
     if (purgedAt.present) {
       map['purged_at'] = Variable<DateTime>(purgedAt.value);
     }
+    if (place.present) {
+      map['place'] = Variable<String>(place.value);
+    }
+    if (links.present) {
+      map['links'] = Variable<String>(links.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3134,6 +3208,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('assigneeId: $assigneeId, ')
           ..write('archivedAt: $archivedAt, ')
           ..write('purgedAt: $purgedAt, ')
+          ..write('place: $place, ')
+          ..write('links: $links, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5909,6 +5985,16 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
   late final GeneratedColumn<DateTime> purgedAt = GeneratedColumn<DateTime>(
       'purged_at', aliasedName, true,
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _placeMeta = const VerificationMeta('place');
+  @override
+  late final GeneratedColumn<String> place = GeneratedColumn<String>(
+      'place', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _linksMeta = const VerificationMeta('links');
+  @override
+  late final GeneratedColumn<String> links = GeneratedColumn<String>(
+      'links', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -5928,7 +6014,9 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
         colorIndex,
         orderKey,
         archivedAt,
-        purgedAt
+        purgedAt,
+        place,
+        links
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6031,6 +6119,14 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
       context.handle(_purgedAtMeta,
           purgedAt.isAcceptableOrUnknown(data['purged_at']!, _purgedAtMeta));
     }
+    if (data.containsKey('place')) {
+      context.handle(
+          _placeMeta, place.isAcceptableOrUnknown(data['place']!, _placeMeta));
+    }
+    if (data.containsKey('links')) {
+      context.handle(
+          _linksMeta, links.isAcceptableOrUnknown(data['links']!, _linksMeta));
+    }
     return context;
   }
 
@@ -6076,6 +6172,10 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
           .read(DriftSqlType.dateTime, data['${effectivePrefix}archived_at']),
       purgedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}purged_at']),
+      place: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}place']),
+      links: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}links']),
     );
   }
 
@@ -6104,6 +6204,8 @@ class Event extends DataClass implements Insertable<Event> {
   final String orderKey;
   final DateTime? archivedAt;
   final DateTime? purgedAt;
+  final String? place;
+  final String? links;
   const Event(
       {required this.id,
       required this.workspaceId,
@@ -6122,7 +6224,9 @@ class Event extends DataClass implements Insertable<Event> {
       this.colorIndex,
       required this.orderKey,
       this.archivedAt,
-      this.purgedAt});
+      this.purgedAt,
+      this.place,
+      this.links});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -6161,6 +6265,12 @@ class Event extends DataClass implements Insertable<Event> {
     }
     if (!nullToAbsent || purgedAt != null) {
       map['purged_at'] = Variable<DateTime>(purgedAt);
+    }
+    if (!nullToAbsent || place != null) {
+      map['place'] = Variable<String>(place);
+    }
+    if (!nullToAbsent || links != null) {
+      map['links'] = Variable<String>(links);
     }
     return map;
   }
@@ -6202,6 +6312,10 @@ class Event extends DataClass implements Insertable<Event> {
       purgedAt: purgedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(purgedAt),
+      place:
+          place == null && nullToAbsent ? const Value.absent() : Value(place),
+      links:
+          links == null && nullToAbsent ? const Value.absent() : Value(links),
     );
   }
 
@@ -6227,6 +6341,8 @@ class Event extends DataClass implements Insertable<Event> {
       orderKey: serializer.fromJson<String>(json['orderKey']),
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
       purgedAt: serializer.fromJson<DateTime?>(json['purgedAt']),
+      place: serializer.fromJson<String?>(json['place']),
+      links: serializer.fromJson<String?>(json['links']),
     );
   }
   @override
@@ -6251,6 +6367,8 @@ class Event extends DataClass implements Insertable<Event> {
       'orderKey': serializer.toJson<String>(orderKey),
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
       'purgedAt': serializer.toJson<DateTime?>(purgedAt),
+      'place': serializer.toJson<String?>(place),
+      'links': serializer.toJson<String?>(links),
     };
   }
 
@@ -6272,7 +6390,9 @@ class Event extends DataClass implements Insertable<Event> {
           Value<int?> colorIndex = const Value.absent(),
           String? orderKey,
           Value<DateTime?> archivedAt = const Value.absent(),
-          Value<DateTime?> purgedAt = const Value.absent()}) =>
+          Value<DateTime?> purgedAt = const Value.absent(),
+          Value<String?> place = const Value.absent(),
+          Value<String?> links = const Value.absent()}) =>
       Event(
         id: id ?? this.id,
         workspaceId: workspaceId ?? this.workspaceId,
@@ -6292,6 +6412,8 @@ class Event extends DataClass implements Insertable<Event> {
         orderKey: orderKey ?? this.orderKey,
         archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
         purgedAt: purgedAt.present ? purgedAt.value : this.purgedAt,
+        place: place.present ? place.value : this.place,
+        links: links.present ? links.value : this.links,
       );
   Event copyWithCompanion(EventsCompanion data) {
     return Event(
@@ -6317,6 +6439,8 @@ class Event extends DataClass implements Insertable<Event> {
       archivedAt:
           data.archivedAt.present ? data.archivedAt.value : this.archivedAt,
       purgedAt: data.purgedAt.present ? data.purgedAt.value : this.purgedAt,
+      place: data.place.present ? data.place.value : this.place,
+      links: data.links.present ? data.links.value : this.links,
     );
   }
 
@@ -6340,7 +6464,9 @@ class Event extends DataClass implements Insertable<Event> {
           ..write('colorIndex: $colorIndex, ')
           ..write('orderKey: $orderKey, ')
           ..write('archivedAt: $archivedAt, ')
-          ..write('purgedAt: $purgedAt')
+          ..write('purgedAt: $purgedAt, ')
+          ..write('place: $place, ')
+          ..write('links: $links')
           ..write(')'))
         .toString();
   }
@@ -6364,7 +6490,9 @@ class Event extends DataClass implements Insertable<Event> {
       colorIndex,
       orderKey,
       archivedAt,
-      purgedAt);
+      purgedAt,
+      place,
+      links);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6386,7 +6514,9 @@ class Event extends DataClass implements Insertable<Event> {
           other.colorIndex == this.colorIndex &&
           other.orderKey == this.orderKey &&
           other.archivedAt == this.archivedAt &&
-          other.purgedAt == this.purgedAt);
+          other.purgedAt == this.purgedAt &&
+          other.place == this.place &&
+          other.links == this.links);
 }
 
 class EventsCompanion extends UpdateCompanion<Event> {
@@ -6408,6 +6538,8 @@ class EventsCompanion extends UpdateCompanion<Event> {
   final Value<String> orderKey;
   final Value<DateTime?> archivedAt;
   final Value<DateTime?> purgedAt;
+  final Value<String?> place;
+  final Value<String?> links;
   final Value<int> rowid;
   const EventsCompanion({
     this.id = const Value.absent(),
@@ -6428,6 +6560,8 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.orderKey = const Value.absent(),
     this.archivedAt = const Value.absent(),
     this.purgedAt = const Value.absent(),
+    this.place = const Value.absent(),
+    this.links = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   EventsCompanion.insert({
@@ -6449,6 +6583,8 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.orderKey = const Value.absent(),
     this.archivedAt = const Value.absent(),
     this.purgedAt = const Value.absent(),
+    this.place = const Value.absent(),
+    this.links = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         workspaceId = Value(workspaceId),
@@ -6475,6 +6611,8 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Expression<String>? orderKey,
     Expression<DateTime>? archivedAt,
     Expression<DateTime>? purgedAt,
+    Expression<String>? place,
+    Expression<String>? links,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -6496,6 +6634,8 @@ class EventsCompanion extends UpdateCompanion<Event> {
       if (orderKey != null) 'order_key': orderKey,
       if (archivedAt != null) 'archived_at': archivedAt,
       if (purgedAt != null) 'purged_at': purgedAt,
+      if (place != null) 'place': place,
+      if (links != null) 'links': links,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6519,6 +6659,8 @@ class EventsCompanion extends UpdateCompanion<Event> {
       Value<String>? orderKey,
       Value<DateTime?>? archivedAt,
       Value<DateTime?>? purgedAt,
+      Value<String?>? place,
+      Value<String?>? links,
       Value<int>? rowid}) {
     return EventsCompanion(
       id: id ?? this.id,
@@ -6539,6 +6681,8 @@ class EventsCompanion extends UpdateCompanion<Event> {
       orderKey: orderKey ?? this.orderKey,
       archivedAt: archivedAt ?? this.archivedAt,
       purgedAt: purgedAt ?? this.purgedAt,
+      place: place ?? this.place,
+      links: links ?? this.links,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6600,6 +6744,12 @@ class EventsCompanion extends UpdateCompanion<Event> {
     if (purgedAt.present) {
       map['purged_at'] = Variable<DateTime>(purgedAt.value);
     }
+    if (place.present) {
+      map['place'] = Variable<String>(place.value);
+    }
+    if (links.present) {
+      map['links'] = Variable<String>(links.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6627,6 +6777,8 @@ class EventsCompanion extends UpdateCompanion<Event> {
           ..write('orderKey: $orderKey, ')
           ..write('archivedAt: $archivedAt, ')
           ..write('purgedAt: $purgedAt, ')
+          ..write('place: $place, ')
+          ..write('links: $links, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -25350,6 +25502,8 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<String?> assigneeId,
   Value<DateTime?> archivedAt,
   Value<DateTime?> purgedAt,
+  Value<String?> place,
+  Value<String?> links,
   Value<int> rowid,
 });
 typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
@@ -25383,6 +25537,8 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<String?> assigneeId,
   Value<DateTime?> archivedAt,
   Value<DateTime?> purgedAt,
+  Value<String?> place,
+  Value<String?> links,
   Value<int> rowid,
 });
 
@@ -25485,6 +25641,12 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<DateTime> get purgedAt => $composableBuilder(
       column: $table.purgedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get place => $composableBuilder(
+      column: $table.place, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get links => $composableBuilder(
+      column: $table.links, builder: (column) => ColumnFilters(column));
 }
 
 class $$TasksTableOrderingComposer
@@ -25589,6 +25751,12 @@ class $$TasksTableOrderingComposer
 
   ColumnOrderings<DateTime> get purgedAt => $composableBuilder(
       column: $table.purgedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get place => $composableBuilder(
+      column: $table.place, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get links => $composableBuilder(
+      column: $table.links, builder: (column) => ColumnOrderings(column));
 }
 
 class $$TasksTableAnnotationComposer
@@ -25689,6 +25857,12 @@ class $$TasksTableAnnotationComposer
 
   GeneratedColumn<DateTime> get purgedAt =>
       $composableBuilder(column: $table.purgedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get place =>
+      $composableBuilder(column: $table.place, builder: (column) => column);
+
+  GeneratedColumn<String> get links =>
+      $composableBuilder(column: $table.links, builder: (column) => column);
 }
 
 class $$TasksTableTableManager extends RootTableManager<
@@ -25744,6 +25918,8 @@ class $$TasksTableTableManager extends RootTableManager<
             Value<String?> assigneeId = const Value.absent(),
             Value<DateTime?> archivedAt = const Value.absent(),
             Value<DateTime?> purgedAt = const Value.absent(),
+            Value<String?> place = const Value.absent(),
+            Value<String?> links = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TasksCompanion(
@@ -25777,6 +25953,8 @@ class $$TasksTableTableManager extends RootTableManager<
             assigneeId: assigneeId,
             archivedAt: archivedAt,
             purgedAt: purgedAt,
+            place: place,
+            links: links,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -25810,6 +25988,8 @@ class $$TasksTableTableManager extends RootTableManager<
             Value<String?> assigneeId = const Value.absent(),
             Value<DateTime?> archivedAt = const Value.absent(),
             Value<DateTime?> purgedAt = const Value.absent(),
+            Value<String?> place = const Value.absent(),
+            Value<String?> links = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TasksCompanion.insert(
@@ -25843,6 +26023,8 @@ class $$TasksTableTableManager extends RootTableManager<
             assigneeId: assigneeId,
             archivedAt: archivedAt,
             purgedAt: purgedAt,
+            place: place,
+            links: links,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -27186,6 +27368,8 @@ typedef $$EventsTableCreateCompanionBuilder = EventsCompanion Function({
   Value<String> orderKey,
   Value<DateTime?> archivedAt,
   Value<DateTime?> purgedAt,
+  Value<String?> place,
+  Value<String?> links,
   Value<int> rowid,
 });
 typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
@@ -27207,6 +27391,8 @@ typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
   Value<String> orderKey,
   Value<DateTime?> archivedAt,
   Value<DateTime?> purgedAt,
+  Value<String?> place,
+  Value<String?> links,
   Value<int> rowid,
 });
 
@@ -27272,6 +27458,12 @@ class $$EventsTableFilterComposer
 
   ColumnFilters<DateTime> get purgedAt => $composableBuilder(
       column: $table.purgedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get place => $composableBuilder(
+      column: $table.place, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get links => $composableBuilder(
+      column: $table.links, builder: (column) => ColumnFilters(column));
 }
 
 class $$EventsTableOrderingComposer
@@ -27336,6 +27528,12 @@ class $$EventsTableOrderingComposer
 
   ColumnOrderings<DateTime> get purgedAt => $composableBuilder(
       column: $table.purgedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get place => $composableBuilder(
+      column: $table.place, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get links => $composableBuilder(
+      column: $table.links, builder: (column) => ColumnOrderings(column));
 }
 
 class $$EventsTableAnnotationComposer
@@ -27400,6 +27598,12 @@ class $$EventsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get purgedAt =>
       $composableBuilder(column: $table.purgedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get place =>
+      $composableBuilder(column: $table.place, builder: (column) => column);
+
+  GeneratedColumn<String> get links =>
+      $composableBuilder(column: $table.links, builder: (column) => column);
 }
 
 class $$EventsTableTableManager extends RootTableManager<
@@ -27443,6 +27647,8 @@ class $$EventsTableTableManager extends RootTableManager<
             Value<String> orderKey = const Value.absent(),
             Value<DateTime?> archivedAt = const Value.absent(),
             Value<DateTime?> purgedAt = const Value.absent(),
+            Value<String?> place = const Value.absent(),
+            Value<String?> links = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               EventsCompanion(
@@ -27464,6 +27670,8 @@ class $$EventsTableTableManager extends RootTableManager<
             orderKey: orderKey,
             archivedAt: archivedAt,
             purgedAt: purgedAt,
+            place: place,
+            links: links,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -27485,6 +27693,8 @@ class $$EventsTableTableManager extends RootTableManager<
             Value<String> orderKey = const Value.absent(),
             Value<DateTime?> archivedAt = const Value.absent(),
             Value<DateTime?> purgedAt = const Value.absent(),
+            Value<String?> place = const Value.absent(),
+            Value<String?> links = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               EventsCompanion.insert(
@@ -27506,6 +27716,8 @@ class $$EventsTableTableManager extends RootTableManager<
             orderKey: orderKey,
             archivedAt: archivedAt,
             purgedAt: purgedAt,
+            place: place,
+            links: links,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

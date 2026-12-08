@@ -22,6 +22,7 @@ import '../providers.dart';
 import '../schedule_text.dart';
 import '../task_actions.dart';
 import '../task_tree.dart';
+import '../widgets/place_links.dart' show openPlaceOnMap;
 import '../widgets/bar_actions.dart';
 import '../widgets/options_menu.dart';
 import '../widgets/schedule_fields.dart';
@@ -882,6 +883,7 @@ Color _colorOf(WidgetRef ref, CalendarEntry e, ThemeData theme) {
 }
 
 enum _EventAction {
+  openMap, // UX5
   edit,
   skip,
   cancelThis,
@@ -919,7 +921,11 @@ class EventTile extends ConsumerWidget {
     final parts = <String>[
       entryTime(entry, deviceZone: zone),
       if (entry.lastDay != ev.start.date) 'Until ${formatPoint(ev.end!, today: today, deviceZone: zone)}',
-      if (ev.location != null && ev.location!.isNotEmpty) ev.location!,
+      // UX5 (ADR-0116): the place's name and details.
+      if (ev.place != null && ev.place!.summary.isNotEmpty)
+        ev.place!.summary
+      else if (ev.location != null && ev.location!.isNotEmpty)
+        ev.location!,
       if (ev.isRepeating) 'Repeats',
       if (ev.isExtra) 'Another time',
       if (ev.isMoved) 'Moved',
@@ -942,6 +948,8 @@ class EventTile extends ConsumerWidget {
         tooltip: 'Actions for ${ev.title}',
         onSelected: (a) => _onAction(context, ref, a),
         itemBuilder: (_) => [
+          if (ev.place case final p? when mapUrlOf(p) != null)
+            PopupMenuItem(key: const Key('event-menu-open-map'), value: _EventAction.openMap, child: Text(context.l10n.placeOpenMap)),
           PopupMenuItem(
               value: _EventAction.edit, child: Text(ev.isRepeating && !ev.isExtra ? 'Edit every time…' : 'Edit event…')),
           // P06c: an extra time can be dropped (E3 adds its change).
@@ -980,6 +988,8 @@ class EventTile extends ConsumerWidget {
         ? ref.read(extraTimesProvider).changeEventOccurrence(ev.extraId!, ev.originalDate, c)
         : events.changeOccurrence(ev.eventId, ev.originalDate, c);
     switch (a) {
+      case _EventAction.openMap:
+        if (ev.place != null) await openPlaceOnMap(context, ref, ev.place!);
       case _EventAction.edit:
         await openEventEditor(context, ref, eventId: ev.eventId);
       case _EventAction.skip when ev.isExtra && !ev.isRepeating:

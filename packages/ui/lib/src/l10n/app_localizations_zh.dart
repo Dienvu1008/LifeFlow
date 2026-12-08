@@ -1359,6 +1359,82 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get placeSection => '地点';
+
+  @override
+  String get placeNameHint => '例如：A 栋';
+
+  @override
+  String get placeDetail => '详细信息';
+
+  @override
+  String get placeDetailHint => '例如：B 门，10 楼，1016 室';
+
+  @override
+  String get placePoint => '地图位置';
+
+  @override
+  String get placePointHint => '粘贴地图链接，或输入 21.0285, 105.8542';
+
+  @override
+  String placeFound(String point) {
+    return '地图位置：$point';
+  }
+
+  @override
+  String get placeNotFound => '这段文字中没有地图位置。请粘贴地图链接或两个数字。';
+
+  @override
+  String get placeReadShortLink => '读取这个短链接';
+
+  @override
+  String get placeShortLinkFailed => '无法读取这个短链接。请在浏览器中打开并复制完整地址。';
+
+  @override
+  String get placeAdd => '添加地点';
+
+  @override
+  String get placeEdit => '更改地点';
+
+  @override
+  String get placeRemove => '移除';
+
+  @override
+  String get placeOpenMap => '在地图中打开';
+
+  @override
+  String get linksSection => '链接';
+
+  @override
+  String get linkAdd => '添加链接';
+
+  @override
+  String get linkEdit => '更改链接';
+
+  @override
+  String get linkRemove => '移除链接';
+
+  @override
+  String get linkUrl => '网址';
+
+  @override
+  String get linkTitle => '标题（可选）';
+
+  @override
+  String get linkInvalid => '请输入网址，例如 https://example.com。';
+
+  @override
+  String get linkOpenFailed => '无法打开。';
+
+  @override
+  String get docLinkOne => '关联文档';
+
+  @override
+  String docUnlinkFrom(String title) {
+    return '取消关联 $title';
+  }
+
+  @override
   String get navGoals => '目标';
 
   @override

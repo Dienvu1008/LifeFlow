@@ -15,6 +15,7 @@ import '../schedule_text.dart';
 import '../task_actions.dart';
 import '../task_tree.dart';
 import '../theme/lifeflow_theme.dart';
+import '../widgets/place_links.dart';
 import '../documents/document_page.dart' show ItemDocumentsSection;
 import 'focus_page.dart';
 import 'focus_stats.dart' show TaskFocusSection;
@@ -308,6 +309,16 @@ class _TaskPageState extends ConsumerState<TaskPage> {
                 ),
               ),
             ),
+          // UX5 (ADR-0116): where it happens.
+          section(l.placeSection),
+          PlaceTile(
+            place: t.place,
+            onEdit: () async {
+              final r = await showDialog<(PlaceInput?,)>(context: context, builder: (_) => PlaceDialog(initial: t.place));
+              if (r == null || !context.mounted) return;
+              await reportResult(context, ref.read(taskServiceProvider).setPlace(t.id, r.$1));
+            },
+          ),
           section(l.tpPlan),
           ListTile(
             key: const Key('task-page-schedule'),
@@ -335,8 +346,6 @@ class _TaskPageState extends ConsumerState<TaskPage> {
             title: Text(l.ovGoals),
             onTap: () => showGoalsOfTask(context, ref, taskId: t.id, title: t.title),
           ),
-          // P05a T8: the documents linked to it.
-          ItemDocumentsSection(type: DocumentItemType.task, itemId: t.id),
           section(l.tpSubtasks),
           for (final s in subtasks)
             ListTile(
@@ -369,6 +378,13 @@ class _TaskPageState extends ConsumerState<TaskPage> {
                 ),
               ),
             ),
+          // UX5 (ADR-0116): its web links, and its documents (P05a T8; linked
+          // from here too).
+          LinksSection(
+            links: t.links,
+            onChanged: (links) => reportResult(context, ref.read(taskServiceProvider).setLinks(t.id, links)),
+          ),
+          ItemDocumentsSection(type: DocumentItemType.task, itemId: t.id, editable: true),
         ],
       ),
     );

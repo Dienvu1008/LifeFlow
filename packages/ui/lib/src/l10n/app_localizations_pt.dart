@@ -1410,6 +1410,85 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get placeSection => 'Local';
+
+  @override
+  String get placeNameHint => 'Por exemplo: Prédio A';
+
+  @override
+  String get placeDetail => 'Detalhes';
+
+  @override
+  String get placeDetailHint => 'Por exemplo: portão B, 10.º andar, sala 1016';
+
+  @override
+  String get placePoint => 'Ponto no mapa';
+
+  @override
+  String get placePointHint =>
+      'Cole um link de mapa ou digite 21.0285, 105.8542';
+
+  @override
+  String placeFound(String point) {
+    return 'No mapa em $point';
+  }
+
+  @override
+  String get placeNotFound =>
+      'Nenhum ponto de mapa neste texto. Cole um link de mapa ou dois números.';
+
+  @override
+  String get placeReadShortLink => 'Ler este link curto';
+
+  @override
+  String get placeShortLinkFailed =>
+      'Não foi possível ler este link curto. Abra-o no navegador e copie o endereço completo.';
+
+  @override
+  String get placeAdd => 'Adicionar um local';
+
+  @override
+  String get placeEdit => 'Alterar o local';
+
+  @override
+  String get placeRemove => 'Remover';
+
+  @override
+  String get placeOpenMap => 'Abrir no mapa';
+
+  @override
+  String get linksSection => 'Links';
+
+  @override
+  String get linkAdd => 'Adicionar um link';
+
+  @override
+  String get linkEdit => 'Alterar o link';
+
+  @override
+  String get linkRemove => 'Remover o link';
+
+  @override
+  String get linkUrl => 'Endereço web';
+
+  @override
+  String get linkTitle => 'Título (opcional)';
+
+  @override
+  String get linkInvalid => 'Digite um endereço web, como https://example.com.';
+
+  @override
+  String get linkOpenFailed => 'Não foi possível abrir.';
+
+  @override
+  String get docLinkOne => 'Vincular um documento';
+
+  @override
+  String docUnlinkFrom(String title) {
+    return 'Remover o vínculo com $title';
+  }
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

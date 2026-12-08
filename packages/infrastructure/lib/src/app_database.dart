@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// The schema this build writes (and the newest export it accepts).
-  static const currentSchemaVersion = 21;
+  static const currentSchemaVersion = 22;
 
   /// The last schema that changed a synced record's shape: what a sealed
   /// record says it is (ADR-0056). v12 changed only the local outbox. v13
@@ -72,7 +72,8 @@ class AppDatabase extends _$AppDatabase {
   /// purgedAt to lists, tasks, events and documents. v20 (ADR-0095) adds the
   /// extra times of tasks and events. v21 (ADR-0097) lets an extra time repeat (its own
   /// rule columns, last_date may be null) and gives a done tick an extra id.
-  static const recordSchemaVersion = 21;
+  /// v22 (ADR-0116) adds a place and web links to tasks and events.
+  static const recordSchemaVersion = 22;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -91,6 +92,16 @@ class AppDatabase extends _$AppDatabase {
           await _createExtraTimeIndexes();
         },
         onUpgrade: (m, from, to) async {
+          if (from < 22) {
+            // UX5 (ADR-0116): a place and web links on tasks and events. A table
+            // made in an earlier step of this upgrade already has them.
+            await m.addColumn(tasks, tasks.place);
+            await m.addColumn(tasks, tasks.links);
+            if (from >= 4) {
+              await m.addColumn(events, events.place);
+              await m.addColumn(events, events.links);
+            }
+          }
           if (from < 2) await m.addColumn(profiles, profiles.signedOut);
           if (from < 3) await m.createTable(restoreSnapshots);
           if (from < 4) {

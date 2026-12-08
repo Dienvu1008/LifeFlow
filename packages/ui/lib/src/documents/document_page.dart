@@ -1322,19 +1322,35 @@ class _RevisionPageState extends ConsumerState<RevisionPage> {
 // --- an item's documents (its page) ------------------------------------------
 
 /// The documents linked to a task, an event or a goal, on the item's page.
+/// UX5 (ADR-0116): [editable] adds "Link a document" (search, or a new
+/// document by its name) and a way to remove each link.
 class ItemDocumentsSection extends ConsumerWidget {
-  const ItemDocumentsSection({super.key, required this.type, required this.itemId});
+  const ItemDocumentsSection({super.key, required this.type, required this.itemId, this.editable = false});
   final DocumentItemType type;
   final String itemId;
+  final bool editable;
+
+  Future<void> _link(BuildContext context, WidgetRef ref) async {
+    final picked = await showDialog<({String id, String title})>(context: context, builder: (_) => const DocumentLinkPicker());
+    if (picked == null || !context.mounted) return;
+    await reportResult(context, ref.read(documentServiceProvider).link(picked.id, type, itemId));
+    ref.invalidate(itemDocumentsProvider((type: type, id: itemId)));
+  }
+
+  Future<void> _unlink(BuildContext context, WidgetRef ref, String documentId) async {
+    await reportResult(context, ref.read(documentServiceProvider).unlink(documentId, type, itemId));
+    ref.invalidate(itemDocumentsProvider((type: type, id: itemId)));
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final docs = ref.watch(itemDocumentsProvider((type: type, id: itemId))).valueOrNull ?? const <DocumentNodeView>[];
-    if (docs.isEmpty) return const SizedBox.shrink();
+    if (docs.isEmpty && !editable) return const SizedBox.shrink();
     return Column(key: const Key('item-documents'), crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-        child: Semantics(header: true, child: Text(context.l10n.docItemDocuments, style: Theme.of(context).textTheme.titleSmall)),
+        child: Semantics(header: true, child: Text(l.docItemDocuments, style: Theme.of(context).textTheme.titleSmall)),
       ),
       for (final d in docs)
         ListTile(
@@ -1342,6 +1358,24 @@ class ItemDocumentsSection extends ConsumerWidget {
           leading: const Icon(Icons.description_outlined),
           title: Text(d.title),
           onTap: () => openDocumentPage(context, d.id),
+          trailing: editable
+              ? IconButton(
+                  key: ValueKey('item-doc-unlink-${d.id}'),
+                  tooltip: l.docUnlinkFrom(d.title),
+                  icon: const Icon(Icons.link_off),
+                  onPressed: () => _unlink(context, ref, d.id),
+                )
+              : null,
+        ),
+      if (editable)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: TextButton.icon(
+            key: const Key('item-doc-link'),
+            onPressed: () => _link(context, ref),
+            icon: const Icon(Icons.note_add_outlined),
+            label: Text(l.docLinkOne),
+          ),
         ),
     ]);
   }

@@ -2498,6 +2498,150 @@ abstract class AppLocalizations {
   /// **'Same as {title}'**
   String tpColourFromRoot(String title);
 
+  /// No description provided for @placeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get placeSection;
+
+  /// No description provided for @placeNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Building A'**
+  String get placeNameHint;
+
+  /// No description provided for @placeDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get placeDetail;
+
+  /// No description provided for @placeDetailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: gate B, floor 10, room 1016'**
+  String get placeDetailHint;
+
+  /// No description provided for @placePoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Map point'**
+  String get placePoint;
+
+  /// No description provided for @placePointHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a map link, or type 21.0285, 105.8542'**
+  String get placePointHint;
+
+  /// No description provided for @placeFound.
+  ///
+  /// In en, this message translates to:
+  /// **'On the map at {point}'**
+  String placeFound(String point);
+
+  /// No description provided for @placeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No map point in this text. Paste a map link or two numbers.'**
+  String get placeNotFound;
+
+  /// No description provided for @placeReadShortLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this short link'**
+  String get placeReadShortLink;
+
+  /// No description provided for @placeShortLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This short link could not be read. Open it in the browser and copy the full address.'**
+  String get placeShortLinkFailed;
+
+  /// No description provided for @placeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a location'**
+  String get placeAdd;
+
+  /// No description provided for @placeEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the location'**
+  String get placeEdit;
+
+  /// No description provided for @placeRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get placeRemove;
+
+  /// No description provided for @placeOpenMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in map'**
+  String get placeOpenMap;
+
+  /// No description provided for @linksSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get linksSection;
+
+  /// No description provided for @linkAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a link'**
+  String get linkAdd;
+
+  /// No description provided for @linkEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the link'**
+  String get linkEdit;
+
+  /// No description provided for @linkRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the link'**
+  String get linkRemove;
+
+  /// No description provided for @linkUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Web address'**
+  String get linkUrl;
+
+  /// No description provided for @linkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (optional)'**
+  String get linkTitle;
+
+  /// No description provided for @linkInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a web address, such as https://example.com.'**
+  String get linkInvalid;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be opened.'**
+  String get linkOpenFailed;
+
+  /// No description provided for @docLinkOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a document'**
+  String get docLinkOne;
+
+  /// No description provided for @docUnlinkFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the link to {title}'**
+  String docUnlinkFrom(String title);
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

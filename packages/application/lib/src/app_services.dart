@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:foundation/foundation.dart';
 
 import 'command.dart';
+import 'places.dart';
 import 'planning.dart';
 import 'sync.dart' show SyncWhen;
 
@@ -26,6 +27,8 @@ class TaskView {
     this.assigneeId,
     this.changedBy,
     this.updatedAt,
+    this.place,
+    this.links = const [],
   });
 
   /// P04b T13 (B9, B10): in a shared space, the member it is assigned to
@@ -58,6 +61,10 @@ class TaskView {
   /// Dogfooding F3: free notes (null = none).
   final String? notes;
 
+  /// UX5 (ADR-0116): where it happens (null = nowhere given) and its links.
+  final PlaceInput? place;
+  final List<LinkInput> links;
+
   bool get isDone => status == 'done';
 }
 
@@ -80,6 +87,12 @@ abstract interface class TaskService {
 
   /// Dogfooding F3: the task's notes; empty or null removes them.
   Future<CommandResult> setNotes(String id, String? notes);
+
+  /// UX5 (ADR-0116): where it happens; null or empty removes it.
+  Future<CommandResult> setPlace(String id, PlaceInput? place);
+
+  /// UX5 (ADR-0116): its web links (http or https, at most [maxLinks]).
+  Future<CommandResult> setLinks(String id, List<LinkInput> links);
 
   /// [withDescendants] true = CompleteTaskWithDescendants, false =
   /// CompleteTaskOnly (open subtasks are recorded in the audit, OQ-R3).

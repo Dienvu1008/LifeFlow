@@ -10,6 +10,7 @@ import 'command_gateway.dart';
 import 'execution_rows.dart';
 import 'habit_tracking.dart';
 import 'organize_ops.dart';
+import 'place_rows.dart';
 import 'task_schedule_ops.dart';
 import 'task_target_ops.dart';
 
@@ -26,6 +27,8 @@ import 'task_target_ops.dart';
 ///   move     : payload id, listId? | parentId?, afterId? (P03 UX U2, organize_ops.dart)
 ///   setColor : payload id, colorIndex? (P03 UX U2)
 ///   setNotes : payload id, notes? (dogfooding F3; trimmed, empty = none)
+///   setPlace : payload id, place? ({name, detail, lat, lng}; UX5, ADR-0116)
+///   setLinks : payload id, links? ([{url, title}]; UX5)
 ///   trash    : payload id, cascade ('all'|'parentOnly'; default parentOnly)
 ///   P02 T4 schedule ops (task_schedule_ops.dart): setSchedule,
 ///   clearSchedule, setException, clearException, setOccurrenceDone,
@@ -267,6 +270,22 @@ class TaskCommandHandler implements CommandHandler {
         await (db.update(db.tasks)..where((t) => t.id.equals(id))).write(
             TasksCompanion(notes: Value(notes), version: Value(newVersion.value), updatedAt: Value(now)));
         return HandlerOutcome(entityId: id, operationType: 'update', changeSet: {'id': id, 'notes': notes != null}, events: [DomainEvent('TaskUpdated', {'id': id})]);
+
+      case 'setPlace':
+        // UX5 (ADR-0116): where it happens.
+        await _liveTask(db, id);
+        final place = placeOfPayload(cmd.payload);
+        await (db.update(db.tasks)..where((t) => t.id.equals(id))).write(
+            TasksCompanion(place: Value(place), version: Value(newVersion.value), updatedAt: Value(now)));
+        return HandlerOutcome(entityId: id, operationType: 'update', changeSet: {'id': id, 'place': place != null}, events: [DomainEvent('TaskUpdated', {'id': id})]);
+
+      case 'setLinks':
+        // UX5 (ADR-0116): its web links.
+        await _liveTask(db, id);
+        final links = linksOfPayload(cmd.payload);
+        await (db.update(db.tasks)..where((t) => t.id.equals(id))).write(
+            TasksCompanion(links: Value(links), version: Value(newVersion.value), updatedAt: Value(now)));
+        return HandlerOutcome(entityId: id, operationType: 'update', changeSet: {'id': id, 'links': links != null}, events: [DomainEvent('TaskUpdated', {'id': id})]);
 
       case 'assign':
         // P04b T12 (B9, ADR-0064): a task of a shared space, to one member
