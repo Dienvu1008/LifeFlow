@@ -61,6 +61,14 @@ void showMessage(BuildContext context, String message, {SnackBarAction? action})
     ..showSnackBar(SnackBar(content: Text(message), action: action));
 }
 
+/// UX6 (ADR-0117): the time of [i] whose checklist is ticked on its own (an
+/// occurrence of a repeat, or an extra time); null for a one-off task, which
+/// is ticked in its own list.
+ChecklistTime? checklistTimeOf(AgendaItem i) {
+  if (i.isExtra) return ChecklistTime.ofExtra(i.taskId, i.extraId!, originalDate: i.isRepeating ? i.originalDate : null);
+  return i.isRepeating ? ChecklistTime.ofRule(i.taskId, i.originalDate) : null;
+}
+
 enum _OccurrenceAction { toggleDone, openMap, focus, skip, move, undoChange, schedule, addExtra, changeExtra, editExtraRepeat, removeExtra }
 
 /// One occurrence of a scheduled task (Today, Upcoming, Calendar). A
@@ -168,7 +176,8 @@ class TaskOccurrenceTile extends ConsumerWidget {
               titleText,
             ]),
       // Dogfooding O4: the task's page, from the Timeline and the Calendar too.
-      onTap: () => openTaskPage(context, i.taskId),
+      // UX6 (ADR-0117): a time with its own ticks opens its checklist.
+      onTap: () => openTaskPage(context, i.taskId, time: checklistTimeOf(i)),
       subtitle: subtitle.isEmpty && conflictWith.isEmpty && period == null && placeLine.isEmpty
           ? null
           : Column(

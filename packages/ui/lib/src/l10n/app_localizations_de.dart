@@ -1496,6 +1496,103 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get clSection => 'Checkliste';
+
+  @override
+  String clForDate(String date) {
+    return 'Checkliste für $date';
+  }
+
+  @override
+  String get clForThisTime => 'Checkliste für diesen Termin';
+
+  @override
+  String get clAddHint => 'Eintrag hinzufügen';
+
+  @override
+  String get clAdd => 'Hinzufügen';
+
+  @override
+  String get clEdit => 'Eintrag ändern';
+
+  @override
+  String clRemove(String text) {
+    return '$text entfernen';
+  }
+
+  @override
+  String clTick(String text) {
+    return '$text abhaken';
+  }
+
+  @override
+  String clUntick(String text) {
+    return 'Haken bei $text entfernen';
+  }
+
+  @override
+  String clProgress(int done, int total) {
+    return '$done von $total';
+  }
+
+  @override
+  String get clPerTimeHint =>
+      'Wird für jeden Termin einzeln abgehakt: Öffne einen Termin in der Timeline oder im Kalender. Änderungen hier gelten für jeden Termin.';
+
+  @override
+  String get clOwnNote => 'Dieser Termin hat eine eigene Liste.';
+
+  @override
+  String get clFollowNote =>
+      'Die Liste der Aufgabe, für diesen Termin abgehakt. Eine Änderung hier gilt nur für diesen Termin.';
+
+  @override
+  String get clEmptyOwn => 'Für diesen Termin steht nichts auf der Liste.';
+
+  @override
+  String get clEditingForAll => 'Die Liste wird für jeden Termin geändert.';
+
+  @override
+  String get clCopyEarlier => 'Liste eines früheren Termins kopieren…';
+
+  @override
+  String get clUseTaskList => 'Wieder die Liste der Aufgabe verwenden';
+
+  @override
+  String get clEditForAll => 'Liste für jeden Termin ändern';
+
+  @override
+  String get clBackToTime => 'Zurück zur Liste dieses Termins';
+
+  @override
+  String get clEarlierTitle => 'Welche Liste kopieren?';
+
+  @override
+  String get clNoEarlier => 'Noch hat kein anderer Termin eine eigene Liste.';
+
+  @override
+  String get clAnotherTime => 'Weiterer Termin';
+
+  @override
+  String clItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clMenu => 'Aktionen der Checkliste';
+
+  @override
+  String clTooMany(int max) {
+    return 'Eine Checkliste hat höchstens $max Einträge.';
+  }
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

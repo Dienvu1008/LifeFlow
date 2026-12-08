@@ -345,6 +345,7 @@ Future<AppWiring> openSession({
         initialLanguageProvider.overrideWithValue(language),
         taskSchedulingProvider.overrideWithValue(DriftTaskScheduling(db, gateway)),
         extraTimesProvider.overrideWithValue(DriftExtraTimes(db, gateway)),
+        taskChecklistsProvider.overrideWithValue(DriftTaskChecklists(db, gateway)),
         agendaQueriesProvider.overrideWithValue(agenda),
         zoneCatalogProvider.overrideWithValue(zones),
         deviceZoneProvider.overrideWithValue(zone),

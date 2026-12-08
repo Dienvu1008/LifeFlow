@@ -1487,6 +1487,103 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get clSection => 'Checklista';
+
+  @override
+  String clForDate(String date) {
+    return 'Checklista för $date';
+  }
+
+  @override
+  String get clForThisTime => 'Checklista för den här gången';
+
+  @override
+  String get clAddHint => 'Lägg till en punkt';
+
+  @override
+  String get clAdd => 'Lägg till';
+
+  @override
+  String get clEdit => 'Ändra punkten';
+
+  @override
+  String clRemove(String text) {
+    return 'Ta bort $text';
+  }
+
+  @override
+  String clTick(String text) {
+    return 'Bocka av $text';
+  }
+
+  @override
+  String clUntick(String text) {
+    return 'Ta bort bocken för $text';
+  }
+
+  @override
+  String clProgress(int done, int total) {
+    return '$done av $total';
+  }
+
+  @override
+  String get clPerTimeHint =>
+      'Bockas av för varje gång: öppna en gång i tidslinjen eller kalendern. Ändringar här gäller varje gång.';
+
+  @override
+  String get clOwnNote => 'Den här gången har en egen lista.';
+
+  @override
+  String get clFollowNote =>
+      'Uppgiftens lista, avbockad för den här gången. En ändring här gäller bara den här gången.';
+
+  @override
+  String get clEmptyOwn => 'Inget på listan den här gången.';
+
+  @override
+  String get clEditingForAll => 'Ändrar listan för varje gång.';
+
+  @override
+  String get clCopyEarlier => 'Kopiera listan från en tidigare gång…';
+
+  @override
+  String get clUseTaskList => 'Använd uppgiftens lista igen';
+
+  @override
+  String get clEditForAll => 'Ändra listan för varje gång';
+
+  @override
+  String get clBackToTime => 'Tillbaka till listan för den här gången';
+
+  @override
+  String get clEarlierTitle => 'Vilken lista ska kopieras?';
+
+  @override
+  String get clNoEarlier => 'Ingen annan gång har en egen lista än.';
+
+  @override
+  String get clAnotherTime => 'En annan gång';
+
+  @override
+  String clItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count punkter',
+      one: '1 punkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clMenu => 'Åtgärder för checklistan';
+
+  @override
+  String clTooMany(int max) {
+    return 'En checklista har högst $max punkter.';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override

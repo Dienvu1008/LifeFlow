@@ -1445,6 +1445,101 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get clSection => 'チェックリスト';
+
+  @override
+  String clForDate(String date) {
+    return '$date のチェックリスト';
+  }
+
+  @override
+  String get clForThisTime => 'この回のチェックリスト';
+
+  @override
+  String get clAddHint => '項目を追加';
+
+  @override
+  String get clAdd => '追加';
+
+  @override
+  String get clEdit => '項目を変更';
+
+  @override
+  String clRemove(String text) {
+    return '$text を削除';
+  }
+
+  @override
+  String clTick(String text) {
+    return '$text にチェック';
+  }
+
+  @override
+  String clUntick(String text) {
+    return '$text のチェックを外す';
+  }
+
+  @override
+  String clProgress(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String get clPerTimeHint =>
+      '回ごとにチェックします。タイムラインかカレンダーで回を開いてください。ここでの変更はすべての回に反映されます。';
+
+  @override
+  String get clOwnNote => 'この回には専用のリストがあります。';
+
+  @override
+  String get clFollowNote => 'タスクのリストを、この回の分としてチェックします。ここでの変更はこの回だけです。';
+
+  @override
+  String get clEmptyOwn => 'この回のリストは空です。';
+
+  @override
+  String get clEditingForAll => 'すべての回のリストを変更しています。';
+
+  @override
+  String get clCopyEarlier => '以前の回のリストをコピー…';
+
+  @override
+  String get clUseTaskList => 'タスクのリストに戻す';
+
+  @override
+  String get clEditForAll => 'すべての回のリストを変更';
+
+  @override
+  String get clBackToTime => 'この回のリストに戻る';
+
+  @override
+  String get clEarlierTitle => 'どのリストをコピーしますか？';
+
+  @override
+  String get clNoEarlier => '専用のリストがある回はまだありません。';
+
+  @override
+  String get clAnotherTime => '別の回';
+
+  @override
+  String clItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clMenu => 'チェックリストの操作';
+
+  @override
+  String clTooMany(int max) {
+    return 'チェックリストの項目は最大 $max 個です。';
+  }
+
+  @override
   String get navGoals => '目標';
 
   @override

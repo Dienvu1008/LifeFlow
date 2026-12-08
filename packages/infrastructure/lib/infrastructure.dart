@@ -59,6 +59,8 @@ export 'src/organize_rows.dart';
 export 'src/overview_service.dart';
 export 'src/shelf_command_handler.dart';
 export 'src/extra_time_service.dart';
+export 'src/checklist_service.dart';
+export 'src/checklist_rows.dart' show maxStoredChecklistLength, maxStoredTickedLength, timeChecklistIdOf;
 export 'src/place_rows.dart' show maxStoredLinksLength, maxStoredPlaceLength;
 export 'src/shelf_service.dart';
 export 'src/workspace_settings_handler.dart';

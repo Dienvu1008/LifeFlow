@@ -1482,6 +1482,102 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get clSection => 'Danh sách kiểm';
+
+  @override
+  String clForDate(String date) {
+    return 'Danh sách kiểm cho $date';
+  }
+
+  @override
+  String get clForThisTime => 'Danh sách kiểm cho lần này';
+
+  @override
+  String get clAddHint => 'Thêm một mục';
+
+  @override
+  String get clAdd => 'Thêm';
+
+  @override
+  String get clEdit => 'Sửa mục';
+
+  @override
+  String clRemove(String text) {
+    return 'Xóa $text';
+  }
+
+  @override
+  String clTick(String text) {
+    return 'Đánh dấu $text';
+  }
+
+  @override
+  String clUntick(String text) {
+    return 'Bỏ đánh dấu $text';
+  }
+
+  @override
+  String clProgress(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String get clPerTimeHint =>
+      'Đánh dấu riêng cho từng lần: mở một lần trên Dòng thời gian hoặc Lịch. Thay đổi ở đây áp dụng cho mọi lần.';
+
+  @override
+  String get clOwnNote => 'Lần này có danh sách riêng.';
+
+  @override
+  String get clFollowNote =>
+      'Danh sách của công việc, đánh dấu cho lần này. Thay đổi ở đây chỉ cho lần này.';
+
+  @override
+  String get clEmptyOwn => 'Lần này danh sách trống.';
+
+  @override
+  String get clEditingForAll => 'Đang sửa danh sách cho mọi lần.';
+
+  @override
+  String get clCopyEarlier => 'Chép danh sách của một lần trước…';
+
+  @override
+  String get clUseTaskList => 'Dùng lại danh sách của công việc';
+
+  @override
+  String get clEditForAll => 'Sửa danh sách cho mọi lần';
+
+  @override
+  String get clBackToTime => 'Về danh sách của lần này';
+
+  @override
+  String get clEarlierTitle => 'Chép danh sách nào?';
+
+  @override
+  String get clNoEarlier => 'Chưa có lần nào khác có danh sách riêng.';
+
+  @override
+  String get clAnotherTime => 'Một lần khác';
+
+  @override
+  String clItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mục',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clMenu => 'Thao tác danh sách kiểm';
+
+  @override
+  String clTooMany(int max) {
+    return 'Danh sách kiểm có tối đa $max mục.';
+  }
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

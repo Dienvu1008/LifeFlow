@@ -1435,6 +1435,100 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get clSection => '清单';
+
+  @override
+  String clForDate(String date) {
+    return '$date 的清单';
+  }
+
+  @override
+  String get clForThisTime => '这一次的清单';
+
+  @override
+  String get clAddHint => '添加一项';
+
+  @override
+  String get clAdd => '添加';
+
+  @override
+  String get clEdit => '修改此项';
+
+  @override
+  String clRemove(String text) {
+    return '删除 $text';
+  }
+
+  @override
+  String clTick(String text) {
+    return '勾选 $text';
+  }
+
+  @override
+  String clUntick(String text) {
+    return '取消勾选 $text';
+  }
+
+  @override
+  String clProgress(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String get clPerTimeHint => '每一次分别勾选：请在时间线或日历中打开某一次。在这里的修改适用于每一次。';
+
+  @override
+  String get clOwnNote => '这一次有自己的清单。';
+
+  @override
+  String get clFollowNote => '任务的清单，为这一次勾选。在这里的修改只适用于这一次。';
+
+  @override
+  String get clEmptyOwn => '这一次的清单是空的。';
+
+  @override
+  String get clEditingForAll => '正在修改每一次的清单。';
+
+  @override
+  String get clCopyEarlier => '复制之前某一次的清单…';
+
+  @override
+  String get clUseTaskList => '重新使用任务的清单';
+
+  @override
+  String get clEditForAll => '修改每一次的清单';
+
+  @override
+  String get clBackToTime => '返回这一次的清单';
+
+  @override
+  String get clEarlierTitle => '复制哪个清单？';
+
+  @override
+  String get clNoEarlier => '还没有其他一次有自己的清单。';
+
+  @override
+  String get clAnotherTime => '另一次';
+
+  @override
+  String clItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clMenu => '清单操作';
+
+  @override
+  String clTooMany(int max) {
+    return '清单最多 $max 项。';
+  }
+
+  @override
   String get navGoals => '目标';
 
   @override

@@ -279,6 +279,11 @@ Future<MoveSet> moveSetOf(AppDatabase db, String kind, String id) async {
           'SELECT id FROM occurrence_completions WHERE task_id = ? AND workspace_id = ? AND deleted_at IS NULL ORDER BY rowid', [rid, ws])) {
         await add('completion', c);
       }
+      // UX6 (ADR-0117): the checklists of its times.
+      for (final c in await ids(
+          'SELECT id FROM time_checklists WHERE task_id = ? AND workspace_id = ? AND deleted_at IS NULL ORDER BY rowid', [rid, ws])) {
+        await add('timeChecklist', c);
+      }
     }
   }
   String? blocker;

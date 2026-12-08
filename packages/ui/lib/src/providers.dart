@@ -40,6 +40,8 @@ final taskSchedulingProvider =
     Provider<TaskScheduling>((ref) => _notWired('taskSchedulingProvider'));
 /// P06c (ADR-0096): the extra times of tasks and events.
 final extraTimesProvider = Provider<ExtraTimes>((ref) => _notWired('extraTimesProvider'));
+/// UX6 (ADR-0117): the checklists of a task's times.
+final taskChecklistsProvider = Provider<TaskChecklists>((ref) => _notWired('taskChecklistsProvider'));
 final agendaQueriesProvider =
     Provider<AgendaQueries>((ref) => _notWired('agendaQueriesProvider'));
 final zoneCatalogProvider =

@@ -124,12 +124,19 @@ void main() {
     final w = world();
     await pumpApp(tester, w);
     await openPage(tester, 'Visa');
+    // UX6: the checklist is above the subtasks; they may be further down.
+    await tester.ensureVisible(find.bySemanticsLabel('Complete Photos'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Complete Photos'));
     await tester.pumpAndSettle();
     expect(w.calls.last, 'complete:k:false');
+    await tester.ensureVisible(find.ancestor(of: find.text('Done step'), matching: find.byType(ListTile)));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Mark as not done: Done step'));
     await tester.pumpAndSettle();
     expect(w.calls.last, 'reopen:d');
+    await tester.ensureVisible(find.byKey(const Key('task-page-add-subtask')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('task-page-add-subtask')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Pay the fee');

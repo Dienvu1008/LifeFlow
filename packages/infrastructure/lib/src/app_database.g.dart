@@ -2016,6 +2016,12 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
   late final GeneratedColumn<String> links = GeneratedColumn<String>(
       'links', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _checklistMeta =
+      const VerificationMeta('checklist');
+  @override
+  late final GeneratedColumn<String> checklist = GeneratedColumn<String>(
+      'checklist', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -2049,7 +2055,8 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         archivedAt,
         purgedAt,
         place,
-        links
+        links,
+        checklist
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2222,6 +2229,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
       context.handle(
           _linksMeta, links.isAcceptableOrUnknown(data['links']!, _linksMeta));
     }
+    if (data.containsKey('checklist')) {
+      context.handle(_checklistMeta,
+          checklist.isAcceptableOrUnknown(data['checklist']!, _checklistMeta));
+    }
     return context;
   }
 
@@ -2295,6 +2306,8 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
           .read(DriftSqlType.string, data['${effectivePrefix}place']),
       links: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}links']),
+      checklist: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}checklist']),
     );
   }
 
@@ -2337,6 +2350,7 @@ class Task extends DataClass implements Insertable<Task> {
   final DateTime? purgedAt;
   final String? place;
   final String? links;
+  final String? checklist;
   const Task(
       {required this.id,
       required this.workspaceId,
@@ -2369,7 +2383,8 @@ class Task extends DataClass implements Insertable<Task> {
       this.archivedAt,
       this.purgedAt,
       this.place,
-      this.links});
+      this.links,
+      this.checklist});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2439,6 +2454,9 @@ class Task extends DataClass implements Insertable<Task> {
     if (!nullToAbsent || links != null) {
       map['links'] = Variable<String>(links);
     }
+    if (!nullToAbsent || checklist != null) {
+      map['checklist'] = Variable<String>(checklist);
+    }
     return map;
   }
 
@@ -2505,6 +2523,9 @@ class Task extends DataClass implements Insertable<Task> {
           place == null && nullToAbsent ? const Value.absent() : Value(place),
       links:
           links == null && nullToAbsent ? const Value.absent() : Value(links),
+      checklist: checklist == null && nullToAbsent
+          ? const Value.absent()
+          : Value(checklist),
     );
   }
 
@@ -2544,6 +2565,7 @@ class Task extends DataClass implements Insertable<Task> {
       purgedAt: serializer.fromJson<DateTime?>(json['purgedAt']),
       place: serializer.fromJson<String?>(json['place']),
       links: serializer.fromJson<String?>(json['links']),
+      checklist: serializer.fromJson<String?>(json['checklist']),
     );
   }
   @override
@@ -2582,6 +2604,7 @@ class Task extends DataClass implements Insertable<Task> {
       'purgedAt': serializer.toJson<DateTime?>(purgedAt),
       'place': serializer.toJson<String?>(place),
       'links': serializer.toJson<String?>(links),
+      'checklist': serializer.toJson<String?>(checklist),
     };
   }
 
@@ -2617,7 +2640,8 @@ class Task extends DataClass implements Insertable<Task> {
           Value<DateTime?> archivedAt = const Value.absent(),
           Value<DateTime?> purgedAt = const Value.absent(),
           Value<String?> place = const Value.absent(),
-          Value<String?> links = const Value.absent()}) =>
+          Value<String?> links = const Value.absent(),
+          Value<String?> checklist = const Value.absent()}) =>
       Task(
         id: id ?? this.id,
         workspaceId: workspaceId ?? this.workspaceId,
@@ -2653,6 +2677,7 @@ class Task extends DataClass implements Insertable<Task> {
         purgedAt: purgedAt.present ? purgedAt.value : this.purgedAt,
         place: place.present ? place.value : this.place,
         links: links.present ? links.value : this.links,
+        checklist: checklist.present ? checklist.value : this.checklist,
       );
   Task copyWithCompanion(TasksCompanion data) {
     return Task(
@@ -2703,6 +2728,7 @@ class Task extends DataClass implements Insertable<Task> {
       purgedAt: data.purgedAt.present ? data.purgedAt.value : this.purgedAt,
       place: data.place.present ? data.place.value : this.place,
       links: data.links.present ? data.links.value : this.links,
+      checklist: data.checklist.present ? data.checklist.value : this.checklist,
     );
   }
 
@@ -2740,7 +2766,8 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('archivedAt: $archivedAt, ')
           ..write('purgedAt: $purgedAt, ')
           ..write('place: $place, ')
-          ..write('links: $links')
+          ..write('links: $links, ')
+          ..write('checklist: $checklist')
           ..write(')'))
         .toString();
   }
@@ -2778,7 +2805,8 @@ class Task extends DataClass implements Insertable<Task> {
         archivedAt,
         purgedAt,
         place,
-        links
+        links,
+        checklist
       ]);
   @override
   bool operator ==(Object other) =>
@@ -2815,7 +2843,8 @@ class Task extends DataClass implements Insertable<Task> {
           other.archivedAt == this.archivedAt &&
           other.purgedAt == this.purgedAt &&
           other.place == this.place &&
-          other.links == this.links);
+          other.links == this.links &&
+          other.checklist == this.checklist);
 }
 
 class TasksCompanion extends UpdateCompanion<Task> {
@@ -2851,6 +2880,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<DateTime?> purgedAt;
   final Value<String?> place;
   final Value<String?> links;
+  final Value<String?> checklist;
   final Value<int> rowid;
   const TasksCompanion({
     this.id = const Value.absent(),
@@ -2885,6 +2915,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.purgedAt = const Value.absent(),
     this.place = const Value.absent(),
     this.links = const Value.absent(),
+    this.checklist = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TasksCompanion.insert({
@@ -2920,6 +2951,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.purgedAt = const Value.absent(),
     this.place = const Value.absent(),
     this.links = const Value.absent(),
+    this.checklist = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         workspaceId = Value(workspaceId),
@@ -2960,6 +2992,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<DateTime>? purgedAt,
     Expression<String>? place,
     Expression<String>? links,
+    Expression<String>? checklist,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2995,6 +3028,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (purgedAt != null) 'purged_at': purgedAt,
       if (place != null) 'place': place,
       if (links != null) 'links': links,
+      if (checklist != null) 'checklist': checklist,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3032,6 +3066,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       Value<DateTime?>? purgedAt,
       Value<String?>? place,
       Value<String?>? links,
+      Value<String?>? checklist,
       Value<int>? rowid}) {
     return TasksCompanion(
       id: id ?? this.id,
@@ -3066,6 +3101,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       purgedAt: purgedAt ?? this.purgedAt,
       place: place ?? this.place,
       links: links ?? this.links,
+      checklist: checklist ?? this.checklist,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3169,6 +3205,9 @@ class TasksCompanion extends UpdateCompanion<Task> {
     if (links.present) {
       map['links'] = Variable<String>(links.value);
     }
+    if (checklist.present) {
+      map['checklist'] = Variable<String>(checklist.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3210,6 +3249,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('purgedAt: $purgedAt, ')
           ..write('place: $place, ')
           ..write('links: $links, ')
+          ..write('checklist: $checklist, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10764,6 +10804,686 @@ class OccurrenceCompletionsCompanion
           ..write('originalDate: $originalDate, ')
           ..write('completedAt: $completedAt, ')
           ..write('extraId: $extraId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TimeChecklistsTable extends TimeChecklists
+    with TableInfo<$TimeChecklistsTable, TimeChecklistRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TimeChecklistsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _workspaceIdMeta =
+      const VerificationMeta('workspaceId');
+  @override
+  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
+      'workspace_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _ownerIdMeta =
+      const VerificationMeta('ownerId');
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+      'owner_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _deletedByMeta =
+      const VerificationMeta('deletedBy');
+  @override
+  late final GeneratedColumn<String> deletedBy = GeneratedColumn<String>(
+      'deleted_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _changedByMeta =
+      const VerificationMeta('changedBy');
+  @override
+  late final GeneratedColumn<String> changedBy = GeneratedColumn<String>(
+      'changed_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  @override
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+      'task_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _originalDateMeta =
+      const VerificationMeta('originalDate');
+  @override
+  late final GeneratedColumn<String> originalDate = GeneratedColumn<String>(
+      'original_date', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _extraIdMeta =
+      const VerificationMeta('extraId');
+  @override
+  late final GeneratedColumn<String> extraId = GeneratedColumn<String>(
+      'extra_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _itemsMeta = const VerificationMeta('items');
+  @override
+  late final GeneratedColumn<String> items = GeneratedColumn<String>(
+      'items', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _tickedMeta = const VerificationMeta('ticked');
+  @override
+  late final GeneratedColumn<String> ticked = GeneratedColumn<String>(
+      'ticked', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        workspaceId,
+        ownerId,
+        version,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        deletedBy,
+        changedBy,
+        taskId,
+        originalDate,
+        extraId,
+        items,
+        ticked
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'time_checklists';
+  @override
+  VerificationContext validateIntegrity(Insertable<TimeChecklistRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('workspace_id')) {
+      context.handle(
+          _workspaceIdMeta,
+          workspaceId.isAcceptableOrUnknown(
+              data['workspace_id']!, _workspaceIdMeta));
+    } else if (isInserting) {
+      context.missing(_workspaceIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(_ownerIdMeta,
+          ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta));
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('deleted_by')) {
+      context.handle(_deletedByMeta,
+          deletedBy.isAcceptableOrUnknown(data['deleted_by']!, _deletedByMeta));
+    }
+    if (data.containsKey('changed_by')) {
+      context.handle(_changedByMeta,
+          changedBy.isAcceptableOrUnknown(data['changed_by']!, _changedByMeta));
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(_taskIdMeta,
+          taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta));
+    } else if (isInserting) {
+      context.missing(_taskIdMeta);
+    }
+    if (data.containsKey('original_date')) {
+      context.handle(
+          _originalDateMeta,
+          originalDate.isAcceptableOrUnknown(
+              data['original_date']!, _originalDateMeta));
+    }
+    if (data.containsKey('extra_id')) {
+      context.handle(_extraIdMeta,
+          extraId.isAcceptableOrUnknown(data['extra_id']!, _extraIdMeta));
+    }
+    if (data.containsKey('items')) {
+      context.handle(
+          _itemsMeta, items.isAcceptableOrUnknown(data['items']!, _itemsMeta));
+    }
+    if (data.containsKey('ticked')) {
+      context.handle(_tickedMeta,
+          ticked.isAcceptableOrUnknown(data['ticked']!, _tickedMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TimeChecklistRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TimeChecklistRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      workspaceId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}workspace_id'])!,
+      ownerId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}owner_id'])!,
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      deletedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}deleted_by']),
+      changedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}changed_by']),
+      taskId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}task_id'])!,
+      originalDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}original_date']),
+      extraId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}extra_id']),
+      items: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}items']),
+      ticked: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}ticked']),
+    );
+  }
+
+  @override
+  $TimeChecklistsTable createAlias(String alias) {
+    return $TimeChecklistsTable(attachedDatabase, alias);
+  }
+}
+
+class TimeChecklistRow extends DataClass
+    implements Insertable<TimeChecklistRow> {
+  final String id;
+  final String workspaceId;
+  final String ownerId;
+  final int version;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String? deletedBy;
+  final String? changedBy;
+  final String taskId;
+  final String? originalDate;
+  final String? extraId;
+  final String? items;
+  final String? ticked;
+  const TimeChecklistRow(
+      {required this.id,
+      required this.workspaceId,
+      required this.ownerId,
+      required this.version,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt,
+      this.deletedBy,
+      this.changedBy,
+      required this.taskId,
+      this.originalDate,
+      this.extraId,
+      this.items,
+      this.ticked});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['workspace_id'] = Variable<String>(workspaceId);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['version'] = Variable<int>(version);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || deletedBy != null) {
+      map['deleted_by'] = Variable<String>(deletedBy);
+    }
+    if (!nullToAbsent || changedBy != null) {
+      map['changed_by'] = Variable<String>(changedBy);
+    }
+    map['task_id'] = Variable<String>(taskId);
+    if (!nullToAbsent || originalDate != null) {
+      map['original_date'] = Variable<String>(originalDate);
+    }
+    if (!nullToAbsent || extraId != null) {
+      map['extra_id'] = Variable<String>(extraId);
+    }
+    if (!nullToAbsent || items != null) {
+      map['items'] = Variable<String>(items);
+    }
+    if (!nullToAbsent || ticked != null) {
+      map['ticked'] = Variable<String>(ticked);
+    }
+    return map;
+  }
+
+  TimeChecklistsCompanion toCompanion(bool nullToAbsent) {
+    return TimeChecklistsCompanion(
+      id: Value(id),
+      workspaceId: Value(workspaceId),
+      ownerId: Value(ownerId),
+      version: Value(version),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      deletedBy: deletedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedBy),
+      changedBy: changedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(changedBy),
+      taskId: Value(taskId),
+      originalDate: originalDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originalDate),
+      extraId: extraId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extraId),
+      items:
+          items == null && nullToAbsent ? const Value.absent() : Value(items),
+      ticked:
+          ticked == null && nullToAbsent ? const Value.absent() : Value(ticked),
+    );
+  }
+
+  factory TimeChecklistRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TimeChecklistRow(
+      id: serializer.fromJson<String>(json['id']),
+      workspaceId: serializer.fromJson<String>(json['workspaceId']),
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      version: serializer.fromJson<int>(json['version']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      deletedBy: serializer.fromJson<String?>(json['deletedBy']),
+      changedBy: serializer.fromJson<String?>(json['changedBy']),
+      taskId: serializer.fromJson<String>(json['taskId']),
+      originalDate: serializer.fromJson<String?>(json['originalDate']),
+      extraId: serializer.fromJson<String?>(json['extraId']),
+      items: serializer.fromJson<String?>(json['items']),
+      ticked: serializer.fromJson<String?>(json['ticked']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'workspaceId': serializer.toJson<String>(workspaceId),
+      'ownerId': serializer.toJson<String>(ownerId),
+      'version': serializer.toJson<int>(version),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'deletedBy': serializer.toJson<String?>(deletedBy),
+      'changedBy': serializer.toJson<String?>(changedBy),
+      'taskId': serializer.toJson<String>(taskId),
+      'originalDate': serializer.toJson<String?>(originalDate),
+      'extraId': serializer.toJson<String?>(extraId),
+      'items': serializer.toJson<String?>(items),
+      'ticked': serializer.toJson<String?>(ticked),
+    };
+  }
+
+  TimeChecklistRow copyWith(
+          {String? id,
+          String? workspaceId,
+          String? ownerId,
+          int? version,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          Value<String?> deletedBy = const Value.absent(),
+          Value<String?> changedBy = const Value.absent(),
+          String? taskId,
+          Value<String?> originalDate = const Value.absent(),
+          Value<String?> extraId = const Value.absent(),
+          Value<String?> items = const Value.absent(),
+          Value<String?> ticked = const Value.absent()}) =>
+      TimeChecklistRow(
+        id: id ?? this.id,
+        workspaceId: workspaceId ?? this.workspaceId,
+        ownerId: ownerId ?? this.ownerId,
+        version: version ?? this.version,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        deletedBy: deletedBy.present ? deletedBy.value : this.deletedBy,
+        changedBy: changedBy.present ? changedBy.value : this.changedBy,
+        taskId: taskId ?? this.taskId,
+        originalDate:
+            originalDate.present ? originalDate.value : this.originalDate,
+        extraId: extraId.present ? extraId.value : this.extraId,
+        items: items.present ? items.value : this.items,
+        ticked: ticked.present ? ticked.value : this.ticked,
+      );
+  TimeChecklistRow copyWithCompanion(TimeChecklistsCompanion data) {
+    return TimeChecklistRow(
+      id: data.id.present ? data.id.value : this.id,
+      workspaceId:
+          data.workspaceId.present ? data.workspaceId.value : this.workspaceId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      version: data.version.present ? data.version.value : this.version,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      deletedBy: data.deletedBy.present ? data.deletedBy.value : this.deletedBy,
+      changedBy: data.changedBy.present ? data.changedBy.value : this.changedBy,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      originalDate: data.originalDate.present
+          ? data.originalDate.value
+          : this.originalDate,
+      extraId: data.extraId.present ? data.extraId.value : this.extraId,
+      items: data.items.present ? data.items.value : this.items,
+      ticked: data.ticked.present ? data.ticked.value : this.ticked,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimeChecklistRow(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deletedBy: $deletedBy, ')
+          ..write('changedBy: $changedBy, ')
+          ..write('taskId: $taskId, ')
+          ..write('originalDate: $originalDate, ')
+          ..write('extraId: $extraId, ')
+          ..write('items: $items, ')
+          ..write('ticked: $ticked')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      workspaceId,
+      ownerId,
+      version,
+      createdAt,
+      updatedAt,
+      deletedAt,
+      deletedBy,
+      changedBy,
+      taskId,
+      originalDate,
+      extraId,
+      items,
+      ticked);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TimeChecklistRow &&
+          other.id == this.id &&
+          other.workspaceId == this.workspaceId &&
+          other.ownerId == this.ownerId &&
+          other.version == this.version &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.deletedBy == this.deletedBy &&
+          other.changedBy == this.changedBy &&
+          other.taskId == this.taskId &&
+          other.originalDate == this.originalDate &&
+          other.extraId == this.extraId &&
+          other.items == this.items &&
+          other.ticked == this.ticked);
+}
+
+class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
+  final Value<String> id;
+  final Value<String> workspaceId;
+  final Value<String> ownerId;
+  final Value<int> version;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String?> deletedBy;
+  final Value<String?> changedBy;
+  final Value<String> taskId;
+  final Value<String?> originalDate;
+  final Value<String?> extraId;
+  final Value<String?> items;
+  final Value<String?> ticked;
+  final Value<int> rowid;
+  const TimeChecklistsCompanion({
+    this.id = const Value.absent(),
+    this.workspaceId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.deletedBy = const Value.absent(),
+    this.changedBy = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.originalDate = const Value.absent(),
+    this.extraId = const Value.absent(),
+    this.items = const Value.absent(),
+    this.ticked = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TimeChecklistsCompanion.insert({
+    required String id,
+    required String workspaceId,
+    required String ownerId,
+    this.version = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.deletedBy = const Value.absent(),
+    this.changedBy = const Value.absent(),
+    required String taskId,
+    this.originalDate = const Value.absent(),
+    this.extraId = const Value.absent(),
+    this.items = const Value.absent(),
+    this.ticked = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        workspaceId = Value(workspaceId),
+        ownerId = Value(ownerId),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt),
+        taskId = Value(taskId);
+  static Insertable<TimeChecklistRow> custom({
+    Expression<String>? id,
+    Expression<String>? workspaceId,
+    Expression<String>? ownerId,
+    Expression<int>? version,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? deletedBy,
+    Expression<String>? changedBy,
+    Expression<String>? taskId,
+    Expression<String>? originalDate,
+    Expression<String>? extraId,
+    Expression<String>? items,
+    Expression<String>? ticked,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workspaceId != null) 'workspace_id': workspaceId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (version != null) 'version': version,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (deletedBy != null) 'deleted_by': deletedBy,
+      if (changedBy != null) 'changed_by': changedBy,
+      if (taskId != null) 'task_id': taskId,
+      if (originalDate != null) 'original_date': originalDate,
+      if (extraId != null) 'extra_id': extraId,
+      if (items != null) 'items': items,
+      if (ticked != null) 'ticked': ticked,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TimeChecklistsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? workspaceId,
+      Value<String>? ownerId,
+      Value<int>? version,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<String?>? deletedBy,
+      Value<String?>? changedBy,
+      Value<String>? taskId,
+      Value<String?>? originalDate,
+      Value<String?>? extraId,
+      Value<String?>? items,
+      Value<String?>? ticked,
+      Value<int>? rowid}) {
+    return TimeChecklistsCompanion(
+      id: id ?? this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
+      ownerId: ownerId ?? this.ownerId,
+      version: version ?? this.version,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      deletedBy: deletedBy ?? this.deletedBy,
+      changedBy: changedBy ?? this.changedBy,
+      taskId: taskId ?? this.taskId,
+      originalDate: originalDate ?? this.originalDate,
+      extraId: extraId ?? this.extraId,
+      items: items ?? this.items,
+      ticked: ticked ?? this.ticked,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (workspaceId.present) {
+      map['workspace_id'] = Variable<String>(workspaceId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (deletedBy.present) {
+      map['deleted_by'] = Variable<String>(deletedBy.value);
+    }
+    if (changedBy.present) {
+      map['changed_by'] = Variable<String>(changedBy.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (originalDate.present) {
+      map['original_date'] = Variable<String>(originalDate.value);
+    }
+    if (extraId.present) {
+      map['extra_id'] = Variable<String>(extraId.value);
+    }
+    if (items.present) {
+      map['items'] = Variable<String>(items.value);
+    }
+    if (ticked.present) {
+      map['ticked'] = Variable<String>(ticked.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimeChecklistsCompanion(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deletedBy: $deletedBy, ')
+          ..write('changedBy: $changedBy, ')
+          ..write('taskId: $taskId, ')
+          ..write('originalDate: $originalDate, ')
+          ..write('extraId: $extraId, ')
+          ..write('items: $items, ')
+          ..write('ticked: $ticked, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -24563,6 +25283,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $OccurrenceExceptionsTable(this);
   late final $OccurrenceCompletionsTable occurrenceCompletions =
       $OccurrenceCompletionsTable(this);
+  late final $TimeChecklistsTable timeChecklists = $TimeChecklistsTable(this);
   late final $RemindersTable reminders = $RemindersTable(this);
   late final $FocusSessionsTable focusSessions = $FocusSessionsTable(this);
   late final $ExecutionRecordsTable executionRecords =
@@ -24613,6 +25334,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         extraTimes,
         occurrenceExceptions,
         occurrenceCompletions,
+        timeChecklists,
         reminders,
         focusSessions,
         executionRecords,
@@ -25504,6 +26226,7 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<DateTime?> purgedAt,
   Value<String?> place,
   Value<String?> links,
+  Value<String?> checklist,
   Value<int> rowid,
 });
 typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
@@ -25539,6 +26262,7 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<DateTime?> purgedAt,
   Value<String?> place,
   Value<String?> links,
+  Value<String?> checklist,
   Value<int> rowid,
 });
 
@@ -25647,6 +26371,9 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<String> get links => $composableBuilder(
       column: $table.links, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get checklist => $composableBuilder(
+      column: $table.checklist, builder: (column) => ColumnFilters(column));
 }
 
 class $$TasksTableOrderingComposer
@@ -25757,6 +26484,9 @@ class $$TasksTableOrderingComposer
 
   ColumnOrderings<String> get links => $composableBuilder(
       column: $table.links, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get checklist => $composableBuilder(
+      column: $table.checklist, builder: (column) => ColumnOrderings(column));
 }
 
 class $$TasksTableAnnotationComposer
@@ -25863,6 +26593,9 @@ class $$TasksTableAnnotationComposer
 
   GeneratedColumn<String> get links =>
       $composableBuilder(column: $table.links, builder: (column) => column);
+
+  GeneratedColumn<String> get checklist =>
+      $composableBuilder(column: $table.checklist, builder: (column) => column);
 }
 
 class $$TasksTableTableManager extends RootTableManager<
@@ -25920,6 +26653,7 @@ class $$TasksTableTableManager extends RootTableManager<
             Value<DateTime?> purgedAt = const Value.absent(),
             Value<String?> place = const Value.absent(),
             Value<String?> links = const Value.absent(),
+            Value<String?> checklist = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TasksCompanion(
@@ -25955,6 +26689,7 @@ class $$TasksTableTableManager extends RootTableManager<
             purgedAt: purgedAt,
             place: place,
             links: links,
+            checklist: checklist,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -25990,6 +26725,7 @@ class $$TasksTableTableManager extends RootTableManager<
             Value<DateTime?> purgedAt = const Value.absent(),
             Value<String?> place = const Value.absent(),
             Value<String?> links = const Value.absent(),
+            Value<String?> checklist = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TasksCompanion.insert(
@@ -26025,6 +26761,7 @@ class $$TasksTableTableManager extends RootTableManager<
             purgedAt: purgedAt,
             place: place,
             links: links,
+            checklist: checklist,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -29462,6 +30199,320 @@ typedef $$OccurrenceCompletionsTableProcessedTableManager
         ),
         OccurrenceCompletion,
         PrefetchHooks Function()>;
+typedef $$TimeChecklistsTableCreateCompanionBuilder = TimeChecklistsCompanion
+    Function({
+  required String id,
+  required String workspaceId,
+  required String ownerId,
+  Value<int> version,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> deletedBy,
+  Value<String?> changedBy,
+  required String taskId,
+  Value<String?> originalDate,
+  Value<String?> extraId,
+  Value<String?> items,
+  Value<String?> ticked,
+  Value<int> rowid,
+});
+typedef $$TimeChecklistsTableUpdateCompanionBuilder = TimeChecklistsCompanion
+    Function({
+  Value<String> id,
+  Value<String> workspaceId,
+  Value<String> ownerId,
+  Value<int> version,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> deletedBy,
+  Value<String?> changedBy,
+  Value<String> taskId,
+  Value<String?> originalDate,
+  Value<String?> extraId,
+  Value<String?> items,
+  Value<String?> ticked,
+  Value<int> rowid,
+});
+
+class $$TimeChecklistsTableFilterComposer
+    extends Composer<_$AppDatabase, $TimeChecklistsTable> {
+  $$TimeChecklistsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+      column: $table.ownerId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deletedBy => $composableBuilder(
+      column: $table.deletedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get changedBy => $composableBuilder(
+      column: $table.changedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get taskId => $composableBuilder(
+      column: $table.taskId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get originalDate => $composableBuilder(
+      column: $table.originalDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get extraId => $composableBuilder(
+      column: $table.extraId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get items => $composableBuilder(
+      column: $table.items, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ticked => $composableBuilder(
+      column: $table.ticked, builder: (column) => ColumnFilters(column));
+}
+
+class $$TimeChecklistsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TimeChecklistsTable> {
+  $$TimeChecklistsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+      column: $table.ownerId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deletedBy => $composableBuilder(
+      column: $table.deletedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get changedBy => $composableBuilder(
+      column: $table.changedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get taskId => $composableBuilder(
+      column: $table.taskId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get originalDate => $composableBuilder(
+      column: $table.originalDate,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get extraId => $composableBuilder(
+      column: $table.extraId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get items => $composableBuilder(
+      column: $table.items, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ticked => $composableBuilder(
+      column: $table.ticked, builder: (column) => ColumnOrderings(column));
+}
+
+class $$TimeChecklistsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TimeChecklistsTable> {
+  $$TimeChecklistsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deletedBy =>
+      $composableBuilder(column: $table.deletedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get changedBy =>
+      $composableBuilder(column: $table.changedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get originalDate => $composableBuilder(
+      column: $table.originalDate, builder: (column) => column);
+
+  GeneratedColumn<String> get extraId =>
+      $composableBuilder(column: $table.extraId, builder: (column) => column);
+
+  GeneratedColumn<String> get items =>
+      $composableBuilder(column: $table.items, builder: (column) => column);
+
+  GeneratedColumn<String> get ticked =>
+      $composableBuilder(column: $table.ticked, builder: (column) => column);
+}
+
+class $$TimeChecklistsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $TimeChecklistsTable,
+    TimeChecklistRow,
+    $$TimeChecklistsTableFilterComposer,
+    $$TimeChecklistsTableOrderingComposer,
+    $$TimeChecklistsTableAnnotationComposer,
+    $$TimeChecklistsTableCreateCompanionBuilder,
+    $$TimeChecklistsTableUpdateCompanionBuilder,
+    (
+      TimeChecklistRow,
+      BaseReferences<_$AppDatabase, $TimeChecklistsTable, TimeChecklistRow>
+    ),
+    TimeChecklistRow,
+    PrefetchHooks Function()> {
+  $$TimeChecklistsTableTableManager(
+      _$AppDatabase db, $TimeChecklistsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TimeChecklistsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TimeChecklistsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TimeChecklistsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> workspaceId = const Value.absent(),
+            Value<String> ownerId = const Value.absent(),
+            Value<int> version = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String?> deletedBy = const Value.absent(),
+            Value<String?> changedBy = const Value.absent(),
+            Value<String> taskId = const Value.absent(),
+            Value<String?> originalDate = const Value.absent(),
+            Value<String?> extraId = const Value.absent(),
+            Value<String?> items = const Value.absent(),
+            Value<String?> ticked = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              TimeChecklistsCompanion(
+            id: id,
+            workspaceId: workspaceId,
+            ownerId: ownerId,
+            version: version,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            deletedBy: deletedBy,
+            changedBy: changedBy,
+            taskId: taskId,
+            originalDate: originalDate,
+            extraId: extraId,
+            items: items,
+            ticked: ticked,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String workspaceId,
+            required String ownerId,
+            Value<int> version = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String?> deletedBy = const Value.absent(),
+            Value<String?> changedBy = const Value.absent(),
+            required String taskId,
+            Value<String?> originalDate = const Value.absent(),
+            Value<String?> extraId = const Value.absent(),
+            Value<String?> items = const Value.absent(),
+            Value<String?> ticked = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              TimeChecklistsCompanion.insert(
+            id: id,
+            workspaceId: workspaceId,
+            ownerId: ownerId,
+            version: version,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            deletedBy: deletedBy,
+            changedBy: changedBy,
+            taskId: taskId,
+            originalDate: originalDate,
+            extraId: extraId,
+            items: items,
+            ticked: ticked,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$TimeChecklistsTable, TimeChecklistRow>(table),
+                    BaseReferences<_$AppDatabase, $TimeChecklistsTable,
+                        TimeChecklistRow>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$TimeChecklistsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $TimeChecklistsTable,
+    TimeChecklistRow,
+    $$TimeChecklistsTableFilterComposer,
+    $$TimeChecklistsTableOrderingComposer,
+    $$TimeChecklistsTableAnnotationComposer,
+    $$TimeChecklistsTableCreateCompanionBuilder,
+    $$TimeChecklistsTableUpdateCompanionBuilder,
+    (
+      TimeChecklistRow,
+      BaseReferences<_$AppDatabase, $TimeChecklistsTable, TimeChecklistRow>
+    ),
+    TimeChecklistRow,
+    PrefetchHooks Function()>;
 typedef $$RemindersTableCreateCompanionBuilder = RemindersCompanion Function({
   required String id,
   required String workspaceId,
@@ -36116,6 +37167,8 @@ class $AppDatabaseManager {
       $$OccurrenceExceptionsTableTableManager(_db, _db.occurrenceExceptions);
   $$OccurrenceCompletionsTableTableManager get occurrenceCompletions =>
       $$OccurrenceCompletionsTableTableManager(_db, _db.occurrenceCompletions);
+  $$TimeChecklistsTableTableManager get timeChecklists =>
+      $$TimeChecklistsTableTableManager(_db, _db.timeChecklists);
   $$RemindersTableTableManager get reminders =>
       $$RemindersTableTableManager(_db, _db.reminders);
   $$FocusSessionsTableTableManager get focusSessions =>

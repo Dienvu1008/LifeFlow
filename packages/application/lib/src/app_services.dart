@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:foundation/foundation.dart';
 
+import 'checklists.dart';
 import 'command.dart';
 import 'places.dart';
 import 'planning.dart';
@@ -29,6 +30,7 @@ class TaskView {
     this.updatedAt,
     this.place,
     this.links = const [],
+    this.checklist = const [],
   });
 
   /// P04b T13 (B9, B10): in a shared space, the member it is assigned to
@@ -65,6 +67,10 @@ class TaskView {
   final PlaceInput? place;
   final List<LinkInput> links;
 
+  /// UX6 (ADR-0117): its checklist. A one-off task is ticked here; a repeating
+  /// task's times are ticked one by one (TaskChecklists).
+  final List<ChecklistItem> checklist;
+
   bool get isDone => status == 'done';
 }
 
@@ -93,6 +99,9 @@ abstract interface class TaskService {
 
   /// UX5 (ADR-0116): its web links (http or https, at most [maxLinks]).
   Future<CommandResult> setLinks(String id, List<LinkInput> links);
+
+  /// UX6 (ADR-0117): its checklist (at most [maxChecklistItems] lines).
+  Future<CommandResult> setChecklist(String id, List<ChecklistItem> items);
 
   /// [withDescendants] true = CompleteTaskWithDescendants, false =
   /// CompleteTaskOnly (open subtasks are recorded in the audit, OQ-R3).

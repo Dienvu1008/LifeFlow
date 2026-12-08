@@ -114,6 +114,16 @@ class FakeWorld
     return CommandOk(id, Version.initial, const []);
   }
 
+  // UX6 (ADR-0117): checklist:<id>:<line|[x]line|...>
+  @override
+  Future<CommandResult> setChecklist(String id, List<ChecklistItem> items) async {
+    calls.add('checklist:$id:${describeChecklist(items)}');
+    final f = _failure();
+    if (f != null) return f;
+    _replace(id, (t) => _copy(t, checklist: items));
+    return CommandOk(id, Version.initial, const []);
+  }
+
   @override
   Future<CommandResult> rename(String id, String title) async {
     calls.add('rename:$id:$title');
@@ -722,7 +732,8 @@ class FakeWorld
           String? notes,
           bool setWhere = false,
           PlaceInput? where,
-          List<LinkInput>? links}) =>
+          List<LinkInput>? links,
+          List<ChecklistItem>? checklist}) =>
       TaskView(
         id: t.id,
         title: title ?? t.title,
@@ -739,7 +750,11 @@ class FakeWorld
         updatedAt: t.updatedAt,
         place: setWhere ? where : t.place,
         links: links ?? t.links,
+        checklist: checklist ?? t.checklist,
       );
+
+  /// The checklists of tasks' times (UX6).
+  late final FakeChecklists checklists = FakeChecklists(this);
 
   /// Lists, moves and colours of the Overview (P03 UX U3).
   late final FakeOverview overview = FakeOverview(this);
@@ -1507,6 +1522,7 @@ Widget appWith(FakeWorld world,
         calendarServiceProvider.overrideWithValue(world.calendar.calendarService),
         calendarQueriesProvider.overrideWithValue(world.calendar),
         extraTimesProvider.overrideWithValue(world.extraTimes),
+        taskChecklistsProvider.overrideWithValue(world.checklists),
         reminderServiceProvider.overrideWithValue(world.reminders),
         reminderSchedulerProvider.overrideWithValue(world.reminders),
         habitServiceProvider.overrideWithValue(world.habits),
@@ -1531,6 +1547,67 @@ Widget appWith(FakeWorld world,
       ],
       child: const LifeFlowApp(),
     );
+
+/// UX6: a checklist as recorded: lines joined by |, a ticked one as [x]line.
+String describeChecklist(List<ChecklistItem> items) => items.map((i) => '${i.done ? '[x]' : ''}${i.text}').join('|');
+
+/// UX6 (ADR-0117): the checklists of tasks' times, kept like the store does
+/// (a time follows its task's list with its own ticks, or has its own list).
+/// Calls: cl.tick:<time>:<itemId>:<done>, cl.own:<time>:<lines or ->.
+class FakeChecklists implements TaskChecklists {
+  FakeChecklists(this.world);
+  final FakeWorld world;
+  final rows = <ChecklistTime, ({List<ChecklistItem>? items, Set<String> ticked})>{};
+
+  List<ChecklistItem> _taskList(String taskId) =>
+      world._mine().where((t) => t.id == taskId).firstOrNull?.checklist ?? const [];
+
+  TimeChecklist read(ChecklistTime time) {
+    final r = rows[time];
+    if (r?.items != null) return TimeChecklist(items: r!.items!, own: true);
+    final ticked = r?.ticked ?? const {};
+    return TimeChecklist(items: [for (final i in _taskList(time.taskId)) i.copyWith(done: ticked.contains(i.id))], own: false);
+  }
+
+  @override
+  Stream<TimeChecklist> watch(ChecklistTime time) async* {
+    yield read(time);
+    yield* world._changes.stream.map((_) => read(time));
+  }
+
+  @override
+  Future<CommandResult> tick(ChecklistTime time, String itemId, {required bool done}) async {
+    world.calls.add('cl.tick:$time:$itemId:$done');
+    final r = rows[time];
+    if (r?.items != null) {
+      rows[time] = (items: [for (final i in r!.items!) i.id == itemId ? i.copyWith(done: done) : i], ticked: const {});
+    } else {
+      final s = {...?r?.ticked};
+      done ? s.add(itemId) : s.remove(itemId);
+      rows[time] = (items: null, ticked: s);
+    }
+    world._changes.add(null);
+    return CommandOk(time.taskId, Version.initial, const []);
+  }
+
+  @override
+  Future<CommandResult> setOwn(ChecklistTime time, List<ChecklistItem>? items) async {
+    world.calls.add('cl.own:$time:${items == null ? '-' : describeChecklist(items)}');
+    final r = rows[time];
+    rows[time] = items == null
+        ? (items: null, ticked: {for (final i in r?.items ?? const <ChecklistItem>[]) if (i.done) i.id})
+        : (items: items, ticked: const {});
+    world._changes.add(null);
+    return CommandOk(time.taskId, Version.initial, const []);
+  }
+
+  @override
+  Future<List<EarlierChecklist>> earlier(String taskId, {ChecklistTime? except, int limit = 20}) async => [
+        for (final e in rows.entries)
+          if (e.key.taskId == taskId && e.key != except && e.value.items != null)
+            EarlierChecklist(time: e.key, items: [for (final i in e.value.items!) i.copyWith(done: false)]),
+      ];
+}
 
 /// P06c: extra times, recording the calls.
 class FakeExtraTimes implements ExtraTimes {

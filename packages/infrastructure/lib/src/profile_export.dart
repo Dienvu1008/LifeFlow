@@ -20,6 +20,7 @@ import 'ai_rows.dart';
 import 'document_rows.dart';
 import 'order_backfill.dart';
 import 'organize_rows.dart';
+import 'checklist_rows.dart' show maxStoredChecklistLength, maxStoredTickedLength, timeChecklistIdOf;
 import 'place_rows.dart' show maxStoredLinksLength, maxStoredPlaceLength;
 import 'record_kinds.dart';
 import 'schedule_mapping.dart';
@@ -321,6 +322,12 @@ class ProfileExport {
         map.putIfAbsent(k.exportKey, () => <Object?>[]);
       }
     }
+    if (fromSchema < 23) {
+      // Schema v23 (ADR-0117): tasks had no checklist (and their times none).
+      for (final r in (map['tasks'] as List? ?? const []).whereType<Map>()) {
+        r.putIfAbsent('checklist', () => null);
+      }
+    }
     if (fromSchema < 22) {
       // Schema v22 (ADR-0116): tasks and events had no place and no links.
       for (final key in const ['tasks', 'events']) {
@@ -585,6 +592,13 @@ class ProfileExport {
         if (links != null && (links is! String || links.length > maxStoredLinksLength)) bad('a $kind has unreadable links');
       }
     }
+    // UX6 (ADR-0117): a task's checklist is text of a bounded size.
+    for (final r in records['task']!) {
+      final checklist = r['checklist'];
+      if (checklist != null && (checklist is! String || checklist.length > maxStoredChecklistLength)) {
+        bad('a task has an unreadable checklist');
+      }
+    }
     // Dependent rows point to existing records (a task or an event; a goal;
     // both ends of a goal link).
     for (final k in recordKinds) {
@@ -603,6 +617,7 @@ class ProfileExport {
             // points to the extra time; so does the tick of one.
             'exception' => type == 'task' || type == 'event' || type == 'extraTime',
             'completion' => type == 'task' || type == 'extraTime',
+            'timeChecklist' => type == 'task' || type == 'extraTime', // UX6
             _ => type == 'task' || type == 'event',
           };
           if (!allowed || !known(type, id)) bad('a ${k.name} points to an unknown item');
@@ -652,6 +667,18 @@ class ProfileExport {
         final date = LocalDate.parse(c.originalDate);
         if (c.id != (c.extraId == null ? completionIdOf(c.taskId, date) : extraCompletionIdOf(c.extraId!, date))) {
           bad('a completion id does not match its task and date');
+        }
+      }
+      // UX6 (ADR-0117): a time's checklist is keyed as the tick of that time,
+      // and its lists are text of a bounded size (read leniently afterwards).
+      for (final r in records['timeChecklist']!) {
+        final c = TimeChecklistRow.fromJson(r);
+        final date = c.originalDate == null ? null : LocalDate.parse(c.originalDate!);
+        if ((c.extraId == null && date == null) || c.id != timeChecklistIdOf(c.taskId, originalDate: date, extraId: c.extraId)) {
+          bad('a checklist id does not match its task and time');
+        }
+        if ((c.items?.length ?? 0) > maxStoredChecklistLength || (c.ticked?.length ?? 0) > maxStoredTickedLength) {
+          bad('a time has an unreadable checklist');
         }
       }
     } on BadScheduleRow catch (e) {

@@ -1467,6 +1467,102 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get clSection => 'รายการตรวจสอบ';
+
+  @override
+  String clForDate(String date) {
+    return 'รายการตรวจสอบสำหรับ $date';
+  }
+
+  @override
+  String get clForThisTime => 'รายการตรวจสอบสำหรับครั้งนี้';
+
+  @override
+  String get clAddHint => 'เพิ่มรายการ';
+
+  @override
+  String get clAdd => 'เพิ่ม';
+
+  @override
+  String get clEdit => 'เปลี่ยนรายการ';
+
+  @override
+  String clRemove(String text) {
+    return 'ลบ $text';
+  }
+
+  @override
+  String clTick(String text) {
+    return 'ทำเครื่องหมาย $text';
+  }
+
+  @override
+  String clUntick(String text) {
+    return 'ยกเลิกเครื่องหมาย $text';
+  }
+
+  @override
+  String clProgress(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String get clPerTimeHint =>
+      'ทำเครื่องหมายแยกแต่ละครั้ง: เปิดครั้งนั้นในไทม์ไลน์หรือปฏิทิน การเปลี่ยนแปลงที่นี่ใช้กับทุกครั้ง';
+
+  @override
+  String get clOwnNote => 'ครั้งนี้มีรายการของตัวเอง';
+
+  @override
+  String get clFollowNote =>
+      'รายการของงาน ทำเครื่องหมายสำหรับครั้งนี้ การเปลี่ยนแปลงที่นี่ใช้กับครั้งนี้เท่านั้น';
+
+  @override
+  String get clEmptyOwn => 'ครั้งนี้ไม่มีรายการ';
+
+  @override
+  String get clEditingForAll => 'กำลังเปลี่ยนรายการสำหรับทุกครั้ง';
+
+  @override
+  String get clCopyEarlier => 'คัดลอกรายการของครั้งก่อน…';
+
+  @override
+  String get clUseTaskList => 'กลับไปใช้รายการของงาน';
+
+  @override
+  String get clEditForAll => 'เปลี่ยนรายการสำหรับทุกครั้ง';
+
+  @override
+  String get clBackToTime => 'กลับไปที่รายการของครั้งนี้';
+
+  @override
+  String get clEarlierTitle => 'คัดลอกรายการไหน';
+
+  @override
+  String get clNoEarlier => 'ยังไม่มีครั้งอื่นที่มีรายการของตัวเอง';
+
+  @override
+  String get clAnotherTime => 'อีกครั้ง';
+
+  @override
+  String clItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count รายการ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clMenu => 'การทำงานของรายการตรวจสอบ';
+
+  @override
+  String clTooMany(int max) {
+    return 'รายการตรวจสอบมีได้ไม่เกิน $max รายการ';
+  }
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

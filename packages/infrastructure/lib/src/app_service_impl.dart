@@ -358,6 +358,7 @@ class DriftTaskQueries implements TaskQueries {
                 // UX5: read leniently (a damaged value is none).
                 place: PlaceInput.decode(r.place),
                 links: LinkInput.decodeAll(r.links),
+              checklist: decodeChecklist(r.checklist),
               );
             }(),
         ]);
@@ -482,6 +483,14 @@ class DriftTaskService implements TaskService {
     final problem = LinkInput.problemOf(links);
     if (problem != null) return Future.value(CommandFailure(CommandFailureKind.validationFailed, reason: problem));
     return _update('SetTaskLinks', id, {'op': 'setLinks', 'links': links.isEmpty ? null : [for (final l in links) l.toJson()]});
+  }
+
+  @override
+  Future<CommandResult> setChecklist(String id, List<ChecklistItem> items) {
+    final list = normalizeChecklist(items);
+    final problem = checklistProblem(list);
+    if (problem != null) return Future.value(CommandFailure(CommandFailureKind.validationFailed, reason: problem));
+    return _update('SetTaskChecklist', id, {'op': 'setChecklist', 'checklist': list.isEmpty ? null : [for (final i in list) i.toJson()]});
   }
 
   @override
