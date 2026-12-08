@@ -111,7 +111,12 @@ enum AppFont { system, inter, notoSans, beVietnamPro }
 
 /// Dogfooding O1/O3: how the app looks on this device (not profile data).
 class AppearanceSettings {
-  const AppearanceSettings({this.dragHandles = DragHandles.auto, this.font = AppFont.system, this.textScale = 1.0});
+  const AppearanceSettings({
+    this.dragHandles = DragHandles.auto,
+    this.font = AppFont.system,
+    this.textScale = 1.0,
+    this.completeButton = true,
+  });
   final DragHandles dragHandles;
   final AppFont font;
 
@@ -119,17 +124,27 @@ class AppearanceSettings {
   final double textScale;
   static const textScaleRange = (min: 0.8, max: 1.5);
 
-  AppearanceSettings copyWith({DragHandles? dragHandles, AppFont? font, double? textScale}) => AppearanceSettings(
+  /// UX4 (ADR-0115): the "mark as completed" box on the Timeline's and the
+  /// Calendar's task items. Off: the item's options menu offers it instead.
+  final bool completeButton;
+
+  AppearanceSettings copyWith({DragHandles? dragHandles, AppFont? font, double? textScale, bool? completeButton}) =>
+      AppearanceSettings(
         dragHandles: dragHandles ?? this.dragHandles,
         font: font ?? this.font,
         textScale: (textScale ?? this.textScale).clamp(textScaleRange.min, textScaleRange.max),
+        completeButton: completeButton ?? this.completeButton,
       );
 
   @override
   bool operator ==(Object o) =>
-      o is AppearanceSettings && o.dragHandles == dragHandles && o.font == font && o.textScale == textScale;
+      o is AppearanceSettings &&
+      o.dragHandles == dragHandles &&
+      o.font == font &&
+      o.textScale == textScale &&
+      o.completeButton == completeButton;
   @override
-  int get hashCode => Object.hash(dragHandles, font, textScale);
+  int get hashCode => Object.hash(dragHandles, font, textScale, completeButton);
 }
 
 /// What happens to subtasks when their parent is moved to the trash.

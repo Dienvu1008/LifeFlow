@@ -57,3 +57,34 @@ List<TaskRow> orderTree(List<TaskView> tasks) {
   }
   return out;
 }
+
+/// UX4 (ADR-0115): the task and its parents, the level-1 task first and the
+/// task itself last. Stops at a parent that is not in [byId] (trashed, or of
+/// another space) and at a cycle. Empty when [id] is unknown.
+List<TaskView> lineageOf(Map<String, TaskView> byId, String id) {
+  final out = <TaskView>[];
+  final seen = <String>{};
+  String? at = id;
+  while (at != null && seen.add(at)) {
+    final t = byId[at];
+    if (t == null) break;
+    out.add(t);
+    at = t.parentId;
+  }
+  return out.reversed.toList();
+}
+
+/// UX4 (ADR-0115): the parents' titles of [id], the level-1 task first; empty
+/// for a level-1 task.
+List<String> ancestorTitlesOf(Map<String, TaskView> byId, String id) {
+  final line = lineageOf(byId, id);
+  if (line.length < 2) return const [];
+  return [for (final t in line.take(line.length - 1)) t.title];
+}
+
+/// UX4 (ADR-0115, the owner's choice): a task of level 2, 3 or 4 always has
+/// the colour of its level-1 task; its own colour is kept but not shown.
+int? shownColorIndexOf(Map<String, TaskView> byId, String id) {
+  final line = lineageOf(byId, id);
+  return line.isEmpty ? null : line.first.colorIndex;
+}

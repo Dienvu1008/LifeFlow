@@ -1386,6 +1386,24 @@ class AppLocalizationsNb extends AppLocalizations {
   String get authInvalidEmail => 'Denne e-postadressen kan ikke brukes.';
 
   @override
+  String get apCompleteButton => 'Fullført-boks på elementer';
+
+  @override
+  String get apCompleteButtonHint =>
+      'På tidslinjen og i kalenderen. Av: merk et element som fullført fra valgmenyen.';
+
+  @override
+  String get itMarkCompleted => 'Merk som fullført';
+
+  @override
+  String get itMarkNotCompleted => 'Merk som ikke fullført';
+
+  @override
+  String tpColourFromRoot(String title) {
+    return 'Samme som $title';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override

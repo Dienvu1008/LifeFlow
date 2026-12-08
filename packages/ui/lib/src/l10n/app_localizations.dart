@@ -2468,6 +2468,36 @@ abstract class AppLocalizations {
   /// **'This email address cannot be used.'**
   String get authInvalidEmail;
 
+  /// No description provided for @apCompleteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete box on items'**
+  String get apCompleteButton;
+
+  /// No description provided for @apCompleteButtonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On the Timeline and in the Calendar. Off: mark an item completed from its options menu.'**
+  String get apCompleteButtonHint;
+
+  /// No description provided for @itMarkCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as completed'**
+  String get itMarkCompleted;
+
+  /// No description provided for @itMarkNotCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as not completed'**
+  String get itMarkNotCompleted;
+
+  /// No description provided for @tpColourFromRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as {title}'**
+  String tpColourFromRoot(String title);
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

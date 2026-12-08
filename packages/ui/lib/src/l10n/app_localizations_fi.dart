@@ -1386,6 +1386,24 @@ class AppLocalizationsFi extends AppLocalizations {
   String get authInvalidEmail => 'Tätä sähköpostiosoitetta ei voi käyttää.';
 
   @override
+  String get apCompleteButton => 'Valmis-ruutu kohteissa';
+
+  @override
+  String get apCompleteButtonHint =>
+      'Aikajanalla ja kalenterissa. Pois: merkitse valmiiksi kohteen asetusvalikosta.';
+
+  @override
+  String get itMarkCompleted => 'Merkitse valmiiksi';
+
+  @override
+  String get itMarkNotCompleted => 'Merkitse keskeneräiseksi';
+
+  @override
+  String tpColourFromRoot(String title) {
+    return 'Sama kuin $title';
+  }
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

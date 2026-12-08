@@ -1371,6 +1371,24 @@ class AppLocalizationsTh extends AppLocalizations {
   String get authInvalidEmail => 'ใช้ที่อยู่อีเมลนี้ไม่ได้';
 
   @override
+  String get apCompleteButton => 'ช่องทำเครื่องหมายเสร็จบนรายการ';
+
+  @override
+  String get apCompleteButtonHint =>
+      'บนไทม์ไลน์และในปฏิทิน ปิด: ทำเครื่องหมายว่าเสร็จจากเมนูตัวเลือกของรายการ';
+
+  @override
+  String get itMarkCompleted => 'ทำเครื่องหมายว่าเสร็จแล้ว';
+
+  @override
+  String get itMarkNotCompleted => 'ทำเครื่องหมายว่ายังไม่เสร็จ';
+
+  @override
+  String tpColourFromRoot(String title) {
+    return 'เหมือนกับ $title';
+  }
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

@@ -1391,6 +1391,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authInvalidEmail => 'Этот адрес эл. почты использовать нельзя.';
 
   @override
+  String get apCompleteButton => 'Флажок «выполнено» у элементов';
+
+  @override
+  String get apCompleteButtonHint =>
+      'На ленте времени и в календаре. Выкл.: отмечайте выполнение в меню параметров элемента.';
+
+  @override
+  String get itMarkCompleted => 'Отметить как выполненное';
+
+  @override
+  String get itMarkNotCompleted => 'Отметить как невыполненное';
+
+  @override
+  String tpColourFromRoot(String title) {
+    return 'Как у $title';
+  }
+
+  @override
   String get navGoals => 'Цели';
 
   @override

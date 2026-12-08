@@ -275,6 +275,8 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
     final focus = ref.watch(timelineCalendarFocusProvider) ?? anchor;
     final format = ref.watch(timelineCalendarFormatProvider);
     final rows = {for (final r in orderTree(ref.watch(tasksProvider).valueOrNull ?? const [])) r.task.id: r};
+    // UX4 (ADR-0115): a subtask shows its level-1 task's colour.
+    final byId = ref.watch(tasksByIdProvider);
     final eventColours = {
       for (final e in ref.watch(overviewEventsProvider).valueOrNull ?? const <OverviewEventView>[]) e.id: e.colorIndex
     };
@@ -305,7 +307,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
               for (final i in data.overdue)
                 _TimeRow(
                   time: null,
-                  colour: rows[i.taskId]?.task.colorIndex,
+                  colour: shownColorIndexOf(byId, i.taskId),
                   child: TaskOccurrenceTile(item: i, row: rows[i.taskId], today: today, showTimes: false),
                 ),
           ],
@@ -322,7 +324,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
             switch (e) {
               TaskEntry(:final item) => _TimeRow(
                   time: item.start ?? item.end,
-                  colour: rows[item.taskId]?.task.colorIndex,
+                  colour: shownColorIndexOf(byId, item.taskId),
                   child: TaskOccurrenceTile(
                     item: item,
                     row: rows[item.taskId],
@@ -391,7 +393,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
                     : DayMarks(colours: [
                         for (final e in entries)
                           switch (e) {
-                            TaskEntry(:final item) => rows[item.taskId]?.task.colorIndex,
+                            TaskEntry(:final item) => shownColorIndexOf(byId, item.taskId),
                             EventEntry(:final item) => eventColours[item.eventId],
                           },
                       ]),

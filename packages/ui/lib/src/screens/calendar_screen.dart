@@ -569,9 +569,13 @@ class _GridBlock extends ConsumerWidget {
     final done = e.task?.isDone ?? false;
     final time = entryTime(e, deviceZone: ref.watch(deviceZoneProvider));
     final struck = e.isCancelled || done ? TextDecoration.lineThrough : null;
+    // UX4 (ADR-0115): the parents' titles above the task's, when there is
+    // room (always in the label).
+    final path = _pathOf(ref, e);
+    final pathLine = path.isNotEmpty && height >= 44;
     return Semantics(
       button: true,
-      label: '${e.title}, $time',
+      label: '${[...path, e.title].join(' / ')}, $time',
       excludeSemantics: true,
       child: Material(
         color: Color.alphaBlend(color.withValues(alpha: 0.18), theme.colorScheme.surface),
@@ -594,6 +598,12 @@ class _GridBlock extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelSmall?.copyWith(decoration: struck))
                   : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      if (pathLine)
+                        Text(path.join(' / '),
+                            key: ValueKey('block-path-${e.key}'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                       Row(children: [
                         if (e.task != null) Icon(done ? Icons.check_box : Icons.check_box_outline_blank, size: 12),
                         if (conflicted) Icon(Icons.warning_amber_rounded, size: 12, color: theme.colorScheme.error),
@@ -604,7 +614,7 @@ class _GridBlock extends ConsumerWidget {
                               style: theme.textTheme.labelMedium?.copyWith(decoration: struck)),
                         ),
                       ]),
-                      if (height >= 44)
+                      if (height >= (pathLine ? 58 : 44))
                         Text(time, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelSmall),
                     ]),
             ),
@@ -792,11 +802,12 @@ class _EntryChip extends ConsumerWidget {
     final conflicted = v.conflicts.containsKey(e.key);
     final done = e.task?.isDone ?? false;
     final time = entryTime(e, deviceZone: ref.watch(deviceZoneProvider));
+    final path = _pathOf(ref, e); // UX4 (ADR-0115)
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Semantics(
         button: true,
-        label: '${e.task != null ? 'Task' : 'Event'} ${e.title}, $time'
+        label: '${e.task != null ? 'Task' : 'Event'} ${[...path, e.title].join(' / ')}, $time'
             '${e.isCancelled ? ', cancelled' : ''}${done ? ', done' : ''}${conflicted ? ', overlaps' : ''}',
         excludeSemantics: true,
         child: InkWell(
@@ -823,6 +834,12 @@ class _EntryChip extends ConsumerWidget {
                     child: Text(time, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelSmall),
                   ),
                 ]),
+                if (path.isNotEmpty)
+                  Text(path.join(' / '),
+                      key: ValueKey('chip-path-${e.key}'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 Text(e.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -837,12 +854,20 @@ class _EntryChip extends ConsumerWidget {
   }
 }
 
+/// UX4 (ADR-0115): a task's parents' titles, the level-1 task first; none
+/// for an event or a level-1 task.
+List<String> _pathOf(WidgetRef ref, CalendarEntry e) {
+  final task = e.task;
+  return task == null ? const [] : ancestorTitlesOf(ref.watch(tasksByIdProvider), task.taskId);
+}
+
 Color _colorOf(WidgetRef ref, CalendarEntry e, ThemeData theme) {
-  // P03 UX U5: the item's own colour (U-D4) first.
+  // P03 UX U5: the item's own colour (U-D4) first (a subtask: its level-1
+  // task's, UX4).
   final task = e.task;
   if (task != null) {
-    final tasks = ref.watch(tasksProvider).valueOrNull ?? const <TaskView>[];
-    final c = tasks.where((t) => t.id == task.taskId).firstOrNull?.colorIndex;
+    // UX4 (ADR-0115): a subtask shows its level-1 task's colour.
+    final c = shownColorIndexOf(ref.watch(tasksByIdProvider), task.taskId);
     return c != null && c >= 0 && c < itemPalette.length ? itemPalette[c].on(theme.brightness) : theme.colorScheme.tertiary;
   }
   final own = (ref.watch(overviewEventsProvider).valueOrNull ?? const <OverviewEventView>[])

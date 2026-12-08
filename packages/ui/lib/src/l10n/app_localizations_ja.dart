@@ -1351,6 +1351,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authInvalidEmail => 'このメールアドレスは使用できません。';
 
   @override
+  String get apCompleteButton => '項目の完了チェックボックス';
+
+  @override
+  String get apCompleteButtonHint => 'タイムラインとカレンダー。オフ: 項目のオプションメニューから完了にします。';
+
+  @override
+  String get itMarkCompleted => '完了にする';
+
+  @override
+  String get itMarkNotCompleted => '未完了にする';
+
+  @override
+  String tpColourFromRoot(String title) {
+    return '$title と同じ';
+  }
+
+  @override
   String get navGoals => '目標';
 
   @override

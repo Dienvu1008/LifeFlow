@@ -1385,6 +1385,24 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authInvalidEmail => 'Không dùng được địa chỉ email này.';
 
   @override
+  String get apCompleteButton => 'Ô hoàn thành trên các mục';
+
+  @override
+  String get apCompleteButtonHint =>
+      'Trên Dòng thời gian và Lịch. Tắt: đánh dấu hoàn thành trong menu tuỳ chọn của mục.';
+
+  @override
+  String get itMarkCompleted => 'Đánh dấu đã hoàn thành';
+
+  @override
+  String get itMarkNotCompleted => 'Đánh dấu chưa hoàn thành';
+
+  @override
+  String tpColourFromRoot(String title) {
+    return 'Theo $title';
+  }
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

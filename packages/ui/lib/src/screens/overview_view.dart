@@ -16,6 +16,7 @@ import '../overview_tree.dart';
 import '../providers.dart';
 import '../schedule_text.dart';
 import '../task_actions.dart';
+import '../task_tree.dart' show shownColorIndexOf;
 import '../theme/lifeflow_theme.dart';
 import '../widgets/row_drag.dart';
 import 'event_editor.dart';
@@ -698,7 +699,8 @@ class _TaskItem extends ConsumerWidget {
     return _frame(
       context,
       indent: row.indent,
-      colour: t.colorIndex,
+      // UX4 (ADR-0115): a subtask shows its level-1 task's colour.
+      colour: shownColorIndexOf(ix.tasks, t.id),
       child: ListTile(
         key: ValueKey('task-${t.id}'),
         contentPadding: const EdgeInsetsDirectional.only(start: 0, end: 8),
@@ -745,7 +747,8 @@ class _TaskItem extends ConsumerWidget {
             _item('tracking', l.ovHabitAndTarget),
             _item('goals', l.ovGoals),
             if (ix.levelOf(t.id) < maxTaskLevel) _item('subtask', l.ovAddSubtask),
-            _item('colour', l.ovColour),
+            // UX4: a subtask takes its level-1 task's colour.
+            if (t.parentId == null) _item('colour', l.ovColour),
             ..._moveItems(context, ix, t.id),
             if (t.parentId == null)
               if (moveLabel(context, ref) case final m?) _item('space', m),

@@ -246,6 +246,12 @@ final tasksProvider = StreamProvider.autoDispose<List<TaskView>>((ref) {
   return ref.watch(taskQueriesProvider).watchTasks();
 });
 
+/// UX4 (ADR-0115): the loaded tasks by id (for parents' titles and the
+/// level-1 task's colour). Empty while loading.
+final tasksByIdProvider = Provider.autoDispose<Map<String, TaskView>>(
+  (ref) => {for (final t in ref.watch(tasksProvider).valueOrNull ?? const <TaskView>[]) t.id: t},
+);
+
 // --- P03 T6a: habits, targets and measurements (ADR-0039/0041) -------------
 
 final habitServiceProvider = Provider<HabitService>((ref) => _notWired('habitServiceProvider'));

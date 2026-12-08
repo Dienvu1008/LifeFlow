@@ -141,7 +141,8 @@ class _TaskPageState extends ConsumerState<TaskPage> {
     final tracked = ref.watch(trackedProvider).valueOrNull?[t.id];
     final today = ref.watch(todayProvider)();
     final zone = ref.watch(deviceZoneProvider);
-    final colour = itemColorOf(context, t.colorIndex);
+    final root = lineageOf(ix.tasks, t.id).firstOrNull;
+    final colour = itemColorOf(context, root?.colorIndex ?? t.colorIndex);
     final theme = Theme.of(context);
     final space = ref.watch(shownSharedSpaceProvider);
     final names = space == null ? const <String, String>{} : ref.watch(memberNamesProvider(space.id)).valueOrNull ?? const {};
@@ -257,17 +258,29 @@ class _TaskPageState extends ConsumerState<TaskPage> {
                         MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(t.updatedAt!.toLocal())))),
               ),
           ],
-          ListTile(
-            key: const Key('task-page-colour'),
-            leading: Icon(Icons.circle, color: colour ?? theme.colorScheme.outlineVariant),
-            title: Text(l.tpColour),
-            trailing: Text(t.colorIndex == null ? l.ovNoColour : colourName(context, t.colorIndex!)),
-            onTap: () async {
-              final c = await pickColour(context, t.colorIndex);
-              if (c == null || !context.mounted) return;
-              await reportResult(context, ref.read(overviewServiceProvider).setTaskColor(t.id, c.index));
-            },
-          ),
+          // UX4 (ADR-0115): a subtask has its level-1 task's colour; a tap
+          // opens that task, where it is chosen.
+          if (root != null && root.id != t.id)
+            ListTile(
+              key: const Key('task-page-colour'),
+              leading: Icon(Icons.circle, color: colour ?? theme.colorScheme.outlineVariant),
+              title: Text(l.tpColour),
+              subtitle: Text(l.tpColourFromRoot(root.title)),
+              trailing: Text(root.colorIndex == null ? l.ovNoColour : colourName(context, root.colorIndex!)),
+              onTap: () => openTaskPage(context, root.id),
+            )
+          else
+            ListTile(
+              key: const Key('task-page-colour'),
+              leading: Icon(Icons.circle, color: colour ?? theme.colorScheme.outlineVariant),
+              title: Text(l.tpColour),
+              trailing: Text(t.colorIndex == null ? l.ovNoColour : colourName(context, t.colorIndex!)),
+              onTap: () async {
+                final c = await pickColour(context, t.colorIndex);
+                if (c == null || !context.mounted) return;
+                await reportResult(context, ref.read(overviewServiceProvider).setTaskColor(t.id, c.index));
+              },
+            ),
           section(l.tpNotes),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

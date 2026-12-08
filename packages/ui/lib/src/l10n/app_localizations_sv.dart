@@ -1389,6 +1389,24 @@ class AppLocalizationsSv extends AppLocalizations {
   String get authInvalidEmail => 'Den här e-postadressen kan inte användas.';
 
   @override
+  String get apCompleteButton => 'Klar-ruta på objekt';
+
+  @override
+  String get apCompleteButtonHint =>
+      'På tidslinjen och i kalendern. Av: markera ett objekt som klart i dess alternativmeny.';
+
+  @override
+  String get itMarkCompleted => 'Markera som klar';
+
+  @override
+  String get itMarkNotCompleted => 'Markera som inte klar';
+
+  @override
+  String tpColourFromRoot(String title) {
+    return 'Samma som $title';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override
