@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// The schema this build writes (and the newest export it accepts).
-  static const currentSchemaVersion = 25;
+  static const currentSchemaVersion = 26;
 
   /// The last schema that changed a synced record's shape: what a sealed
   /// record says it is (ADR-0056). v12 changed only the local outbox. v13
@@ -76,8 +76,9 @@ class AppDatabase extends _$AppDatabase {
   /// (ADR-0117) adds a task's checklist and the checklists of its times. v24
   /// (ADR-0118) adds the files of tasks and events. v25 (ADR-0119) adds what
   /// differs per time: notes, place and subtasks of one time, and the
-  /// variations of one repeat.
-  static const recordSchemaVersion = 25;
+  /// variations of one repeat. v26 (ADR-0120) adds a task's subtask lock and
+  /// the subtasks ticked for one time.
+  static const recordSchemaVersion = 26;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -98,6 +99,11 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('CREATE INDEX series_variations_task ON series_variations (task_id)');
         },
         onUpgrade: (m, from, to) async {
+          if (from < 26) {
+            // UX9 (ADR-0120): the subtask lock; the subtasks ticked for one time.
+            await m.addColumn(tasks, tasks.lockSubtasks);
+            if (from >= 23) await m.addColumn(timeChecklists, timeChecklists.doneSubtasks);
+          }
           if (from < 25) {
             // UX8 (ADR-0119): what differs per time. A table made in an
             // earlier step of this upgrade already has the columns.

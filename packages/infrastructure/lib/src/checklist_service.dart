@@ -111,6 +111,7 @@ class DriftTaskChecklists implements TaskChecklists {
       place: p,
       subtasks: st,
       checklist: checklist,
+      doneSubtasks: tickedOf(row?.doneSubtasks),
     );
   }
 
@@ -165,6 +166,12 @@ class DriftTaskChecklists implements TaskChecklists {
   @override
   Future<CommandResult> setSubtasks(ChecklistTime time, TimeLayer layer, List<String>? subtaskIds) =>
       _field(time, layer, 'subtasks', subtaskIds);
+
+  @override
+  Future<CommandResult> tickSubtask(ChecklistTime time, String subtaskId, {required bool done}) => _run(
+      done ? 'TickSubtaskForTime' : 'UntickSubtaskForTime',
+      time.taskId,
+      {'op': 'setSubtaskTick', ..._where(time), 'subtaskId': subtaskId, 'done': done});
 
   @override
   Future<List<EarlierChecklist>> earlier(String taskId, {ChecklistTime? except, int limit = 20}) async {

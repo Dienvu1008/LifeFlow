@@ -1658,6 +1658,29 @@ class AppLocalizationsPt extends AppLocalizations {
       'A lista desta repetição, marcada para esta vez. Uma alteração aqui vale só para esta vez.';
 
   @override
+  String get lockTitle => 'Bloquear as subtarefas';
+
+  @override
+  String get lockHint =>
+      'Elas mantêm o lugar na Visão geral: sem arrastar nem mover.';
+
+  @override
+  String get lockLock => 'Bloquear as subtarefas';
+
+  @override
+  String get lockUnlock => 'Desbloquear as subtarefas';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return '$done de $total subtarefas';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return 'Tirar $title desta vez';
+  }
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

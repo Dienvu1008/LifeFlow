@@ -97,3 +97,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 79 | Both | A Thursday: "This repeat" > notes "Test on Thursdays"; then only this Thursday notes "Quiz" | Next Thursday: "Test on Thursdays" (as every time of this repeat); this one: "Quiz"; "Remove this change" brings back the one before | **auto + anh** |
 | 80 | Both | Shopping every Tuesday: "This repeat" > a list; then one Tuesday ticks it; another time its own list | The repeat's list is what each Tuesday ticks; one Tuesday's own list is over it | **auto + anh** |
 | 81 | Both | Two devices change the notes of the same Thursday while offline, then sync | One stays, the other is in "Changes to review"; an older build asks to be updated | **auto (merge) + anh** |
+| | | **UX9: a time carries its subtree; subtasks ticked per time; the subtask lock (ADR-0120)** | | |
+| 82 | Both | "Học machine learning" every Thursday, with "Gradient Descent" > "GD cho hàm nhiều biến", and "Backprop"; Timeline: this Thursday | The item says "0 of 3 subtasks"; a tap unfolds them, indented by level | **auto (tree_times_flow_test) + anh** |
+| 83 | Both | Tick "GD cho hàm nhiều biến" on this Thursday's item | Ticked for this Thursday only; next Thursday is not; the subtask is still open in the Overview | **auto + anh** |
+| 84 | Both | Give "Backprop" a time of its own | It is its own item with "Học machine learning / …" above its title, and no longer under the parent's item | **auto + anh** |
+| 85 | Both | On this Thursday's item, take "Backprop" off this time (−) | It goes from this Thursday only | **auto + anh** |
+| 86 | Both | Overview: menu of "Học machine learning" > "Lock the subtasks" (or the switch on its page) | Its subtasks have no handle, a long press does not drag them, their menus have no move entries, nothing can be dropped among them; the task itself still moves | **auto + anh** |
+| 87 | Both | Sync with a device on the previous build; edit the task there | The lock, the place, links and files stay (the older build does not clear them); it asks to be updated | **auto (merge) + anh** |

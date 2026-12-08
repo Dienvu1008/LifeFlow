@@ -331,6 +331,15 @@ class ProfileExport {
         map.putIfAbsent(k.exportKey, () => <Object?>[]);
       }
     }
+    if (fromSchema < 26) {
+      // Schema v26 (ADR-0120): no subtask locks; no subtasks ticked for one time.
+      for (final r in (map['tasks'] as List? ?? const []).whereType<Map>()) {
+        r.putIfAbsent('lockSubtasks', () => false);
+      }
+      for (final r in (map['timeChecklists'] as List? ?? const []).whereType<Map>()) {
+        r.putIfAbsent('doneSubtasks', () => null);
+      }
+    }
     if (fromSchema < 25) {
       // Schema v25 (ADR-0119): a time had no notes, place or subtasks of its own.
       for (final r in (map['timeChecklists'] as List? ?? const []).whereType<Map>()) {
@@ -708,7 +717,9 @@ class ProfileExport {
         if ((c.items?.length ?? 0) > maxStoredChecklistLength || (c.ticked?.length ?? 0) > maxStoredTickedLength) {
           bad('a time has an unreadable checklist');
         }
-        if (_tooLong(c.notes, c.place, c.subtasks)) bad('a time has unreadable variations');
+        if (_tooLong(c.notes, c.place, c.subtasks) || (c.doneSubtasks?.length ?? 0) > maxStoredTimeSubtasksLength) {
+          bad('a time has unreadable variations');
+        }
       }
       // UX8 (ADR-0119): a repeat's variations are keyed to the task and the
       // extra time, and are text of a bounded size.

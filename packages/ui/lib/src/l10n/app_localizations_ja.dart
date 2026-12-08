@@ -1609,6 +1609,28 @@ class AppLocalizationsJa extends AppLocalizations {
       'この繰り返しのリストを、この回の分としてチェックします。ここでの変更はこの回だけです。';
 
   @override
+  String get lockTitle => 'サブタスクをロック';
+
+  @override
+  String get lockHint => '概要で位置が固定されます。ドラッグも移動もできません。';
+
+  @override
+  String get lockLock => 'サブタスクをロック';
+
+  @override
+  String get lockUnlock => 'サブタスクのロックを解除';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return 'サブタスク $done/$total';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return '$title をこの回から外す';
+  }
+
+  @override
   String get navGoals => '目標';
 
   @override

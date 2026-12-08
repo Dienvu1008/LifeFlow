@@ -150,6 +150,9 @@ class Tasks extends Table with SyncableColumns {
   // UX7 (schema v24, ADR-0118): its files, a JSON list of attachment
   // references {hash, name, size, mime}. Null = none.
   TextColumn get files => text().nullable()();
+  // UX9 (schema v26, ADR-0120): its subtasks keep their place: they are not
+  // dragged or moved in the Overview, and nothing is dropped among them.
+  BoolColumn get lockSubtasks => boolean().withDefault(const Constant(false))();
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -389,6 +392,9 @@ class TimeChecklists extends Table with SyncableColumns {
   TextColumn get notes => text().nullable()();
   TextColumn get place => text().nullable()();
   TextColumn get subtasks => text().nullable()();
+  // UX9 (schema v26, ADR-0120): the subtasks ticked for this time (a JSON
+  // list of ids); the subtasks themselves stay open.
+  TextColumn get doneSubtasks => text().nullable()();
   @override
   Set<Column> get primaryKey => {id};
 }

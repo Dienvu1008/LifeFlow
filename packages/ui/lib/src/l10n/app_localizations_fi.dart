@@ -1653,6 +1653,29 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tämän toiston lista, merkitty tälle kerralle. Muutos tässä koskee vain tätä kertaa.';
 
   @override
+  String get lockTitle => 'Lukitse alitehtävät';
+
+  @override
+  String get lockHint =>
+      'Ne pysyvät paikallaan yleiskatsauksessa: ei vetämistä eikä siirtämistä.';
+
+  @override
+  String get lockLock => 'Lukitse alitehtävät';
+
+  @override
+  String get lockUnlock => 'Avaa alitehtävien lukitus';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return '$done/$total alitehtävää';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return 'Poista $title tältä kerralta';
+  }
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

@@ -5,6 +5,8 @@
 //   setTimeTick  : payload id, originalDate?, extraId?, itemId, done
 //   setTimeItems : payload id, originalDate?, extraId?, layer?, items? (null =
 //                  the list before again)
+//   setSubtaskTick : payload id, originalDate?, extraId?, subtaskId, done;
+//                  UX9 (ADR-0120): a subtask ticked for this time only
 //   setTimeField : payload id, originalDate?, extraId?, layer, field (notes |
 //                  place | subtasks), value? (null = as the layer before);
 //                  UX8 (ADR-0119)
@@ -30,7 +32,7 @@ const maxStoredChecklistLength = maxChecklistItems * (2 * maxChecklistItemLength
 /// The longest stored list of ticked ids.
 const maxStoredTickedLength = maxChecklistItems * (2 * maxChecklistIdLength + 3) + 2;
 
-const timeChecklistOps = {'setTimeTick', 'setTimeItems', 'setTimeField'};
+const timeChecklistOps = {'setTimeTick', 'setTimeItems', 'setTimeField', 'setSubtaskTick'};
 
 /// UX8 (ADR-0119): the id of the variation row of one repeat of a task.
 String seriesVariationIdOf(String taskId, {String? extraId}) =>
@@ -96,6 +98,18 @@ Future<String> subtasksOfPayload(AppDatabase db, String taskId, Object? raw) asy
   return jsonEncode(ids);
 }
 
+/// UX9: [id] is a live task below [taskId] (at most four levels down).
+Future<bool> _isBelow(AppDatabase db, String taskId, String id) async {
+  String? at = id;
+  for (var depth = 0; depth < 5 && at != null; depth++) {
+    final row = await (db.select(db.tasks)..where((t) => t.id.equals(at!))).getSingleOrNull();
+    if (row == null || row.deletedAt != null) return false;
+    if (row.parentTaskId == taskId) return true;
+    at = row.parentTaskId;
+  }
+  return false;
+}
+
 /// A stored list of subtask ids, read leniently (null: none set).
 List<String>? subtaskIdsOf(String? stored) {
   if (stored == null) return null;
@@ -138,7 +152,7 @@ Future<HandlerOutcome> applyTimeChecklistOp(AppDatabase db, Command cmd, Version
   };
   // A one-time extra time is its own and only time: it has no repeat.
   if (series && date == null) throw DomainRejection('this time does not repeat');
-  if (series && op == 'setTimeTick') throw DomainRejection('a tick is of one time');
+  if (series && (op == 'setTimeTick' || op == 'setSubtaskTick')) throw DomainRejection('a tick is of one time');
 
   final id = timeChecklistIdOf(taskId, originalDate: date, extraId: extraId);
   final sid = seriesVariationIdOf(taskId, extraId: extraId);
@@ -150,6 +164,7 @@ Future<HandlerOutcome> applyTimeChecklistOp(AppDatabase db, Command cmd, Version
 
   // What this time's row (or the repeat's) holds after the command.
   var items = live?.items, ticked = live?.ticked, notes = live?.notes, place = live?.place, subtasks = live?.subtasks;
+  var doneSubtasks = live?.doneSubtasks;
   var sItems = sLive?.items, sNotes = sLive?.notes, sPlace = sLive?.place, sSubtasks = sLive?.subtasks;
   final Map<String, Object?> change;
   switch (op) {
@@ -173,6 +188,17 @@ Future<HandlerOutcome> applyTimeChecklistOp(AppDatabase db, Command cmd, Version
         ticked = _encodeTicked(set);
       }
       change = {'item': itemId, 'done': done};
+    case 'setSubtaskTick':
+      // UX9 (ADR-0120): one below the task, at any level, ticked for this time.
+      final subId = cmd.payload['subtaskId'];
+      final done = cmd.payload['done'];
+      if (subId is! String || done is! bool) throw DomainRejection('bad tick');
+      if (!await _isBelow(db, taskId, subId)) throw DomainRejection('only a subtask of the task');
+      final set = _tickedOf(doneSubtasks);
+      if (set.contains(subId) == done) throw DomainRejection(done ? 'already ticked' : 'not ticked');
+      done ? set.add(subId) : set.remove(subId);
+      doneSubtasks = _encodeTicked(set);
+      change = {'subtask': subId, 'done': done};
     case 'setTimeItems':
       final raw = cmd.payload['items'];
       if (series) {
@@ -269,6 +295,7 @@ Future<HandlerOutcome> applyTimeChecklistOp(AppDatabase db, Command cmd, Version
       notes: notes,
       place: place,
       subtasks: subtasks,
+      doneSubtasks: doneSubtasks,
     );
     await db.into(db.timeChecklists).insertOnConflictUpdate(row.toCompanion(false));
     await outbox('timeChecklist', id, existing?.version, row.toJson());

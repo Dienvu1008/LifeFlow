@@ -13,7 +13,7 @@ import 'package:time_kernel/time_kernel.dart' as tk;
 import 'package:uuid/uuid.dart';
 
 import 'app_database.dart';
-import 'checklist_rows.dart' show seriesVariationIdOf, timeChecklistIdOf;
+import 'checklist_rows.dart' show seriesVariationIdOf, subtaskIdsOf, tickedOf, timeChecklistIdOf;
 import 'profile_store.dart';
 import 'schedule_inputs.dart';
 import 'schedule_mapping.dart';
@@ -274,7 +274,7 @@ class DriftAgendaQueries implements AgendaQueries {
             extraDone: rule == null ? x.doneAt != null : extraDone.contains(extraCompletionIdOf(x.id, o.originalDate))));
       }
     }
-    _withTimePlaces(items, await _timePlaces(ws, {for (final i in items) i.taskId}));
+    _withTimeSets(items, await _timeSets(ws, {for (final i in items) i.taskId}));
     items.sort(_byTime);
     if (items.length > limits.maxOccurrences) {
       truncated = true;
@@ -283,36 +283,47 @@ class DriftAgendaQueries implements AgendaQueries {
     return Agenda(items, truncated: truncated);
   }
 
-  /// UX8 (ADR-0119): the places set for one time or one repeat of [taskIds],
-  /// by row id.
-  Future<Map<String, PlaceInput>> _timePlaces(String ws, Set<String> taskIds) async {
-    final out = <String, PlaceInput>{};
+  /// UX8 (ADR-0119), UX9 (ADR-0120): what one time or one repeat of
+  /// [taskIds] sets (its place, its subtasks, the subtasks ticked for that
+  /// time), by row id.
+  Future<Map<String, _TimeSet>> _timeSets(String ws, Set<String> taskIds) async {
+    final out = <String, _TimeSet>{};
     if (taskIds.isEmpty) return out;
     for (final r in await (db.select(db.timeChecklists)
-          ..where((c) => c.workspaceId.equals(ws) & c.deletedAt.isNull() & c.place.isNotNull() & c.taskId.isIn(taskIds)))
+          ..where((c) =>
+              c.workspaceId.equals(ws) &
+              c.deletedAt.isNull() &
+              c.taskId.isIn(taskIds) &
+              (c.place.isNotNull() | c.subtasks.isNotNull() | c.doneSubtasks.isNotNull())))
         .get()) {
-      if (PlaceInput.decode(r.place) case final p?) out[r.id] = p;
+      out[r.id] = (place: PlaceInput.decode(r.place), subtasks: subtaskIdsOf(r.subtasks), done: tickedOf(r.doneSubtasks));
     }
     for (final r in await (db.select(db.seriesVariations)
-          ..where((c) => c.workspaceId.equals(ws) & c.deletedAt.isNull() & c.place.isNotNull() & c.taskId.isIn(taskIds)))
+          ..where((c) =>
+              c.workspaceId.equals(ws) & c.deletedAt.isNull() & c.taskId.isIn(taskIds) & (c.place.isNotNull() | c.subtasks.isNotNull())))
         .get()) {
-      if (PlaceInput.decode(r.place) case final p?) out[r.id] = p;
+      out[r.id] = (place: PlaceInput.decode(r.place), subtasks: subtaskIdsOf(r.subtasks), done: const <String>{});
     }
     return out;
   }
 
-  /// Gives each item of a repeat the place of its time, else of its repeat.
-  static void _withTimePlaces(List<AgendaItem> items, Map<String, PlaceInput> places) {
-    if (places.isEmpty) return;
+  /// Gives each item of a repeat (or of an extra time) what its time sets,
+  /// else its repeat.
+  static void _withTimeSets(List<AgendaItem> items, Map<String, _TimeSet> sets) {
+    if (sets.isEmpty) return;
     for (var k = 0; k < items.length; k++) {
       final i = items[k];
-      if (!i.isRepeating && !i.isExtra) continue; // a one-off task has its own place
-      final one = places[timeChecklistIdOf(i.taskId, originalDate: i.isRepeating ? i.originalDate : null, extraId: i.extraId)];
-      final all = i.isRepeating ? places[seriesVariationIdOf(i.taskId, extraId: i.extraId)] : null;
-      if ((one ?? all) case final p?) items[k] = i.withPlace(p);
+      if (!i.isRepeating && !i.isExtra) continue; // a one-off task has only itself
+      final one = sets[timeChecklistIdOf(i.taskId, originalDate: i.isRepeating ? i.originalDate : null, extraId: i.extraId)];
+      final all = i.isRepeating ? sets[seriesVariationIdOf(i.taskId, extraId: i.extraId)] : null;
+      if (one == null && all == null) continue;
+      items[k] = i.withTime(
+        place: one?.place ?? all?.place,
+        subtaskIds: one?.subtasks ?? all?.subtasks,
+        doneSubtasks: one?.done ?? const {},
+      );
     }
   }
-
   AgendaItem _item(Task task, tk.Occurrence o, bool repeating, Set<String> done,
           {bool overdue = false, String? extraId, bool extraDone = false}) =>
       AgendaItem(
@@ -348,3 +359,6 @@ class DriftAgendaQueries implements AgendaQueries {
     return k != 0 ? k : (a.extraId ?? '').compareTo(b.extraId ?? '');
   }
 }
+
+/// What one time or one repeat sets (UX8, UX9).
+typedef _TimeSet = ({PlaceInput? place, List<String>? subtasks, Set<String> done});

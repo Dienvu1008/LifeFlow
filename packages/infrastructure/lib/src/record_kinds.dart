@@ -57,7 +57,7 @@ class RecordKind {
 
   static final Map<String, Object Function(Row)> _parsers = {
     'taskList': TaskList.fromJson,
-    'task': Task.fromJson,
+    'task': taskOfJson,
     'calendar': Calendar.fromJson,
     'event': Event.fromJson,
     'schedule': Schedule.fromJson,
@@ -111,11 +111,15 @@ RecordKind _kind<T extends Table, D extends Insertable<D>>(
       exportKey.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}'),
     );
 
+/// A task's record, also from a build before v26 (ADR-0120), which has no
+/// subtask lock: then it is not locked.
+Task taskOfJson(Row r) => Task.fromJson(r['lockSubtasks'] is bool ? r : {...r, 'lockSubtasks': false});
+
 /// In write order: a row is written after the rows it points to.
 final List<RecordKind> recordKinds = [
   _kind('taskList', 'taskLists', (db) => db.taskLists, TaskList.fromJson,
       (d) => d.toCompanion(false)),
-  _kind('task', 'tasks', (db) => db.tasks, Task.fromJson, (d) => d.toCompanion(false)),
+  _kind('task', 'tasks', (db) => db.tasks, taskOfJson, (d) => d.toCompanion(false)),
   _kind('calendar', 'calendars', (db) => db.calendars, Calendar.fromJson,
       (d) => d.toCompanion(false)),
   _kind('event', 'events', (db) => db.events, Event.fromJson, (d) => d.toCompanion(false)),

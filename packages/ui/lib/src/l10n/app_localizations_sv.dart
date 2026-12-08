@@ -1656,6 +1656,29 @@ class AppLocalizationsSv extends AppLocalizations {
       'Den här upprepningens lista, avbockad för den här gången. En ändring här gäller bara den här gången.';
 
   @override
+  String get lockTitle => 'Lås deluppgifterna';
+
+  @override
+  String get lockHint =>
+      'De behåller sin plats i Översikt: ingen dra eller flytta.';
+
+  @override
+  String get lockLock => 'Lås deluppgifterna';
+
+  @override
+  String get lockUnlock => 'Lås upp deluppgifterna';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return '$done av $total deluppgifter';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return 'Ta bort $title från den här gången';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override

@@ -1597,6 +1597,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clFollowRepeatNote => '这个重复的清单，为这一次勾选。在这里的修改只适用于这一次。';
 
   @override
+  String get lockTitle => '锁定子任务';
+
+  @override
+  String get lockHint => '它们在概览中保持原位：不能拖动或移动。';
+
+  @override
+  String get lockLock => '锁定子任务';
+
+  @override
+  String get lockUnlock => '解锁子任务';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return '子任务 $done/$total';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return '将 $title 移出这一次';
+  }
+
+  @override
   String get navGoals => '目标';
 
   @override

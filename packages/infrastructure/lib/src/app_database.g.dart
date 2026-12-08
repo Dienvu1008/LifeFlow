@@ -2027,6 +2027,16 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
   late final GeneratedColumn<String> files = GeneratedColumn<String>(
       'files', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _lockSubtasksMeta =
+      const VerificationMeta('lockSubtasks');
+  @override
+  late final GeneratedColumn<bool> lockSubtasks = GeneratedColumn<bool>(
+      'lock_subtasks', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("lock_subtasks" IN (0, 1))'),
+      defaultValue: const Constant(false));
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -2062,7 +2072,8 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         place,
         links,
         checklist,
-        files
+        files,
+        lockSubtasks
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2243,6 +2254,12 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
       context.handle(
           _filesMeta, files.isAcceptableOrUnknown(data['files']!, _filesMeta));
     }
+    if (data.containsKey('lock_subtasks')) {
+      context.handle(
+          _lockSubtasksMeta,
+          lockSubtasks.isAcceptableOrUnknown(
+              data['lock_subtasks']!, _lockSubtasksMeta));
+    }
     return context;
   }
 
@@ -2320,6 +2337,8 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
           .read(DriftSqlType.string, data['${effectivePrefix}checklist']),
       files: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}files']),
+      lockSubtasks: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}lock_subtasks'])!,
     );
   }
 
@@ -2364,6 +2383,7 @@ class Task extends DataClass implements Insertable<Task> {
   final String? links;
   final String? checklist;
   final String? files;
+  final bool lockSubtasks;
   const Task(
       {required this.id,
       required this.workspaceId,
@@ -2398,7 +2418,8 @@ class Task extends DataClass implements Insertable<Task> {
       this.place,
       this.links,
       this.checklist,
-      this.files});
+      this.files,
+      required this.lockSubtasks});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2474,6 +2495,7 @@ class Task extends DataClass implements Insertable<Task> {
     if (!nullToAbsent || files != null) {
       map['files'] = Variable<String>(files);
     }
+    map['lock_subtasks'] = Variable<bool>(lockSubtasks);
     return map;
   }
 
@@ -2545,6 +2567,7 @@ class Task extends DataClass implements Insertable<Task> {
           : Value(checklist),
       files:
           files == null && nullToAbsent ? const Value.absent() : Value(files),
+      lockSubtasks: Value(lockSubtasks),
     );
   }
 
@@ -2586,6 +2609,7 @@ class Task extends DataClass implements Insertable<Task> {
       links: serializer.fromJson<String?>(json['links']),
       checklist: serializer.fromJson<String?>(json['checklist']),
       files: serializer.fromJson<String?>(json['files']),
+      lockSubtasks: serializer.fromJson<bool>(json['lockSubtasks']),
     );
   }
   @override
@@ -2626,6 +2650,7 @@ class Task extends DataClass implements Insertable<Task> {
       'links': serializer.toJson<String?>(links),
       'checklist': serializer.toJson<String?>(checklist),
       'files': serializer.toJson<String?>(files),
+      'lockSubtasks': serializer.toJson<bool>(lockSubtasks),
     };
   }
 
@@ -2663,7 +2688,8 @@ class Task extends DataClass implements Insertable<Task> {
           Value<String?> place = const Value.absent(),
           Value<String?> links = const Value.absent(),
           Value<String?> checklist = const Value.absent(),
-          Value<String?> files = const Value.absent()}) =>
+          Value<String?> files = const Value.absent(),
+          bool? lockSubtasks}) =>
       Task(
         id: id ?? this.id,
         workspaceId: workspaceId ?? this.workspaceId,
@@ -2701,6 +2727,7 @@ class Task extends DataClass implements Insertable<Task> {
         links: links.present ? links.value : this.links,
         checklist: checklist.present ? checklist.value : this.checklist,
         files: files.present ? files.value : this.files,
+        lockSubtasks: lockSubtasks ?? this.lockSubtasks,
       );
   Task copyWithCompanion(TasksCompanion data) {
     return Task(
@@ -2753,6 +2780,9 @@ class Task extends DataClass implements Insertable<Task> {
       links: data.links.present ? data.links.value : this.links,
       checklist: data.checklist.present ? data.checklist.value : this.checklist,
       files: data.files.present ? data.files.value : this.files,
+      lockSubtasks: data.lockSubtasks.present
+          ? data.lockSubtasks.value
+          : this.lockSubtasks,
     );
   }
 
@@ -2792,7 +2822,8 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('place: $place, ')
           ..write('links: $links, ')
           ..write('checklist: $checklist, ')
-          ..write('files: $files')
+          ..write('files: $files, ')
+          ..write('lockSubtasks: $lockSubtasks')
           ..write(')'))
         .toString();
   }
@@ -2832,7 +2863,8 @@ class Task extends DataClass implements Insertable<Task> {
         place,
         links,
         checklist,
-        files
+        files,
+        lockSubtasks
       ]);
   @override
   bool operator ==(Object other) =>
@@ -2871,7 +2903,8 @@ class Task extends DataClass implements Insertable<Task> {
           other.place == this.place &&
           other.links == this.links &&
           other.checklist == this.checklist &&
-          other.files == this.files);
+          other.files == this.files &&
+          other.lockSubtasks == this.lockSubtasks);
 }
 
 class TasksCompanion extends UpdateCompanion<Task> {
@@ -2909,6 +2942,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<String?> links;
   final Value<String?> checklist;
   final Value<String?> files;
+  final Value<bool> lockSubtasks;
   final Value<int> rowid;
   const TasksCompanion({
     this.id = const Value.absent(),
@@ -2945,6 +2979,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.links = const Value.absent(),
     this.checklist = const Value.absent(),
     this.files = const Value.absent(),
+    this.lockSubtasks = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TasksCompanion.insert({
@@ -2982,6 +3017,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.links = const Value.absent(),
     this.checklist = const Value.absent(),
     this.files = const Value.absent(),
+    this.lockSubtasks = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         workspaceId = Value(workspaceId),
@@ -3024,6 +3060,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<String>? links,
     Expression<String>? checklist,
     Expression<String>? files,
+    Expression<bool>? lockSubtasks,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3061,6 +3098,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (links != null) 'links': links,
       if (checklist != null) 'checklist': checklist,
       if (files != null) 'files': files,
+      if (lockSubtasks != null) 'lock_subtasks': lockSubtasks,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3100,6 +3138,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       Value<String?>? links,
       Value<String?>? checklist,
       Value<String?>? files,
+      Value<bool>? lockSubtasks,
       Value<int>? rowid}) {
     return TasksCompanion(
       id: id ?? this.id,
@@ -3136,6 +3175,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       links: links ?? this.links,
       checklist: checklist ?? this.checklist,
       files: files ?? this.files,
+      lockSubtasks: lockSubtasks ?? this.lockSubtasks,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3245,6 +3285,9 @@ class TasksCompanion extends UpdateCompanion<Task> {
     if (files.present) {
       map['files'] = Variable<String>(files.value);
     }
+    if (lockSubtasks.present) {
+      map['lock_subtasks'] = Variable<bool>(lockSubtasks.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3288,6 +3331,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('links: $links, ')
           ..write('checklist: $checklist, ')
           ..write('files: $files, ')
+          ..write('lockSubtasks: $lockSubtasks, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10991,6 +11035,12 @@ class $TimeChecklistsTable extends TimeChecklists
   late final GeneratedColumn<String> subtasks = GeneratedColumn<String>(
       'subtasks', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _doneSubtasksMeta =
+      const VerificationMeta('doneSubtasks');
+  @override
+  late final GeneratedColumn<String> doneSubtasks = GeneratedColumn<String>(
+      'done_subtasks', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -11009,7 +11059,8 @@ class $TimeChecklistsTable extends TimeChecklists
         ticked,
         notes,
         place,
-        subtasks
+        subtasks,
+        doneSubtasks
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -11104,6 +11155,12 @@ class $TimeChecklistsTable extends TimeChecklists
       context.handle(_subtasksMeta,
           subtasks.isAcceptableOrUnknown(data['subtasks']!, _subtasksMeta));
     }
+    if (data.containsKey('done_subtasks')) {
+      context.handle(
+          _doneSubtasksMeta,
+          doneSubtasks.isAcceptableOrUnknown(
+              data['done_subtasks']!, _doneSubtasksMeta));
+    }
     return context;
   }
 
@@ -11147,6 +11204,8 @@ class $TimeChecklistsTable extends TimeChecklists
           .read(DriftSqlType.string, data['${effectivePrefix}place']),
       subtasks: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}subtasks']),
+      doneSubtasks: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}done_subtasks']),
     );
   }
 
@@ -11175,6 +11234,7 @@ class TimeChecklistRow extends DataClass
   final String? notes;
   final String? place;
   final String? subtasks;
+  final String? doneSubtasks;
   const TimeChecklistRow(
       {required this.id,
       required this.workspaceId,
@@ -11192,7 +11252,8 @@ class TimeChecklistRow extends DataClass
       this.ticked,
       this.notes,
       this.place,
-      this.subtasks});
+      this.subtasks,
+      this.doneSubtasks});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -11233,6 +11294,9 @@ class TimeChecklistRow extends DataClass
     if (!nullToAbsent || subtasks != null) {
       map['subtasks'] = Variable<String>(subtasks);
     }
+    if (!nullToAbsent || doneSubtasks != null) {
+      map['done_subtasks'] = Variable<String>(doneSubtasks);
+    }
     return map;
   }
 
@@ -11271,6 +11335,9 @@ class TimeChecklistRow extends DataClass
       subtasks: subtasks == null && nullToAbsent
           ? const Value.absent()
           : Value(subtasks),
+      doneSubtasks: doneSubtasks == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doneSubtasks),
     );
   }
 
@@ -11295,6 +11362,7 @@ class TimeChecklistRow extends DataClass
       notes: serializer.fromJson<String?>(json['notes']),
       place: serializer.fromJson<String?>(json['place']),
       subtasks: serializer.fromJson<String?>(json['subtasks']),
+      doneSubtasks: serializer.fromJson<String?>(json['doneSubtasks']),
     );
   }
   @override
@@ -11318,6 +11386,7 @@ class TimeChecklistRow extends DataClass
       'notes': serializer.toJson<String?>(notes),
       'place': serializer.toJson<String?>(place),
       'subtasks': serializer.toJson<String?>(subtasks),
+      'doneSubtasks': serializer.toJson<String?>(doneSubtasks),
     };
   }
 
@@ -11338,7 +11407,8 @@ class TimeChecklistRow extends DataClass
           Value<String?> ticked = const Value.absent(),
           Value<String?> notes = const Value.absent(),
           Value<String?> place = const Value.absent(),
-          Value<String?> subtasks = const Value.absent()}) =>
+          Value<String?> subtasks = const Value.absent(),
+          Value<String?> doneSubtasks = const Value.absent()}) =>
       TimeChecklistRow(
         id: id ?? this.id,
         workspaceId: workspaceId ?? this.workspaceId,
@@ -11358,6 +11428,8 @@ class TimeChecklistRow extends DataClass
         notes: notes.present ? notes.value : this.notes,
         place: place.present ? place.value : this.place,
         subtasks: subtasks.present ? subtasks.value : this.subtasks,
+        doneSubtasks:
+            doneSubtasks.present ? doneSubtasks.value : this.doneSubtasks,
       );
   TimeChecklistRow copyWithCompanion(TimeChecklistsCompanion data) {
     return TimeChecklistRow(
@@ -11381,6 +11453,9 @@ class TimeChecklistRow extends DataClass
       notes: data.notes.present ? data.notes.value : this.notes,
       place: data.place.present ? data.place.value : this.place,
       subtasks: data.subtasks.present ? data.subtasks.value : this.subtasks,
+      doneSubtasks: data.doneSubtasks.present
+          ? data.doneSubtasks.value
+          : this.doneSubtasks,
     );
   }
 
@@ -11403,7 +11478,8 @@ class TimeChecklistRow extends DataClass
           ..write('ticked: $ticked, ')
           ..write('notes: $notes, ')
           ..write('place: $place, ')
-          ..write('subtasks: $subtasks')
+          ..write('subtasks: $subtasks, ')
+          ..write('doneSubtasks: $doneSubtasks')
           ..write(')'))
         .toString();
   }
@@ -11426,7 +11502,8 @@ class TimeChecklistRow extends DataClass
       ticked,
       notes,
       place,
-      subtasks);
+      subtasks,
+      doneSubtasks);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -11447,7 +11524,8 @@ class TimeChecklistRow extends DataClass
           other.ticked == this.ticked &&
           other.notes == this.notes &&
           other.place == this.place &&
-          other.subtasks == this.subtasks);
+          other.subtasks == this.subtasks &&
+          other.doneSubtasks == this.doneSubtasks);
 }
 
 class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
@@ -11468,6 +11546,7 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
   final Value<String?> notes;
   final Value<String?> place;
   final Value<String?> subtasks;
+  final Value<String?> doneSubtasks;
   final Value<int> rowid;
   const TimeChecklistsCompanion({
     this.id = const Value.absent(),
@@ -11487,6 +11566,7 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
     this.notes = const Value.absent(),
     this.place = const Value.absent(),
     this.subtasks = const Value.absent(),
+    this.doneSubtasks = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TimeChecklistsCompanion.insert({
@@ -11507,6 +11587,7 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
     this.notes = const Value.absent(),
     this.place = const Value.absent(),
     this.subtasks = const Value.absent(),
+    this.doneSubtasks = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         workspaceId = Value(workspaceId),
@@ -11532,6 +11613,7 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
     Expression<String>? notes,
     Expression<String>? place,
     Expression<String>? subtasks,
+    Expression<String>? doneSubtasks,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -11552,6 +11634,7 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
       if (notes != null) 'notes': notes,
       if (place != null) 'place': place,
       if (subtasks != null) 'subtasks': subtasks,
+      if (doneSubtasks != null) 'done_subtasks': doneSubtasks,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -11574,6 +11657,7 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
       Value<String?>? notes,
       Value<String?>? place,
       Value<String?>? subtasks,
+      Value<String?>? doneSubtasks,
       Value<int>? rowid}) {
     return TimeChecklistsCompanion(
       id: id ?? this.id,
@@ -11593,6 +11677,7 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
       notes: notes ?? this.notes,
       place: place ?? this.place,
       subtasks: subtasks ?? this.subtasks,
+      doneSubtasks: doneSubtasks ?? this.doneSubtasks,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -11651,6 +11736,9 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
     if (subtasks.present) {
       map['subtasks'] = Variable<String>(subtasks.value);
     }
+    if (doneSubtasks.present) {
+      map['done_subtasks'] = Variable<String>(doneSubtasks.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -11677,6 +11765,7 @@ class TimeChecklistsCompanion extends UpdateCompanion<TimeChecklistRow> {
           ..write('notes: $notes, ')
           ..write('place: $place, ')
           ..write('subtasks: $subtasks, ')
+          ..write('doneSubtasks: $doneSubtasks, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -27137,6 +27226,7 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<String?> links,
   Value<String?> checklist,
   Value<String?> files,
+  Value<bool> lockSubtasks,
   Value<int> rowid,
 });
 typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
@@ -27174,6 +27264,7 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<String?> links,
   Value<String?> checklist,
   Value<String?> files,
+  Value<bool> lockSubtasks,
   Value<int> rowid,
 });
 
@@ -27288,6 +27379,9 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<String> get files => $composableBuilder(
       column: $table.files, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get lockSubtasks => $composableBuilder(
+      column: $table.lockSubtasks, builder: (column) => ColumnFilters(column));
 }
 
 class $$TasksTableOrderingComposer
@@ -27404,6 +27498,10 @@ class $$TasksTableOrderingComposer
 
   ColumnOrderings<String> get files => $composableBuilder(
       column: $table.files, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get lockSubtasks => $composableBuilder(
+      column: $table.lockSubtasks,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$TasksTableAnnotationComposer
@@ -27516,6 +27614,9 @@ class $$TasksTableAnnotationComposer
 
   GeneratedColumn<String> get files =>
       $composableBuilder(column: $table.files, builder: (column) => column);
+
+  GeneratedColumn<bool> get lockSubtasks => $composableBuilder(
+      column: $table.lockSubtasks, builder: (column) => column);
 }
 
 class $$TasksTableTableManager extends RootTableManager<
@@ -27575,6 +27676,7 @@ class $$TasksTableTableManager extends RootTableManager<
             Value<String?> links = const Value.absent(),
             Value<String?> checklist = const Value.absent(),
             Value<String?> files = const Value.absent(),
+            Value<bool> lockSubtasks = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TasksCompanion(
@@ -27612,6 +27714,7 @@ class $$TasksTableTableManager extends RootTableManager<
             links: links,
             checklist: checklist,
             files: files,
+            lockSubtasks: lockSubtasks,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -27649,6 +27752,7 @@ class $$TasksTableTableManager extends RootTableManager<
             Value<String?> links = const Value.absent(),
             Value<String?> checklist = const Value.absent(),
             Value<String?> files = const Value.absent(),
+            Value<bool> lockSubtasks = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TasksCompanion.insert(
@@ -27686,6 +27790,7 @@ class $$TasksTableTableManager extends RootTableManager<
             links: links,
             checklist: checklist,
             files: files,
+            lockSubtasks: lockSubtasks,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -31157,6 +31262,7 @@ typedef $$TimeChecklistsTableCreateCompanionBuilder = TimeChecklistsCompanion
   Value<String?> notes,
   Value<String?> place,
   Value<String?> subtasks,
+  Value<String?> doneSubtasks,
   Value<int> rowid,
 });
 typedef $$TimeChecklistsTableUpdateCompanionBuilder = TimeChecklistsCompanion
@@ -31178,6 +31284,7 @@ typedef $$TimeChecklistsTableUpdateCompanionBuilder = TimeChecklistsCompanion
   Value<String?> notes,
   Value<String?> place,
   Value<String?> subtasks,
+  Value<String?> doneSubtasks,
   Value<int> rowid,
 });
 
@@ -31240,6 +31347,9 @@ class $$TimeChecklistsTableFilterComposer
 
   ColumnFilters<String> get subtasks => $composableBuilder(
       column: $table.subtasks, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get doneSubtasks => $composableBuilder(
+      column: $table.doneSubtasks, builder: (column) => ColumnFilters(column));
 }
 
 class $$TimeChecklistsTableOrderingComposer
@@ -31302,6 +31412,10 @@ class $$TimeChecklistsTableOrderingComposer
 
   ColumnOrderings<String> get subtasks => $composableBuilder(
       column: $table.subtasks, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get doneSubtasks => $composableBuilder(
+      column: $table.doneSubtasks,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$TimeChecklistsTableAnnotationComposer
@@ -31363,6 +31477,9 @@ class $$TimeChecklistsTableAnnotationComposer
 
   GeneratedColumn<String> get subtasks =>
       $composableBuilder(column: $table.subtasks, builder: (column) => column);
+
+  GeneratedColumn<String> get doneSubtasks => $composableBuilder(
+      column: $table.doneSubtasks, builder: (column) => column);
 }
 
 class $$TimeChecklistsTableTableManager extends RootTableManager<
@@ -31409,6 +31526,7 @@ class $$TimeChecklistsTableTableManager extends RootTableManager<
             Value<String?> notes = const Value.absent(),
             Value<String?> place = const Value.absent(),
             Value<String?> subtasks = const Value.absent(),
+            Value<String?> doneSubtasks = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TimeChecklistsCompanion(
@@ -31429,6 +31547,7 @@ class $$TimeChecklistsTableTableManager extends RootTableManager<
             notes: notes,
             place: place,
             subtasks: subtasks,
+            doneSubtasks: doneSubtasks,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -31449,6 +31568,7 @@ class $$TimeChecklistsTableTableManager extends RootTableManager<
             Value<String?> notes = const Value.absent(),
             Value<String?> place = const Value.absent(),
             Value<String?> subtasks = const Value.absent(),
+            Value<String?> doneSubtasks = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TimeChecklistsCompanion.insert(
@@ -31469,6 +31589,7 @@ class $$TimeChecklistsTableTableManager extends RootTableManager<
             notes: notes,
             place: place,
             subtasks: subtasks,
+            doneSubtasks: doneSubtasks,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

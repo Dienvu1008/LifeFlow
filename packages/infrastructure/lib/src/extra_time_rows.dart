@@ -235,6 +235,7 @@ class ExtraTimeRows {
           notes: const Value(null),
           place: const Value(null),
           subtasks: const Value(null),
+          doneSubtasks: const Value(null), // UX9
           version: c.version + 1,
           updatedAt: now);
       await db.into(db.timeChecklists).insertOnConflictUpdate(gone.toCompanion(false));

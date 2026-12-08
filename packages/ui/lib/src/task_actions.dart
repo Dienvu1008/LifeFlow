@@ -145,6 +145,9 @@ class TaskOccurrenceTile extends ConsumerWidget {
     // UX8 (ADR-0119): this time's place, else its repeat's, else the task's.
     final place = i.place ?? byId[i.taskId]?.place;
     final placeLine = place?.summary ?? '';
+    // UX9 (ADR-0120): its subtree (those of this time; not the ones with their
+    // own time, which are items of their own).
+    final subtree = subtreeOf(byId.values, i.taskId, chosen: i.subtaskIds);
     final titleText = Text(
       i.title,
       style: done ? const TextStyle(decoration: TextDecoration.lineThrough) : null,
@@ -179,7 +182,7 @@ class TaskOccurrenceTile extends ConsumerWidget {
       // Dogfooding O4: the task's page, from the Timeline and the Calendar too.
       // UX6 (ADR-0117): a time with its own ticks opens its checklist.
       onTap: () => openTaskPage(context, i.taskId, time: checklistTimeOf(i)),
-      subtitle: subtitle.isEmpty && conflictWith.isEmpty && period == null && placeLine.isEmpty
+      subtitle: subtitle.isEmpty && conflictWith.isEmpty && period == null && placeLine.isEmpty && subtree.isEmpty
           ? null
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,6 +196,8 @@ class TaskOccurrenceTile extends ConsumerWidget {
                   ]),
                 if (period != null) Text(period, key: ValueKey('period-${i.taskId}')),
                 if (conflictWith.isNotEmpty) ConflictBadge(conflictWith),
+                // UX9 (ADR-0120): the subtasks this time carries.
+                if (subtree.isNotEmpty) ItemSubtree(item: i, rows: subtree),
               ],
             ),
       trailing: PopupMenuButton<_OccurrenceAction>(
@@ -346,5 +351,93 @@ class ConflictBadge extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// UX9 (ADR-0120): the items whose subtree is open (folded by default).
+final openSubtreesProvider = StateProvider<Set<String>>((ref) => <String>{});
+
+/// The subtasks a time carries, under its item: folded to "2 of 4
+/// subtasks"; open, each with its box. A time of a repeat (or an extra time)
+/// ticks them for that time only, and a direct subtask can be taken off that
+/// time; a one-off task's item ticks the subtasks themselves.
+class ItemSubtree extends ConsumerWidget {
+  const ItemSubtree({super.key, required this.item, required this.rows});
+  final AgendaItem item;
+  final List<SubtreeRow> rows;
+
+  String get _key => '${item.taskId}@${item.originalDate}${item.extraId == null ? '' : '#${item.extraId}'}';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final time = checklistTimeOf(item);
+    bool doneOf(TaskView t) => time != null ? item.doneSubtasks.contains(t.id) : t.isDone;
+    final done = rows.where((r) => doneOf(r.task)).length;
+    final open = ref.watch(openSubtreesProvider).contains(_key);
+    final theme = Theme.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      InkWell(
+        key: ValueKey('subtree-toggle-$_key'),
+        onTap: () {
+          final s = {...ref.read(openSubtreesProvider)};
+          s.contains(_key) ? s.remove(_key) : s.add(_key);
+          ref.read(openSubtreesProvider.notifier).state = s;
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(open ? Icons.expand_less : Icons.expand_more, size: 16),
+            const SizedBox(width: 2),
+            Text(l.subtreeCount(done, rows.length), key: ValueKey('subtree-count-$_key'), style: theme.textTheme.bodySmall),
+          ]),
+        ),
+      ),
+      if (open)
+        for (final r in rows)
+          Padding(
+            key: ValueKey('subtree-row-${r.task.id}'),
+            padding: EdgeInsetsDirectional.only(start: (r.depth - 1) * 16.0),
+            child: Row(children: [
+              SizedBox(
+                width: 32,
+                height: 32,
+                child: Checkbox(
+                  key: ValueKey('subtree-tick-${r.task.id}'),
+                  value: doneOf(r.task),
+                  semanticLabel: doneOf(r.task) ? l.ovMarkNotDone(r.task.title) : l.ovComplete(r.task.title),
+                  onChanged: (v) => reportResult(
+                      context,
+                      time != null
+                          ? ref.read(taskChecklistsProvider).tickSubtask(time, r.task.id, done: v ?? false)
+                          : (v ?? false)
+                              ? ref.read(taskServiceProvider).complete(r.task.id, withDescendants: false)
+                              : ref.read(taskServiceProvider).reopen(r.task.id)),
+                ),
+              ),
+              Expanded(
+                child: Text(r.task.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: doneOf(r.task) ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
+              ),
+              if (time != null && r.depth == 1)
+                IconButton(
+                  key: ValueKey('subtree-remove-${r.task.id}'),
+                  tooltip: l.subtreeRemove(r.task.title),
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.remove_circle_outline, size: 18),
+                  onPressed: () => reportResult(
+                      context,
+                      // Of what this time has (else every direct subtask), all but this one.
+                      ref.read(taskChecklistsProvider).setSubtasks(time, TimeLayer.occurrence, [
+                        for (final id in item.subtaskIds ??
+                            [for (final t in ref.read(tasksByIdProvider).values) if (t.parentId == item.taskId) t.id])
+                          if (id != r.task.id) id
+                      ])),
+                ),
+            ]),
+          ),
+    ]);
   }
 }

@@ -1607,6 +1607,28 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 반복의 목록을 이번 회차용으로 체크합니다. 여기서 바꾸면 이번 회차에만 적용됩니다.';
 
   @override
+  String get lockTitle => '하위 할 일 잠금';
+
+  @override
+  String get lockHint => '개요에서 자리가 고정됩니다. 끌거나 옮길 수 없습니다.';
+
+  @override
+  String get lockLock => '하위 할 일 잠금';
+
+  @override
+  String get lockUnlock => '하위 할 일 잠금 해제';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return '하위 할 일 $done/$total';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return '$title을(를) 이번 회차에서 빼기';
+  }
+
+  @override
   String get navGoals => '목표';
 
   @override

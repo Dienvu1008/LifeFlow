@@ -1650,6 +1650,29 @@ class AppLocalizationsVi extends AppLocalizations {
       'Danh sách của lần lặp này, đánh dấu cho lần này. Thay đổi ở đây chỉ cho lần này.';
 
   @override
+  String get lockTitle => 'Khóa công việc con';
+
+  @override
+  String get lockHint =>
+      'Chúng giữ nguyên chỗ trong Tổng quan: không kéo thả, không di chuyển.';
+
+  @override
+  String get lockLock => 'Khóa công việc con';
+
+  @override
+  String get lockUnlock => 'Mở khóa công việc con';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return '$done/$total công việc con';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return 'Bỏ $title khỏi lần này';
+  }
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

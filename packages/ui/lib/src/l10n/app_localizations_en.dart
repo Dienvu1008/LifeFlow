@@ -1648,6 +1648,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'This repeat\'s list, ticked for this time. A change here is for this time only.';
 
   @override
+  String get lockTitle => 'Lock the subtasks';
+
+  @override
+  String get lockHint =>
+      'They keep their place in the Overview: no dragging or moving.';
+
+  @override
+  String get lockLock => 'Lock the subtasks';
+
+  @override
+  String get lockUnlock => 'Unlock the subtasks';
+
+  @override
+  String subtreeCount(int done, int total) {
+    return '$done of $total subtasks';
+  }
+
+  @override
+  String subtreeRemove(String title) {
+    return 'Take $title off this time';
+  }
+
+  @override
   String get navGoals => 'Goals';
 
   @override

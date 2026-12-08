@@ -2912,6 +2912,42 @@ abstract class AppLocalizations {
   /// **'This repeat\'s list, ticked for this time. A change here is for this time only.'**
   String get clFollowRepeatNote;
 
+  /// No description provided for @lockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock the subtasks'**
+  String get lockTitle;
+
+  /// No description provided for @lockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They keep their place in the Overview: no dragging or moving.'**
+  String get lockHint;
+
+  /// No description provided for @lockLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock the subtasks'**
+  String get lockLock;
+
+  /// No description provided for @lockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the subtasks'**
+  String get lockUnlock;
+
+  /// No description provided for @subtreeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} subtasks'**
+  String subtreeCount(int done, int total);
+
+  /// No description provided for @subtreeRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {title} off this time'**
+  String subtreeRemove(String title);
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

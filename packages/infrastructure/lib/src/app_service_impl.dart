@@ -360,6 +360,7 @@ class DriftTaskQueries implements TaskQueries {
                 links: LinkInput.decodeAll(r.links),
               checklist: decodeChecklist(r.checklist),
               files: decodeItemFiles(r.files),
+              lockSubtasks: r.lockSubtasks,
               );
             }(),
         ]);
@@ -485,6 +486,10 @@ class DriftTaskService implements TaskService {
     if (problem != null) return Future.value(CommandFailure(CommandFailureKind.validationFailed, reason: problem));
     return _update('SetTaskLinks', id, {'op': 'setLinks', 'links': links.isEmpty ? null : [for (final l in links) l.toJson()]});
   }
+
+  @override
+  Future<CommandResult> setLockSubtasks(String id, {required bool locked}) =>
+      _update(locked ? 'LockSubtasks' : 'UnlockSubtasks', id, {'op': 'setLockSubtasks', 'locked': locked});
 
   @override
   Future<CommandResult> setFiles(String id, List<AttachmentRef> files) {

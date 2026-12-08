@@ -132,6 +132,8 @@ class AgendaItem {
     this.deviceEnd,
     this.extraId,
     this.place,
+    this.subtaskIds,
+    this.doneSubtasks = const {},
   });
 
   final String taskId;
@@ -167,8 +169,14 @@ class AgendaItem {
   /// its own (null: the task's place).
   final PlaceInput? place;
 
-  /// A copy with [place] for this time.
-  AgendaItem withPlace(PlaceInput? place) => AgendaItem(
+  /// UX9 (ADR-0120): the subtasks of this time (their ids; null = all), as
+  /// this time or its repeat chose them (ADR-0119), and the subtasks ticked
+  /// for this time.
+  final List<String>? subtaskIds;
+  final Set<String> doneSubtasks;
+
+  /// A copy with what this time has.
+  AgendaItem withTime({PlaceInput? place, List<String>? subtaskIds, Set<String> doneSubtasks = const {}}) => AgendaItem(
         taskId: taskId,
         title: title,
         originalDate: originalDate,
@@ -183,6 +191,8 @@ class AgendaItem {
         deviceEnd: deviceEnd,
         extraId: extraId,
         place: place,
+        subtaskIds: subtaskIds,
+        doneSubtasks: doneSubtasks,
       );
 
   /// The first date the item is on.
