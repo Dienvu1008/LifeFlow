@@ -4,6 +4,7 @@
 import 'package:foundation/foundation.dart';
 
 import 'command.dart';
+import 'places.dart';
 import 'planning.dart';
 
 class CalendarView {
@@ -26,11 +27,24 @@ class EventInput {
     this.calendarId,
     this.repeat,
     this.listId,
+    this.place,
+    this.links = const [],
   });
   final String title;
   final SchedulePointInput start;
   final SchedulePointInput? end;
+
+  /// The place's name. UX5: [place] holds the name too, with its details
+  /// and coordinates; when given, it wins.
   final String? location;
+
+  /// UX5 (ADR-0116): where it happens, and its web links.
+  final PlaceInput? place;
+  final List<LinkInput> links;
+
+  /// The place to store: [place], else a [location] name alone.
+  PlaceInput? get effectivePlace =>
+      (place ?? (location == null ? null : PlaceInput(name: location)))?.normalized();
   final String? calendarId;
   final RepeatInput? repeat;
 
@@ -118,8 +132,13 @@ class EventItem {
     this.deviceStart,
     this.deviceEnd,
     this.extraId,
+    this.place,
   });
   final String eventId;
+
+  /// UX5 (ADR-0116): the place of this time (a time renamed elsewhere has
+  /// that name only).
+  final PlaceInput? place;
 
   /// P06c (ADR-0096): set when this is an EXTRA time of the event.
   final String? extraId;

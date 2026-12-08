@@ -11,6 +11,7 @@ import 'package:ui/ui.dart';
 
 import 'ai/llamadart_runtime.dart';
 import 'ai/secure_ai_keys.dart';
+import 'maps/short_link.dart';
 import 'notifications.dart';
 
 /// Everything the UI needs for ONE profile, built when that profile opens.
@@ -307,6 +308,8 @@ Future<AppWiring> openSession({
       reminders: reminderSync,
       focusLaunch: focusLaunch,
       overrides: [
+        // UX5 (ADR-0116): short map links are followed on request.
+        shortLinkResolverProvider.overrideWithValue(resolveShortMapLink),
         reminderServiceProvider.overrideWithValue(DriftReminderService(db, gateway)),
         reminderSchedulerProvider.overrideWithValue(reminders),
         habitServiceProvider.overrideWithValue(habits),

@@ -94,6 +94,26 @@ class FakeWorld
     return CommandOk(id, Version.initial, const []);
   }
 
+  // UX5 (ADR-0116)
+  @override
+  Future<CommandResult> setPlace(String id, PlaceInput? place) async {
+    final p = place?.normalized();
+    calls.add('place:$id:${p == null ? '-' : jsonEncode(p.toJson())}');
+    final f = _failure();
+    if (f != null) return f;
+    _replace(id, (t) => _copy(t, setWhere: true, where: p));
+    return CommandOk(id, Version.initial, const []);
+  }
+
+  @override
+  Future<CommandResult> setLinks(String id, List<LinkInput> links) async {
+    calls.add('links:$id:${links.map((l) => l.title == null ? l.url : '${l.title}=${l.url}').join('|')}');
+    final f = _failure();
+    if (f != null) return f;
+    _replace(id, (t) => _copy(t, links: links));
+    return CommandOk(id, Version.initial, const []);
+  }
+
   @override
   Future<CommandResult> rename(String id, String title) async {
     calls.add('rename:$id:$title');
@@ -699,7 +719,10 @@ class FakeWorld
           bool setColor = false,
           int? colorIndex,
           bool setNotes = false,
-          String? notes}) =>
+          String? notes,
+          bool setWhere = false,
+          PlaceInput? where,
+          List<LinkInput>? links}) =>
       TaskView(
         id: t.id,
         title: title ?? t.title,
@@ -714,6 +737,8 @@ class FakeWorld
         assigneeId: t.assigneeId,
         changedBy: t.changedBy,
         updatedAt: t.updatedAt,
+        place: setWhere ? where : t.place,
+        links: links ?? t.links,
       );
 
   /// Lists, moves and colours of the Overview (P03 UX U3).

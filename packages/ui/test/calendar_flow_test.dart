@@ -291,6 +291,8 @@ void main() {
       expect(find.text('$testZone (this device)'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('event-title')), 'Review');
       await tester.enterText(find.byKey(const Key('event-location')), 'Room 2');
+      await tester.ensureVisible(find.byKey(const Key('event-calendar')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('event-calendar')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Work').last);

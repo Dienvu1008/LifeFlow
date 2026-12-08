@@ -20,6 +20,7 @@ import 'ai_rows.dart';
 import 'document_rows.dart';
 import 'order_backfill.dart';
 import 'organize_rows.dart';
+import 'place_rows.dart' show maxStoredLinksLength, maxStoredPlaceLength;
 import 'record_kinds.dart';
 import 'schedule_mapping.dart';
 
@@ -320,6 +321,15 @@ class ProfileExport {
         map.putIfAbsent(k.exportKey, () => <Object?>[]);
       }
     }
+    if (fromSchema < 22) {
+      // Schema v22 (ADR-0116): tasks and events had no place and no links.
+      for (final key in const ['tasks', 'events']) {
+        for (final r in (map[key] as List? ?? const []).whereType<Map>()) {
+          r.putIfAbsent('place', () => null);
+          r.putIfAbsent('links', () => null);
+        }
+      }
+    }
     if (fromSchema < 21) {
       // Schema v21 (ADR-0097): an extra time did not repeat; a tick was of the task's own rule.
       for (final r in (map['extraTimes'] as List? ?? const []).whereType<Map>()) {
@@ -565,6 +575,15 @@ class ProfileExport {
     for (final e in records['event']!) {
       final c = e['calendarId'];
       if (c != null && !known('calendar', c)) bad('an event points to an unknown calendar');
+    }
+    // UX5 (ADR-0116): a place and links are text of a bounded size (read
+    // leniently afterwards: a damaged value shows as none).
+    for (final kind in const ['task', 'event']) {
+      for (final r in records[kind]!) {
+        final place = r['place'], links = r['links'];
+        if (place != null && (place is! String || place.length > maxStoredPlaceLength)) bad('a $kind has an unreadable place');
+        if (links != null && (links is! String || links.length > maxStoredLinksLength)) bad('a $kind has unreadable links');
+      }
     }
     // Dependent rows point to existing records (a task or an event; a goal;
     // both ends of a goal link).

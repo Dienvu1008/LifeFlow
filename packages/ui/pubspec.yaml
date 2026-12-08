@@ -26,6 +26,7 @@ dependencies:
   flutter_quill: 11.6.0 # MIT; P05a T8, the document editor behind an adapter (S-07, ADR-0020, VS-29)
   pdfrx: 3.0.0 # MIT; P05b T1, PDFs inside the app (S-08; PDFium's bundled licenses: ADR-0075, VS-49). 3.1 needs Flutter 3.50
   flutter_tts: 4.2.5 # MIT; P05b T4, reading aloud with the device's voices behind TtsPort (S-12, VS-50). Windows builds need nuget.exe
+  url_launcher: 6.3.3 # BSD-3-Clause; UX5 (ADR-0116), web links and maps of tasks and events (already shipped by the app for sign-in, license inventory)
 dev_dependencies:
   flutter_test:
     sdk: flutter

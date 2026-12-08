@@ -16,6 +16,7 @@ import 'screens/focus_page.dart';
 import 'screens/schedule_editor.dart';
 import 'screens/task_page.dart';
 import 'task_tree.dart';
+import 'widgets/place_links.dart' show openPlaceOnMap;
 import 'widgets/schedule_fields.dart';
 
 enum _CompleteChoice { withSubtasks, onlyThis }
@@ -60,7 +61,7 @@ void showMessage(BuildContext context, String message, {SnackBarAction? action})
     ..showSnackBar(SnackBar(content: Text(message), action: action));
 }
 
-enum _OccurrenceAction { toggleDone, focus, skip, move, undoChange, schedule, addExtra, changeExtra, editExtraRepeat, removeExtra }
+enum _OccurrenceAction { toggleDone, openMap, focus, skip, move, undoChange, schedule, addExtra, changeExtra, editExtraRepeat, removeExtra }
 
 /// One occurrence of a scheduled task (Today, Upcoming, Calendar). A
 /// repeating task is ticked one occurrence at a time (D5); "only this time"
@@ -130,7 +131,11 @@ class TaskOccurrenceTile extends ConsumerWidget {
     // the options menu offers it.
     final showBox = (ref.watch(appearanceProvider).valueOrNull ?? const AppearanceSettings()).completeButton;
     // UX4: the parents' titles above the task's, the level-1 task first.
-    final ancestors = ancestorTitlesOf(ref.watch(tasksByIdProvider), i.taskId);
+    final byId = ref.watch(tasksByIdProvider);
+    final ancestors = ancestorTitlesOf(byId, i.taskId);
+    // UX5 (ADR-0116): where it happens, and the map.
+    final place = byId[i.taskId]?.place;
+    final placeLine = place?.summary ?? '';
     final titleText = Text(
       i.title,
       style: done ? const TextStyle(decoration: TextDecoration.lineThrough) : null,
@@ -164,12 +169,18 @@ class TaskOccurrenceTile extends ConsumerWidget {
             ]),
       // Dogfooding O4: the task's page, from the Timeline and the Calendar too.
       onTap: () => openTaskPage(context, i.taskId),
-      subtitle: subtitle.isEmpty && conflictWith.isEmpty && period == null
+      subtitle: subtitle.isEmpty && conflictWith.isEmpty && period == null && placeLine.isEmpty
           ? null
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (subtitle.isNotEmpty) Text(subtitle),
+                if (placeLine.isNotEmpty)
+                  Row(key: ValueKey('place-${i.taskId}'), children: [
+                    const Icon(Icons.place_outlined, size: 14),
+                    const SizedBox(width: 2),
+                    Flexible(child: Text(placeLine, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                  ]),
                 if (period != null) Text(period, key: ValueKey('period-${i.taskId}')),
                 if (conflictWith.isNotEmpty) ConflictBadge(conflictWith),
               ],
@@ -184,6 +195,8 @@ class TaskOccurrenceTile extends ConsumerWidget {
               value: _OccurrenceAction.toggleDone,
               child: Text(i.isDone ? context.l10n.itMarkNotCompleted : context.l10n.itMarkCompleted),
             ),
+          if (place != null && mapUrlOf(place) != null)
+            PopupMenuItem(key: const Key('menu-open-map'), value: _OccurrenceAction.openMap, child: Text(context.l10n.placeOpenMap)),
           if (!done) const PopupMenuItem(value: _OccurrenceAction.focus, child: Text('Focus…')),
           // P06c: an extra time is changed or dropped on its own; one that
           // repeats has its own skip and move, like the item's rule.
@@ -250,6 +263,9 @@ class TaskOccurrenceTile extends ConsumerWidget {
     switch (a) {
       case _OccurrenceAction.toggleDone:
         await _toggle(context, ref);
+      case _OccurrenceAction.openMap:
+        final place = ref.read(tasksByIdProvider)[i.taskId]?.place;
+        if (place != null) await openPlaceOnMap(context, ref, place);
       case _OccurrenceAction.skip when i.isExtra && i.isRepeating:
         await reportResult(
             context, ref.read(extraTimesProvider).changeTaskOccurrence(i.extraId!, i.originalDate, const SkipThisOccurrence()));

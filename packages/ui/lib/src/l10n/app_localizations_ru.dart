@@ -1409,6 +1409,85 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get placeSection => 'Место';
+
+  @override
+  String get placeNameHint => 'Например: Корпус А';
+
+  @override
+  String get placeDetail => 'Подробности';
+
+  @override
+  String get placeDetailHint => 'Например: ворота B, 10-й этаж, комната 1016';
+
+  @override
+  String get placePoint => 'Точка на карте';
+
+  @override
+  String get placePointHint =>
+      'Вставьте ссылку на карту или введите 21.0285, 105.8542';
+
+  @override
+  String placeFound(String point) {
+    return 'На карте: $point';
+  }
+
+  @override
+  String get placeNotFound =>
+      'В этом тексте нет точки на карте. Вставьте ссылку на карту или два числа.';
+
+  @override
+  String get placeReadShortLink => 'Прочитать короткую ссылку';
+
+  @override
+  String get placeShortLinkFailed =>
+      'Не удалось прочитать короткую ссылку. Откройте её в браузере и скопируйте полный адрес.';
+
+  @override
+  String get placeAdd => 'Добавить место';
+
+  @override
+  String get placeEdit => 'Изменить место';
+
+  @override
+  String get placeRemove => 'Удалить';
+
+  @override
+  String get placeOpenMap => 'Открыть на карте';
+
+  @override
+  String get linksSection => 'Ссылки';
+
+  @override
+  String get linkAdd => 'Добавить ссылку';
+
+  @override
+  String get linkEdit => 'Изменить ссылку';
+
+  @override
+  String get linkRemove => 'Удалить ссылку';
+
+  @override
+  String get linkUrl => 'Веб-адрес';
+
+  @override
+  String get linkTitle => 'Название (необязательно)';
+
+  @override
+  String get linkInvalid => 'Введите веб-адрес, например https://example.com.';
+
+  @override
+  String get linkOpenFailed => 'Не удалось открыть.';
+
+  @override
+  String get docLinkOne => 'Связать документ';
+
+  @override
+  String docUnlinkFrom(String title) {
+    return 'Убрать связь с $title';
+  }
+
+  @override
   String get navGoals => 'Цели';
 
   @override

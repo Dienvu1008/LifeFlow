@@ -97,6 +97,14 @@ class Services {
 /// Turns a current profile store back into what a build with schema [version]
 /// wrote (for migration tests). Data in the tables that remain is kept.
 Future<void> rewindProfileStore(AppDatabase db, int version) async {
+  if (version < 22) {
+    // UX5 (ADR-0116): no place, no links.
+    for (final t in ['tasks', 'events']) {
+      for (final c in ['place', 'links']) {
+        await db.customStatement('ALTER TABLE $t DROP COLUMN $c');
+      }
+    }
+  }
   if (version < 21) {
     // P06c E3 (ADR-0097): extra times do not repeat; a tick has no extra id.
     await db.customStatement('ALTER TABLE occurrence_completions DROP COLUMN extra_id');

@@ -1404,6 +1404,86 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
+  String get placeSection => 'Sted';
+
+  @override
+  String get placeNameHint => 'For eksempel: Bygg A';
+
+  @override
+  String get placeDetail => 'Detaljer';
+
+  @override
+  String get placeDetailHint => 'For eksempel: port B, 10. etasje, rom 1016';
+
+  @override
+  String get placePoint => 'Kartpunkt';
+
+  @override
+  String get placePointHint =>
+      'Lim inn en kartlenke, eller skriv 21.0285, 105.8542';
+
+  @override
+  String placeFound(String point) {
+    return 'På kartet ved $point';
+  }
+
+  @override
+  String get placeNotFound =>
+      'Ingen kartpunkt i denne teksten. Lim inn en kartlenke eller to tall.';
+
+  @override
+  String get placeReadShortLink => 'Les denne kortlenken';
+
+  @override
+  String get placeShortLinkFailed =>
+      'Kortlenken kunne ikke leses. Åpne den i nettleseren og kopier hele adressen.';
+
+  @override
+  String get placeAdd => 'Legg til sted';
+
+  @override
+  String get placeEdit => 'Endre stedet';
+
+  @override
+  String get placeRemove => 'Fjern';
+
+  @override
+  String get placeOpenMap => 'Åpne i kart';
+
+  @override
+  String get linksSection => 'Lenker';
+
+  @override
+  String get linkAdd => 'Legg til lenke';
+
+  @override
+  String get linkEdit => 'Endre lenken';
+
+  @override
+  String get linkRemove => 'Fjern lenken';
+
+  @override
+  String get linkUrl => 'Nettadresse';
+
+  @override
+  String get linkTitle => 'Tittel (valgfritt)';
+
+  @override
+  String get linkInvalid =>
+      'Skriv inn en nettadresse, for eksempel https://example.com.';
+
+  @override
+  String get linkOpenFailed => 'Dette kunne ikke åpnes.';
+
+  @override
+  String get docLinkOne => 'Koble til et dokument';
+
+  @override
+  String docUnlinkFrom(String title) {
+    return 'Fjern koblingen til $title';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override

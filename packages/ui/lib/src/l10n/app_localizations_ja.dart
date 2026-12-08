@@ -1368,6 +1368,83 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get placeSection => '場所';
+
+  @override
+  String get placeNameHint => '例: A 棟';
+
+  @override
+  String get placeDetail => '詳細';
+
+  @override
+  String get placeDetailHint => '例: B 門、10 階、1016 号室';
+
+  @override
+  String get placePoint => '地図上の地点';
+
+  @override
+  String get placePointHint => '地図のリンクを貼り付けるか、21.0285, 105.8542 と入力';
+
+  @override
+  String placeFound(String point) {
+    return '地図上の $point';
+  }
+
+  @override
+  String get placeNotFound => 'このテキストに地図上の地点がありません。地図のリンクか 2 つの数値を貼り付けてください。';
+
+  @override
+  String get placeReadShortLink => 'この短縮リンクを読む';
+
+  @override
+  String get placeShortLinkFailed =>
+      'この短縮リンクを読めませんでした。ブラウザーで開いて完全なアドレスをコピーしてください。';
+
+  @override
+  String get placeAdd => '場所を追加';
+
+  @override
+  String get placeEdit => '場所を変更';
+
+  @override
+  String get placeRemove => '削除';
+
+  @override
+  String get placeOpenMap => '地図で開く';
+
+  @override
+  String get linksSection => 'リンク';
+
+  @override
+  String get linkAdd => 'リンクを追加';
+
+  @override
+  String get linkEdit => 'リンクを変更';
+
+  @override
+  String get linkRemove => 'リンクを削除';
+
+  @override
+  String get linkUrl => 'Web アドレス';
+
+  @override
+  String get linkTitle => 'タイトル (任意)';
+
+  @override
+  String get linkInvalid => 'https://example.com のような Web アドレスを入力してください。';
+
+  @override
+  String get linkOpenFailed => '開けませんでした。';
+
+  @override
+  String get docLinkOne => 'ドキュメントをリンク';
+
+  @override
+  String docUnlinkFrom(String title) {
+    return '$title へのリンクを削除';
+  }
+
+  @override
   String get navGoals => '目標';
 
   @override

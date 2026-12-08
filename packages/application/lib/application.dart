@@ -24,6 +24,7 @@ export 'src/remote_spaces.dart';
 export 'src/reminders.dart';
 export 'src/search.dart';
 export 'src/extra_times.dart';
+export 'src/places.dart';
 export 'src/shelf.dart';
 export 'src/spaces.dart';
 export 'src/sync.dart';

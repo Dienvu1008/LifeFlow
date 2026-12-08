@@ -263,6 +263,8 @@ class ShelfCommandHandler implements CommandHandler {
         await (db.update(db.tasks)..where((x) => x.id.equals(item.id))).write(TasksCompanion(
             title: const Value(''),
             notes: const Value(null),
+            place: const Value(null), // UX5
+            links: const Value(null),
             tags: const Value('[]'),
             unit: const Value(null),
             purgedAt: p,
@@ -270,7 +272,13 @@ class ShelfCommandHandler implements CommandHandler {
             updatedAt: Value(now)));
       case 'event':
         await (db.update(db.events)..where((x) => x.id.equals(item.id))).write(EventsCompanion(
-            title: const Value(''), location: const Value(null), purgedAt: p, version: Value(version), updatedAt: Value(now)));
+            title: const Value(''),
+            location: const Value(null),
+            place: const Value(null), // UX5
+            links: const Value(null),
+            purgedAt: p,
+            version: Value(version),
+            updatedAt: Value(now)));
       case 'document':
         await (db.update(db.documents)..where((x) => x.id.equals(item.id))).write(DocumentsCompanion(
             title: const Value(''),

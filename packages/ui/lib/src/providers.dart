@@ -2,6 +2,8 @@ import 'package:application/application.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 
+import 'link_open.dart';
+
 // Ports are supplied by the composition root (apps/lifeflow_app) through
 // ProviderScope overrides. The UI never builds an implementation itself
 // (ADR-0019, FF-ARCH-04).
@@ -245,6 +247,16 @@ final tasksProvider = StreamProvider.autoDispose<List<TaskView>>((ref) {
   ref.watch(activeProfileProvider);
   return ref.watch(taskQueriesProvider).watchTasks();
 });
+
+/// UX5 (ADR-0116): opens a web link or a map outside the app (the browser,
+/// or the map app on a phone). Returns false when nothing could open it.
+/// Tests replace it.
+final linkOpenerProvider = Provider<Future<bool> Function(Uri)>((ref) => openOutside);
+
+/// UX5 (ADR-0116): follows a short map link (maps.app.goo.gl) to the map
+/// link it stands for, on the person's request only; null when this build
+/// cannot (the app provides it).
+final shortLinkResolverProvider = Provider<Future<Uri?> Function(Uri)?>((ref) => null);
 
 /// UX4 (ADR-0115): the loaded tasks by id (for parents' titles and the
 /// level-1 task's colour). Empty while loading.

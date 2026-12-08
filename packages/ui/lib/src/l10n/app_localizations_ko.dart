@@ -1366,6 +1366,83 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get placeSection => '장소';
+
+  @override
+  String get placeNameHint => '예: A동';
+
+  @override
+  String get placeDetail => '상세 정보';
+
+  @override
+  String get placeDetailHint => '예: B 게이트, 10층, 1016호';
+
+  @override
+  String get placePoint => '지도 위치';
+
+  @override
+  String get placePointHint => '지도 링크를 붙여 넣거나 21.0285, 105.8542를 입력하세요';
+
+  @override
+  String placeFound(String point) {
+    return '지도 위치: $point';
+  }
+
+  @override
+  String get placeNotFound => '이 텍스트에 지도 위치가 없습니다. 지도 링크나 숫자 두 개를 붙여 넣으세요.';
+
+  @override
+  String get placeReadShortLink => '이 짧은 링크 읽기';
+
+  @override
+  String get placeShortLinkFailed =>
+      '짧은 링크를 읽을 수 없습니다. 브라우저에서 열어 전체 주소를 복사하세요.';
+
+  @override
+  String get placeAdd => '장소 추가';
+
+  @override
+  String get placeEdit => '장소 변경';
+
+  @override
+  String get placeRemove => '삭제';
+
+  @override
+  String get placeOpenMap => '지도에서 열기';
+
+  @override
+  String get linksSection => '링크';
+
+  @override
+  String get linkAdd => '링크 추가';
+
+  @override
+  String get linkEdit => '링크 변경';
+
+  @override
+  String get linkRemove => '링크 삭제';
+
+  @override
+  String get linkUrl => '웹 주소';
+
+  @override
+  String get linkTitle => '제목 (선택)';
+
+  @override
+  String get linkInvalid => 'https://example.com 같은 웹 주소를 입력하세요.';
+
+  @override
+  String get linkOpenFailed => '열 수 없습니다.';
+
+  @override
+  String get docLinkOne => '문서 연결';
+
+  @override
+  String docUnlinkFrom(String title) {
+    return '$title 연결 해제';
+  }
+
+  @override
   String get navGoals => '목표';
 
   @override
