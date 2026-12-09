@@ -1676,6 +1676,47 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get timePageTitle => 'Tämä kerta';
+
+  @override
+  String get timeOpenDetails => 'Tämän kerran tiedot';
+
+  @override
+  String get timeOpenWholeTask => 'Näytä koko tehtävä';
+
+  @override
+  String get timeOpenWholeEvent => 'Näytä koko tapahtuma';
+
+  @override
+  String get timeRenameThis => 'Nimeä tämä kerta';
+
+  @override
+  String get timeChangePlaceThis => 'Vaihda tämän kerran paikka';
+
+  @override
+  String get timeUndoThis => 'Kumoa tämän kerran muutokset';
+
+  @override
+  String timeRenamedFrom(String title) {
+    return 'Vain tällä kerralla; tapahtuman nimi on $title';
+  }
+
+  @override
+  String get timeOnce => 'Kerran';
+
+  @override
+  String get timeRepeats => 'Toistuu';
+
+  @override
+  String get timeExtra => 'Muu kerta';
+
+  @override
+  String get timeMoved => 'Siirretty';
+
+  @override
+  String get timeCancelled => 'Peruttu';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

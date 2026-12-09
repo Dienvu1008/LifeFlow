@@ -65,6 +65,9 @@ Future<void> openFromTimeline(WidgetTester tester, FakeWorld w, List<AgendaItem>
   await goToTab(tester, 'Timeline');
   await tester.tap(find.text('Shopping').first);
   await tester.pumpAndSettle();
+  // UX10 (ADR-0121): the time's sheet, then the time's page.
+  await tester.tap(find.byKey(const Key('sheet-open-time')));
+  await tester.pumpAndSettle();
 }
 
 AgendaItem occurrence({String? extraId, bool repeating = true, LocalDate? date}) => AgendaItem(
@@ -80,7 +83,9 @@ AgendaItem occurrence({String? extraId, bool repeating = true, LocalDate? date})
 void main() {
   test('the time of an item whose checklist is ticked on its own', () {
     expect(checklistTimeOf(occurrence()), ChecklistTime.ofRule('t', testToday));
-    expect(checklistTimeOf(occurrence(repeating: false)), isNull, reason: 'a one-off task is ticked in its list');
+    // UX10: a one-off task has its one time, whose ticks are the task's.
+    expect(checklistTimeOf(occurrence(repeating: false)).ownTicks, isFalse);
+    expect(checklistTimeOf(occurrence(repeating: false)).hasSeries, isFalse);
     expect(checklistTimeOf(occurrence(extraId: 'x', repeating: false)), const ChecklistTime.ofExtra('t', 'x'));
     expect(checklistTimeOf(occurrence(extraId: 'x')), ChecklistTime.ofExtra('t', 'x', originalDate: testToday));
   });
@@ -198,15 +203,17 @@ void main() {
       expect(find.text('No other time has a list of its own yet.'), findsOneWidget);
     });
 
-    testWidgets('from a time, the list for every time is changed with the layer bar (UX8), then back', (tester) async {
+    testWidgets('from a time, the list for every time is changed on the whole task (UX10)', (tester) async {
       final w = world(shopping(schedule: weekly));
       await openFromTimeline(tester, w, [occurrence()]);
-      await tapKey(tester, 'tv-task');
+      expect(find.byKey(const Key('tv-task')), findsNothing, reason: 'every time is the task\'s own page');
+      await tapKey(tester, 'time-open-whole');
       expect(find.textContaining('Ticked for each time'), findsOneWidget);
       expect(find.byKey(const Key('cl-tick-m')), findsNothing);
       await addLine(tester, 'Eggs');
       expect(w.calls.last, 'checklist:t:Milk|Bread|Eggs');
-      await tapKey(tester, 'tv-occurrence');
+      Navigator.of(tester.element(find.byKey(const Key('task-page')))).pop();
+      await tester.pumpAndSettle();
       expect(find.text('Checklist for Today'), findsOneWidget);
       expect(find.text('Eggs'), findsOneWidget, reason: 'this time follows the task\'s list');
     });
@@ -223,7 +230,7 @@ void main() {
   testWidgets('a one-off task opened from the Timeline is ticked in its list', (tester) async {
     final w = world(shopping());
     await openFromTimeline(tester, w, [occurrence(repeating: false)]);
-    expect(find.text('Checklist'), findsOneWidget);
+    expect(find.text('Checklist for Today'), findsOneWidget);
     await tapKey(tester, 'cl-tick-b');
     expect(w.calls.last, 'checklist:t:Milk|[x]Bread');
   });

@@ -1629,6 +1629,47 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get timePageTitle => '이번 회차';
+
+  @override
+  String get timeOpenDetails => '이번 회차 자세히';
+
+  @override
+  String get timeOpenWholeTask => '할 일 전체 보기';
+
+  @override
+  String get timeOpenWholeEvent => '일정 전체 보기';
+
+  @override
+  String get timeRenameThis => '이번 회차 이름 바꾸기';
+
+  @override
+  String get timeChangePlaceThis => '이번 회차 장소 바꾸기';
+
+  @override
+  String get timeUndoThis => '이번 회차의 변경 취소';
+
+  @override
+  String timeRenamedFrom(String title) {
+    return '이번 회차에만 적용됩니다. 일정 이름은 $title';
+  }
+
+  @override
+  String get timeOnce => '한 번';
+
+  @override
+  String get timeRepeats => '반복';
+
+  @override
+  String get timeExtra => '다른 회차';
+
+  @override
+  String get timeMoved => '옮겨짐';
+
+  @override
+  String get timeCancelled => '취소됨';
+
+  @override
   String get navGoals => '목표';
 
   @override

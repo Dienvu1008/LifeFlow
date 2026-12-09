@@ -126,7 +126,8 @@ void main() {
     await timeline(tester, w, item());
     await tester.tap(find.text('Learn ML').first);
     await tester.pumpAndSettle();
-    await tapKey(tester, 'time-sub-gd');
+    await tapKey(tester, 'sheet-open-time');
+    await tapKey(tester, 'subtree-tick-gd');
     expect(w.calls.last, 'tv.subtick:${ChecklistTime.ofRule('ml', testToday)}:gd:true');
     expect(find.byKey(const Key('task-page-lock')), findsNothing, reason: 'the lock is of the task, not of a time');
   });

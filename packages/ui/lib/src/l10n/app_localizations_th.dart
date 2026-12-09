@@ -1656,6 +1656,47 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get timePageTitle => 'ครั้งนี้';
+
+  @override
+  String get timeOpenDetails => 'รายละเอียดครั้งนี้';
+
+  @override
+  String get timeOpenWholeTask => 'ดูงานทั้งหมด';
+
+  @override
+  String get timeOpenWholeEvent => 'ดูกิจกรรมทั้งหมด';
+
+  @override
+  String get timeRenameThis => 'เปลี่ยนชื่อครั้งนี้';
+
+  @override
+  String get timeChangePlaceThis => 'เปลี่ยนสถานที่ของครั้งนี้';
+
+  @override
+  String get timeUndoThis => 'ยกเลิกการเปลี่ยนแปลงของครั้งนี้';
+
+  @override
+  String timeRenamedFrom(String title) {
+    return 'เฉพาะครั้งนี้ กิจกรรมชื่อ $title';
+  }
+
+  @override
+  String get timeOnce => 'ครั้งเดียว';
+
+  @override
+  String get timeRepeats => 'ทำซ้ำ';
+
+  @override
+  String get timeExtra => 'อีกครั้ง';
+
+  @override
+  String get timeMoved => 'ย้ายแล้ว';
+
+  @override
+  String get timeCancelled => 'ยกเลิกแล้ว';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

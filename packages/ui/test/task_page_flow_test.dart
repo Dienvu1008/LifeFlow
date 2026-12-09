@@ -194,6 +194,11 @@ void main() {
     await goToTab(tester, 'Timeline');
     await tester.tap(find.text('Loose'));
     await tester.pumpAndSettle();
+    // UX10 (ADR-0121): the time's sheet first; from it, the whole task.
+    expect(find.byKey(const Key('time-sheet')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sheet-open-whole')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('time-sheet')), findsNothing);
     expect(find.byKey(const Key('task-page')), findsOneWidget);
   });
 }

@@ -18,7 +18,6 @@ import '../theme/lifeflow_theme.dart';
 import '../widgets/checklist.dart';
 import '../widgets/item_files.dart';
 import '../widgets/place_links.dart';
-import '../widgets/time_layers.dart';
 import '../documents/document_page.dart' show ItemDocumentsSection;
 import 'focus_page.dart';
 import 'focus_stats.dart' show TaskFocusSection;
@@ -30,19 +29,18 @@ import 'extra_time_editor.dart';
 import 'schedule_editor.dart';
 import 'tasks_screen.dart' show addTaskWithDialog, showTextDialog, trashTask;
 
-/// UX6 (ADR-0117): [time], the time it was opened from (its checklist ticks).
-Future<void> openTaskPage(BuildContext context, String taskId, {ChecklistTime? time}) =>
+/// The task's own page: what it is for every time. UX10 (ADR-0121): one time
+/// of it has its own page (time_page.dart).
+Future<void> openTaskPage(BuildContext context, String taskId) =>
     Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
       fullscreenDialog: true,
-      builder: (_) => TaskPage(taskId: taskId, time: time),
+      builder: (_) => TaskPage(taskId: taskId),
     ));
 
 class TaskPage extends ConsumerStatefulWidget {
-  const TaskPage({super.key, required this.taskId, this.time});
+  const TaskPage({super.key, required this.taskId});
   final String taskId;
 
-  /// UX6: opened from this time of a repeating task or of an extra time.
-  final ChecklistTime? time;
 
   @override
   ConsumerState<TaskPage> createState() => _TaskPageState();
@@ -52,21 +50,6 @@ class _TaskPageState extends ConsumerState<TaskPage> {
   final _notes = TextEditingController();
   final _notesFocus = FocusNode();
 
-  /// UX8 (ADR-0119): opened from a time, what a change applies to (this time
-  /// first), and what [widget.time] has at that layer.
-  late TimeLayer _layer = widget.time == null ? TimeLayer.task : TimeLayer.occurrence;
-  late Stream<TimeDetails>? _details = _watch(_layer);
-
-  Stream<TimeDetails>? _watch(TimeLayer layer) {
-    final time = widget.time;
-    if (time == null || layer == TimeLayer.task) return null;
-    return ref.read(taskChecklistsProvider).watchDetails(time, at: layer);
-  }
-
-  void _setLayer(TimeLayer layer) => setState(() {
-        _layer = layer;
-        _details = _watch(layer);
-      });
 
   /// The notes as stored (to know whether the field changed).
   String? _stored;
@@ -212,15 +195,7 @@ class _TaskPageState extends ConsumerState<TaskPage> {
           ),
         ],
       ),
-      body: StreamBuilder<TimeDetails>(
-        stream: _details,
-        builder: (context, snap) {
-        final time = widget.time;
-        final atTime = time != null && _layer != TimeLayer.task;
-        final d = atTime ? snap.data : null;
-        final chosen = d?.subtasks.value;
-        final shownSubtasks = chosen == null ? subtasks : [for (final s in subtasks) if (chosen.contains(s.id)) s];
-        return ListView(
+      body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           ListTile(
@@ -313,12 +288,7 @@ class _TaskPageState extends ConsumerState<TaskPage> {
                 await reportResult(context, ref.read(overviewServiceProvider).setTaskColor(t.id, c.index));
               },
             ),
-          // UX8 (ADR-0119): what the changes below apply to.
-          if (time != null) TimeLayerBar(time: time, layer: _layer, onChanged: _setLayer),
           section(l.tpNotes),
-          if (atTime) ...[
-            if (d != null) TimeNotesField(key: ValueKey('tv-notes-$_layer'), time: time, layer: _layer, notes: d.notes),
-          ] else ...[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: TextField(
@@ -345,20 +315,11 @@ class _TaskPageState extends ConsumerState<TaskPage> {
                 ),
               ),
             ),
-          ],
-          // UX6 (ADR-0117): its checklist, under the notes.
-          ChecklistSection(
-            task: t,
-            repeats: t.schedule?.repeat != null,
-            time: time,
-            layer: _layer,
-            list: d?.checklist,
-          ),
+          // UX6 (ADR-0117): its checklist, under the notes (a time's own list is
+          // on that time's page, UX10).
+          ChecklistSection(task: t, repeats: t.schedule?.repeat != null),
           // UX5 (ADR-0116): where it happens.
           section(l.placeSection),
-          if (atTime) ...[
-            if (d != null) TimePlaceTile(time: time, layer: _layer, place: d.place),
-          ] else
           PlaceTile(
             place: t.place,
             onEdit: () async {
@@ -395,9 +356,8 @@ class _TaskPageState extends ConsumerState<TaskPage> {
             onTap: () => showGoalsOfTask(context, ref, taskId: t.id, title: t.title),
           ),
           section(l.tpSubtasks),
-          if (atTime && d != null) TimeSubtasksControl(time: time, layer: _layer, chosen: d.subtasks, all: subtasks),
           // UX9 (ADR-0120): its subtasks keep their place in the Overview.
-          if (subtasks.isNotEmpty && !atTime)
+          if (subtasks.isNotEmpty)
             SwitchListTile(
               key: const Key('task-page-lock'),
               secondary: Icon(t.lockSubtasks ? Icons.lock_outline : Icons.lock_open_outlined),
@@ -406,25 +366,7 @@ class _TaskPageState extends ConsumerState<TaskPage> {
               value: t.lockSubtasks,
               onChanged: (v) => reportResult(context, ref.read(taskServiceProvider).setLockSubtasks(t.id, locked: v)),
             ),
-          for (final s in shownSubtasks)
-            // UX9 (ADR-0120): opened from one time, a subtask is ticked for that
-            // time only (it stays open).
-            if (time != null && _layer == TimeLayer.occurrence && d != null)
-              ListTile(
-                key: ValueKey('task-page-sub-${s.id}'),
-                leading: Checkbox(
-                  key: ValueKey('time-sub-${s.id}'),
-                  value: d.doneSubtasks.contains(s.id),
-                  semanticLabel: d.doneSubtasks.contains(s.id) ? l.ovMarkNotDone(s.title) : l.ovComplete(s.title),
-                  onChanged: (v) => reportResult(
-                      context, ref.read(taskChecklistsProvider).tickSubtask(time, s.id, done: v ?? false)),
-                ),
-                title: Text(s.title,
-                    style: d.doneSubtasks.contains(s.id) ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => openTaskPage(context, s.id),
-              )
-            else
+          for (final s in subtasks)
             ListTile(
               key: ValueKey('task-page-sub-${s.id}'),
               leading: Checkbox(
@@ -468,8 +410,6 @@ class _TaskPageState extends ConsumerState<TaskPage> {
           ),
           ItemDocumentsSection(type: DocumentItemType.task, itemId: t.id, editable: true),
         ],
-        );
-        },
       ),
     );
   }

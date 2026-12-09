@@ -349,7 +349,8 @@ class _LinkDialogState extends State<LinkDialog> {
 class LinksSection extends ConsumerWidget {
   const LinksSection({super.key, required this.links, required this.onChanged, this.header = true});
   final List<LinkInput> links;
-  final Future<void> Function(List<LinkInput>) onChanged;
+  /// Null: read only (UX10: a time's page shows its item's links).
+  final Future<void> Function(List<LinkInput>)? onChanged;
   final bool header;
 
   @override
@@ -357,7 +358,7 @@ class LinksSection extends ConsumerWidget {
     final l = context.l10n;
     Future<void> add() async {
       final link = await showDialog<LinkInput>(context: context, builder: (_) => const LinkDialog());
-      if (link != null) await onChanged([...links, link]);
+      if (link != null) await onChanged!([...links, link]);
     }
 
     return Column(key: const Key('links-section'), crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -373,15 +374,17 @@ class LinksSection extends ConsumerWidget {
           title: Text(link.shown, maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: link.title == null ? null : Text(link.url, maxLines: 1, overflow: TextOverflow.ellipsis),
           onTap: () => openWebLink(context, ref, link),
-          trailing: PopupMenuButton<String>(
+          trailing: onChanged == null
+              ? null
+              : PopupMenuButton<String>(
             tooltip: l.actionsForTitle(link.shown),
             onSelected: (a) async {
               if (a == 'remove') {
-                await onChanged([...links]..removeAt(i));
+                await onChanged!([...links]..removeAt(i));
                 return;
               }
               final edited = await showDialog<LinkInput>(context: context, builder: (_) => LinkDialog(initial: link));
-              if (edited != null) await onChanged([...links]..[i] = edited);
+              if (edited != null) await onChanged!([...links]..[i] = edited);
             },
             itemBuilder: (_) => [
               PopupMenuItem(value: 'edit', child: Text(l.linkEdit)),
@@ -389,7 +392,7 @@ class LinksSection extends ConsumerWidget {
             ],
           ),
         ),
-      if (links.length < maxLinks)
+      if (onChanged != null && links.length < maxLinks)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: TextButton.icon(key: const Key('link-add'), onPressed: add, icon: const Icon(Icons.add_link), label: Text(l.linkAdd)),

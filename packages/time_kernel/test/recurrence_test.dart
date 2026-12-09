@@ -215,6 +215,20 @@ void main() {
       expect(edited.isException, isTrue);
     });
 
+    test('UX10: a one-off item takes an edit of its one time; a skip, cancel or move does not apply', () {
+      final r = q(onDate(start), null, w, ex: [
+        OccurrenceException(start, const EditOccurrence({'title': 'Room E'})),
+      ]);
+      expect(r.occurrences.single.patch, {'title': 'Room E'});
+      expect(r.occurrences.single.isException, isTrue);
+      for (final k in [const SkipOccurrence(), const CancelOccurrence(), MoveOccurrence(d(2026, 11, 20))]) {
+        final o = q(onDate(start), null, w, ex: [OccurrenceException(start, k)]).occurrences.single;
+        expect((o.originalDate, o.isCancelled, o.isException), (start, false, false), reason: '$k');
+      }
+      expect(q(onDate(start), null, w, ex: [OccurrenceException(d(2026, 11, 16), const EditOccurrence({'title': 'x'}))]).occurrences.single.patch,
+          isNull, reason: 'only an edit of its own date');
+    });
+
     test('a skip does not change "after N": later dates stay put', () {
       const rule = RecurrenceRule(frequency: Frequency.weekly, end: EndsAfterCount(5));
       final plain = dates(q(onDate(start), rule, w));

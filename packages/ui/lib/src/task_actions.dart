@@ -14,7 +14,7 @@ import 'schedule_text.dart';
 import 'screens/extra_time_editor.dart';
 import 'screens/focus_page.dart';
 import 'screens/schedule_editor.dart';
-import 'screens/task_page.dart';
+import 'screens/time_page.dart';
 import 'task_tree.dart';
 import 'widgets/place_links.dart' show openPlaceOnMap;
 import 'widgets/schedule_fields.dart';
@@ -61,12 +61,109 @@ void showMessage(BuildContext context, String message, {SnackBarAction? action})
     ..showSnackBar(SnackBar(content: Text(message), action: action));
 }
 
-/// UX6 (ADR-0117): the time of [i] whose checklist is ticked on its own (an
-/// occurrence of a repeat, or an extra time); null for a one-off task, which
-/// is ticked in its own list.
-ChecklistTime? checklistTimeOf(AgendaItem i) {
+/// UX6 (ADR-0117), UX10 (ADR-0121): the time of [i]: an occurrence of a
+/// repeat, an extra time, or the one time of a task that does not repeat
+/// (whose ticks are the task's own, ChecklistTime.ownTicks).
+ChecklistTime checklistTimeOf(AgendaItem i) {
   if (i.isExtra) return ChecklistTime.ofExtra(i.taskId, i.extraId!, originalDate: i.isRepeating ? i.originalDate : null);
-  return i.isRepeating ? ChecklistTime.ofRule(i.taskId, i.originalDate) : null;
+  return ChecklistTime.ofRule(i.taskId, i.originalDate, repeats: i.isRepeating);
+}
+
+/// The actions of one time of a task (its item's menu, and its time page's).
+List<PopupMenuEntry<_OccurrenceAction>> _taskMenu(BuildContext context, AgendaItem i,
+        {required bool showBox, required bool auto, required bool done, required PlaceInput? place}) =>
+    [
+
+          if (!showBox && !auto)
+
+            PopupMenuItem(
+
+              key: const Key('menu-toggle-done'),
+
+              value: _OccurrenceAction.toggleDone,
+
+              child: Text(i.isDone ? context.l10n.itMarkNotCompleted : context.l10n.itMarkCompleted),
+
+            ),
+
+          if (place != null && mapUrlOf(place) != null)
+
+            PopupMenuItem(key: const Key('menu-open-map'), value: _OccurrenceAction.openMap, child: Text(context.l10n.placeOpenMap)),
+
+          if (!done) const PopupMenuItem(value: _OccurrenceAction.focus, child: Text('Focus…')),
+
+          // P06c: an extra time is changed or dropped on its own; one that
+
+          // repeats has its own skip and move, like the item's rule.
+
+          if (i.isRepeating || i.isExtra)
+
+            const PopupMenuItem(value: _OccurrenceAction.skip, child: Text('Skip this time')),
+
+          if (i.isExtra && i.isRepeating) ...[
+
+            PopupMenuItem(value: _OccurrenceAction.move, child: Text(context.l10n.extraMove)),
+
+            if (i.isMoved)
+
+              PopupMenuItem(value: _OccurrenceAction.undoChange, child: Text(context.l10n.extraUndoChange)),
+
+            PopupMenuItem(value: _OccurrenceAction.editExtraRepeat, child: Text(context.l10n.extraEditRepeat)),
+
+            PopupMenuItem(value: _OccurrenceAction.removeExtra, child: Text(context.l10n.extraRemoveAll)),
+
+          ],
+
+          if (i.isExtra && !i.isRepeating)
+
+            PopupMenuItem(value: _OccurrenceAction.changeExtra, child: Text(context.l10n.extraChange)),
+
+          PopupMenuItem(value: _OccurrenceAction.addExtra, child: Text(context.l10n.extraAdd)),
+
+          if (!i.isExtra) ...[
+
+            if (i.isRepeating) ...[
+
+              const PopupMenuItem(value: _OccurrenceAction.move, child: Text('Move this time…')),
+
+              if (i.isMoved)
+
+                const PopupMenuItem(value: _OccurrenceAction.undoChange, child: Text('Undo the change to this time')),
+
+            ],
+
+            PopupMenuItem(
+
+                value: _OccurrenceAction.schedule,
+
+                child: Text(i.isRepeating ? 'Edit the whole repeat…' : 'Schedule…')),
+
+          ],
+    ];
+
+/// UX10 (ADR-0121): the menu of one time of a task, as on its item.
+class TaskTimeMenu extends ConsumerWidget {
+  const TaskTimeMenu({super.key, required this.item, required this.row, required this.today});
+  final AgendaItem item;
+  final TaskRow? row;
+  final LocalDate today;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final i = item;
+    final tracked = ref.watch(trackedProvider).valueOrNull?[i.taskId];
+    final auto = tracked != null && tracked.completion == CompletionMode.automatic;
+    final done = auto && !i.isExtra ? isDoneAutomatically(tracked, i.originalDate) : i.isDone;
+    final showBox = (ref.watch(appearanceProvider).valueOrNull ?? const AppearanceSettings()).completeButton;
+    final place = i.place ?? ref.watch(tasksByIdProvider)[i.taskId]?.place;
+    final tile = TaskOccurrenceTile(item: i, row: row, today: today);
+    return PopupMenuButton<_OccurrenceAction>(
+      key: const Key('time-menu'),
+      tooltip: context.l10n.actionsForTitle(i.title),
+      onSelected: (a) => tile._onAction(context, ref, a),
+      itemBuilder: (_) => _taskMenu(context, i, showBox: showBox, auto: auto, done: done, place: place),
+    );
+  }
 }
 
 enum _OccurrenceAction { toggleDone, openMap, focus, skip, move, undoChange, schedule, addExtra, changeExtra, editExtraRepeat, removeExtra }
@@ -83,8 +180,13 @@ class TaskOccurrenceTile extends ConsumerWidget {
     this.showDate = false,
     this.showTimes = true,
     this.conflictWith = const [],
+    this.inSheet = false,
   });
   final AgendaItem item;
+
+  /// UX10 (ADR-0121): shown in a time's sheet: a tap opens the time's page
+  /// (in a list a tap opens the sheet).
+  final bool inSheet;
 
   /// The task's row in the tree (for the open-subtasks question and its
   /// current schedule), if loaded.
@@ -179,9 +281,10 @@ class TaskOccurrenceTile extends ConsumerWidget {
               ),
               titleText,
             ]),
-      // Dogfooding O4: the task's page, from the Timeline and the Calendar too.
-      // UX6 (ADR-0117): a time with its own ticks opens its checklist.
-      onTap: () => openTaskPage(context, i.taskId, time: checklistTimeOf(i)),
+      // UX10 (ADR-0121): a tap shows the time's sheet; in the sheet, its page.
+      onTap: () => inSheet
+          ? openTaskTimePage(context, i, row: row, fromSheet: true)
+          : showTaskTimeSheet(context, i, row: row, today: today),
       subtitle: subtitle.isEmpty && conflictWith.isEmpty && period == null && placeLine.isEmpty && subtree.isEmpty
           ? null
           : Column(
@@ -203,74 +306,12 @@ class TaskOccurrenceTile extends ConsumerWidget {
       trailing: PopupMenuButton<_OccurrenceAction>(
         tooltip: 'Actions for ${i.title}',
         onSelected: (a) => _onAction(context, ref, a),
-        itemBuilder: (_) => [
-          if (!showBox && !auto)
-            PopupMenuItem(
-              key: const Key('menu-toggle-done'),
-              value: _OccurrenceAction.toggleDone,
-              child: Text(i.isDone ? context.l10n.itMarkNotCompleted : context.l10n.itMarkCompleted),
-            ),
-          if (place != null && mapUrlOf(place) != null)
-            PopupMenuItem(key: const Key('menu-open-map'), value: _OccurrenceAction.openMap, child: Text(context.l10n.placeOpenMap)),
-          if (!done) const PopupMenuItem(value: _OccurrenceAction.focus, child: Text('Focus…')),
-          // P06c: an extra time is changed or dropped on its own; one that
-          // repeats has its own skip and move, like the item's rule.
-          if (i.isRepeating || i.isExtra)
-            const PopupMenuItem(value: _OccurrenceAction.skip, child: Text('Skip this time')),
-          if (i.isExtra && i.isRepeating) ...[
-            PopupMenuItem(value: _OccurrenceAction.move, child: Text(context.l10n.extraMove)),
-            if (i.isMoved)
-              PopupMenuItem(value: _OccurrenceAction.undoChange, child: Text(context.l10n.extraUndoChange)),
-            PopupMenuItem(value: _OccurrenceAction.editExtraRepeat, child: Text(context.l10n.extraEditRepeat)),
-            PopupMenuItem(value: _OccurrenceAction.removeExtra, child: Text(context.l10n.extraRemoveAll)),
-          ],
-          if (i.isExtra && !i.isRepeating)
-            PopupMenuItem(value: _OccurrenceAction.changeExtra, child: Text(context.l10n.extraChange)),
-          PopupMenuItem(value: _OccurrenceAction.addExtra, child: Text(context.l10n.extraAdd)),
-          if (!i.isExtra) ...[
-            if (i.isRepeating) ...[
-              const PopupMenuItem(value: _OccurrenceAction.move, child: Text('Move this time…')),
-              if (i.isMoved)
-                const PopupMenuItem(value: _OccurrenceAction.undoChange, child: Text('Undo the change to this time')),
-            ],
-            PopupMenuItem(
-                value: _OccurrenceAction.schedule,
-                child: Text(i.isRepeating ? 'Edit the whole repeat…' : 'Schedule…')),
-          ],
-        ],
+        itemBuilder: (_) => _taskMenu(context, i, showBox: showBox, auto: auto, done: done, place: place),
       ),
     );
   }
 
-  Future<void> _toggle(BuildContext context, WidgetRef ref) async {
-    final i = item;
-    // P06c: an extra time has its own tick; a repeating one, one per time.
-    if (i.isExtra) {
-      final extras = ref.read(extraTimesProvider);
-      await reportResult(
-          context,
-          i.isRepeating
-              ? extras.setOccurrenceDone(i.extraId!, i.originalDate, done: !i.isDone)
-              : extras.setDone(i.extraId!, done: !i.isDone));
-      return;
-    }
-    // D5: a repeating task is done one occurrence at a time; it stays open.
-    if (i.isRepeating) {
-      await reportResult(
-          context, ref.read(taskSchedulingProvider).setOccurrenceDone(i.taskId, i.originalDate, done: !i.isDone));
-      return;
-    }
-    if (i.isDone) {
-      await reportResult(context, ref.read(taskServiceProvider).reopen(i.taskId));
-      return;
-    }
-    final r = row;
-    if (r == null) {
-      await reportResult(context, ref.read(taskServiceProvider).complete(i.taskId, withDescendants: false));
-    } else {
-      await completeTask(context, ref, r);
-    }
-  }
+  Future<void> _toggle(BuildContext context, WidgetRef ref) => setTimeDone(context, ref, item, row, done: !item.isDone);
 
   Future<void> _onAction(BuildContext context, WidgetRef ref, _OccurrenceAction a) async {
     final i = item;
@@ -362,9 +403,14 @@ final openSubtreesProvider = StateProvider<Set<String>>((ref) => <String>{});
 /// ticks them for that time only, and a direct subtask can be taken off that
 /// time; a one-off task's item ticks the subtasks themselves.
 class ItemSubtree extends ConsumerWidget {
-  const ItemSubtree({super.key, required this.item, required this.rows});
+  const ItemSubtree({super.key, required this.item, required this.rows, this.alwaysOpen = false, this.ticks = true});
   final AgendaItem item;
   final List<SubtreeRow> rows;
+
+  /// UX10 (ADR-0121): on a time's page: always open; seen from the repeat
+  /// ([ticks] false), nothing is ticked or taken off.
+  final bool alwaysOpen;
+  final bool ticks;
 
   String get _key => '${item.taskId}@${item.originalDate}${item.extraId == null ? '' : '#${item.extraId}'}';
 
@@ -372,11 +418,15 @@ class ItemSubtree extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final time = checklistTimeOf(item);
-    bool doneOf(TaskView t) => time != null ? item.doneSubtasks.contains(t.id) : t.isDone;
+    // UX10: a time that owns its ticks ticks them for itself; the one time of
+    // a task that does not repeat ticks the subtasks themselves.
+    final own = time.ownTicks;
+    bool doneOf(TaskView t) => own ? item.doneSubtasks.contains(t.id) : t.isDone;
     final done = rows.where((r) => doneOf(r.task)).length;
-    final open = ref.watch(openSubtreesProvider).contains(_key);
+    final open = alwaysOpen || ref.watch(openSubtreesProvider).contains(_key);
     final theme = Theme.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (!alwaysOpen)
       InkWell(
         key: ValueKey('subtree-toggle-$_key'),
         onTap: () {
@@ -406,9 +456,11 @@ class ItemSubtree extends ConsumerWidget {
                   key: ValueKey('subtree-tick-${r.task.id}'),
                   value: doneOf(r.task),
                   semanticLabel: doneOf(r.task) ? l.ovMarkNotDone(r.task.title) : l.ovComplete(r.task.title),
-                  onChanged: (v) => reportResult(
+                  onChanged: !ticks
+                      ? null
+                      : (v) => reportResult(
                       context,
-                      time != null
+                      own
                           ? ref.read(taskChecklistsProvider).tickSubtask(time, r.task.id, done: v ?? false)
                           : (v ?? false)
                               ? ref.read(taskServiceProvider).complete(r.task.id, withDescendants: false)
@@ -421,7 +473,7 @@ class ItemSubtree extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: doneOf(r.task) ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
               ),
-              if (time != null && r.depth == 1)
+              if (ticks && own && r.depth == 1)
                 IconButton(
                   key: ValueKey('subtree-remove-${r.task.id}'),
                   tooltip: l.subtreeRemove(r.task.title),
@@ -440,4 +492,32 @@ class ItemSubtree extends ConsumerWidget {
           ),
     ]);
   }
+}
+
+/// UX10 (ADR-0121): marks the time [i] done or not, as its item's box does:
+/// one time of a repeat or an extra time; a one-off task itself (asking
+/// about its open subtasks). True when the change was made.
+Future<bool> setTimeDone(BuildContext context, WidgetRef ref, AgendaItem i, TaskRow? row, {required bool done}) async {
+  // P06c: an extra time has its own tick; a repeating one, one per time.
+  if (i.isExtra) {
+    final extras = ref.read(extraTimesProvider);
+    final r = await reportResult(
+        context,
+        i.isRepeating
+            ? extras.setOccurrenceDone(i.extraId!, i.originalDate, done: done)
+            : extras.setDone(i.extraId!, done: done));
+    return r is CommandOk;
+  }
+  // D5: a repeating task is done one occurrence at a time; it stays open.
+  if (i.isRepeating) {
+    final r = await reportResult(
+        context, ref.read(taskSchedulingProvider).setOccurrenceDone(i.taskId, i.originalDate, done: done));
+    return r is CommandOk;
+  }
+  if (!done) return await reportResult(context, ref.read(taskServiceProvider).reopen(i.taskId)) is CommandOk;
+  if (row == null) {
+    return await reportResult(context, ref.read(taskServiceProvider).complete(i.taskId, withDescendants: false)) is CommandOk;
+  }
+  await completeTask(context, ref, row);
+  return true;
 }

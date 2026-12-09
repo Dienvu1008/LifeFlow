@@ -1673,6 +1673,47 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get timePageTitle => 'Lần này';
+
+  @override
+  String get timeOpenDetails => 'Chi tiết lần này';
+
+  @override
+  String get timeOpenWholeTask => 'Xem toàn bộ công việc';
+
+  @override
+  String get timeOpenWholeEvent => 'Xem toàn bộ sự kiện';
+
+  @override
+  String get timeRenameThis => 'Đổi tên lần này';
+
+  @override
+  String get timeChangePlaceThis => 'Đổi địa điểm lần này';
+
+  @override
+  String get timeUndoThis => 'Bỏ các thay đổi của lần này';
+
+  @override
+  String timeRenamedFrom(String title) {
+    return 'Chỉ cho lần này; sự kiện tên là $title';
+  }
+
+  @override
+  String get timeOnce => 'Một lần';
+
+  @override
+  String get timeRepeats => 'Lặp lại';
+
+  @override
+  String get timeExtra => 'Lần thêm';
+
+  @override
+  String get timeMoved => 'Đã dời';
+
+  @override
+  String get timeCancelled => 'Đã hủy';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

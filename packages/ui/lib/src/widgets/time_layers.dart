@@ -15,8 +15,12 @@ import 'place_links.dart';
 
 /// What a change applies to, for [time].
 class TimeLayerBar extends ConsumerWidget {
-  const TimeLayerBar({super.key, required this.time, required this.layer, required this.onChanged});
+  const TimeLayerBar({super.key, required this.time, required this.layer, required this.onChanged, this.everyTime = true});
   final ChecklistTime time;
+
+  /// UX10 (ADR-0121): false on a time's page, where every time is changed
+  /// on the item's own page.
+  final bool everyTime;
   final TimeLayer layer;
   final ValueChanged<TimeLayer> onChanged;
 
@@ -36,7 +40,7 @@ class TimeLayerBar extends ConsumerWidget {
             key: const Key('tv-bar'),
             showSelectedIcon: false,
             segments: [
-              ButtonSegment(value: TimeLayer.task, label: Text(l.tvEveryTime, key: const Key('tv-task'))),
+              if (everyTime) ButtonSegment(value: TimeLayer.task, label: Text(l.tvEveryTime, key: const Key('tv-task'))),
               if (time.hasSeries)
                 ButtonSegment(value: TimeLayer.series, label: Text(l.tvThisRepeat, key: const Key('tv-series'))),
               ButtonSegment(

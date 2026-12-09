@@ -31,6 +31,7 @@ import 'calendar_grid_view.dart';
 import 'event_editor.dart';
 import 'extra_time_editor.dart';
 import 'tasks_screen.dart' show addTaskWithDialog, showTextDialog;
+import 'time_page.dart';
 import 'timeline_view.dart' show jumpTimelineTo;
 
 /// Which view and which date the Calendar tab shows; null until first shown
@@ -587,7 +588,10 @@ class _GridBlock extends ConsumerWidget {
           onTap: () => showModalBottomSheet<void>(
             context: context,
             showDragHandle: true,
-            builder: (_) => SafeArea(child: Padding(padding: const EdgeInsets.only(bottom: 16), child: _EntryTile(e, v))),
+            builder: (_) => SafeArea(
+                child: Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: TimeSheetBody(tile: _EntryTile(e, v, inSheet: true), task: e.task, event: e.event))),
           ),
           child: DecoratedBox(
             decoration: BoxDecoration(border: Border(left: BorderSide(color: color, width: 3))),
@@ -774,7 +778,8 @@ class _MonthCell extends StatelessWidget {
 
 /// A full row: an event row, or the task's own row (D6).
 class _EntryTile extends ConsumerWidget {
-  const _EntryTile(this.e, this.v);
+  const _EntryTile(this.e, this.v, {this.inSheet = false});
+  final bool inSheet;
   final CalendarEntry e;
   final _ViewData v;
 
@@ -784,9 +789,9 @@ class _EntryTile extends ConsumerWidget {
     final task = e.task;
     if (task != null) {
       final rows = {for (final r in orderTree(ref.watch(tasksProvider).value ?? const [])) r.task.id: r};
-      return TaskOccurrenceTile(item: task, row: rows[task.taskId], today: v.today, conflictWith: others);
+      return TaskOccurrenceTile(item: task, row: rows[task.taskId], today: v.today, conflictWith: others, inSheet: inSheet);
     }
-    return EventTile(event: e.event!, entry: e, today: v.today, conflictWith: others);
+    return EventTile(event: e.event!, entry: e, today: v.today, conflictWith: others, inSheet: inSheet);
   }
 }
 
@@ -816,7 +821,10 @@ class _EntryChip extends ConsumerWidget {
           onTap: () => showModalBottomSheet<void>(
             context: context,
             showDragHandle: true,
-            builder: (_) => SafeArea(child: Padding(padding: const EdgeInsets.only(bottom: 16), child: _EntryTile(e, v))),
+            builder: (_) => SafeArea(
+                child: Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: TimeSheetBody(tile: _EntryTile(e, v, inSheet: true), task: e.task, event: e.event))),
           ),
           child: Container(
             padding: const EdgeInsets.fromLTRB(6, 4, 4, 4),
@@ -907,8 +915,12 @@ class EventTile extends ConsumerWidget {
     required this.entry,
     required this.today,
     this.conflictWith = const [],
+    this.inSheet = false,
   });
   final EventItem event;
+
+  /// UX10 (ADR-0121): shown in a time's sheet: a tap opens the time's page.
+  final bool inSheet;
   final CalendarEntry entry;
   final LocalDate today;
   final List<String> conflictWith;
@@ -943,44 +955,69 @@ class EventTile extends ConsumerWidget {
           if (conflictWith.isNotEmpty) ConflictBadge(conflictWith),
         ],
       ),
-      onTap: () => openEventEditor(context, ref, eventId: ev.eventId),
+      // UX10 (ADR-0121): a tap shows the time's sheet; in the sheet, its page.
+      onTap: () => inSheet
+          ? openEventTimePage(context, ev, fromSheet: true)
+          : showEventTimeSheet(context, ev, today: today),
       trailing: PopupMenuButton<_EventAction>(
         tooltip: 'Actions for ${ev.title}',
         onSelected: (a) => _onAction(context, ref, a),
-        itemBuilder: (_) => [
-          if (ev.place case final p? when mapUrlOf(p) != null)
-            PopupMenuItem(key: const Key('event-menu-open-map'), value: _EventAction.openMap, child: Text(context.l10n.placeOpenMap)),
-          PopupMenuItem(
-              value: _EventAction.edit, child: Text(ev.isRepeating && !ev.isExtra ? 'Edit every time…' : 'Edit event…')),
-          // P06c: an extra time can be dropped (E3 adds its change).
-          if (ev.isRepeating || ev.isExtra)
-            const PopupMenuItem(value: _EventAction.skip, child: Text('Skip this time')),
-          if (ev.isExtra && !ev.isRepeating)
-            PopupMenuItem(value: _EventAction.changeExtra, child: Text(context.l10n.extraChange)),
-          if (ev.isExtra && ev.isRepeating)
-            PopupMenuItem(value: _EventAction.removeExtra, child: Text(context.l10n.extraRemoveAll)),
-          PopupMenuItem(value: _EventAction.addExtra, child: Text(context.l10n.extraAdd)),
-          if (ev.isRepeating) ...[
-            if (!ev.isCancelled)
-              const PopupMenuItem(value: _EventAction.cancelThis, child: Text('Cancel this time')),
-            const PopupMenuItem(value: _EventAction.move, child: Text('Move this time…')),
-            const PopupMenuItem(value: _EventAction.editThis, child: Text('Rename this time…')),
-            if (ev.isMoved || ev.isCancelled)
-              const PopupMenuItem(value: _EventAction.undoThis, child: Text('Undo the change to this time')),
-          ],
-          if (ev.isCancelled)
-            const PopupMenuItem(value: _EventAction.uncancelAll, child: Text('Un-cancel the event'))
-          else
-            PopupMenuItem(
-                value: _EventAction.cancelAll,
-                child: Text(ev.isRepeating ? 'Cancel every time' : 'Cancel the event')),
-          const PopupMenuItem(value: _EventAction.trash, child: Text('Move to trash')),
-        ],
+        itemBuilder: (_) => _eventMenu(context, ev),
       ),
     );
   }
 
-  Future<void> _onAction(BuildContext context, WidgetRef ref, _EventAction a) async {
+  Future<void> _onAction(BuildContext context, WidgetRef ref, _EventAction a) => _runEventAction(context, ref, event, today, a);
+}
+
+/// UX10 (ADR-0121): the actions of one time of an event (its item's menu, and
+/// the menu of its time page).
+List<PopupMenuEntry<_EventAction>> _eventMenu(BuildContext context, EventItem ev) => [
+          if (ev.place case final p? when mapUrlOf(p) != null)
+            PopupMenuItem(key: const Key('event-menu-open-map'), value: _EventAction.openMap, child: Text(context.l10n.placeOpenMap)),
+          PopupMenuItem(
+              value: _EventAction.edit, child: Text(ev.isRepeating && !ev.isExtra ? 'Edit every time…' : 'Edit event…')),
+          // P06c: an extra time can be dropped (E3 adds its change).
+          if (ev.isRepeating || ev.isExtra)
+            const PopupMenuItem(value: _EventAction.skip, child: Text('Skip this time')),
+          if (ev.isExtra && !ev.isRepeating)
+            PopupMenuItem(value: _EventAction.changeExtra, child: Text(context.l10n.extraChange)),
+          if (ev.isExtra && ev.isRepeating)
+            PopupMenuItem(value: _EventAction.removeExtra, child: Text(context.l10n.extraRemoveAll)),
+          PopupMenuItem(value: _EventAction.addExtra, child: Text(context.l10n.extraAdd)),
+          if (ev.isRepeating) ...[
+            if (!ev.isCancelled)
+              const PopupMenuItem(value: _EventAction.cancelThis, child: Text('Cancel this time')),
+            const PopupMenuItem(value: _EventAction.move, child: Text('Move this time…')),
+            const PopupMenuItem(value: _EventAction.editThis, child: Text('Rename this time…')),
+            if (ev.isMoved || ev.isCancelled)
+              const PopupMenuItem(value: _EventAction.undoThis, child: Text('Undo the change to this time')),
+          ],
+          if (ev.isCancelled)
+            const PopupMenuItem(value: _EventAction.uncancelAll, child: Text('Un-cancel the event'))
+          else
+            PopupMenuItem(
+                value: _EventAction.cancelAll,
+                child: Text(ev.isRepeating ? 'Cancel every time' : 'Cancel the event')),
+          const PopupMenuItem(value: _EventAction.trash, child: Text('Move to trash')),
+    ];
+
+/// The menu of one time of an event, as on its item.
+class EventTimeMenu extends ConsumerWidget {
+  const EventTimeMenu({super.key, required this.event, required this.today});
+  final EventItem event;
+  final LocalDate today;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => PopupMenuButton<_EventAction>(
+        key: const Key('time-menu'),
+        tooltip: context.l10n.actionsForTitle(event.title),
+        onSelected: (a) => _runEventAction(context, ref, event, today, a),
+        itemBuilder: (_) => _eventMenu(context, event),
+      );
+}
+
+Future<void> _runEventAction(BuildContext context, WidgetRef ref, EventItem event, LocalDate today, _EventAction a) async {
     final ev = event;
     final events = ref.read(eventServiceProvider);
     // P06c E3: one time of a repeating extra time is changed on the extra time.
@@ -1032,5 +1069,4 @@ class EventTile extends ConsumerWidget {
               action: SnackBarAction(label: 'Undo', onPressed: () => events.restore(ev.eventId)));
         }
     }
-  }
 }

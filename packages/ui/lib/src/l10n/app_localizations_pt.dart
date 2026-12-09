@@ -1681,6 +1681,47 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get timePageTitle => 'Esta vez';
+
+  @override
+  String get timeOpenDetails => 'Detalhes desta vez';
+
+  @override
+  String get timeOpenWholeTask => 'Ver a tarefa inteira';
+
+  @override
+  String get timeOpenWholeEvent => 'Ver o evento inteiro';
+
+  @override
+  String get timeRenameThis => 'Renomear esta vez';
+
+  @override
+  String get timeChangePlaceThis => 'Mudar o local desta vez';
+
+  @override
+  String get timeUndoThis => 'Desfazer as alterações desta vez';
+
+  @override
+  String timeRenamedFrom(String title) {
+    return 'Só desta vez; o evento se chama $title';
+  }
+
+  @override
+  String get timeOnce => 'Uma vez';
+
+  @override
+  String get timeRepeats => 'Repete';
+
+  @override
+  String get timeExtra => 'Outra vez';
+
+  @override
+  String get timeMoved => 'Movido';
+
+  @override
+  String get timeCancelled => 'Cancelado';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

@@ -140,8 +140,13 @@ Future<HandlerOutcome> applyTimeChecklistOp(AppDatabase db, Command cmd, Version
   if (extraRaw != null && (extraRaw is! String || extraRaw.isEmpty)) throw DomainRejection('bad extra time');
   final extraId = extraRaw as String?;
   final LocalDate? date;
+  // UX10 (ADR-0121): a task that does not repeat has its one time too, but
+  // no repeat.
+  var repeats = true;
   if (extraId == null) {
-    (_, date) = await ScheduleRows(db, cmd, 'task', taskId, task.ownerId, now).occurrence();
+    final Schedule s;
+    (s, date) = await ScheduleRows(db, cmd, 'task', taskId, task.ownerId, now).occurrence(oneOff: true);
+    repeats = s.frequency != null;
   } else {
     (_, date) = await ExtraTimeRows(db, cmd, 'task', taskId, task.ownerId, now).timeOf(extraId);
   }
@@ -151,14 +156,14 @@ Future<HandlerOutcome> applyTimeChecklistOp(AppDatabase db, Command cmd, Version
     _ => throw DomainRejection('bad layer'),
   };
   // A one-time extra time is its own and only time: it has no repeat.
-  if (series && date == null) throw DomainRejection('this time does not repeat');
+  if (series && (date == null || !repeats)) throw DomainRejection('this time does not repeat');
   if (series && (op == 'setTimeTick' || op == 'setSubtaskTick')) throw DomainRejection('a tick is of one time');
 
   final id = timeChecklistIdOf(taskId, originalDate: date, extraId: extraId);
   final sid = seriesVariationIdOf(taskId, extraId: extraId);
   final existing = await (db.select(db.timeChecklists)..where((c) => c.id.equals(id))).getSingleOrNull();
   final live = existing != null && existing.deletedAt == null ? existing : null;
-  final sExisting = date == null ? null : await (db.select(db.seriesVariations)..where((c) => c.id.equals(sid))).getSingleOrNull();
+  final sExisting = date == null || !repeats ? null : await (db.select(db.seriesVariations)..where((c) => c.id.equals(sid))).getSingleOrNull();
   final sLive = sExisting != null && sExisting.deletedAt == null ? sExisting : null;
   final own = live?.items == null ? null : decodeChecklist(live!.items);
 

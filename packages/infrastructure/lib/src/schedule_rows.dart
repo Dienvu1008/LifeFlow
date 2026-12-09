@@ -87,17 +87,23 @@ class ScheduleRows {
   }
 
   /// The original date in the payload, checked to be an occurrence of the
-  /// live repeating schedule.
-  Future<(Schedule, LocalDate)> occurrence() async {
+  /// live repeating schedule. UX10 (ADR-0121): with [oneOff], also the one
+  /// date of a schedule that does not repeat.
+  Future<(Schedule, LocalDate)> occurrence({bool oneOff = false}) async {
     final s = await live();
     if (s == null) throw DomainRejection('the item has no schedule');
     final (spec, rule) = read(s);
-    if (rule == null) throw DomainRejection('the item does not repeat');
+    if (rule == null && !oneOff) throw DomainRejection('the item does not repeat');
     final LocalDate original;
     try {
       original = LocalDate.parse(cmd.payload['originalDate'] as String);
     } catch (_) {
       throw DomainRejection('bad occurrence date');
+    }
+    if (rule == null) {
+      final date = (spec.start ?? spec.end ?? spec.deadline)!.date;
+      if (original != date) throw DomainRejection('$original is not the date of this item');
+      return (s, original);
     }
     if (!tk.isRuleDate(rule, spec, original)) {
       throw DomainRejection('$original is not an occurrence of this item');

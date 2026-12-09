@@ -421,7 +421,14 @@ OccurrenceWindowResult occurrencesInWindow({
 
   final out = <Occurrence>[];
   if (rule == null) {
-    final o = Occurrence(seriesId: seriesId, originalDate: anchor, schedule: spec);
+    // UX10 (ADR-0121): the one time of a one-off item can take its own title
+    // and place (an edit); it is not skipped, cancelled or moved by an
+    // exception (that changes the item itself).
+    final edit = exceptions.where((e) => e.originalDate == anchor && e.kind is EditOccurrence).lastOrNull;
+    final o = edit == null
+        ? Occurrence(seriesId: seriesId, originalDate: anchor, schedule: spec)
+        : Occurrence(
+            seriesId: seriesId, originalDate: anchor, schedule: spec, isException: true, patch: (edit.kind as EditOccurrence).patch);
     if (w.overlaps(o.firstDate, o.lastDate)) out.add(o);
     return OccurrenceWindowResult(out, truncated: truncated, coveredTo: to);
   }

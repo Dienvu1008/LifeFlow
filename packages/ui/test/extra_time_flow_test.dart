@@ -213,6 +213,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Study AI'));
       await tester.pumpAndSettle();
+      // UX10: the time's sheet, then the whole task.
+      await tester.tap(find.byKey(const Key('sheet-open-whole')));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const Key('extra-times')));
       await tester.pumpAndSettle();
       expect(find.text('Other times'), findsOneWidget);

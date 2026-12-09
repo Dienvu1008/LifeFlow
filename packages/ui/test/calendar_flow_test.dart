@@ -367,7 +367,8 @@ void main() {
       await pumpCalendar(tester, w);
       await mode(tester, 'Day');
       await openBlock(tester, 'event:e1@$mon');
-      await tester.tap(find.text('Class').last); // the full row opens the editor
+      // UX10 (ADR-0121): the sheet opens the whole event (its row opens this time).
+      await tester.tap(find.byKey(const Key('sheet-open-whole')));
       await tester.pumpAndSettle();
       expect(find.textContaining('apply to every time this event repeats'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('event-title')), 'Class B');

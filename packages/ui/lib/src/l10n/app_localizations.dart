@@ -2948,6 +2948,84 @@ abstract class AppLocalizations {
   /// **'Take {title} off this time'**
   String subtreeRemove(String title);
 
+  /// No description provided for @timePageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This time'**
+  String get timePageTitle;
+
+  /// No description provided for @timeOpenDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details of this time'**
+  String get timeOpenDetails;
+
+  /// No description provided for @timeOpenWholeTask.
+  ///
+  /// In en, this message translates to:
+  /// **'See the whole task'**
+  String get timeOpenWholeTask;
+
+  /// No description provided for @timeOpenWholeEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'See the whole event'**
+  String get timeOpenWholeEvent;
+
+  /// No description provided for @timeRenameThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename this time'**
+  String get timeRenameThis;
+
+  /// No description provided for @timeChangePlaceThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the place of this time'**
+  String get timeChangePlaceThis;
+
+  /// No description provided for @timeUndoThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the changes to this time'**
+  String get timeUndoThis;
+
+  /// No description provided for @timeRenamedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'For this time only; the event is called {title}'**
+  String timeRenamedFrom(String title);
+
+  /// No description provided for @timeOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get timeOnce;
+
+  /// No description provided for @timeRepeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats'**
+  String get timeRepeats;
+
+  /// No description provided for @timeExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Another time'**
+  String get timeExtra;
+
+  /// No description provided for @timeMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved'**
+  String get timeMoved;
+
+  /// No description provided for @timeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get timeCancelled;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

@@ -100,7 +100,9 @@ class DriftTaskChecklists implements TaskChecklists {
       // so nothing is ticked.
       final ticked = tickedOf(row?.ticked);
       checklist = TimeChecklist(
-        items: [for (final i in base) i.copyWith(done: ticked.contains(i.id))],
+        // UX10 (ADR-0121): the one time of a task that does not repeat shows
+        // the task's own ticks.
+        items: [for (final i in base) time.ownTicks ? i.copyWith(done: ticked.contains(i.id)) : i],
         from: s?.items != null ? TimeLayer.series : TimeLayer.task,
       );
     }

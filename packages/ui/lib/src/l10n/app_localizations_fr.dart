@@ -1688,6 +1688,47 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get timePageTitle => 'Cette fois';
+
+  @override
+  String get timeOpenDetails => 'Détails de cette fois';
+
+  @override
+  String get timeOpenWholeTask => 'Voir toute la tâche';
+
+  @override
+  String get timeOpenWholeEvent => 'Voir tout l’événement';
+
+  @override
+  String get timeRenameThis => 'Renommer cette fois';
+
+  @override
+  String get timeChangePlaceThis => 'Changer le lieu de cette fois';
+
+  @override
+  String get timeUndoThis => 'Annuler les changements de cette fois';
+
+  @override
+  String timeRenamedFrom(String title) {
+    return 'Pour cette fois seulement ; l’événement s’appelle $title';
+  }
+
+  @override
+  String get timeOnce => 'Une fois';
+
+  @override
+  String get timeRepeats => 'Se répète';
+
+  @override
+  String get timeExtra => 'Autre fois';
+
+  @override
+  String get timeMoved => 'Déplacé';
+
+  @override
+  String get timeCancelled => 'Annulé';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override
