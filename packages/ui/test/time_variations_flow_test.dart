@@ -64,6 +64,9 @@ Future<void> openFromTimeline(WidgetTester tester, FakeWorld w, AgendaItem item)
   await goToTab(tester, 'Timeline');
   await tester.tap(find.text('English').first);
   await tester.pumpAndSettle();
+  // UX10 (ADR-0121): the time's sheet, then the time's page.
+  await tester.tap(find.byKey(const Key('sheet-open-time')));
+  await tester.pumpAndSettle();
 }
 
 Future<void> tapKey(WidgetTester tester, String key) async {
@@ -86,15 +89,18 @@ void main() {
     final w = world();
     await openFromTimeline(tester, w, occurrence());
     expect(find.text('Changes apply to'), findsOneWidget);
+    expect(find.byKey(const Key('task-time-page')), findsOneWidget);
     expect(find.byKey(const Key('tv-series')), findsOneWidget);
     expect(find.text('Only Today'), findsOneWidget);
     expect(tester.widget<SegmentedButton<TimeLayer>>(find.byKey(const Key('tv-bar'))).selected, {TimeLayer.occurrence});
     expect(tester.widget<TextField>(find.byKey(const Key('tv-notes'))).controller!.text, 'Bring the book');
     expect(fromText(tester, 'notes'), 'As the task has it');
 
-    await tapKey(tester, 'tv-task');
+    // UX10: every time is changed on the task's own page.
+    expect(find.byKey(const Key('tv-task')), findsNothing);
+    await tapKey(tester, 'time-open-whole');
     expect(find.byKey(const Key('task-page-notes')), findsOneWidget);
-    expect(find.byKey(const Key('tv-notes')), findsNothing);
+    expect(find.byKey(const Key('tv-bar')), findsNothing);
   });
 
   testWidgets('notes for this time only, then removed; for this repeat', (tester) async {
@@ -145,9 +151,9 @@ void main() {
     await tapKey(tester, 'tv-subtasks-save');
     expect(w.calls.last, 'tv.subtasks:series:r|s');
     expect(find.text('2 of 4 subtasks'), findsOneWidget);
-    expect(find.byKey(const ValueKey('task-page-sub-l')), findsNothing);
-    expect(find.byKey(const ValueKey('task-page-sub-s')), findsOneWidget);
-    await tapKey(tester, 'tv-task');
+    expect(find.byKey(const ValueKey('subtree-row-l')), findsNothing);
+    expect(find.byKey(const ValueKey('subtree-row-s')), findsOneWidget);
+    await tapKey(tester, 'time-open-whole');
     expect(find.byKey(const ValueKey('task-page-sub-l')), findsOneWidget, reason: 'the task has all four');
   });
 
@@ -170,7 +176,7 @@ void main() {
   testWidgets('a one-time extra time has no repeat to change', (tester) async {
     await openFromTimeline(tester, world(), occurrence(extraId: 'x', repeating: false));
     expect(find.byKey(const Key('tv-series')), findsNothing);
-    expect(find.text('Only this time'), findsOneWidget);
+    expect(find.byKey(const Key('tv-bar')), findsNothing, reason: 'its one time is what the page changes');
   });
 
   testWidgets('a one-off task has no bar', (tester) async {

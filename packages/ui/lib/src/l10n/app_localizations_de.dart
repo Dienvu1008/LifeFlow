@@ -1688,6 +1688,47 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get timePageTitle => 'Dieser Termin';
+
+  @override
+  String get timeOpenDetails => 'Details dieses Termins';
+
+  @override
+  String get timeOpenWholeTask => 'Ganze Aufgabe ansehen';
+
+  @override
+  String get timeOpenWholeEvent => 'Ganzes Ereignis ansehen';
+
+  @override
+  String get timeRenameThis => 'Diesen Termin umbenennen';
+
+  @override
+  String get timeChangePlaceThis => 'Ort dieses Termins ändern';
+
+  @override
+  String get timeUndoThis => 'Änderungen an diesem Termin zurücknehmen';
+
+  @override
+  String timeRenamedFrom(String title) {
+    return 'Nur für diesen Termin; das Ereignis heißt $title';
+  }
+
+  @override
+  String get timeOnce => 'Einmalig';
+
+  @override
+  String get timeRepeats => 'Wiederholt sich';
+
+  @override
+  String get timeExtra => 'Weiterer Termin';
+
+  @override
+  String get timeMoved => 'Verschoben';
+
+  @override
+  String get timeCancelled => 'Abgesagt';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

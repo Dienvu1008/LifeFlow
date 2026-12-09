@@ -1676,6 +1676,47 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
+  String get timePageTitle => 'Denne gangen';
+
+  @override
+  String get timeOpenDetails => 'Detaljer om denne gangen';
+
+  @override
+  String get timeOpenWholeTask => 'Se hele oppgaven';
+
+  @override
+  String get timeOpenWholeEvent => 'Se hele hendelsen';
+
+  @override
+  String get timeRenameThis => 'Gi denne gangen nytt navn';
+
+  @override
+  String get timeChangePlaceThis => 'Endre stedet for denne gangen';
+
+  @override
+  String get timeUndoThis => 'Angre endringene for denne gangen';
+
+  @override
+  String timeRenamedFrom(String title) {
+    return 'Bare denne gangen; hendelsen heter $title';
+  }
+
+  @override
+  String get timeOnce => 'Én gang';
+
+  @override
+  String get timeRepeats => 'Gjentas';
+
+  @override
+  String get timeExtra => 'En annen gang';
+
+  @override
+  String get timeMoved => 'Flyttet';
+
+  @override
+  String get timeCancelled => 'Avlyst';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

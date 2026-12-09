@@ -104,3 +104,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 85 | Both | On this Thursday's item, take "Backprop" off this time (−) | It goes from this Thursday only | **auto + anh** |
 | 86 | Both | Overview: menu of "Học machine learning" > "Lock the subtasks" (or the switch on its page) | Its subtasks have no handle, a long press does not drag them, their menus have no move entries, nothing can be dropped among them; the task itself still moves | **auto + anh** |
 | 87 | Both | Sync with a device on the previous build; edit the task there | The lock, the place, links and files stay (the older build does not clear them); it asks to be updated | **auto (merge) + anh** |
+| | | **UX10: a time's sheet and a time's page (ADR-0121)** | | |
+| 88 | Both | Timeline: tap an item of a repeating task | A sheet from below: the item (box and menu), this time's notes and checklist progress, "Details of this time" and "See the whole task"; a swipe down goes back to the Timeline | **auto (time_pages_flow_test) + anh** |
+| 89 | Both | In the sheet: "Details of this time" (or tap the row) | The page "This time": when, the box of this time, "Changes apply to: This repeat / Only …", notes, checklist, place, subtasks of this time; the task's links, files, documents to open; "See the whole task" | **auto + anh** |
+| 90 | Both | On that page change the notes; then open "See the whole task" | The task's own notes are unchanged; the task's page has no "Changes apply to" bar | **auto + anh** |
+| 91 | Both | A task that happens once: open its time; change its notes and place; tick a line | No bar; the notes and place are of that time only; the tick is the task's | **auto + anh** |
+| 92 | Both | An event (repeating, then one that happens once): its sheet > "Details of this time" > Rename this time, Change the place of this time, Undo | Only that time changes; "For this time only; the event is called …"; the Calendar shows the new title on that day only | **auto + anh** |
+| 93 | Both | Calendar: tap a block or chip | The same sheet, with the same ways on | **auto + anh** |

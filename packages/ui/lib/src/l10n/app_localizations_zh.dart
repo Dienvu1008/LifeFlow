@@ -1619,6 +1619,47 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get timePageTitle => '这一次';
+
+  @override
+  String get timeOpenDetails => '这一次的详情';
+
+  @override
+  String get timeOpenWholeTask => '查看整个任务';
+
+  @override
+  String get timeOpenWholeEvent => '查看整个活动';
+
+  @override
+  String get timeRenameThis => '重命名这一次';
+
+  @override
+  String get timeChangePlaceThis => '更改这一次的地点';
+
+  @override
+  String get timeUndoThis => '撤销这一次的更改';
+
+  @override
+  String timeRenamedFrom(String title) {
+    return '仅限这一次；活动名为 $title';
+  }
+
+  @override
+  String get timeOnce => '一次';
+
+  @override
+  String get timeRepeats => '重复';
+
+  @override
+  String get timeExtra => '另一次';
+
+  @override
+  String get timeMoved => '已移动';
+
+  @override
+  String get timeCancelled => '已取消';
+
+  @override
   String get navGoals => '目标';
 
   @override

@@ -313,8 +313,9 @@ class DriftAgendaQueries implements AgendaQueries {
     if (sets.isEmpty) return;
     for (var k = 0; k < items.length; k++) {
       final i = items[k];
-      if (!i.isRepeating && !i.isExtra) continue; // a one-off task has only itself
-      final one = sets[timeChecklistIdOf(i.taskId, originalDate: i.isRepeating ? i.originalDate : null, extraId: i.extraId)];
+      // UX10 (ADR-0121): a one-off task's one time too (keyed by its date); a
+      // one-time extra time by its id alone.
+      final one = sets[timeChecklistIdOf(i.taskId, originalDate: i.isExtra && !i.isRepeating ? null : i.originalDate, extraId: i.extraId)];
       final all = i.isRepeating ? sets[seriesVariationIdOf(i.taskId, extraId: i.extraId)] : null;
       if (one == null && all == null) continue;
       items[k] = i.withTime(

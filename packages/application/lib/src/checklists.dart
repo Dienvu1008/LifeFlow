@@ -23,8 +23,13 @@ export 'package:domain/domain.dart'
 /// repeat ([extraId] null), one of a repeating extra time, or a one-time
 /// extra time ([originalDate] null).
 class ChecklistTime {
-  const ChecklistTime.ofRule(this.taskId, LocalDate this.originalDate) : extraId = null;
-  const ChecklistTime.ofExtra(this.taskId, String this.extraId, {this.originalDate});
+  /// The time of the task's own schedule on [originalDate]. UX10 (ADR-0121):
+  /// [repeats] false: the one time of a task that does not repeat.
+  const ChecklistTime.ofRule(this.taskId, LocalDate this.originalDate, {this.repeats = true}) : extraId = null;
+  const ChecklistTime.ofExtra(this.taskId, String this.extraId, {this.originalDate}) : repeats = originalDate != null;
+
+  /// Its schedule repeats (a repeat of the task, or a repeating extra time).
+  final bool repeats;
   final String taskId;
   final String? extraId;
   final LocalDate? originalDate;
@@ -32,7 +37,11 @@ class ChecklistTime {
   /// UX8 (ADR-0119): this time belongs to a repeat (the task's rule, or a
   /// repeating extra time) whose every time can share a variation. A
   /// one-time extra time is its own and only time.
-  bool get hasSeries => originalDate != null;
+  bool get hasSeries => originalDate != null && repeats;
+
+  /// UX10: its ticks (checklist, subtasks, done) are its own; false for the
+  /// one time of a task that does not repeat, whose ticks are the task's.
+  bool get ownTicks => extraId != null || repeats;
 
   @override
   bool operator ==(Object other) =>

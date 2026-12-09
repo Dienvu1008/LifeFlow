@@ -29,7 +29,7 @@ import '../theme/lifeflow_theme.dart';
 import '../timeline_model.dart';
 import '../widgets/bar_actions.dart';
 import '../widgets/marquee_text.dart';
-import 'event_editor.dart';
+import 'time_page.dart';
 
 /// The day the Timeline is centred on; null = today. Choosing a day in the
 /// month calendar (or "Today" in the Calendar tab) sets it.
@@ -547,7 +547,8 @@ class _EventRow extends ConsumerWidget {
                 if (conflictWith.isNotEmpty) ConflictBadge(conflictWith),
               ],
             ),
-      onTap: () => openEventEditor(context, ref, eventId: item.eventId),
+      // UX10 (ADR-0121): the time's sheet first.
+      onTap: () => showEventTimeSheet(context, item, today: ref.read(todayProvider)()),
     );
   }
 }

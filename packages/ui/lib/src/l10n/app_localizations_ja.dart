@@ -1631,6 +1631,47 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get timePageTitle => 'この回';
+
+  @override
+  String get timeOpenDetails => 'この回の詳細';
+
+  @override
+  String get timeOpenWholeTask => 'タスク全体を見る';
+
+  @override
+  String get timeOpenWholeEvent => '予定全体を見る';
+
+  @override
+  String get timeRenameThis => 'この回の名前を変更';
+
+  @override
+  String get timeChangePlaceThis => 'この回の場所を変更';
+
+  @override
+  String get timeUndoThis => 'この回の変更を取り消す';
+
+  @override
+  String timeRenamedFrom(String title) {
+    return 'この回だけの名前です。予定の名前は $title';
+  }
+
+  @override
+  String get timeOnce => '1回のみ';
+
+  @override
+  String get timeRepeats => '繰り返し';
+
+  @override
+  String get timeExtra => '別の回';
+
+  @override
+  String get timeMoved => '移動済み';
+
+  @override
+  String get timeCancelled => '中止';
+
+  @override
   String get navGoals => '目標';
 
   @override

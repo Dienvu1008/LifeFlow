@@ -1679,6 +1679,47 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get timePageTitle => 'Den här gången';
+
+  @override
+  String get timeOpenDetails => 'Detaljer för den här gången';
+
+  @override
+  String get timeOpenWholeTask => 'Visa hela uppgiften';
+
+  @override
+  String get timeOpenWholeEvent => 'Visa hela händelsen';
+
+  @override
+  String get timeRenameThis => 'Byt namn på den här gången';
+
+  @override
+  String get timeChangePlaceThis => 'Ändra platsen för den här gången';
+
+  @override
+  String get timeUndoThis => 'Ångra ändringarna för den här gången';
+
+  @override
+  String timeRenamedFrom(String title) {
+    return 'Bara den här gången; händelsen heter $title';
+  }
+
+  @override
+  String get timeOnce => 'En gång';
+
+  @override
+  String get timeRepeats => 'Upprepas';
+
+  @override
+  String get timeExtra => 'En annan gång';
+
+  @override
+  String get timeMoved => 'Flyttad';
+
+  @override
+  String get timeCancelled => 'Inställd';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

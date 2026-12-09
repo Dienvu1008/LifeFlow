@@ -1329,7 +1329,7 @@ class FakeCalendar implements EventService, CalendarQueries {
       SkipEventOccurrence() => 'skip',
       CancelEventOccurrence() => 'cancel',
       MoveEventOccurrence(:final toDate, :final toTime) => 'move>$toDate${toTime == null ? '' : '@$toTime'}',
-      EditEventOccurrence(:final title) => 'edit>$title',
+      EditEventOccurrence(:final title, :final location) => 'edit>$title${location == null ? '' : '@$location'}',
     };
     calls.add('event.change:$eventId@$originalDate:$what');
     return _failure() ?? _ok(eventId);
@@ -1621,7 +1621,7 @@ class FakeChecklists implements TaskChecklists {
     final series = time.hasSeries ? (seriesFields[seriesKey(time)]?['items'] as List<ChecklistItem>?) : null;
     final ticked = r?.ticked ?? const {};
     return TimeChecklist(
-      items: [for (final i in series ?? _taskList(time.taskId)) i.copyWith(done: ticked.contains(i.id))],
+      items: [for (final i in series ?? _taskList(time.taskId)) time.ownTicks ? i.copyWith(done: ticked.contains(i.id)) : i],
       from: series != null ? TimeLayer.series : TimeLayer.task,
     );
   }
@@ -1758,7 +1758,7 @@ class FakeExtraTimes implements ExtraTimes {
       SkipEventOccurrence() => 'skip',
       CancelEventOccurrence() => 'cancel',
       MoveEventOccurrence(:final toDate, :final toTime) => 'move>$toDate${toTime == null ? '' : '@$toTime'}',
-      EditEventOccurrence(:final title) => 'edit>$title',
+      EditEventOccurrence(:final title, :final location) => 'edit>$title${location == null ? '' : '@$location'}',
     };
     calls.add('extra.change:$extraId@$originalDate:$what');
     return _ok(extraId);

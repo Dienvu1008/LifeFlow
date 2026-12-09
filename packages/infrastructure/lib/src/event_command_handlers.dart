@@ -247,7 +247,10 @@ class EventCommandHandler implements CommandHandler {
       case 'setException':
       case 'clearException':
         if (existing == null || existing.deletedAt != null) throw DomainRejection('event not found');
-        final (s, original) = await rows.occurrence();
+        // UX10 (ADR-0121): the one time of a one-off event takes an edit (its
+        // title and place for that time); a skip, cancel or move changes the
+        // event itself, so it needs a repeat.
+        final (s, original) = await rows.occurrence(oneOff: op == 'clearException' || cmd.payload['kind'] == 'edit');
         if (op == 'clearException') {
           await rows.clearException(original);
         } else {

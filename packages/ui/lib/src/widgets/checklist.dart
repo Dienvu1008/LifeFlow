@@ -147,7 +147,11 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
       },
       // A change made here is for this time only.
       onChanged: _setOwn,
-      onTick: (id, done) => reportResult(context, ref.read(taskChecklistsProvider).tick(time, id, done: done)),
+      // UX10 (ADR-0121): the one time of a task that does not repeat ticks the
+      // task's list (while it follows it): its ticks are the task's.
+      onTick: (id, done) => !time.ownTicks && !v.own
+          ? _setTaskList([for (final i in widget.task.checklist) i.id == id ? i.copyWith(done: done) : i])
+          : reportResult(context, ref.read(taskChecklistsProvider).tick(time, id, done: done)),
     );
   }
 }

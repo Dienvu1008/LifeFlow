@@ -1671,6 +1671,47 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get timePageTitle => 'This time';
+
+  @override
+  String get timeOpenDetails => 'Details of this time';
+
+  @override
+  String get timeOpenWholeTask => 'See the whole task';
+
+  @override
+  String get timeOpenWholeEvent => 'See the whole event';
+
+  @override
+  String get timeRenameThis => 'Rename this time';
+
+  @override
+  String get timeChangePlaceThis => 'Change the place of this time';
+
+  @override
+  String get timeUndoThis => 'Undo the changes to this time';
+
+  @override
+  String timeRenamedFrom(String title) {
+    return 'For this time only; the event is called $title';
+  }
+
+  @override
+  String get timeOnce => 'Once';
+
+  @override
+  String get timeRepeats => 'Repeats';
+
+  @override
+  String get timeExtra => 'Another time';
+
+  @override
+  String get timeMoved => 'Moved';
+
+  @override
+  String get timeCancelled => 'Cancelled';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

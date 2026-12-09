@@ -1682,6 +1682,47 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get timePageTitle => 'Этот раз';
+
+  @override
+  String get timeOpenDetails => 'Подробности этого раза';
+
+  @override
+  String get timeOpenWholeTask => 'Открыть задачу целиком';
+
+  @override
+  String get timeOpenWholeEvent => 'Открыть событие целиком';
+
+  @override
+  String get timeRenameThis => 'Переименовать этот раз';
+
+  @override
+  String get timeChangePlaceThis => 'Изменить место этого раза';
+
+  @override
+  String get timeUndoThis => 'Отменить изменения этого раза';
+
+  @override
+  String timeRenamedFrom(String title) {
+    return 'Только для этого раза; событие называется «$title»';
+  }
+
+  @override
+  String get timeOnce => 'Один раз';
+
+  @override
+  String get timeRepeats => 'Повторяется';
+
+  @override
+  String get timeExtra => 'Другой раз';
+
+  @override
+  String get timeMoved => 'Перенесено';
+
+  @override
+  String get timeCancelled => 'Отменено';
+
+  @override
   String get navGoals => 'Цели';
 
   @override
