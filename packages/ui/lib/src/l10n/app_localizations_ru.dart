@@ -1723,6 +1723,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get timeCancelled => 'Отменено';
 
   @override
+  String get evNotesFromEvent => 'Как у события';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

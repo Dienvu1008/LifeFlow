@@ -1329,7 +1329,8 @@ class FakeCalendar implements EventService, CalendarQueries {
       SkipEventOccurrence() => 'skip',
       CancelEventOccurrence() => 'cancel',
       MoveEventOccurrence(:final toDate, :final toTime) => 'move>$toDate${toTime == null ? '' : '@$toTime'}',
-      EditEventOccurrence(:final title, :final location) => 'edit>$title${location == null ? '' : '@$location'}',
+      EditEventOccurrence(:final title, :final location, :final notes) =>
+        'edit>$title${location == null ? '' : '@$location'}${notes == null ? '' : '~$notes'}',
     };
     calls.add('event.change:$eventId@$originalDate:$what');
     return _failure() ?? _ok(eventId);
@@ -1758,7 +1759,8 @@ class FakeExtraTimes implements ExtraTimes {
       SkipEventOccurrence() => 'skip',
       CancelEventOccurrence() => 'cancel',
       MoveEventOccurrence(:final toDate, :final toTime) => 'move>$toDate${toTime == null ? '' : '@$toTime'}',
-      EditEventOccurrence(:final title, :final location) => 'edit>$title${location == null ? '' : '@$location'}',
+      EditEventOccurrence(:final title, :final location, :final notes) =>
+        'edit>$title${location == null ? '' : '@$location'}${notes == null ? '' : '~$notes'}',
     };
     calls.add('extra.change:$extraId@$originalDate:$what');
     return _ok(extraId);

@@ -129,12 +129,13 @@ class DriftExtraTimes implements ExtraTimes {
           'MoveOccurrenceOf',
           {...base, 'op': 'setExtraException', 'kind': 'move', 'moveDate': '$toDate', 'moveTime': toTime?.toString()}
         ),
-      EditEventOccurrence(:final title, :final location) => (
+      EditEventOccurrence(:final title, :final location, :final notes) => (
           'EditOccurrenceOf',
           {
             ...base,
             'op': 'setExtraException',
             'kind': 'edit',
+            if (notes != null) 'notes': notes, // UX11
             if (title != null) 'title': title,
             if (location != null) 'location': location,
           }

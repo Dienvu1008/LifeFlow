@@ -62,6 +62,7 @@ const _appendOnlyKinds = {'measurement', 'executionRecord', 'documentRevision', 
 /// UX8 (ADR-0119): the notes of one time and of one repeat, as a task's.
 const _reviewedFields = {
   'task': {'notes'},
+  'event': {'notes'}, // UX11 (ADR-0122)
   'document': {'body'},
   'timeChecklist': {'notes'},
   'seriesVariation': {'notes'},

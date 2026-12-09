@@ -93,6 +93,8 @@ class DriftEventService implements EventService {
       'links': input.links.isEmpty ? null : [for (final l in input.links) l.toJson()],
       // UX7 (ADR-0118): its files.
       'files': input.files.isEmpty ? null : [for (final f in input.files) f.toJson()],
+      // UX11 (ADR-0122): its notes.
+      'notes': input.notes,
       'calendarId': input.calendarId,
       if (op == 'create') 'listId': input.listId,
       'schedule': fields,
@@ -132,12 +134,13 @@ class DriftEventService implements EventService {
         _onExisting(eventId, 'CancelEventOccurrence', {...base, 'op': 'setException', 'kind': 'cancel'}),
       MoveEventOccurrence(:final toDate, :final toTime) => _onExisting(eventId, 'MoveEventOccurrence',
           {...base, 'op': 'setException', 'kind': 'move', 'moveDate': '$toDate', 'moveTime': toTime?.toString()}),
-      EditEventOccurrence(:final title, :final location) => _onExisting(eventId, 'EditEventOccurrence', {
+      EditEventOccurrence(:final title, :final location, :final notes) => _onExisting(eventId, 'EditEventOccurrence', {
           ...base,
           'op': 'setException',
           'kind': 'edit',
           if (title != null) 'title': title,
           if (location != null) 'location': location,
+          if (notes != null) 'notes': notes,
         }),
     };
   }
@@ -163,6 +166,7 @@ class DriftEventService implements EventService {
         place: PlaceInput.decode(e.place) ?? (e.location == null ? null : PlaceInput(name: e.location)),
         links: LinkInput.decodeAll(e.links),
         files: decodeItemFiles(e.files),
+        notes: e.notes,
         calendarId: e.calendarId,
         repeat: repeatOf(rule),
         listId: e.listId,
@@ -305,6 +309,9 @@ class DriftCalendarQueries implements CalendarQueries {
           place: patch.containsKey('location')
               ? PlaceInput(name: patch['location'] as String?).normalized()
               : PlaceInput.decode(event.place) ?? PlaceInput(name: event.location).normalized(),
+          // UX11 (ADR-0122): this time's notes ('' = none this time), else the event's.
+          notes: patch['notes'] is String ? ((patch['notes'] as String).isEmpty ? null : patch['notes'] as String) : event.notes,
+          ownNotes: patch['notes'] is String,
           calendarId: event.calendarId,
           isRepeating: rule != null,
           isCancelled: cancelled,

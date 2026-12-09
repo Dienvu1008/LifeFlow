@@ -1717,6 +1717,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get timeCancelled => 'Peruttu';
 
   @override
+  String get evNotesFromEvent => 'Kuten tapahtumassa';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

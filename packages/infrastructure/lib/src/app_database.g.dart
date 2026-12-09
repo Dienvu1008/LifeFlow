@@ -6122,6 +6122,11 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
   late final GeneratedColumn<String> files = GeneratedColumn<String>(
       'files', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -6144,7 +6149,8 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
         purgedAt,
         place,
         links,
-        files
+        files,
+        notes
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6259,6 +6265,10 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
       context.handle(
           _filesMeta, files.isAcceptableOrUnknown(data['files']!, _filesMeta));
     }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
     return context;
   }
 
@@ -6310,6 +6320,8 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
           .read(DriftSqlType.string, data['${effectivePrefix}links']),
       files: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}files']),
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes']),
     );
   }
 
@@ -6341,6 +6353,7 @@ class Event extends DataClass implements Insertable<Event> {
   final String? place;
   final String? links;
   final String? files;
+  final String? notes;
   const Event(
       {required this.id,
       required this.workspaceId,
@@ -6362,7 +6375,8 @@ class Event extends DataClass implements Insertable<Event> {
       this.purgedAt,
       this.place,
       this.links,
-      this.files});
+      this.files,
+      this.notes});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -6411,6 +6425,9 @@ class Event extends DataClass implements Insertable<Event> {
     if (!nullToAbsent || files != null) {
       map['files'] = Variable<String>(files);
     }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
     return map;
   }
 
@@ -6457,6 +6474,8 @@ class Event extends DataClass implements Insertable<Event> {
           links == null && nullToAbsent ? const Value.absent() : Value(links),
       files:
           files == null && nullToAbsent ? const Value.absent() : Value(files),
+      notes:
+          notes == null && nullToAbsent ? const Value.absent() : Value(notes),
     );
   }
 
@@ -6485,6 +6504,7 @@ class Event extends DataClass implements Insertable<Event> {
       place: serializer.fromJson<String?>(json['place']),
       links: serializer.fromJson<String?>(json['links']),
       files: serializer.fromJson<String?>(json['files']),
+      notes: serializer.fromJson<String?>(json['notes']),
     );
   }
   @override
@@ -6512,6 +6532,7 @@ class Event extends DataClass implements Insertable<Event> {
       'place': serializer.toJson<String?>(place),
       'links': serializer.toJson<String?>(links),
       'files': serializer.toJson<String?>(files),
+      'notes': serializer.toJson<String?>(notes),
     };
   }
 
@@ -6536,7 +6557,8 @@ class Event extends DataClass implements Insertable<Event> {
           Value<DateTime?> purgedAt = const Value.absent(),
           Value<String?> place = const Value.absent(),
           Value<String?> links = const Value.absent(),
-          Value<String?> files = const Value.absent()}) =>
+          Value<String?> files = const Value.absent(),
+          Value<String?> notes = const Value.absent()}) =>
       Event(
         id: id ?? this.id,
         workspaceId: workspaceId ?? this.workspaceId,
@@ -6559,6 +6581,7 @@ class Event extends DataClass implements Insertable<Event> {
         place: place.present ? place.value : this.place,
         links: links.present ? links.value : this.links,
         files: files.present ? files.value : this.files,
+        notes: notes.present ? notes.value : this.notes,
       );
   Event copyWithCompanion(EventsCompanion data) {
     return Event(
@@ -6587,6 +6610,7 @@ class Event extends DataClass implements Insertable<Event> {
       place: data.place.present ? data.place.value : this.place,
       links: data.links.present ? data.links.value : this.links,
       files: data.files.present ? data.files.value : this.files,
+      notes: data.notes.present ? data.notes.value : this.notes,
     );
   }
 
@@ -6613,7 +6637,8 @@ class Event extends DataClass implements Insertable<Event> {
           ..write('purgedAt: $purgedAt, ')
           ..write('place: $place, ')
           ..write('links: $links, ')
-          ..write('files: $files')
+          ..write('files: $files, ')
+          ..write('notes: $notes')
           ..write(')'))
         .toString();
   }
@@ -6640,7 +6665,8 @@ class Event extends DataClass implements Insertable<Event> {
         purgedAt,
         place,
         links,
-        files
+        files,
+        notes
       ]);
   @override
   bool operator ==(Object other) =>
@@ -6666,7 +6692,8 @@ class Event extends DataClass implements Insertable<Event> {
           other.purgedAt == this.purgedAt &&
           other.place == this.place &&
           other.links == this.links &&
-          other.files == this.files);
+          other.files == this.files &&
+          other.notes == this.notes);
 }
 
 class EventsCompanion extends UpdateCompanion<Event> {
@@ -6691,6 +6718,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
   final Value<String?> place;
   final Value<String?> links;
   final Value<String?> files;
+  final Value<String?> notes;
   final Value<int> rowid;
   const EventsCompanion({
     this.id = const Value.absent(),
@@ -6714,6 +6742,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.place = const Value.absent(),
     this.links = const Value.absent(),
     this.files = const Value.absent(),
+    this.notes = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   EventsCompanion.insert({
@@ -6738,6 +6767,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.place = const Value.absent(),
     this.links = const Value.absent(),
     this.files = const Value.absent(),
+    this.notes = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         workspaceId = Value(workspaceId),
@@ -6767,6 +6797,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Expression<String>? place,
     Expression<String>? links,
     Expression<String>? files,
+    Expression<String>? notes,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -6791,6 +6822,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       if (place != null) 'place': place,
       if (links != null) 'links': links,
       if (files != null) 'files': files,
+      if (notes != null) 'notes': notes,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6817,6 +6849,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       Value<String?>? place,
       Value<String?>? links,
       Value<String?>? files,
+      Value<String?>? notes,
       Value<int>? rowid}) {
     return EventsCompanion(
       id: id ?? this.id,
@@ -6840,6 +6873,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       place: place ?? this.place,
       links: links ?? this.links,
       files: files ?? this.files,
+      notes: notes ?? this.notes,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6910,6 +6944,9 @@ class EventsCompanion extends UpdateCompanion<Event> {
     if (files.present) {
       map['files'] = Variable<String>(files.value);
     }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6940,6 +6977,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
           ..write('place: $place, ')
           ..write('links: $links, ')
           ..write('files: $files, ')
+          ..write('notes: $notes, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -29137,6 +29175,7 @@ typedef $$EventsTableCreateCompanionBuilder = EventsCompanion Function({
   Value<String?> place,
   Value<String?> links,
   Value<String?> files,
+  Value<String?> notes,
   Value<int> rowid,
 });
 typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
@@ -29161,6 +29200,7 @@ typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
   Value<String?> place,
   Value<String?> links,
   Value<String?> files,
+  Value<String?> notes,
   Value<int> rowid,
 });
 
@@ -29235,6 +29275,9 @@ class $$EventsTableFilterComposer
 
   ColumnFilters<String> get files => $composableBuilder(
       column: $table.files, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
 }
 
 class $$EventsTableOrderingComposer
@@ -29308,6 +29351,9 @@ class $$EventsTableOrderingComposer
 
   ColumnOrderings<String> get files => $composableBuilder(
       column: $table.files, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
 }
 
 class $$EventsTableAnnotationComposer
@@ -29381,6 +29427,9 @@ class $$EventsTableAnnotationComposer
 
   GeneratedColumn<String> get files =>
       $composableBuilder(column: $table.files, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
 }
 
 class $$EventsTableTableManager extends RootTableManager<
@@ -29427,6 +29476,7 @@ class $$EventsTableTableManager extends RootTableManager<
             Value<String?> place = const Value.absent(),
             Value<String?> links = const Value.absent(),
             Value<String?> files = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               EventsCompanion(
@@ -29451,6 +29501,7 @@ class $$EventsTableTableManager extends RootTableManager<
             place: place,
             links: links,
             files: files,
+            notes: notes,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -29475,6 +29526,7 @@ class $$EventsTableTableManager extends RootTableManager<
             Value<String?> place = const Value.absent(),
             Value<String?> links = const Value.absent(),
             Value<String?> files = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               EventsCompanion.insert(
@@ -29499,6 +29551,7 @@ class $$EventsTableTableManager extends RootTableManager<
             place: place,
             links: links,
             files: files,
+            notes: notes,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

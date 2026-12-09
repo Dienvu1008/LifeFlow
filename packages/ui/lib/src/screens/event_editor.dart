@@ -69,6 +69,8 @@ class EventEditorPage extends ConsumerStatefulWidget {
 class _EventEditorPageState extends ConsumerState<EventEditorPage> {
   late final EventInput? _in = widget.existing?.input;
   late final _title = TextEditingController(text: _in?.title ?? '');
+  // UX11 (ADR-0122): its notes for every time.
+  late final _notes = TextEditingController(text: _in?.notes ?? '');
   // UX5 (ADR-0116): the place (name, details, map point) and the links.
   late final _place = PlaceDraft(_in?.effectivePlace);
   late var _links = List<LinkInput>.of(_in?.links ?? const []);
@@ -117,6 +119,7 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
   @override
   void dispose() {
     _title.dispose();
+    _notes.dispose();
     _place.dispose();
     _repeat.dispose();
     super.dispose();
@@ -139,6 +142,7 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
       place: place,
       links: _links,
       files: _files,
+      notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
       calendarId: _calendarId,
       repeat: r.value,
       listId: widget.listId,
@@ -274,6 +278,20 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
           LinksSection(
             links: _links,
             onChanged: (links) async => setState(() => _links = links),
+          ),
+          // UX11 (ADR-0122): its notes, for every time (one time's are on its page).
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              key: const Key('event-notes'),
+              controller: _notes,
+              minLines: 2,
+              maxLines: 10,
+              maxLength: 20000,
+              buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(labelText: context.l10n.tpNotes, hintText: context.l10n.tpNotesHint, border: const OutlineInputBorder()),
+            ),
           ),
           ItemFilesSection(files: _files, onChanged: (files) async => setState(() => _files = files)),
           // UX5: the documents of a saved event, linked from here too.

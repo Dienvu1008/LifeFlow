@@ -1722,6 +1722,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeCancelled => 'Cancelado';
 
   @override
+  String get evNotesFromEvent => 'Como no evento';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

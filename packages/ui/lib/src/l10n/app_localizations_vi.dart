@@ -1714,6 +1714,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timeCancelled => 'Đã hủy';
 
   @override
+  String get evNotesFromEvent => 'Theo sự kiện';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

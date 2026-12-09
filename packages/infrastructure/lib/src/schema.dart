@@ -275,6 +275,8 @@ class Events extends Table with SyncableColumns {
   TextColumn get links => text().nullable()();
   // UX7 (schema v24, ADR-0118): its files (as a task's).
   TextColumn get files => text().nullable()();
+  // UX11 (schema v27, ADR-0122): its notes for every time (null = none).
+  TextColumn get notes => text().nullable()();
   @override
   Set<Column> get primaryKey => {id};
 }

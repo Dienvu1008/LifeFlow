@@ -1720,6 +1720,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeCancelled => 'Inställd';
 
   @override
+  String get evNotesFromEvent => 'Som händelsen har det';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

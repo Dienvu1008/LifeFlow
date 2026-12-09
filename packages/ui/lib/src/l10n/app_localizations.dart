@@ -3026,6 +3026,12 @@ abstract class AppLocalizations {
   /// **'Cancelled'**
   String get timeCancelled;
 
+  /// No description provided for @evNotesFromEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'As the event has it'**
+  String get evNotesFromEvent;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:
