@@ -78,7 +78,7 @@ void main() {
 
   testWidgets('a wide window: the screen in a tab; another screen from the sidebar is another tab', (tester) async {
     await pump(tester, world());
-    expect(find.byKey(const Key('ws-tabs')), findsOneWidget);
+    expect(find.byKey(const Key('ws-tabs-0')), findsOneWidget);
     expect(tab('screen:0'), findsOneWidget);
     await goToTab(tester, 'Timeline');
     expect(tab('screen:1'), findsOneWidget);
@@ -192,7 +192,7 @@ void main() {
 
   testWidgets('a narrow window, or the setting off: no tabs; a task opens over everything', (tester) async {
     await pump(tester, world(), width: 800);
-    expect(find.byKey(const Key('ws-tabs')), findsNothing);
+    expect(find.byKey(const Key('ws-tabs-0')), findsNothing);
     await tester.tap(find.text('Visa'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('task-page')), findsOneWidget);
@@ -202,13 +202,13 @@ void main() {
   testWidgets('the setting off on a wide window: one screen at a time; the switch is in Appearance', (tester) async {
     final w = world(workspace: false);
     await pump(tester, w);
-    expect(find.byKey(const Key('ws-tabs')), findsNothing);
+    expect(find.byKey(const Key('ws-tabs-0')), findsNothing);
     await goToTab(tester, 'Settings');
     await tester.scrollUntilVisible(find.byKey(const Key('appearance-workspace')), 200,
         scrollable: find.byType(Scrollable).first);
     await tester.tap(find.byKey(const Key('appearance-workspace')));
     await tester.pumpAndSettle();
     expect(w.look.workspace, isTrue);
-    expect(find.byKey(const Key('ws-tabs')), findsOneWidget);
+    expect(find.byKey(const Key('ws-tabs-0')), findsOneWidget);
   });
 }

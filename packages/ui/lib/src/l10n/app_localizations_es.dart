@@ -1735,6 +1735,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Barra lateral y pestañas: pantallas, tareas, veces, eventos y documentos se abren como pestañas. Desactivado: una pantalla a la vez.';
 
   @override
+  String get wsOpenToSide => 'Abrir al lado';
+
+  @override
+  String get wsMoveLeft => 'Mover al panel de la izquierda';
+
+  @override
+  String get wsMoveRight => 'Mover al panel de la derecha';
+
+  @override
+  String get wsCloseOthers => 'Cerrar las demás pestañas';
+
+  @override
   String get navGoals => 'Metas';
 
   @override

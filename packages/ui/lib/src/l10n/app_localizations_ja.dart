@@ -1682,6 +1682,18 @@ class AppLocalizationsJa extends AppLocalizations {
       'サイドバーとタブ：画面、タスク、回、予定、ドキュメントがタブで開きます。オフ：一度に1画面。';
 
   @override
+  String get wsOpenToSide => '横に開く';
+
+  @override
+  String get wsMoveLeft => '左のペインへ移動';
+
+  @override
+  String get wsMoveRight => '右のペインへ移動';
+
+  @override
+  String get wsCloseOthers => '他のタブを閉じる';
+
+  @override
   String get navGoals => '目標';
 
   @override

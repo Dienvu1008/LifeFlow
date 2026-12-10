@@ -1680,6 +1680,18 @@ class AppLocalizationsKo extends AppLocalizations {
       '사이드바와 탭: 화면, 할 일, 회차, 일정, 문서가 탭으로 열립니다. 끄면: 한 번에 한 화면.';
 
   @override
+  String get wsOpenToSide => '옆에 열기';
+
+  @override
+  String get wsMoveLeft => '왼쪽 창으로 이동';
+
+  @override
+  String get wsMoveRight => '오른쪽 창으로 이동';
+
+  @override
+  String get wsCloseOthers => '다른 탭 닫기';
+
+  @override
   String get navGoals => '목표';
 
   @override

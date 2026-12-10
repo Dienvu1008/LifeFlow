@@ -1739,6 +1739,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Seitenleiste und Tabs: Ansichten, Aufgaben, Termine, Ereignisse und Dokumente öffnen sich als Tabs. Aus: eine Ansicht nach der anderen.';
 
   @override
+  String get wsOpenToSide => 'Daneben öffnen';
+
+  @override
+  String get wsMoveLeft => 'In den linken Bereich verschieben';
+
+  @override
+  String get wsMoveRight => 'In den rechten Bereich verschieben';
+
+  @override
+  String get wsCloseOthers => 'Andere Tabs schließen';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

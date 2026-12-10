@@ -1707,6 +1707,18 @@ class AppLocalizationsTh extends AppLocalizations {
       'แถบด้านข้างและแท็บ: หน้าจอ งาน ครั้ง กิจกรรม และเอกสารเปิดเป็นแท็บ ปิด: ทีละหน้าจอ';
 
   @override
+  String get wsOpenToSide => 'เปิดด้านข้าง';
+
+  @override
+  String get wsMoveLeft => 'ย้ายไปบานหน้าต่างด้านซ้าย';
+
+  @override
+  String get wsMoveRight => 'ย้ายไปบานหน้าต่างด้านขวา';
+
+  @override
+  String get wsCloseOthers => 'ปิดแท็บอื่น';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

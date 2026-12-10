@@ -1732,6 +1732,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Barra lateral e abas: telas, tarefas, vezes, eventos e documentos abrem em abas. Desligado: uma tela de cada vez.';
 
   @override
+  String get wsOpenToSide => 'Abrir ao lado';
+
+  @override
+  String get wsMoveLeft => 'Mover para o painel à esquerda';
+
+  @override
+  String get wsMoveRight => 'Mover para o painel à direita';
+
+  @override
+  String get wsCloseOthers => 'Fechar as outras abas';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

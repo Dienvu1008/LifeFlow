@@ -1733,6 +1733,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Боковая панель и вкладки: экраны, задачи, разы, события и документы открываются во вкладках. Выкл.: один экран за раз.';
 
   @override
+  String get wsOpenToSide => 'Открыть сбоку';
+
+  @override
+  String get wsMoveLeft => 'Переместить в левую панель';
+
+  @override
+  String get wsMoveRight => 'Переместить в правую панель';
+
+  @override
+  String get wsCloseOthers => 'Закрыть другие вкладки';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

@@ -1739,6 +1739,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Barre latérale et onglets : écrans, tâches, fois, événements et documents s’ouvrent en onglets. Désactivé : un écran à la fois.';
 
   @override
+  String get wsOpenToSide => 'Ouvrir à côté';
+
+  @override
+  String get wsMoveLeft => 'Déplacer vers le volet de gauche';
+
+  @override
+  String get wsMoveRight => 'Déplacer vers le volet de droite';
+
+  @override
+  String get wsCloseOthers => 'Fermer les autres onglets';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

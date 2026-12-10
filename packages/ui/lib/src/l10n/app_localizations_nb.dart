@@ -1727,6 +1727,18 @@ class AppLocalizationsNb extends AppLocalizations {
       'Sidefelt og faner: skjermer, oppgaver, ganger, hendelser og dokumenter åpnes som faner. Av: én skjerm om gangen.';
 
   @override
+  String get wsOpenToSide => 'Åpne ved siden av';
+
+  @override
+  String get wsMoveLeft => 'Flytt til ruten til venstre';
+
+  @override
+  String get wsMoveRight => 'Flytt til ruten til høyre';
+
+  @override
+  String get wsCloseOthers => 'Lukk de andre fanene';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

@@ -1724,6 +1724,18 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thanh bên và các tab: màn hình, công việc, lần, sự kiện và tài liệu mở thành tab. Tắt: mỗi lúc một màn hình.';
 
   @override
+  String get wsOpenToSide => 'Mở sang bên cạnh';
+
+  @override
+  String get wsMoveLeft => 'Chuyển sang khung bên trái';
+
+  @override
+  String get wsMoveRight => 'Chuyển sang khung bên phải';
+
+  @override
+  String get wsCloseOthers => 'Đóng các tab khác';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override
