@@ -1751,6 +1751,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wsCloseOthers => 'Fermer les autres onglets';
 
   @override
+  String get wsQuickOpenHint =>
+      'Aller à un onglet, un écran, une tâche, un événement, un document ou un objectif';
+
+  @override
+  String get wsQuickOpenNothing => 'Aucun résultat';
+
+  @override
+  String get wsEventGone => 'Cet événement n’existe plus.';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

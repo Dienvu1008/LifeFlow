@@ -1681,6 +1681,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wsCloseOthers => '关闭其他标签页';
 
   @override
+  String get wsQuickOpenHint => '转到标签页、屏幕、任务、活动、文档或目标';
+
+  @override
+  String get wsQuickOpenNothing => '没有匹配项';
+
+  @override
+  String get wsEventGone => '此活动已不存在。';
+
+  @override
   String get navGoals => '目标';
 
   @override

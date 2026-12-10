@@ -1736,6 +1736,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get wsCloseOthers => 'Đóng các tab khác';
 
   @override
+  String get wsQuickOpenHint =>
+      'Đến một tab, màn hình, công việc, sự kiện, tài liệu hoặc mục tiêu';
+
+  @override
+  String get wsQuickOpenNothing => 'Không có gì khớp';
+
+  @override
+  String get wsEventGone => 'Sự kiện này không còn nữa.';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

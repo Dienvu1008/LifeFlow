@@ -1742,6 +1742,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get wsCloseOthers => 'Stäng de andra flikarna';
 
   @override
+  String get wsQuickOpenHint =>
+      'Gå till en flik, skärm, uppgift, händelse, ett dokument eller mål';
+
+  @override
+  String get wsQuickOpenNothing => 'Inga träffar';
+
+  @override
+  String get wsEventGone => 'Den här händelsen finns inte längre.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

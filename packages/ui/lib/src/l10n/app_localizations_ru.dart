@@ -1745,6 +1745,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get wsCloseOthers => 'Закрыть другие вкладки';
 
   @override
+  String get wsQuickOpenHint =>
+      'Перейти к вкладке, экрану, задаче, событию, документу или цели';
+
+  @override
+  String get wsQuickOpenNothing => 'Ничего не найдено';
+
+  @override
+  String get wsEventGone => 'Этого события больше нет.';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

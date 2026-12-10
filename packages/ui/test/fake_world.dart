@@ -343,6 +343,29 @@ class FakeWorld
     collapsed = {...ids};
   }
 
+  /// WS3: the workspace layouts kept, by profile (not in [calls]: they are
+  /// written after a pause, at any time).
+  Map<String, String> layouts = {};
+
+  /// Set: a layout is read only once it completes (a slow store).
+  Completer<void>? layoutGate;
+
+  @override
+  Future<String?> workspaceLayout(String profileId) async {
+    final read = layouts[profileId];
+    await layoutGate?.future;
+    return read;
+  }
+
+  @override
+  Future<void> setWorkspaceLayout(String profileId, String? layout) async {
+    if (layout == null) {
+      layouts.remove(profileId);
+    } else {
+      layouts[profileId] = layout;
+    }
+  }
+
   PlanningSettings planning = const PlanningSettings();
 
   @override

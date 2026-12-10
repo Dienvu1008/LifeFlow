@@ -131,3 +131,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 108 | Windows | Drag a tab onto the other pane's tabs, then onto the right edge of the window | It moves there; on the right edge a new pane (3 at most); a pane left empty goes | **auto + anh** |
 | 109 | Windows | With two panes, make the window narrower than 1100 (but wider than 840), then wide again | Only the focused pane shows; choosing a screen in the sidebar shows the first pane; wide again, both side by side as they were | **auto + anh** |
 | 110 | Android | A tablet in landscape: open to the side twice | Two panes at most; the border is easy to drag with a finger | **auto + anh** |
+| | | **WS3: the layout kept, and keys (ADR-0125)** | | |
+| 111 | Windows | Open a task, a document and a time as tabs; open one to the side; drag the border; fold the sidebar; close the app and open it again | The same tabs in the same panes, the same tab shown in each, the same widths, the sidebar folded | **auto (workspace_memory_test, app_integration_test) + anh** |
+| 112 | Windows | Trash a task whose tab is open in the other pane, then start the app again | Its tab says the task no longer exists; the other tabs are as they were | **auto + anh** |
+| 113 | Both | Switch to another profile and back | Each profile has its own tabs; the other profile's pages are not shown | **auto + anh** |
+| 114 | Windows | Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+W, Ctrl+\ (with the cursor in a text field too) | The next or previous tab; the shown tab closes; it opens to the side. Typing in a field is not disturbed | **auto + anh** |
+| 115 | Windows | Ctrl+P; type a word without its Vietnamese marks; arrows; Enter; Ctrl+P again and Escape | The open tabs and screens, then the tasks, events, documents and goals that match; Enter opens the chosen one; Escape closes the box | **auto + anh** |
+| 116 | Android | A tablet with a keyboard: the same keys | The same as on Windows | **anh** |

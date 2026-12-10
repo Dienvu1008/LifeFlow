@@ -1734,6 +1734,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wsCloseOthers => 'Close the other tabs';
 
   @override
+  String get wsQuickOpenHint =>
+      'Go to a tab, screen, task, event, document or goal';
+
+  @override
+  String get wsQuickOpenNothing => 'Nothing matches';
+
+  @override
+  String get wsEventGone => 'This event no longer exists.';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

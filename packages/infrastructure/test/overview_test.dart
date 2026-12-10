@@ -337,6 +337,18 @@ void main() {
     expect(await s.collapsedItems(), isEmpty);
   });
 
+  test('WS3: the workspace layout is a device setting, one per profile; null forgets it', () async {
+    final s = DirectorySettingsService(dir);
+    expect(await s.workspaceLayout('p1'), isNull);
+    await s.setWorkspaceLayout('p1', '{"v":1}');
+    await s.setWorkspaceLayout('p2', '{"v":2}');
+    expect(await DirectorySettingsService(dir).workspaceLayout('p1'), '{"v":1}');
+    expect(await s.workspaceLayout('p2'), '{"v":2}');
+    await s.setWorkspaceLayout('p1', null);
+    expect(await s.workspaceLayout('p1'), isNull);
+    expect(await s.workspaceLayout('p2'), '{"v":2}');
+  });
+
   test('P06h: the app language is a device setting; none is the device language, and an unknown code is none', () async {
     final s = DirectorySettingsService(dir);
     expect(await s.appLanguage(), isNull);

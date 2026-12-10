@@ -10,6 +10,7 @@
 // 1100 (at most 3 on a computer, 2 on a tablet); narrower, the active pane
 // alone shows, and the others come back when it is wide again.
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard;
@@ -90,6 +91,12 @@ class WorkspaceState {
 /// At most this many panes on a computer, and on a tablet or a phone.
 const maxPanesDesktop = 3;
 const maxPanesTouch = 2;
+
+/// The most panes on [platform]: a tablet or a phone has fewer.
+int maxPanesFor(TargetPlatform platform) => switch (platform) {
+      TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => maxPanesTouch,
+      _ => maxPanesDesktop,
+    };
 
 /// Panes side by side from this window width.
 const splitBreakpoint = 1100.0;
@@ -303,6 +310,107 @@ class WorkspaceController extends StateNotifier<WorkspaceState> {
 
   /// Every pane the same width again.
   void evenSizes() => _set(sizes: List.filled(state.panes.length, 1 / state.panes.length));
+
+  /// WS3 (ADR-0125): puts [next] in place of everything (a layout remembered, or another
+  /// profile's). The pages that are not in it are closed.
+  void restore(WorkspaceState next) {
+    final kept = {for (final p in next.panes) ...p.tabs};
+    for (final p in state.panes) {
+      for (final t in p.tabs) {
+        if (t is PageTab && !kept.contains(t) && !t._closed.isCompleted) t._closed.complete();
+      }
+    }
+    _nextId = next.panes.fold<int>(0, (m, p) => p.id >= m ? p.id + 1 : m);
+    state = next;
+  }
+
+  /// WS3: the next tab of the focused pane ([by] -1: the one before), round.
+  void cycle(int by) {
+    final p = state.pane;
+    if (p.tabs.length < 2) return;
+    final i = p.active == null ? 0 : p.indexOf(p.active!);
+    final n = p.tabs.length;
+    activate(p.tabs[((i + by) % n + n) % n].key);
+  }
+
+  /// WS3: closes the focused pane's shown tab (when it can be closed).
+  void closeActive() {
+    final t = state.activeTab;
+    if (t != null) close(t.key);
+  }
+}
+
+/// WS3 (ADR-0125): the layout as kept on the device: each pane's tabs (by
+/// key) and the one shown, the focused pane, the widths, and the sidebar.
+String encodeLayout(WorkspaceState s, {required double sidebarWidth, required bool sidebarFolded}) => jsonEncode({
+      'v': 1,
+      'panes': [
+        for (final p in s.panes) {'tabs': [for (final t in p.tabs) t.key], 'active': p.active},
+      ],
+      'pane': s.activePane,
+      'sizes': s.sizes,
+      'sidebar': sidebarWidth,
+      'folded': sidebarFolded,
+    });
+
+/// A layout read back: [screens] is the number of the router's screens,
+/// [page] makes a page's tab again from its key (null: it cannot, as a PDF
+/// from a search). What cannot be read is left out; null when nothing can.
+({WorkspaceState state, double sidebarWidth, bool sidebarFolded})? decodeLayout(
+  String text, {
+  required int screens,
+  required PageTab? Function(String key) page,
+  int maxPanes = maxPanesDesktop,
+}) {
+  final Object? data;
+  try {
+    data = jsonDecode(text);
+  } on FormatException {
+    return null;
+  }
+  if (data is! Map || data['v'] != 1 || data['panes'] is! List) return null;
+  final panes = <WorkspacePane>[];
+  final kept = <int>[];
+  final sizes = data['sizes'] is List ? data['sizes'] as List : const [];
+  for (final (i, raw) in (data['panes'] as List).indexed) {
+    if (raw is! Map || raw['tabs'] is! List) continue;
+    final tabs = <WorkspaceTab>[];
+    for (final k in raw['tabs'] as List) {
+      if (k is! String || tabs.any((t) => t.key == k)) continue;
+      final WorkspaceTab? t;
+      if (k.startsWith('screen:')) {
+        final b = int.tryParse(k.substring(7));
+        t = b != null && b >= 0 && b < screens ? ScreenTab(b) : null;
+      } else {
+        t = page(k);
+      }
+      if (t != null) tabs.add(t);
+    }
+    final first = panes.isEmpty;
+    // The first pane is the router's: it always has a screen.
+    if (first && !tabs.any((t) => t is ScreenTab)) tabs.insert(0, const ScreenTab(0));
+    if (tabs.isEmpty) continue;
+    final a = raw['active'];
+    panes.add(WorkspacePane(id: panes.length, tabs: tabs, active: tabs.any((t) => t.key == a) ? a as String : tabs.first.key));
+    kept.add(i);
+    if (panes.length == maxPanes) break;
+  }
+  if (panes.isEmpty) return null;
+  // The widths of the panes kept, each a fifth at least, adding up to 1.
+  var w = [
+    for (final i in kept) i < sizes.length && sizes[i] is num ? (sizes[i] as num).toDouble() : double.nan,
+  ];
+  if (w.any((x) => !x.isFinite || x <= 0)) w = List.filled(panes.length, 1.0);
+  final sum = w.fold<double>(0, (a, b) => a + b);
+  w = [for (final x in w) x / sum];
+  if (panes.length > 1 && w.any((x) => x < minPaneShare - 1e-9)) w = List.filled(panes.length, 1 / panes.length);
+  final focused = data['pane'] is int ? kept.indexOf(data['pane'] as int).clamp(0, panes.length - 1) : 0;
+  final sidebar = data['sidebar'] is num ? (data['sidebar'] as num).toDouble() : defaultSidebarWidth;
+  return (
+    state: WorkspaceState(panes: panes, activePane: focused, sizes: w),
+    sidebarWidth: sidebar.isFinite ? sidebar.clamp(minSidebarWidth, maxSidebarWidth) : defaultSidebarWidth,
+    sidebarFolded: data['folded'] == true,
+  );
 }
 
 final workspaceProvider = StateNotifierProvider<WorkspaceController, WorkspaceState>((ref) => WorkspaceController());
@@ -332,17 +440,23 @@ Future<void> openWorkspacePage(
   String? Function(WidgetRef ref)? liveTitle,
   bool fullscreenDialog = true,
 }) {
+  return openWorkspaceTab(context, PageTab(key: key, title: title, icon: icon, builder: builder, liveTitle: liveTitle),
+      fullscreenDialog: fullscreenDialog);
+}
+
+/// [openWorkspacePage] with the tab made already (WS3: the same tab is made
+/// again from its key when a layout is restored).
+Future<void> openWorkspaceTab(BuildContext context, PageTab tab, {bool fullscreenDialog = true}) {
   final container = ProviderScope.containerOf(context, listen: false);
   if (container.read(workspaceActiveProvider)) {
     final keys = HardwareKeyboard.instance;
     return container
         .read(workspaceProvider.notifier)
-        .openPage(PageTab(key: key, title: title, icon: icon, builder: builder, liveTitle: liveTitle),
-            toSide: keys.isControlPressed || keys.isMetaPressed)
+        .openPage(tab, toSide: keys.isControlPressed || keys.isMetaPressed)
         .closed;
   }
   return Navigator.of(context, rootNavigator: true)
-      .push(MaterialPageRoute<void>(fullscreenDialog: fullscreenDialog, builder: builder));
+      .push(MaterialPageRoute<void>(fullscreenDialog: fullscreenDialog, builder: tab.builder));
 }
 
 /// The label and icon of a screen tab.
@@ -416,9 +530,9 @@ class _WorkspaceAreaState extends ConsumerState<WorkspaceArea> {
       _wasEnabled = widget.enabled;
       ref.read(workspaceActiveProvider.notifier).state = widget.enabled;
       // The router's screen (at start, or moved by a link) is the first pane's.
+      // WS3: a layout restored later leads instead (the router follows it).
       if (widget.enabled) {
-        final ws = ref.read(workspaceProvider);
-        final first = ws.panes[0].activeTab;
+        final first = ref.read(workspaceProvider).panes[0].activeTab;
         if (first is! ScreenTab || first.branch != widget.branch) {
           ref.read(workspaceProvider.notifier).showScreen(widget.branch, pane: 0);
         }
@@ -426,26 +540,20 @@ class _WorkspaceAreaState extends ConsumerState<WorkspaceArea> {
     });
   }
 
-  /// The router follows the first pane's screen.
+  /// The router follows the first pane's screen (a tab shown, closed or
+  /// moved; a layout restored).
   void _follow() {
+    if (!mounted || !widget.enabled) return;
     final first = ref.read(workspaceProvider).panes[0].activeTab;
     if (first is ScreenTab && first.branch != widget.branch) widget.onScreen(first.branch);
   }
 
-  void _select(int pane, WorkspaceTab tab) {
-    ref.read(workspaceProvider.notifier).activate(tab.key, pane: pane);
-    _follow();
-  }
+  void _select(int pane, WorkspaceTab tab) => ref.read(workspaceProvider.notifier).activate(tab.key, pane: pane);
 
-  void _close(int pane, WorkspaceTab tab) {
-    ref.read(workspaceProvider.notifier).close(tab.key, pane: pane);
-    _follow();
-  }
+  void _close(int pane, WorkspaceTab tab) => ref.read(workspaceProvider.notifier).close(tab.key, pane: pane);
 
-  void _move(WorkspaceDrag d, int to, {String? before}) {
-    ref.read(workspaceProvider.notifier).move(d.key, from: d.pane, to: to, before: before);
-    _follow();
-  }
+  void _move(WorkspaceDrag d, int to, {String? before}) =>
+      ref.read(workspaceProvider.notifier).move(d.key, from: d.pane, to: to, before: before);
 
   Widget _page(int pane, PageTab p) => KeyedSubtree(
         key: ValueKey('ws-page-${p.navigatorKey.hashCode}'),
@@ -496,11 +604,12 @@ class _WorkspaceAreaState extends ConsumerState<WorkspaceArea> {
     final body = KeyedSubtree(key: _bodyKey, child: widget.body);
     if (!widget.enabled) return body;
     final ws = ref.watch(workspaceProvider);
+    // Whatever changes the first pane's shown tab, the router follows.
+    ref.listen(workspaceProvider, (before, now) {
+      if (before?.panes[0].activeTab != now.panes[0].activeTab) _follow();
+    });
     final ctl = ref.read(workspaceProvider.notifier);
-    ctl.maxPanes = switch (Theme.of(context).platform) {
-      TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => maxPanesTouch,
-      _ => maxPanesDesktop,
-    };
+    ctl.maxPanes = maxPanesFor(Theme.of(context).platform);
     final canSplit = widget.split && ws.panes.length < ctl.maxPanes;
 
     Widget pane(int pi) {
@@ -521,7 +630,6 @@ class _WorkspaceAreaState extends ConsumerState<WorkspaceArea> {
             onSelect: (t) => _select(pi, t),
             onClose: (t) => _close(pi, t),
             onMove: (d, before) => _move(d, pi, before: before),
-            onMoved: _follow,
           ),
           const Divider(height: 1),
           Expanded(
@@ -623,7 +731,6 @@ class WorkspaceTabBar extends ConsumerWidget {
     required this.onSelect,
     required this.onClose,
     this.onMove,
-    this.onMoved,
     this.focused = false,
     this.fold = true,
     this.canSplit = false,
@@ -635,9 +742,6 @@ class WorkspaceTabBar extends ConsumerWidget {
   final ValueChanged<WorkspaceTab> onSelect;
   final ValueChanged<WorkspaceTab> onClose;
   final void Function(WorkspaceDrag tab, String? before)? onMove;
-
-  /// A tab was moved from the menu (the router may have to follow).
-  final VoidCallback? onMoved;
 
   /// This pane has the focus (marked when there are several).
   final bool focused;
@@ -670,10 +774,8 @@ class WorkspaceTabBar extends ConsumerWidget {
         ctl.openToSide(t.key, from: pane);
       case _TabAction.moveLeft:
         ctl.move(t.key, from: pane, to: pane - 1);
-        onMoved?.call();
       case _TabAction.moveRight:
         ctl.move(t.key, from: pane, to: pane + 1);
-        onMoved?.call();
       case _TabAction.closeOthers:
         for (final o in [...tabs]) {
           if (o.key != t.key) onClose(o);
@@ -765,10 +867,12 @@ class _Tab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final t = tab;
-    final (String label, IconData icon) = switch (t) {
+    var (String label, IconData icon) = switch (t) {
       ScreenTab(:final branch) => (screenLabel(context, branch).label, screenLabel(context, branch).icon),
       PageTab() => (t.liveTitle?.call(ref) ?? t.title, t.icon),
     };
+    // WS3: a page made again whose title is not known (yet, or any more).
+    if (label.isEmpty) label = '…';
     final colour = active ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant;
     Widget chip({bool dragging = false}) => Container(
           constraints: const BoxConstraints(maxWidth: 220),

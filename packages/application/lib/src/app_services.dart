@@ -301,6 +301,12 @@ abstract interface class SettingsService {
   Future<Set<String>> collapsedItems();
   Future<void> setCollapsedItems(Set<String> ids);
 
+  /// WS3 (ADR-0125): the workspace's layout on this device for the profile
+  /// [profileId] (its tabs, panes and sidebar, in the UI's own text), or
+  /// null when none was kept. Null forgets it.
+  Future<String?> workspaceLayout(String profileId);
+  Future<void> setWorkspaceLayout(String profileId, String? layout);
+
   /// Stores [settings] after clamping them to the bounds.
   Future<void> setPlanningSettings(PlanningSettings settings);
 

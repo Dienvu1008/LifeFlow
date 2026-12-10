@@ -180,21 +180,94 @@ class _TimePreviewState extends ConsumerState<_TimePreview> {
 Future<void> openTaskTimePage(BuildContext context, AgendaItem item, {TaskRow? row, bool fromSheet = false}) {
   final root = Navigator.of(context, rootNavigator: true);
   if (fromSheet) Navigator.of(context).pop();
-  return openWorkspacePage(root.context,
-      key: 'time:${item.taskId}@${item.originalDate}#${item.extraId ?? ''}',
-      title: _tabTitle(item.title, item.originalDate),
-      icon: Icons.event_note_outlined,
-      builder: (_) => TaskTimePage(item: item, row: row));
+  return openWorkspaceTab(
+      root.context,
+      timePageTab(item.taskId, item.originalDate, item.extraId,
+          title: _tabTitle(item.title, item.originalDate), page: (_) => TaskTimePage(item: item, row: row)));
 }
 
 Future<void> openEventTimePage(BuildContext context, EventItem event, {bool fromSheet = false}) {
   final root = Navigator.of(context, rootNavigator: true);
   if (fromSheet) Navigator.of(context).pop();
-  return openWorkspacePage(root.context,
-      key: 'etime:${event.eventId}@${event.originalDate}#${event.extraId ?? ''}',
-      title: _tabTitle(event.title, event.originalDate),
-      icon: Icons.event_outlined,
-      builder: (_) => EventTimePage(event: event));
+  return openWorkspaceTab(
+      root.context,
+      timePageTab(event.eventId, event.originalDate, event.extraId,
+          event: true, title: _tabTitle(event.title, event.originalDate), page: (_) => EventTimePage(event: event)));
+}
+
+/// The tab of a time: of the task [id] (or the event, [event]) at
+/// [originalDate] ([extraId]: an extra time). [page] is its page, made
+/// already; WS3 (ADR-0125): made again from its key, the page finds its time
+/// in the calendar.
+PageTab timePageTab(String id, LocalDate originalDate, String? extraId,
+        {bool event = false, String title = '', WidgetBuilder? page}) =>
+    PageTab(
+        key: '${event ? 'etime' : 'time'}:$id@$originalDate#${extraId ?? ''}',
+        title: title,
+        icon: event ? Icons.event_outlined : Icons.event_note_outlined,
+        liveTitle: event
+            ? null
+            : (ref) {
+                final t = ref.watch(tasksByIdProvider)[id]?.title;
+                return t == null ? null : _tabTitle(t, originalDate);
+              },
+        builder: page ?? (_) => TimePageLoader(id: id, originalDate: originalDate, extraId: extraId, event: event));
+
+/// WS3: a time's tab again from its key (`time:` or `etime:`), or null.
+PageTab? timePageTabOf(String key) {
+  final event = key.startsWith('etime:');
+  if (!event && !key.startsWith('time:')) return null;
+  final hash = key.lastIndexOf('#');
+  final at = hash < 0 ? -1 : key.lastIndexOf('@', hash);
+  final start = event ? 6 : 5;
+  if (at <= start) return null;
+  final LocalDate date;
+  try {
+    date = LocalDate.parse(key.substring(at + 1, hash));
+  } on FormatException {
+    return null;
+  } on ArgumentError {
+    return null;
+  }
+  final extra = key.substring(hash + 1);
+  // Its title until its task is read (an event's stays): its day.
+  return timePageTab(key.substring(start, at), date, extra.isEmpty ? null : extra,
+      event: event, title: [date.day, date.month].join('/'));
+}
+
+/// How far around its date a time is looked for (it may have been moved).
+const timeLookAround = 31;
+
+/// WS3: the page of a time, found in the calendar around its date; a word
+/// when it is not there any more.
+class TimePageLoader extends ConsumerWidget {
+  const TimePageLoader({super.key, required this.id, required this.originalDate, this.extraId, this.event = false});
+  final String id;
+  final LocalDate originalDate;
+  final String? extraId;
+  final bool event;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final range = ref.watch(calendarRangeProvider(
+        (from: originalDate.addDays(-timeLookAround), to: originalDate.addDays(timeLookAround))));
+    Widget gone() => Scaffold(
+        appBar: AppBar(title: Text(l.timePageTitle)),
+        body: Center(child: Text(event ? l.wsEventGone : l.tpGone, key: const Key('ws-time-gone'))));
+    return range.when(
+      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (_, __) => gone(),
+      data: (r) {
+        if (event) {
+          final e = r.events.where((e) => e.eventId == id && e.originalDate == originalDate && e.extraId == extraId).firstOrNull;
+          return e == null ? gone() : EventTimePage(event: e);
+        }
+        final t = r.tasks.where((t) => t.taskId == id && t.originalDate == originalDate && t.extraId == extraId).firstOrNull;
+        return t == null ? gone() : TaskTimePage(item: t);
+      },
+    );
+  }
 }
 
 /// WS1 (ADR-0123): a time's tab: its title and its day and month.

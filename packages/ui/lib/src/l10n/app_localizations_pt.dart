@@ -1744,6 +1744,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get wsCloseOthers => 'Fechar as outras abas';
 
   @override
+  String get wsQuickOpenHint =>
+      'Ir para uma aba, tela, tarefa, evento, documento ou meta';
+
+  @override
+  String get wsQuickOpenNothing => 'Nada corresponde';
+
+  @override
+  String get wsEventGone => 'Este evento não existe mais.';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override
