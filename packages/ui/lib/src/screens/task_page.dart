@@ -28,14 +28,20 @@ import 'shelf_screens.dart' show archiveFlow;
 import 'extra_time_editor.dart';
 import 'schedule_editor.dart';
 import 'tasks_screen.dart' show addTaskWithDialog, showTextDialog, trashTask;
+import '../workspace/workspace.dart';
 
 /// The task's own page: what it is for every time. UX10 (ADR-0121): one time
 /// of it has its own page (time_page.dart).
-Future<void> openTaskPage(BuildContext context, String taskId) =>
-    Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
-      fullscreenDialog: true,
-      builder: (_) => TaskPage(taskId: taskId),
-    ));
+/// WS1 (ADR-0123): a tab of the workspace on a wide window.
+Future<void> openTaskPage(BuildContext context, String taskId) {
+  final title = ProviderScope.containerOf(context, listen: false).read(tasksByIdProvider)[taskId]?.title ?? '';
+  return openWorkspacePage(context,
+      key: 'task:$taskId',
+      title: title,
+      icon: Icons.task_alt,
+      liveTitle: (ref) => ref.watch(tasksByIdProvider)[taskId]?.title,
+      builder: (_) => TaskPage(taskId: taskId));
+}
 
 class TaskPage extends ConsumerStatefulWidget {
   const TaskPage({super.key, required this.taskId});

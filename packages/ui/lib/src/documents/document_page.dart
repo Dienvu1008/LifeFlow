@@ -31,6 +31,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n.dart';
 import '../messages.dart';
 import '../providers.dart';
+import '../workspace/workspace.dart';
 import '../screens/goals_screen.dart' show openGoalPage;
 import '../screens/spaces_ui.dart' show moveItemFlow, moveLabel;
 import '../screens/task_page.dart' show openTaskPage;
@@ -45,8 +46,17 @@ import 'quill_adapter.dart';
 import 'read_aloud.dart';
 import 'reader_bar.dart';
 
-Future<void> openDocumentPage(BuildContext context, String id) => Navigator.of(context, rootNavigator: true)
-    .push(MaterialPageRoute<void>(builder: (_) => DocumentPage(documentId: id)));
+/// WS1 (ADR-0123): a tab of the workspace on a wide window.
+Future<void> openDocumentPage(BuildContext context, String id) {
+  String? titleOf(List<DocumentNodeView>? docs) => docs?.where((d) => d.id == id).firstOrNull?.title;
+  return openWorkspacePage(context,
+      key: 'doc:$id',
+      title: titleOf(ProviderScope.containerOf(context, listen: false).read(documentTreeProvider).valueOrNull) ?? '',
+      icon: Icons.description_outlined,
+      liveTitle: (ref) => titleOf(ref.watch(documentTreeProvider).valueOrNull),
+      fullscreenDialog: false,
+      builder: (_) => DocumentPage(documentId: id));
+}
 
 /// "1.2 MB", "340 KB", "12 B".
 String formatBytes(int n) {

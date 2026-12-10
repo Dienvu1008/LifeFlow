@@ -319,7 +319,9 @@ class FakeWorld
     theme = preference;
   }
 
-  AppearanceSettings look = const AppearanceSettings();
+  // WS1 (ADR-0123): the workspace is off unless a test turns it on (most
+  // tests run at a width of 1000, which is wide).
+  AppearanceSettings look = const AppearanceSettings(workspace: false);
 
   @override
   Future<AppearanceSettings> appearance() async => look;

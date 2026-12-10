@@ -485,6 +485,8 @@
   "timeMoved": "Đã dời",
   "timeCancelled": "Đã hủy",
   "evNotesFromEvent": "Theo sự kiện",
+  "apWorkspace": "Không gian làm việc trên màn hình rộng",
+  "apWorkspaceHint": "Thanh bên và các tab: màn hình, công việc, lần, sự kiện và tài liệu mở thành tab. Tắt: mỗi lúc một màn hình.",
   "navGoals": "Mục tiêu",
   "navSettings": "Cài đặt",
   "navProfiles": "Hồ sơ",

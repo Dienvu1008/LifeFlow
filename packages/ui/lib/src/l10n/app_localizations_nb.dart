@@ -1720,6 +1720,13 @@ class AppLocalizationsNb extends AppLocalizations {
   String get evNotesFromEvent => 'Som hendelsen har det';
 
   @override
+  String get apWorkspace => 'Arbeidsområde i brede vinduer';
+
+  @override
+  String get apWorkspaceHint =>
+      'Sidefelt og faner: skjermer, oppgaver, ganger, hendelser og dokumenter åpnes som faner. Av: én skjerm om gangen.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

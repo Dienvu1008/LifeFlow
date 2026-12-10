@@ -16,6 +16,7 @@ import '../habit_text.dart' show formatRate;
 import '../messages.dart';
 import '../shell.dart' show shellMenuButton;
 import '../providers.dart';
+import '../workspace/workspace.dart';
 import '../schedule_text.dart';
 import '../task_actions.dart';
 import '../widgets/options_menu.dart';
@@ -46,8 +47,11 @@ String progressText(GoalView g) {
   };
 }
 
+/// WS1 (ADR-0123): a tab of the workspace on a wide window.
 Future<void> openGoalPage(BuildContext context, String goalId) =>
-    Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => GoalPage(goalId: goalId)));
+    openWorkspacePage(context, key: 'goal:$goalId', title: '', icon: Icons.flag_outlined, fullscreenDialog: false,
+        liveTitle: (ref) => ref.watch(goalsProvider(true)).valueOrNull?.where((g) => g.id == goalId).firstOrNull?.title,
+        builder: (_) => GoalPage(goalId: goalId));
 
 class GoalsScreen extends ConsumerStatefulWidget {
   const GoalsScreen({super.key});

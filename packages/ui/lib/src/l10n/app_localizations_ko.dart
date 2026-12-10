@@ -1673,6 +1673,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get evNotesFromEvent => '일정과 같음';
 
   @override
+  String get apWorkspace => '넓은 창의 작업 공간';
+
+  @override
+  String get apWorkspaceHint =>
+      '사이드바와 탭: 화면, 할 일, 회차, 일정, 문서가 탭으로 열립니다. 끄면: 한 번에 한 화면.';
+
+  @override
   String get navGoals => '목표';
 
   @override

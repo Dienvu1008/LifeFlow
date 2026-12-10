@@ -24,6 +24,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n.dart';
 import '../providers.dart';
+import '../workspace/workspace.dart';
 import '../task_actions.dart' show showMessage;
 import 'document_page.dart' show formatBytes;
 import 'pdf_view.dart';
@@ -35,9 +36,15 @@ const pdfPageSaveDelay = Duration(seconds: 1);
 
 /// Opens [file]; from a search hit (ADR-0077) at [page], with [find]'s
 /// matches highlighted.
+/// WS1 (ADR-0123): a tab of the workspace on a wide window (a search hit's
+/// page and words go to the tab that is open).
 Future<void> openPdfPage(BuildContext context, AttachmentRef file, AttachmentService files, {int? page, String? find}) =>
-    Navigator.of(context, rootNavigator: true)
-        .push(MaterialPageRoute<void>(builder: (_) => PdfPage(file: file, files: files, page: page, find: find)));
+    openWorkspacePage(context,
+        key: 'pdf:${file.hash}:${page ?? ''}:${find ?? ''}',
+        title: file.name,
+        icon: Icons.picture_as_pdf_outlined,
+        fullscreenDialog: false,
+        builder: (_) => PdfPage(file: file, files: files, page: page, find: find));
 
 class PdfPage extends ConsumerStatefulWidget {
   const PdfPage({super.key, required this.file, required this.files, this.page, this.find});

@@ -23,6 +23,7 @@ import 'calendar_screen.dart' show EventTile, EventTimeMenu;
 import 'event_editor.dart' show openEventEditor;
 import 'task_page.dart' show openTaskPage;
 import 'tasks_screen.dart' show showTextDialog;
+import '../workspace/workspace.dart';
 
 /// The date and hours of a time: "Today · 09:00–11:00".
 String timeLineOf(SchedulePointInput? start, SchedulePointInput? end, LocalDate date,
@@ -175,17 +176,29 @@ class _TimePreviewState extends ConsumerState<_TimePreview> {
 // --- the pages ----------------------------------------------------------------
 
 /// Opens the page of [item]'s time ([fromSheet]: closes its sheet first).
+/// WS1 (ADR-0123): a tab of the workspace on a wide window.
 Future<void> openTaskTimePage(BuildContext context, AgendaItem item, {TaskRow? row, bool fromSheet = false}) {
   final root = Navigator.of(context, rootNavigator: true);
   if (fromSheet) Navigator.of(context).pop();
-  return root.push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => TaskTimePage(item: item, row: row)));
+  return openWorkspacePage(root.context,
+      key: 'time:${item.taskId}@${item.originalDate}#${item.extraId ?? ''}',
+      title: _tabTitle(item.title, item.originalDate),
+      icon: Icons.event_note_outlined,
+      builder: (_) => TaskTimePage(item: item, row: row));
 }
 
 Future<void> openEventTimePage(BuildContext context, EventItem event, {bool fromSheet = false}) {
   final root = Navigator.of(context, rootNavigator: true);
   if (fromSheet) Navigator.of(context).pop();
-  return root.push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => EventTimePage(event: event)));
+  return openWorkspacePage(root.context,
+      key: 'etime:${event.eventId}@${event.originalDate}#${event.extraId ?? ''}',
+      title: _tabTitle(event.title, event.originalDate),
+      icon: Icons.event_outlined,
+      builder: (_) => EventTimePage(event: event));
 }
+
+/// WS1 (ADR-0123): a time's tab: its title and its day and month.
+String _tabTitle(String title, LocalDate d) => [title, [d.day, d.month].join('/')].join(' · ');
 
 Widget _section(BuildContext context, String text) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),

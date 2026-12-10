@@ -1725,6 +1725,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get evNotesFromEvent => 'Como no evento';
 
   @override
+  String get apWorkspace => 'Área de trabalho em janelas largas';
+
+  @override
+  String get apWorkspaceHint =>
+      'Barra lateral e abas: telas, tarefas, vezes, eventos e documentos abrem em abas. Desligado: uma tela de cada vez.';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

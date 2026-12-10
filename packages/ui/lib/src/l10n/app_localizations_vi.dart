@@ -1717,6 +1717,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get evNotesFromEvent => 'Theo sự kiện';
 
   @override
+  String get apWorkspace => 'Không gian làm việc trên màn hình rộng';
+
+  @override
+  String get apWorkspaceHint =>
+      'Thanh bên và các tab: màn hình, công việc, lần, sự kiện và tài liệu mở thành tab. Tắt: mỗi lúc một màn hình.';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

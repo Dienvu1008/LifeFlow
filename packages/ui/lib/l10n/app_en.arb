@@ -838,6 +838,8 @@
   "timeMoved": "Moved",
   "timeCancelled": "Cancelled",
   "evNotesFromEvent": "As the event has it",
+  "apWorkspace": "Workspace on wide windows",
+  "apWorkspaceHint": "A sidebar and tabs: screens, tasks, times, events and documents open side by side as tabs. Off: one screen at a time.",
   "navGoals": "Goals",
   "navSettings": "Settings",
   "navProfiles": "Profiles",

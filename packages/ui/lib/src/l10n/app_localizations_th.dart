@@ -1700,6 +1700,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get evNotesFromEvent => 'ตามกิจกรรม';
 
   @override
+  String get apWorkspace => 'พื้นที่ทำงานบนหน้าต่างกว้าง';
+
+  @override
+  String get apWorkspaceHint =>
+      'แถบด้านข้างและแท็บ: หน้าจอ งาน ครั้ง กิจกรรม และเอกสารเปิดเป็นแท็บ ปิด: ทีละหน้าจอ';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

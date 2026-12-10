@@ -1726,6 +1726,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get evNotesFromEvent => 'Как у события';
 
   @override
+  String get apWorkspace => 'Рабочая область в широких окнах';
+
+  @override
+  String get apWorkspaceHint =>
+      'Боковая панель и вкладки: экраны, задачи, разы, события и документы открываются во вкладках. Выкл.: один экран за раз.';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

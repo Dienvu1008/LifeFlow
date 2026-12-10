@@ -485,6 +485,8 @@
   "timeMoved": "Flyttet",
   "timeCancelled": "Avlyst",
   "evNotesFromEvent": "Som hendelsen har det",
+  "apWorkspace": "Arbeidsområde i brede vinduer",
+  "apWorkspaceHint": "Sidefelt og faner: skjermer, oppgaver, ganger, hendelser og dokumenter åpnes som faner. Av: én skjerm om gangen.",
   "navGoals": "Mål",
   "navSettings": "Innstillinger",
   "navProfiles": "Profiler",

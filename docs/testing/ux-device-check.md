@@ -116,3 +116,11 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 95 | Both | Timeline: tap the event; the sheet; "Details of this time"; change the notes; save | The sheet showed the event's notes; this time now says "Changed here"; other times keep the event's notes; the map point of the place stays | **auto + anh** |
 | 96 | Both | On that page: "Remove this change" under the notes | The event's notes come back for this time | **auto + anh** |
 | 97 | Both | Two devices change the event's notes while offline, then sync | One stays, the other is in "Changes to review"; an older build asks to be updated | **auto (merge) + anh** |
+| | | **WS1: the workspace of a wide window: sidebar and tabs (ADR-0123)** | | |
+| 98 | Windows | A window wider than 840 | A bar of tabs over the content; the Overview is the first tab; the sidebar on the left | **auto (workspace_test) + anh** |
+| 99 | Windows | Choose Timeline, then Calendar in the sidebar; click the tabs; close one (cross, or middle click) | Each screen is a tab, as it was left; closing shows the tab on its left; the last screen cannot be closed | **auto + anh** |
+| 100 | Windows | Open a task from the Overview, a time from the Timeline's sheet ("Details of this time"), a document, an event | Each opens as a tab beside the others, not over everything; opened twice it is the same tab; the tab's title follows a rename | **auto + anh** |
+| 101 | Windows | In a task's tab: trash it (or archive it); in an event's tab: save | Its tab closes | **auto + anh** |
+| 102 | Windows | Drag the sidebar's edge; double click it; the first button of the tab bar | The sidebar is wider or narrower (200–400), back to its width, folded to icons and back | **auto + anh** |
+| 103 | Both | Make the window narrower than 840 (or an Android tablet in portrait); Settings > Appearance > "Workspace on wide windows" off | One screen at a time as before; pages over everything | **auto + anh** |
+| 104 | Android | A tablet in landscape | The sidebar and tabs; tabs are easy to tap | **anh** |

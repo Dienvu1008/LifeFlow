@@ -157,6 +157,7 @@ class AppearanceSettings {
     this.font = AppFont.system,
     this.textScale = 1.0,
     this.completeButton = true,
+    this.workspace = true,
   });
   final DragHandles dragHandles;
   final AppFont font;
@@ -169,12 +170,17 @@ class AppearanceSettings {
   /// Calendar's task items. Off: the item's options menu offers it instead.
   final bool completeButton;
 
-  AppearanceSettings copyWith({DragHandles? dragHandles, AppFont? font, double? textScale, bool? completeButton}) =>
+  /// WS1 (ADR-0123): on a wide window (840 or more), the workspace: a
+  /// sidebar and tabs. Off: one screen at a time, as on a phone.
+  final bool workspace;
+
+  AppearanceSettings copyWith({DragHandles? dragHandles, AppFont? font, double? textScale, bool? completeButton, bool? workspace}) =>
       AppearanceSettings(
         dragHandles: dragHandles ?? this.dragHandles,
         font: font ?? this.font,
         textScale: (textScale ?? this.textScale).clamp(textScaleRange.min, textScaleRange.max),
         completeButton: completeButton ?? this.completeButton,
+        workspace: workspace ?? this.workspace,
       );
 
   @override
@@ -183,9 +189,10 @@ class AppearanceSettings {
       o.dragHandles == dragHandles &&
       o.font == font &&
       o.textScale == textScale &&
-      o.completeButton == completeButton;
+      o.completeButton == completeButton &&
+      o.workspace == workspace;
   @override
-  int get hashCode => Object.hash(dragHandles, font, textScale, completeButton);
+  int get hashCode => Object.hash(dragHandles, font, textScale, completeButton, workspace);
 }
 
 /// What happens to subtasks when their parent is moved to the trash.

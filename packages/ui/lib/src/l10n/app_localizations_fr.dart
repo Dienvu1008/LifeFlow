@@ -1732,6 +1732,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get evNotesFromEvent => 'Comme pour l’événement';
 
   @override
+  String get apWorkspace => 'Espace de travail sur les fenêtres larges';
+
+  @override
+  String get apWorkspaceHint =>
+      'Barre latérale et onglets : écrans, tâches, fois, événements et documents s’ouvrent en onglets. Désactivé : un écran à la fois.';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

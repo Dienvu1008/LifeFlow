@@ -1,10 +1,12 @@
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'layout.dart';
 import 'l10n.dart';
 import 'paintings.dart';
 import 'screens/account_card.dart' show providerLabel;
+import 'workspace/workspace.dart';
 
 class _Destination {
   const _Destination(this.label, this.icon, this.selectedIcon);
@@ -39,6 +41,14 @@ List<_Destination> _destinationsOf(BuildContext context) {
 
 /// The branch index of Profiles (after the ten destinations).
 const profilesIndex = 11;
+
+/// WS1 (ADR-0123): the label and icon of the screen of [branch], for its tab.
+ScreenLabel screenLabelOf(BuildContext context, int branch) {
+  if (branch == profilesIndex) return (label: context.l10n.navProfiles, icon: Icons.account_circle_outlined);
+  final d = _destinationsOf(context);
+  final x = d[branch.clamp(0, d.length - 1)];
+  return (label: x.label, icon: x.icon);
+}
 /// Lets a tab's app bar open the shell's navigation drawer. [open] is null
 /// when the layout has no drawer (rail layouts).
 class ShellMenuScope extends InheritedWidget {
@@ -81,6 +91,7 @@ class AdaptiveScaffold extends StatefulWidget {
     this.profile,
     this.syncLine,
     this.drawerSpaces,
+    this.workspace = false,
     this.railSpaces,
     this.spaceBar,
     this.painting,
@@ -93,6 +104,9 @@ class AdaptiveScaffold extends StatefulWidget {
   /// P04b T13: the spaces in the drawer (given a way to close it), under the
   /// profile in the rail, and the bar of a shown shared space.
   final Widget Function(VoidCallback close)? drawerSpaces;
+
+  /// WS1 (ADR-0123): on a wide window, the workspace (a sidebar and tabs).
+  final bool workspace;
   final Widget? railSpaces;
   final Widget? spaceBar;
 
@@ -138,6 +152,12 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
       final layout = layoutClassFor(constraints.maxWidth);
       final showBanner = notice?.needsAttention ?? false;
       final compact = layout == LayoutClass.compact;
+      // WS1 (ADR-0123): a wide window holds the workspace.
+      final ws = layout == LayoutClass.expanded && widget.workspace;
+      void select(int i) {
+        onSelected(i);
+        if (ws) ProviderScope.containerOf(context, listen: false).read(workspaceProvider.notifier).showScreen(i);
+      }
       final content = ShellMenuScope(
         open: compact ? () => _scaffold.currentState?.openDrawer() : null,
         child: Column(
@@ -151,7 +171,13 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
               child: MediaQuery.removePadding(
                 context: context,
                 removeTop: showBanner,
-                child: widget.body,
+                child: WorkspaceArea(
+                  enabled: ws,
+                  body: widget.body,
+                  branch: selectedIndex,
+                  onScreen: onSelected,
+                  screenLabel: screenLabelOf,
+                ),
               ),
             ),
             if (focusBar != null) focusBar,
@@ -189,15 +215,21 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
         );
       }
 
-      final extended = layout == LayoutClass.expanded;
       final destinations = _destinationsOf(context);
+      return Consumer(builder: (context, ref, _) {
+      // WS1: the sidebar can be folded to icons, and its width changed.
+      final folded = ws && ref.watch(sidebarFoldedProvider);
+      final width = ws ? ref.watch(sidebarWidthProvider) : defaultSidebarWidth;
+      final extended = layout == LayoutClass.expanded && !folded;
       return Scaffold(
         body: Row(
           children: [
             SafeArea(
               child: NavigationRail(
+                key: const Key('nav-rail'),
+                minExtendedWidth: width,
                 selectedIndex: selectedIndex < destinations.length ? selectedIndex : null,
-                onDestinationSelected: onSelected,
+                onDestinationSelected: select,
                 // The profile on top, as in the drawer (opens Profiles).
                 leading: Column(mainAxisSize: MainAxisSize.min, children: [
                   // AUTH4 (ADR-0114): the wide rail (labels shown) gets the
@@ -206,7 +238,7 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
                       child: SizedBox(
-                        width: railHeaderWidth,
+                        width: width - 16,
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(16),
                           child: DrawerProfileHeader(
@@ -216,7 +248,7 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                             painting: widget.painting,
                             tapKey: const Key('rail-profile'),
                             topInset: false,
-                            onTap: () => onSelected(profilesIndex),
+                            onTap: () => select(profilesIndex),
                           ),
                         ),
                       ),
@@ -226,7 +258,7 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                     profile: widget.profile,
                     syncLine: widget.syncLine,
                     selected: selectedIndex == profilesIndex,
-                    onTap: () => onSelected(profilesIndex),
+                    onTap: () => select(profilesIndex),
                   ),
                   if (widget.railSpaces != null) widget.railSpaces!,
                 ]),
@@ -245,11 +277,12 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                 ],
               ),
             ),
-            const VerticalDivider(width: 1),
+            if (ws && !folded) const SidebarResizeHandle() else const VerticalDivider(width: 1),
             Expanded(child: content),
           ],
         ),
       );
+      });
     });
   }
 }

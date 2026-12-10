@@ -1728,6 +1728,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get evNotesFromEvent => 'Como en el evento';
 
   @override
+  String get apWorkspace => 'Espacio de trabajo en ventanas anchas';
+
+  @override
+  String get apWorkspaceHint =>
+      'Barra lateral y pestañas: pantallas, tareas, veces, eventos y documentos se abren como pestañas. Desactivado: una pantalla a la vez.';
+
+  @override
   String get navGoals => 'Metas';
 
   @override

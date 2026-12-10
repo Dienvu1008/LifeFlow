@@ -1675,6 +1675,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get evNotesFromEvent => '予定と同じ';
 
   @override
+  String get apWorkspace => '広いウィンドウのワークスペース';
+
+  @override
+  String get apWorkspaceHint =>
+      'サイドバーとタブ：画面、タスク、回、予定、ドキュメントがタブで開きます。オフ：一度に1画面。';
+
+  @override
   String get navGoals => '目標';
 
   @override

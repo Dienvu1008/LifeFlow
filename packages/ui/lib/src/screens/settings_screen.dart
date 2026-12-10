@@ -152,6 +152,14 @@ class _LookSettings extends ConsumerWidget {
         value: look.completeButton,
         onChanged: (v) => save(look.copyWith(completeButton: v)),
       ),
+      // WS1 (ADR-0123): the workspace on wide windows.
+      SwitchListTile(
+        key: const Key('appearance-workspace'),
+        title: Text(l.apWorkspace),
+        subtitle: Text(l.apWorkspaceHint),
+        value: look.workspace,
+        onChanged: (v) => save(look.copyWith(workspace: v)),
+      ),
       ListTile(
         title: Text(l.apFont),
         // P06h: bounded, so a long name in another language cannot take the whole tile.
