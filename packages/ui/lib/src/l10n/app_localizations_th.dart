@@ -1697,6 +1697,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get timeCancelled => 'ยกเลิกแล้ว';
 
   @override
+  String get evNotesFromEvent => 'ตามกิจกรรม';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

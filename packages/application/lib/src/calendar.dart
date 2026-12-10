@@ -31,8 +31,12 @@ class EventInput {
     this.place,
     this.links = const [],
     this.files = const [],
+    this.notes,
   });
   final String title;
+
+  /// UX11 (ADR-0122): its notes for every time (null = none).
+  final String? notes;
   final SchedulePointInput start;
   final SchedulePointInput? end;
 
@@ -93,9 +97,14 @@ class MoveEventOccurrence extends EventOccurrenceChange {
 
 /// Another title or location for this occurrence only.
 class EditEventOccurrence extends EventOccurrenceChange {
-  const EditEventOccurrence({this.title, this.location});
+  const EditEventOccurrence({this.title, this.location, this.notes});
   final String? title;
   final String? location;
+
+  /// UX11 (ADR-0122): the notes of this time ('' = none this time; null = the
+  /// event's). An edit is the whole change of the time: what it leaves out
+  /// is the event's again.
+  final String? notes;
 }
 
 abstract interface class EventService {
@@ -138,8 +147,15 @@ class EventItem {
     this.deviceEnd,
     this.extraId,
     this.place,
+    this.notes,
+    this.ownNotes = false,
   });
   final String eventId;
+
+  /// UX11 (ADR-0122): the notes of this time: its own ([ownNotes]), else the
+  /// event's.
+  final String? notes;
+  final bool ownNotes;
 
   /// UX5 (ADR-0116): the place of this time (a time renamed elsewhere has
   /// that name only).

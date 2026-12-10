@@ -1660,6 +1660,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timeCancelled => '已取消';
 
   @override
+  String get evNotesFromEvent => '与活动相同';
+
+  @override
   String get navGoals => '目标';
 
   @override

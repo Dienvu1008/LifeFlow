@@ -331,6 +331,12 @@ class ProfileExport {
         map.putIfAbsent(k.exportKey, () => <Object?>[]);
       }
     }
+    if (fromSchema < 27) {
+      // Schema v27 (ADR-0122): events had no notes.
+      for (final r in (map['events'] as List? ?? const []).whereType<Map>()) {
+        r.putIfAbsent('notes', () => null);
+      }
+    }
     if (fromSchema < 26) {
       // Schema v26 (ADR-0120): no subtask locks; no subtasks ticked for one time.
       for (final r in (map['tasks'] as List? ?? const []).whereType<Map>()) {
@@ -628,6 +634,11 @@ class ProfileExport {
         final files = r['files'];
         if (files != null && (files is! String || files.length > maxStoredFilesLength)) bad('a $kind has unreadable files');
       }
+    }
+    // UX11 (ADR-0122): an event's notes are text of a bounded size.
+    for (final r in records['event']!) {
+      final notes = r['notes'];
+      if (notes != null && (notes is! String || notes.length > maxStoredTimeNotesLength)) bad('an event has unreadable notes');
     }
     // UX6 (ADR-0117): a task's checklist is text of a bounded size.
     for (final r in records['task']!) {

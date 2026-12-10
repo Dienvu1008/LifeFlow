@@ -1670,6 +1670,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get timeCancelled => '취소됨';
 
   @override
+  String get evNotesFromEvent => '일정과 같음';
+
+  @override
   String get navGoals => '목표';
 
   @override

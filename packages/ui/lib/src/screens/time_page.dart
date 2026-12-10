@@ -80,6 +80,16 @@ class TimeSheetBody extends ConsumerWidget {
     return Column(key: const Key('time-sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       tile,
       if (t != null) _TimePreview(item: t),
+      // UX11 (ADR-0122): an event's notes of this time.
+      if (e != null && (e.notes ?? '').trim().isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.notes, size: 16),
+            const SizedBox(width: 6),
+            Expanded(child: Text(e.notes!.trim(), key: const Key('sheet-notes'), maxLines: 3, overflow: TextOverflow.ellipsis)),
+          ]),
+        ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
         child: Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
@@ -335,7 +345,50 @@ class _EventTimePageState extends ConsumerState<EventTimePage> {
   /// own; a one-time extra time is changed as an extra time.
   bool get _canChange => !(widget.event.isExtra && !widget.event.isRepeating);
 
-  Future<void> _change(EventOccurrenceChange? c, {String? title, String? location}) async {
+  /// UX11 (ADR-0122): this time's own notes ('' = none this time); null:
+  /// the event's.
+  late String? _ownNotes = widget.event.ownNotes ? (widget.event.notes ?? '') : null;
+  late final _notes = TextEditingController(text: widget.event.notes ?? '');
+  late String _shownNotes = _notes.text;
+
+  @override
+  void initState() {
+    super.initState();
+    _notes.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
+
+  /// Saves what this time has: its title, its place when it is not the
+  /// event's (so a change of the notes keeps the event's map point), and its
+  /// own notes. An edit is the whole change of a time.
+  Future<void> _save({String? title, String? location, String? notes, bool eventNotes = false}) async {
+    final whole = (await _whole)?.input;
+    if (!mounted) return;
+    final newTitle = title ?? _title;
+    final newLocation = location ?? _location;
+    final newNotes = eventNotes ? null : (notes ?? _ownNotes);
+    final placeOfEvent = whole?.effectivePlace?.name;
+    final same = whole != null && newTitle == whole.title && newLocation == placeOfEvent && newNotes == null;
+    await _change(
+        same
+            ? null
+            : EditEventOccurrence(
+                title: newTitle,
+                location: newLocation == placeOfEvent ? null : newLocation,
+                notes: newNotes,
+              ),
+        title: newTitle,
+        location: newLocation,
+        notes: newNotes,
+        eventNotes: newNotes == null);
+  }
+
+  Future<void> _change(EventOccurrenceChange? c, {String? title, String? location, String? notes, bool eventNotes = false}) async {
     final ev = widget.event;
     final pending = ev.isExtra
         ? ref.read(extraTimesProvider).changeEventOccurrence(ev.extraId!, ev.originalDate, c)
@@ -348,12 +401,17 @@ class _EventTimePageState extends ConsumerState<EventTimePage> {
       if (c == null) {
         _title = whole?.input.title ?? _title;
         _location = whole?.input.effectivePlace?.name;
+        _ownNotes = null;
         _changed = false;
       } else {
         _title = title ?? _title;
         _location = location ?? _location;
+        _ownNotes = eventNotes ? null : (notes ?? _ownNotes);
         _changed = true;
       }
+      // The notes shown: this time's own, else the event's.
+      _shownNotes = _ownNotes ?? whole?.input.notes ?? '';
+      _notes.text = _shownNotes;
     });
   }
 
@@ -401,6 +459,48 @@ class _EventTimePageState extends ConsumerState<EventTimePage> {
                 ),
               ),
             ),
+            // UX11 (ADR-0122): the notes of this time (or the event's).
+            _section(context, l.tpNotes),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: TextField(
+                key: const Key('time-notes'),
+                controller: _notes,
+                enabled: _canChange,
+                minLines: 2,
+                maxLines: 12,
+                maxLength: 20000,
+                buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(hintText: l.tpNotesHint, border: const OutlineInputBorder()),
+              ),
+            ),
+            if (_notes.text.trim() != _shownNotes.trim())
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: FilledButton(
+                    key: const Key('time-save-notes'),
+                    onPressed: () => _save(notes: _notes.text.trim()),
+                    child: Text(l.tpSaveNotes),
+                  ),
+                ),
+              ),
+            if (_canChange)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+                child: Row(children: [
+                  Expanded(
+                    child: Text(_ownNotes != null ? l.tvSetHere : l.evNotesFromEvent,
+                        key: const Key('time-notes-from'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                            color: _ownNotes != null ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant)),
+                  ),
+                  if (_ownNotes != null)
+                    TextButton(key: const Key('time-clear-notes'), onPressed: () => _save(eventNotes: true), child: Text(l.tvClear)),
+                ]),
+              ),
             _section(context, l.placeSection),
             PlaceTile(place: place),
             if (_canChange)
@@ -414,7 +514,7 @@ class _EventTimePageState extends ConsumerState<EventTimePage> {
                     onPressed: () async {
                       final title = await showTextDialog(context, title: l.timeRenameThis, initial: _title, confirmLabel: l.save);
                       if (title == null || title.trim().isEmpty || !context.mounted) return;
-                      await _change(EditEventOccurrence(title: title.trim(), location: _location), title: title.trim());
+                      await _save(title: title.trim());
                     },
                   ),
                   TextButton.icon(
@@ -424,7 +524,7 @@ class _EventTimePageState extends ConsumerState<EventTimePage> {
                     onPressed: () async {
                       final where = await showTextDialog(context, title: l.timeChangePlaceThis, initial: _location ?? '', confirmLabel: l.save);
                       if (where == null || where.trim().isEmpty || !context.mounted) return;
-                      await _change(EditEventOccurrence(title: _title, location: where.trim()), location: where.trim());
+                      await _save(location: where.trim());
                     },
                   ),
                   if (_changed || (whole != null && (whole.title != _title || whole.effectivePlace?.name != _location)))

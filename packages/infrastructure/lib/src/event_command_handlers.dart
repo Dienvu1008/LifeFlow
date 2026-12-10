@@ -25,6 +25,7 @@ import 'package:time_kernel/time_kernel.dart' as tk;
 
 import 'app_database.dart';
 import 'command_gateway.dart';
+import 'execution_rows.dart' show maxTaskNotesLength;
 import 'extra_time_rows.dart';
 import 'item_file_rows.dart';
 import 'organize_ops.dart';
@@ -111,6 +112,7 @@ class EventCommandHandler implements CommandHandler {
               place: Value(placeOfPayload(cmd.payload)),
               links: Value(linksOfPayload(cmd.payload)),
               files: Value(filesOfPayload(cmd.payload)), // UX7
+              notes: Value(_notesOf(cmd)), // UX11
               calendarId: Value(await _calendar(db, cmd)),
               listId: Value(listId),
               colorIndex: Value(colorOf(cmd.payload)),
@@ -129,6 +131,7 @@ class EventCommandHandler implements CommandHandler {
             place: Value(placeOfPayload(cmd.payload)),
             links: Value(linksOfPayload(cmd.payload)),
             files: Value(filesOfPayload(cmd.payload)),
+            notes: Value(_notesOf(cmd)),
             calendarId: Value(await _calendar(db, cmd)),
             version: Value(newVersion.value),
             updatedAt: Value(now)));
@@ -220,6 +223,7 @@ class EventCommandHandler implements CommandHandler {
                       final patch = <String, Object?>{
                         if (cmd.payload['title'] != null) 'title': _title(cmd),
                         if (cmd.payload.containsKey('location')) 'location': _optText(cmd, 'location'),
+                  if (cmd.payload['notes'] != null) 'notes': _timeNotesOf(cmd), // UX11
                       };
                       if (patch.isEmpty) throw DomainRejection('nothing to change');
                       return tk.EditOccurrence(patch);
@@ -262,6 +266,7 @@ class EventCommandHandler implements CommandHandler {
                 final patch = <String, Object?>{
                   if (cmd.payload['title'] != null) 'title': _title(cmd),
                   if (cmd.payload.containsKey('location')) 'location': _optText(cmd, 'location'),
+                  if (cmd.payload['notes'] != null) 'notes': _timeNotesOf(cmd), // UX11
                 };
                 if (patch.isEmpty) throw DomainRejection('nothing to change');
                 return tk.EditOccurrence(patch);
@@ -355,4 +360,23 @@ class CalendarCommandHandler implements CommandHandler {
     }
     throw DomainRejection('unknown op: $op');
   }
+}
+
+/// UX11 (ADR-0122): an event's notes in the payload: trimmed; empty = none.
+String? _notesOf(Command cmd) {
+  final raw = cmd.payload['notes'];
+  if (raw == null) return null;
+  if (raw is! String) throw DomainRejection('bad notes');
+  final t = raw.trim();
+  if (t.length > maxTaskNotesLength) throw DomainRejection('the notes are too long');
+  return t.isEmpty ? null : t;
+}
+
+/// The notes of one time: trimmed; '' = no notes this time.
+String _timeNotesOf(Command cmd) {
+  final raw = cmd.payload['notes'];
+  if (raw is! String) throw DomainRejection('bad notes');
+  final t = raw.trim();
+  if (t.length > maxTaskNotesLength) throw DomainRejection('the notes are too long');
+  return t;
 }

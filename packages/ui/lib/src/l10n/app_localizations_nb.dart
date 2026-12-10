@@ -1717,6 +1717,9 @@ class AppLocalizationsNb extends AppLocalizations {
   String get timeCancelled => 'Avlyst';
 
   @override
+  String get evNotesFromEvent => 'Som hendelsen har det';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

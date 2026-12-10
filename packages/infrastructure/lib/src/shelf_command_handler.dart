@@ -279,6 +279,7 @@ class ShelfCommandHandler implements CommandHandler {
             place: const Value(null), // UX5
             links: const Value(null),
             files: const Value(null), // UX7
+            notes: const Value(null), // UX11
             purgedAt: p,
             version: Value(version),
             updatedAt: Value(now)));

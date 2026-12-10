@@ -111,3 +111,8 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 91 | Both | A task that happens once: open its time; change its notes and place; tick a line | No bar; the notes and place are of that time only; the tick is the task's | **auto + anh** |
 | 92 | Both | An event (repeating, then one that happens once): its sheet > "Details of this time" > Rename this time, Change the place of this time, Undo | Only that time changes; "For this time only; the event is called …"; the Calendar shows the new title on that day only | **auto + anh** |
 | 93 | Both | Calendar: tap a block or chip | The same sheet, with the same ways on | **auto + anh** |
+| | | **UX11: notes on events (ADR-0122)** | | |
+| 94 | Both | Edit an event: write notes; save; open it again | The notes are there for every time | **auto (event_notes_flow_test) + anh** |
+| 95 | Both | Timeline: tap the event; the sheet; "Details of this time"; change the notes; save | The sheet showed the event's notes; this time now says "Changed here"; other times keep the event's notes; the map point of the place stays | **auto + anh** |
+| 96 | Both | On that page: "Remove this change" under the notes | The event's notes come back for this time | **auto + anh** |
+| 97 | Both | Two devices change the event's notes while offline, then sync | One stays, the other is in "Changes to review"; an older build asks to be updated | **auto (merge) + anh** |

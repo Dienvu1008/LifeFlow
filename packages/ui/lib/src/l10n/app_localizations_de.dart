@@ -1729,6 +1729,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeCancelled => 'Abgesagt';
 
   @override
+  String get evNotesFromEvent => 'Wie beim Ereignis';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

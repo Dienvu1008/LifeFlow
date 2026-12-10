@@ -1672,6 +1672,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get timeCancelled => '中止';
 
   @override
+  String get evNotesFromEvent => '予定と同じ';
+
+  @override
   String get navGoals => '目標';
 
   @override
