@@ -1747,6 +1747,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get wsCloseOthers => 'Cerrar las demás pestañas';
 
   @override
+  String get wsQuickOpenHint =>
+      'Ir a una pestaña, pantalla, tarea, evento, documento u objetivo';
+
+  @override
+  String get wsQuickOpenNothing => 'No hay coincidencias';
+
+  @override
+  String get wsEventGone => 'Este evento ya no existe.';
+
+  @override
   String get navGoals => 'Metas';
 
   @override

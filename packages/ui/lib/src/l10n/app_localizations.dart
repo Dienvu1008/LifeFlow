@@ -3068,6 +3068,24 @@ abstract class AppLocalizations {
   /// **'Close the other tabs'**
   String get wsCloseOthers;
 
+  /// No description provided for @wsQuickOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to a tab, screen, task, event, document or goal'**
+  String get wsQuickOpenHint;
+
+  /// No description provided for @wsQuickOpenNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get wsQuickOpenNothing;
+
+  /// No description provided for @wsEventGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This event no longer exists.'**
+  String get wsEventGone;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

@@ -1692,6 +1692,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get wsCloseOthers => '다른 탭 닫기';
 
   @override
+  String get wsQuickOpenHint => '탭, 화면, 할 일, 일정, 문서 또는 목표로 이동';
+
+  @override
+  String get wsQuickOpenNothing => '일치하는 항목 없음';
+
+  @override
+  String get wsEventGone => '이 일정은 더 이상 없습니다.';
+
+  @override
   String get navGoals => '목표';
 
   @override

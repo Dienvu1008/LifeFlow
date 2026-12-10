@@ -1694,6 +1694,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get wsCloseOthers => '他のタブを閉じる';
 
   @override
+  String get wsQuickOpenHint => 'タブ、画面、タスク、予定、ドキュメント、目標へ移動';
+
+  @override
+  String get wsQuickOpenNothing => '一致するものはありません';
+
+  @override
+  String get wsEventGone => 'この予定はもうありません。';
+
+  @override
   String get navGoals => '目標';
 
   @override

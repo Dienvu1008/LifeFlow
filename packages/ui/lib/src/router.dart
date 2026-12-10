@@ -28,6 +28,7 @@ import 'screens/sync_screen.dart';
 import 'screens/tasks_screen.dart';
 import 'paintings.dart';
 import 'shell.dart';
+import 'workspace/workspace_session.dart';
 
 /// One route table for every layout class (ui-ux-architecture.md §3). The
 /// shell (drawer vs rail) differs; the routes do not.
@@ -67,7 +68,11 @@ GoRouter createRouter({String initialLocation = '/overview'}) => GoRouter(
       routes: [
         StatefulShellRoute.indexedStack(
           builder: (context, state, shell) => Consumer(
-            builder: (context, ref, _) => AdaptiveScaffold(
+            // WS3 (ADR-0125): the workspace's layout kept, and its keys.
+            builder: (context, ref, _) => WorkspaceSession(
+              screens: shellScreens.length,
+              screenLabel: screenLabelOf,
+              child: AdaptiveScaffold(
               selectedIndex: shell.currentIndex,
               onSelected: (i) =>
                   shell.goBranch(i, initialLocation: i == shell.currentIndex),
@@ -89,6 +94,7 @@ GoRouter createRouter({String initialLocation = '/overview'}) => GoRouter(
               // WS2 (ADR-0124): a pane's own copy of a screen.
               screenOf: (branch) => shellScreens[branch].$2,
               body: FocusLaunchPrompt(child: shell),
+              ),
             ),
           ),
           branches: [

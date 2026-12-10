@@ -1719,6 +1719,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String get wsCloseOthers => 'ปิดแท็บอื่น';
 
   @override
+  String get wsQuickOpenHint =>
+      'ไปที่แท็บ หน้าจอ งาน กิจกรรม เอกสาร หรือเป้าหมาย';
+
+  @override
+  String get wsQuickOpenNothing => 'ไม่พบรายการที่ตรงกัน';
+
+  @override
+  String get wsEventGone => 'กิจกรรมนี้ไม่มีอยู่แล้ว';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

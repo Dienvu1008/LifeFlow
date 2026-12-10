@@ -1739,6 +1739,16 @@ class AppLocalizationsFi extends AppLocalizations {
   String get wsCloseOthers => 'Sulje muut välilehdet';
 
   @override
+  String get wsQuickOpenHint =>
+      'Siirry välilehteen, näkymään, tehtävään, tapahtumaan, asiakirjaan tai tavoitteeseen';
+
+  @override
+  String get wsQuickOpenNothing => 'Ei osumia';
+
+  @override
+  String get wsEventGone => 'Tätä tapahtumaa ei ole enää.';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

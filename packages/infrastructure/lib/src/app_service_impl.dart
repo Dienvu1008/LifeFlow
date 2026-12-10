@@ -217,6 +217,19 @@ class DirectorySettingsService implements SettingsService {
   Future<void> setCollapsedItems(Set<String> ids) =>
       directory.writeSetting(_collapsed, jsonEncode((ids.toList()..sort())));
 
+  /// WS3 (ADR-0125): one layout per profile ('' once forgotten).
+  static String _layoutKey(String profileId) => 'ui.workspace.layout.$profileId';
+
+  @override
+  Future<String?> workspaceLayout(String profileId) async {
+    final v = await directory.readSetting(_layoutKey(profileId));
+    return v == null || v.isEmpty ? null : v;
+  }
+
+  @override
+  Future<void> setWorkspaceLayout(String profileId, String? layout) =>
+      directory.writeSetting(_layoutKey(profileId), layout ?? '');
+
   static const _handles = 'ui.dragHandles';
   static const _font = 'ui.font';
   static const _textScale = 'ui.textScale';

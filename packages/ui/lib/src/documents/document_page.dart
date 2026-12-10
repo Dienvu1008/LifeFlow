@@ -47,16 +47,21 @@ import 'read_aloud.dart';
 import 'reader_bar.dart';
 
 /// WS1 (ADR-0123): a tab of the workspace on a wide window.
-Future<void> openDocumentPage(BuildContext context, String id) {
-  String? titleOf(List<DocumentNodeView>? docs) => docs?.where((d) => d.id == id).firstOrNull?.title;
-  return openWorkspacePage(context,
-      key: 'doc:$id',
-      title: titleOf(ProviderScope.containerOf(context, listen: false).read(documentTreeProvider).valueOrNull) ?? '',
-      icon: Icons.description_outlined,
-      liveTitle: (ref) => titleOf(ref.watch(documentTreeProvider).valueOrNull),
-      fullscreenDialog: false,
-      builder: (_) => DocumentPage(documentId: id));
-}
+Future<void> openDocumentPage(BuildContext context, String id) => openWorkspaceTab(
+    context,
+    documentPageTab(id,
+        title: _docTitle(ProviderScope.containerOf(context, listen: false).read(documentTreeProvider).valueOrNull, id) ?? ''),
+    fullscreenDialog: false);
+
+String? _docTitle(List<DocumentNodeView>? docs, String id) => docs?.where((d) => d.id == id).firstOrNull?.title;
+
+/// The document's tab (WS3: made again from its key).
+PageTab documentPageTab(String id, {String title = ''}) => PageTab(
+    key: 'doc:$id',
+    title: title,
+    icon: Icons.description_outlined,
+    liveTitle: (ref) => _docTitle(ref.watch(documentTreeProvider).valueOrNull, id),
+    builder: (_) => DocumentPage(documentId: id));
 
 /// "1.2 MB", "340 KB", "12 B".
 String formatBytes(int n) {

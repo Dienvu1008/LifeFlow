@@ -326,6 +326,38 @@ void main() {
     expect(tab, findsNothing);
     await finish(tester, w);
   });
+  testWidgets('WS3 (ADR-0125): with the real store, the layout comes back when the app starts again', (tester) async {
+    final w = await pumpApp(tester, StoragePlatform.windows, width: 1300, workspace: true);
+    await tapAddTask(tester);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Write the report');
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.pump();
+    await settle(tester);
+    await tester.tap(find.text('Write the report'));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('ws-split-0')));
+    await settle(tester);
+    // A moment later the layout is written.
+    await tester.pump(const Duration(milliseconds: 500));
+    await settle(tester);
+    bool isTaskTab(Widget x) => x.key is ValueKey<String> && (x.key! as ValueKey<String>).value.startsWith('ws-tab-task:');
+    Finder taskTabIn(int pane) =>
+        find.descendant(of: find.byKey(ValueKey('ws-tabs-$pane')), matching: find.byWidgetPredicate(isTaskTab));
+    expect(taskTabIn(1), findsOneWidget);
+    // The app again on this device.
+    final id = (await tester.runAsync(() => w.directory.active()))!.id;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await settle(tester, 2);
+    await tester.pumpWidget(w.root(StoragePlatform.windows, initial: id));
+    await settle(tester);
+    await settle(tester);
+    expect(taskTabIn(0), findsOneWidget);
+    expect(taskTabIn(1), findsOneWidget);
+    expect(find.byKey(const Key('task-page')), findsNWidgets(2), reason: 'each pane shows its page, as before');
+    expect(find.descendant(of: taskTabIn(1), matching: find.text('Write the report')), findsOneWidget);
+    await finish(tester, w);
+  });
 
   testWidgets('P03 UX U3: a list, a task in it and a move land in the store with audit (ADR-0047)',
       (tester) async {

@@ -41,8 +41,47 @@ Future<void> openEventEditor(BuildContext context, WidgetRef ref, {String? event
     await Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: page));
     return;
   }
-  final title = existing.input.title;
-  await openWorkspacePage(context, key: 'event:$eventId', title: title, icon: Icons.event, builder: page);
+  await openWorkspaceTab(context, eventPageTab(eventId!, title: existing.input.title, page: page));
+}
+
+/// The tab of the event [eventId]; [page] is its editor, loaded already.
+/// WS3 (ADR-0125): made again from its key, the editor loads in the tab.
+PageTab eventPageTab(String eventId, {String title = '', WidgetBuilder? page}) => PageTab(
+    key: 'event:$eventId',
+    title: title,
+    icon: Icons.event,
+    liveTitle: (ref) => ref.watch(overviewEventsProvider).valueOrNull?.where((e) => e.id == eventId).firstOrNull?.title,
+    builder: page ?? (_) => EventEditorLoader(eventId: eventId));
+
+/// WS3: the editor of the event [eventId], once what it needs is read; a
+/// word when the event is gone.
+class EventEditorLoader extends ConsumerStatefulWidget {
+  const EventEditorLoader({super.key, required this.eventId});
+  final String eventId;
+
+  @override
+  ConsumerState<EventEditorLoader> createState() => _EventEditorLoaderState();
+}
+
+class _EventEditorLoaderState extends ConsumerState<EventEditorLoader> {
+  late final Future<Widget?> _page = () async {
+    final existing = await ref.read(eventServiceProvider).details(widget.eventId);
+    if (existing == null) return null;
+    final defaults = await readPlanningDefaults(ref);
+    final reminders = await readReminders(ref, ReminderSubject.event, widget.eventId);
+    return EventEditorPage(existing: existing, defaults: defaults, initialReminders: reminders);
+  }();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Widget?>(
+        future: _page,
+        builder: (context, s) => switch (s) {
+          AsyncSnapshot(connectionState: ConnectionState.done, data: final Widget page) => page,
+          AsyncSnapshot(connectionState: ConnectionState.done) =>
+            Scaffold(appBar: AppBar(), body: Center(child: Text(context.l10n.wsEventGone, key: const Key('ws-event-gone')))),
+          _ => const Scaffold(body: Center(child: CircularProgressIndicator())),
+        },
+      );
 }
 
 void _snack(BuildContext context, String m) => ScaffoldMessenger.of(context)

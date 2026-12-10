@@ -49,9 +49,15 @@ String progressText(GoalView g) {
 
 /// WS1 (ADR-0123): a tab of the workspace on a wide window.
 Future<void> openGoalPage(BuildContext context, String goalId) =>
-    openWorkspacePage(context, key: 'goal:$goalId', title: '', icon: Icons.flag_outlined, fullscreenDialog: false,
-        liveTitle: (ref) => ref.watch(goalsProvider(true)).valueOrNull?.where((g) => g.id == goalId).firstOrNull?.title,
-        builder: (_) => GoalPage(goalId: goalId));
+    openWorkspaceTab(context, goalPageTab(goalId), fullscreenDialog: false);
+
+/// The goal's tab (WS3: made again from its key).
+PageTab goalPageTab(String goalId) => PageTab(
+    key: 'goal:$goalId',
+    title: '',
+    icon: Icons.flag_outlined,
+    liveTitle: (ref) => ref.watch(goalsProvider(true)).valueOrNull?.where((g) => g.id == goalId).firstOrNull?.title,
+    builder: (_) => GoalPage(goalId: goalId));
 
 class GoalsScreen extends ConsumerStatefulWidget {
   const GoalsScreen({super.key});

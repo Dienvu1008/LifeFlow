@@ -1739,6 +1739,16 @@ class AppLocalizationsNb extends AppLocalizations {
   String get wsCloseOthers => 'Lukk de andre fanene';
 
   @override
+  String get wsQuickOpenHint =>
+      'Gå til en fane, skjerm, oppgave, hendelse, et dokument eller mål';
+
+  @override
+  String get wsQuickOpenNothing => 'Ingen treff';
+
+  @override
+  String get wsEventGone => 'Denne hendelsen finnes ikke lenger.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override
