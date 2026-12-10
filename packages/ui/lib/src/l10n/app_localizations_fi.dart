@@ -1727,6 +1727,18 @@ class AppLocalizationsFi extends AppLocalizations {
       'Sivupalkki ja välilehdet: näkymät, tehtävät, kerrat, tapahtumat ja asiakirjat avautuvat välilehtinä. Pois: yksi näkymä kerrallaan.';
 
   @override
+  String get wsOpenToSide => 'Avaa viereen';
+
+  @override
+  String get wsMoveLeft => 'Siirrä vasempaan ruutuun';
+
+  @override
+  String get wsMoveRight => 'Siirrä oikeaan ruutuun';
+
+  @override
+  String get wsCloseOthers => 'Sulje muut välilehdet';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

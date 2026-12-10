@@ -92,6 +92,7 @@ class AdaptiveScaffold extends StatefulWidget {
     this.syncLine,
     this.drawerSpaces,
     this.workspace = false,
+    this.screenOf,
     this.railSpaces,
     this.spaceBar,
     this.painting,
@@ -107,6 +108,9 @@ class AdaptiveScaffold extends StatefulWidget {
 
   /// WS1 (ADR-0123): on a wide window, the workspace (a sidebar and tabs).
   final bool workspace;
+
+  /// WS2 (ADR-0124): a screen of its own, for a pane other than the first.
+  final Widget Function(int branch)? screenOf;
   final Widget? railSpaces;
   final Widget? spaceBar;
 
@@ -154,9 +158,10 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
       final compact = layout == LayoutClass.compact;
       // WS1 (ADR-0123): a wide window holds the workspace.
       final ws = layout == LayoutClass.expanded && widget.workspace;
+      // WS2: a destination is the first pane's (the router's) screen.
       void select(int i) {
         onSelected(i);
-        if (ws) ProviderScope.containerOf(context, listen: false).read(workspaceProvider.notifier).showScreen(i);
+        if (ws) ProviderScope.containerOf(context, listen: false).read(workspaceProvider.notifier).showScreen(i, pane: 0);
       }
       final content = ShellMenuScope(
         open: compact ? () => _scaffold.currentState?.openDrawer() : null,
@@ -177,6 +182,8 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                   branch: selectedIndex,
                   onScreen: onSelected,
                   screenLabel: screenLabelOf,
+                  screenOf: widget.screenOf,
+                  split: constraints.maxWidth >= splitBreakpoint,
                 ),
               ),
             ),

@@ -1669,6 +1669,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get apWorkspaceHint => '侧边栏和标签页：屏幕、任务、某一次、活动和文档以标签页打开。关闭：一次一个屏幕。';
 
   @override
+  String get wsOpenToSide => '在侧边打开';
+
+  @override
+  String get wsMoveLeft => '移到左侧窗格';
+
+  @override
+  String get wsMoveRight => '移到右侧窗格';
+
+  @override
+  String get wsCloseOthers => '关闭其他标签页';
+
+  @override
   String get navGoals => '目标';
 
   @override

@@ -1722,6 +1722,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'A sidebar and tabs: screens, tasks, times, events and documents open side by side as tabs. Off: one screen at a time.';
 
   @override
+  String get wsOpenToSide => 'Open to the side';
+
+  @override
+  String get wsMoveLeft => 'Move to the pane on the left';
+
+  @override
+  String get wsMoveRight => 'Move to the pane on the right';
+
+  @override
+  String get wsCloseOthers => 'Close the other tabs';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

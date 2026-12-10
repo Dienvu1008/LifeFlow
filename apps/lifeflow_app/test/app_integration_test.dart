@@ -294,7 +294,7 @@ void main() {
   testWidgets('WS1 (ADR-0123): on a wide window a task opens as a tab; renamed, its tab follows; trashed, it closes',
       (tester) async {
     final w = await pumpApp(tester, StoragePlatform.windows, width: 1300, workspace: true);
-    expect(find.byKey(const Key('ws-tabs')), findsOneWidget);
+    expect(find.byKey(const Key('ws-tabs-0')), findsOneWidget);
     await tapAddTask(tester);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Write the report');

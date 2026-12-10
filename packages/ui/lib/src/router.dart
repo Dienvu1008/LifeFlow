@@ -44,6 +44,23 @@ String? _redirectUnknown(GoRouterState state) {
   final known = _knownRoots.any((root) => path == root || path.startsWith('$root/'));
   return known ? null : '/overview';
 }
+/// The shell's screens, one per branch, in the destinations' order. WS2
+/// (ADR-0124): a pane of the workspace makes its own copy of one.
+const shellScreens = <(String, Widget)>[
+  ('/overview', OverviewScreen()),
+  ('/timeline', TimelineScreen()),
+  ('/calendar', CalendarScreen()),
+  ('/documents', DocumentsScreen()),
+  ('/assistant', AssistantScreen()),
+  ('/habits', HabitsScreen()),
+  ('/goals', GoalsScreen()),
+  ('/focus', FocusStatsScreen()),
+  ('/archive', ArchiveScreen()),
+  ('/trash', TrashScreen()),
+  ('/settings', SettingsScreen()),
+  ('/profiles', ProfilesScreen()),
+];
+
 GoRouter createRouter({String initialLocation = '/overview'}) => GoRouter(
       initialLocation: initialLocation,
       redirect: (context, state) => _redirectUnknown(state),
@@ -69,24 +86,13 @@ GoRouter createRouter({String initialLocation = '/overview'}) => GoRouter(
               focusBar: const FocusBar(),
               // WS1 (ADR-0123): the workspace on wide windows (on unless turned off).
               workspace: ref.watch(appearanceProvider).valueOrNull?.workspace ?? true,
+              // WS2 (ADR-0124): a pane's own copy of a screen.
+              screenOf: (branch) => shellScreens[branch].$2,
               body: FocusLaunchPrompt(child: shell),
             ),
           ),
           branches: [
-            for (final (path, screen) in const [
-              ('/overview', OverviewScreen()),
-              ('/timeline', TimelineScreen()),
-              ('/calendar', CalendarScreen()),
-              ('/documents', DocumentsScreen()),
-              ('/assistant', AssistantScreen()),
-              ('/habits', HabitsScreen()),
-              ('/goals', GoalsScreen()),
-              ('/focus', FocusStatsScreen()),
-              ('/archive', ArchiveScreen()),
-              ('/trash', TrashScreen()),
-              ('/settings', SettingsScreen()),
-              ('/profiles', ProfilesScreen()),
-            ])
+            for (final (path, screen) in shellScreens)
               StatefulShellBranch(routes: [
                 GoRoute(
                   path: path,

@@ -1,19 +1,27 @@
-// WS1 (ADR-0123): the workspace of a wide window (840 or more): a sidebar
-// and tabs. A tab is a screen (Overview, Timeline, Calendar, ...: a branch of
-// the router) or a page (a task, one time of it, an event, a document, a
-// goal, a PDF), which would open over everything on a phone. Each page tab
-// has its own navigator: what the page opens inside it stays in the tab,
-// and its pop closes the tab.
+// WS1 (ADR-0123), WS2 (ADR-0124): the workspace of a wide window (840 or
+// more): a sidebar and panes of tabs. A tab is a screen (Overview, Timeline,
+// Calendar, ...) or a page (a task, one time of it, an event, a document, a
+// goal, a PDF), which would open over everything on a phone.
+//
+// The first pane shows the router's screen (its branch): its screen tabs
+// follow the router. The other panes make their own copy of a screen. Each
+// page tab has its own navigator: what the page opens inside it stays in the
+// tab, and its pop closes the tab. Panes stand side by side from a window of
+// 1100 (at most 3 on a computer, 2 on a tablet); narrower, the active pane
+// alone shows, and the others come back when it is wide again.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HardwareKeyboard;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../l10n.dart';
 
 /// A tab of the workspace.
 sealed class WorkspaceTab {
   const WorkspaceTab();
 
-  /// Identity: the same thing opened twice is the same tab.
+  /// Identity within a pane: the same thing opened twice is the same tab.
   String get key;
 }
 
@@ -43,72 +51,258 @@ class PageTab extends WorkspaceTab {
   final Completer<void> _closed = Completer<void>();
   Future<void> get closed => _closed.future;
   final navigatorKey = GlobalKey<NavigatorState>();
+
+  /// The same page again, for another pane (its own state and navigator).
+  PageTab copy() => PageTab(key: key, title: title, icon: icon, builder: builder, liveTitle: liveTitle);
 }
 
-class WorkspaceState {
-  const WorkspaceState({this.tabs = const [], this.active});
+/// A pane: its tabs and the one shown.
+class WorkspacePane {
+  const WorkspacePane({required this.id, this.tabs = const [], this.active});
+  final int id;
   final List<WorkspaceTab> tabs;
   final String? active;
 
   WorkspaceTab? get activeTab => tabs.where((t) => t.key == active).firstOrNull;
+  int indexOf(String key) => tabs.indexWhere((t) => t.key == key);
+  WorkspacePane copyWith({List<WorkspaceTab>? tabs, String? active}) =>
+      WorkspacePane(id: id, tabs: tabs ?? this.tabs, active: active ?? this.active);
 }
+
+class WorkspaceState {
+  const WorkspaceState({this.panes = const [WorkspacePane(id: 0)], this.activePane = 0, this.sizes = const [1]});
+  final List<WorkspacePane> panes;
+
+  /// The pane that has the focus: where a page opens.
+  final int activePane;
+
+  /// Each pane's share of the width (they add up to 1).
+  final List<double> sizes;
+
+  WorkspacePane get pane => panes[activePane];
+
+  /// The active pane's tabs and its tab shown (WS1's single pane).
+  List<WorkspaceTab> get tabs => pane.tabs;
+  String? get active => pane.active;
+  WorkspaceTab? get activeTab => pane.activeTab;
+}
+
+/// At most this many panes on a computer, and on a tablet or a phone.
+const maxPanesDesktop = 3;
+const maxPanesTouch = 2;
+
+/// Panes side by side from this window width.
+const splitBreakpoint = 1100.0;
+
+/// A pane is never narrower than this share of the panes' width.
+const minPaneShare = 0.2;
 
 class WorkspaceController extends StateNotifier<WorkspaceState> {
   WorkspaceController() : super(const WorkspaceState());
 
-  int _indexOf(String key) => state.tabs.indexWhere((t) => t.key == key);
+  int _nextId = 1;
 
-  /// Puts [tab] after the active one, or makes it active when it is open.
-  void _open(WorkspaceTab tab) {
-    if (_indexOf(tab.key) >= 0) {
-      state = WorkspaceState(tabs: state.tabs, active: tab.key);
-      return;
-    }
-    final at = state.active == null ? state.tabs.length : _indexOf(state.active!) + 1;
-    final tabs = [...state.tabs]..insert(at.clamp(0, state.tabs.length), tab);
-    state = WorkspaceState(tabs: tabs, active: tab.key);
+  /// The largest number of panes (set by the shell from the platform).
+  int maxPanes = maxPanesDesktop;
+
+  void _set({List<WorkspacePane>? panes, int? activePane, List<double>? sizes}) {
+    state = WorkspaceState(
+      panes: panes ?? state.panes,
+      activePane: activePane ?? state.activePane,
+      sizes: sizes ?? state.sizes,
+    );
   }
 
-  /// Shows the screen [branch] (its tab, made if needed).
-  void showScreen(int branch) => _open(ScreenTab(branch));
+  void _setPane(int i, WorkspacePane p, {bool focus = true}) =>
+      _set(panes: [...state.panes]..[i] = p, activePane: focus ? i : null);
 
-  /// Opens [tab]; when the same page is open already, that one is shown and
-  /// [tab] is not used.
-  PageTab openPage(PageTab tab) {
-    final i = _indexOf(tab.key);
-    if (i >= 0 && state.tabs[i] is PageTab) {
-      state = WorkspaceState(tabs: state.tabs, active: tab.key);
-      return state.tabs[i] as PageTab;
+  /// Puts [tab] in pane [pi] after its active tab, or shows it when the pane
+  /// has it.
+  void _openIn(int pi, WorkspaceTab tab) {
+    final p = state.panes[pi];
+    if (p.indexOf(tab.key) >= 0) {
+      _setPane(pi, p.copyWith(active: tab.key));
+      return;
     }
-    _open(tab);
+    final at = p.active == null ? p.tabs.length : p.indexOf(p.active!) + 1;
+    final tabs = [...p.tabs]..insert(at.clamp(0, p.tabs.length), tab);
+    _setPane(pi, p.copyWith(tabs: tabs, active: tab.key));
+  }
+
+  /// Shows the screen [branch] in the active pane (or in [pane]); returns the
+  /// pane it is in (the router follows the first one).
+  int showScreen(int branch, {int? pane}) {
+    final pi = pane ?? state.activePane;
+    _openIn(pi, ScreenTab(branch));
+    return pi;
+  }
+
+  /// Opens [tab] in the active pane. When a pane has the same page already,
+  /// that one is shown and [tab] is not used. [toSide]: in the pane on the
+  /// right (made when there is room), as its own copy.
+  PageTab openPage(PageTab tab, {bool toSide = false}) {
+    if (toSide) {
+      final pi = _sidePane();
+      final there = state.panes[pi].tabs.where((t) => t.key == tab.key).firstOrNull;
+      if (there is PageTab) {
+        _setPane(pi, state.panes[pi].copyWith(active: tab.key));
+        return there;
+      }
+      _openIn(pi, tab);
+      return tab;
+    }
+    for (final (pi, p) in state.panes.indexed) {
+      final t = p.tabs.where((t) => t.key == tab.key).firstOrNull;
+      if (t is PageTab) {
+        _setPane(pi, p.copyWith(active: tab.key));
+        return t;
+      }
+    }
+    _openIn(state.activePane, tab);
     return tab;
   }
 
-  void activate(String key) {
-    if (_indexOf(key) >= 0) state = WorkspaceState(tabs: state.tabs, active: key);
+  /// The pane to the right of the active one, made if there is room; else
+  /// the active one's neighbour on the left.
+  int _sidePane() {
+    final next = state.activePane + 1;
+    if (next < state.panes.length) return next;
+    if (state.panes.length < maxPanes) return _addPane();
+    return state.activePane > 0 ? state.activePane - 1 : state.activePane;
   }
 
-  /// [tab] can be closed: a page always, a screen unless it is the last one.
-  bool canClose(WorkspaceTab tab) => tab is PageTab || state.tabs.whereType<ScreenTab>().length > 1;
-
-  /// Closes [key]; the last screen tab stays. The tab on its left becomes
-  /// active (else the one on its right) when it was the active one.
-  void close(String key) {
-    final i = _indexOf(key);
-    if (i < 0 || !canClose(state.tabs[i])) return;
-    final tab = state.tabs[i];
-    final tabs = [...state.tabs]..removeAt(i);
-    final active = state.active == key ? tabs[(i - 1).clamp(0, tabs.length - 1)].key : state.active;
-    state = WorkspaceState(tabs: tabs, active: active);
-    if (tab is PageTab && !tab._closed.isCompleted) tab._closed.complete();
+  /// Adds an empty pane on the right, sharing the room evenly; its index.
+  int _addPane() {
+    final n = state.panes.length + 1;
+    _set(
+      panes: [...state.panes, WorkspacePane(id: _nextId++)],
+      sizes: List.filled(n, 1 / n),
+    );
+    return n - 1;
   }
 
-  /// Closes every page tab of [keyPrefix] (an item that is gone).
+  void activate(String key, {int? pane}) {
+    final pi = pane ?? state.activePane;
+    final p = state.panes[pi];
+    if (p.indexOf(key) >= 0) _setPane(pi, p.copyWith(active: key));
+  }
+
+  /// Gives the focus to pane [pi] (a click in it).
+  void focusPane(int pi) {
+    if (pi != state.activePane && pi < state.panes.length) _set(activePane: pi);
+  }
+
+  /// [tab] can be closed (or moved out of [pane]): a page always, a screen
+  /// unless it is the first pane's last screen (the router's).
+  bool canClose(WorkspaceTab tab, {int? pane}) {
+    final pi = pane ?? state.activePane;
+    if (tab is PageTab || pi != 0) return true;
+    return state.panes[0].tabs.whereType<ScreenTab>().length > 1;
+  }
+
+  /// Takes [key] out of pane [pi]; a pane other than the first goes when
+  /// it is empty. The tab on its left becomes active.
+  WorkspaceTab? _take(int pi, String key) {
+    final p = state.panes[pi];
+    final i = p.indexOf(key);
+    if (i < 0) return null;
+    final tab = p.tabs[i];
+    final tabs = [...p.tabs]..removeAt(i);
+    if (tabs.isEmpty && pi > 0) {
+      final panes = [...state.panes]..removeAt(pi);
+      final sizes = [...state.sizes]..removeAt(pi);
+      final sum = sizes.fold<double>(0, (a, b) => a + b);
+      _set(
+        panes: panes,
+        sizes: [for (final s in sizes) s / sum],
+        activePane: state.activePane >= pi ? (state.activePane - 1).clamp(0, panes.length - 1) : state.activePane,
+      );
+      return tab;
+    }
+    final active = p.active == key ? tabs[(i - 1).clamp(0, tabs.length - 1)].key : p.active;
+    _setPane(pi, p.copyWith(tabs: tabs, active: active), focus: false);
+    return tab;
+  }
+
+  /// Closes [key] in the active pane (or [pane]).
+  void close(String key, {int? pane}) {
+    final pi = pane ?? state.activePane;
+    final t = state.panes[pi].tabs.where((t) => t.key == key).firstOrNull;
+    if (t == null || !canClose(t, pane: pi)) return;
+    _take(pi, key);
+    if (t is PageTab && !t._closed.isCompleted) t._closed.complete();
+  }
+
+  /// Closes every tab of every pane that [test] picks.
   void closeWhere(bool Function(WorkspaceTab tab) test) {
-    for (final t in [...state.tabs]) {
-      if (test(t)) close(t.key);
+    for (var pi = state.panes.length - 1; pi >= 0; pi--) {
+      if (pi >= state.panes.length) continue;
+      for (final t in [...state.panes[pi].tabs]) {
+        if (test(t)) close(t.key, pane: pi);
+      }
     }
   }
+
+  /// Moves [key] from pane [from] to pane [to] (made on the right when [to]
+  /// is the number of panes and there is room), before the tab [before] or
+  /// at the end. A tab already in [to] is shown instead.
+  void move(String key, {required int from, required int to, String? before}) {
+    if (from >= state.panes.length) return;
+    final t = state.panes[from].tabs.where((t) => t.key == key).firstOrNull;
+    if (t == null) return;
+    if (from == to) {
+      final p = state.panes[from];
+      final tabs = [...p.tabs]..remove(t);
+      final at = before == null ? tabs.length : tabs.indexWhere((x) => x.key == before);
+      tabs.insert(at < 0 ? tabs.length : at, t);
+      _setPane(from, p.copyWith(tabs: tabs, active: key));
+      return;
+    }
+    if (!canClose(t, pane: from)) return;
+    var target = to;
+    if (target >= state.panes.length) {
+      if (state.panes.length >= maxPanes) return;
+      target = _addPane();
+    }
+    final targetId = state.panes[target].id;
+    if (state.panes[target].indexOf(key) >= 0) {
+      _setPane(target, state.panes[target].copyWith(active: key));
+      return;
+    }
+    _take(from, key);
+    final ti = state.panes.indexWhere((p) => p.id == targetId);
+    final p = state.panes[ti];
+    final tabs = [...p.tabs];
+    final at = before == null ? tabs.length : tabs.indexWhere((x) => x.key == before);
+    tabs.insert(at < 0 ? tabs.length : at, t);
+    _setPane(ti, p.copyWith(tabs: tabs, active: key));
+  }
+
+  /// Opens [key] of pane [from] in the pane on its right too (a page as its
+  /// own copy; a screen as another view of it).
+  void openToSide(String key, {required int from}) {
+    final t = state.panes[from].tabs.where((t) => t.key == key).firstOrNull;
+    if (t == null) return;
+    _set(activePane: from);
+    final pi = _sidePane();
+    if (pi == from) return;
+    _openIn(pi, t is PageTab ? t.copy() : t);
+  }
+
+  /// The border between pane [i] and pane [i + 1] moved by [delta] of the
+  /// panes' width.
+  void resize(int i, double delta) {
+    if (i < 0 || i + 1 >= state.sizes.length) return;
+    final s = [...state.sizes];
+    final pair = s[i] + s[i + 1];
+    final left = (s[i] + delta).clamp(minPaneShare, pair - minPaneShare);
+    s[i] = left;
+    s[i + 1] = pair - left;
+    _set(sizes: s);
+  }
+
+  /// Every pane the same width again.
+  void evenSizes() => _set(sizes: List.filled(state.panes.length, 1 / state.panes.length));
 }
 
 final workspaceProvider = StateNotifierProvider<WorkspaceController, WorkspaceState>((ref) => WorkspaceController());
@@ -126,8 +320,9 @@ const minSidebarWidth = 200.0;
 const maxSidebarWidth = 400.0;
 
 /// Opens a page: a tab in the workspace, else pushed over everything (a
-/// phone, a narrow window, or the workspace turned off). The future
-/// completes when the page (or its tab) is closed.
+/// phone, a narrow window, or the workspace turned off). WS2: with Ctrl (or
+/// Cmd) held, in the pane on the side. The future completes when the page
+/// (or its tab) is closed.
 Future<void> openWorkspacePage(
   BuildContext context, {
   required String key,
@@ -139,9 +334,11 @@ Future<void> openWorkspacePage(
 }) {
   final container = ProviderScope.containerOf(context, listen: false);
   if (container.read(workspaceActiveProvider)) {
+    final keys = HardwareKeyboard.instance;
     return container
         .read(workspaceProvider.notifier)
-        .openPage(PageTab(key: key, title: title, icon: icon, builder: builder, liveTitle: liveTitle))
+        .openPage(PageTab(key: key, title: title, icon: icon, builder: builder, liveTitle: liveTitle),
+            toSide: keys.isControlPressed || keys.isMetaPressed)
         .closed;
   }
   return Navigator.of(context, rootNavigator: true)
@@ -151,9 +348,15 @@ Future<void> openWorkspacePage(
 /// The label and icon of a screen tab.
 typedef ScreenLabel = ({String label, IconData icon});
 
-/// The workspace's content: the tab bar over the active tab. [body] is the
-/// router's (the screens); each page tab keeps its own state while another
-/// is shown.
+/// A tab dragged between tabs or panes.
+class WorkspaceDrag {
+  const WorkspaceDrag(this.pane, this.key);
+  final int pane;
+  final String key;
+}
+
+/// The workspace's content: its panes side by side (each a tab bar over its
+/// active tab). [body] is the router's (the first pane's screens).
 class WorkspaceArea extends ConsumerStatefulWidget {
   const WorkspaceArea({
     super.key,
@@ -162,6 +365,8 @@ class WorkspaceArea extends ConsumerStatefulWidget {
     required this.branch,
     required this.onScreen,
     required this.screenLabel,
+    this.screenOf,
+    this.split = false,
   });
 
   /// Off: [body] alone (a phone, a narrow window, the setting off).
@@ -173,12 +378,21 @@ class WorkspaceArea extends ConsumerStatefulWidget {
   final ValueChanged<int> onScreen;
   final ScreenLabel Function(BuildContext context, int branch) screenLabel;
 
+  /// WS2: a screen of its own for a pane other than the first.
+  final Widget Function(int branch)? screenOf;
+
+  /// WS2: panes side by side (a window of [splitBreakpoint] or more).
+  final bool split;
+
   @override
   ConsumerState<WorkspaceArea> createState() => _WorkspaceAreaState();
 }
 
 class _WorkspaceAreaState extends ConsumerState<WorkspaceArea> {
   final _bodyKey = GlobalKey();
+
+  /// The workspace was on (so the shared flag must be turned off again).
+  bool _wasEnabled = false;
 
   @override
   void initState() {
@@ -193,9 +407,6 @@ class _WorkspaceAreaState extends ConsumerState<WorkspaceArea> {
     if (old.branch != widget.branch || old.enabled != widget.enabled) _sync();
   }
 
-  /// The workspace was on (so the shared flag must be turned off again).
-  bool _wasEnabled = false;
-
   void _sync() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -204,21 +415,80 @@ class _WorkspaceAreaState extends ConsumerState<WorkspaceArea> {
       if (!widget.enabled && !_wasEnabled) return;
       _wasEnabled = widget.enabled;
       ref.read(workspaceActiveProvider.notifier).state = widget.enabled;
-      // The router's screen (at start, or moved by a link) is shown.
-      if (widget.enabled) ref.read(workspaceProvider.notifier).showScreen(widget.branch);
+      // The router's screen (at start, or moved by a link) is the first pane's.
+      if (widget.enabled) {
+        final ws = ref.read(workspaceProvider);
+        final first = ws.panes[0].activeTab;
+        if (first is! ScreenTab || first.branch != widget.branch) {
+          ref.read(workspaceProvider.notifier).showScreen(widget.branch, pane: 0);
+        }
+      }
     });
   }
 
-  void _select(WorkspaceTab tab) {
-    ref.read(workspaceProvider.notifier).activate(tab.key);
-    if (tab is ScreenTab && tab.branch != widget.branch) widget.onScreen(tab.branch);
+  /// The router follows the first pane's screen.
+  void _follow() {
+    final first = ref.read(workspaceProvider).panes[0].activeTab;
+    if (first is ScreenTab && first.branch != widget.branch) widget.onScreen(first.branch);
   }
 
-  void _close(WorkspaceTab tab) {
-    final ctl = ref.read(workspaceProvider.notifier);
-    ctl.close(tab.key);
-    final now = ref.read(workspaceProvider).activeTab;
-    if (now is ScreenTab && now.branch != widget.branch) widget.onScreen(now.branch);
+  void _select(int pane, WorkspaceTab tab) {
+    ref.read(workspaceProvider.notifier).activate(tab.key, pane: pane);
+    _follow();
+  }
+
+  void _close(int pane, WorkspaceTab tab) {
+    ref.read(workspaceProvider.notifier).close(tab.key, pane: pane);
+    _follow();
+  }
+
+  void _move(WorkspaceDrag d, int to, {String? before}) {
+    ref.read(workspaceProvider.notifier).move(d.key, from: d.pane, to: to, before: before);
+    _follow();
+  }
+
+  Widget _page(int pane, PageTab p) => KeyedSubtree(
+        key: ValueKey('ws-page-${p.navigatorKey.hashCode}'),
+        child: HeroControllerScope.none(
+          child: Navigator(
+            key: p.navigatorKey,
+            pages: [MaterialPage<void>(key: ValueKey(p.key), child: Builder(builder: p.builder))],
+            // The page's own pop (saved, archived, deleted, closed) closes
+            // its tab.
+            onDidRemovePage: (_) {
+              final ws = ref.read(workspaceProvider);
+              final pi = ws.panes.indexWhere((x) => x.tabs.contains(p));
+              if (pi >= 0) _close(pi, p);
+            },
+          ),
+        ),
+      );
+
+  Widget _paneContent(int pi, WorkspacePane pane, Widget body) {
+    final active = pane.activeTab;
+    if (pi == 0) {
+      // The router's screens, and this pane's pages.
+      final pages = [for (final t in pane.tabs) if (t is PageTab) t];
+      final index = active is PageTab ? pages.indexOf(active) + 1 : 0;
+      return IndexedStack(index: index, children: [body, for (final p in pages) _page(pi, p)]);
+    }
+    // Another pane: its own copy of each screen, and its pages.
+    final index = active == null ? 0 : pane.indexOf(active.key);
+    return IndexedStack(index: index < 0 ? 0 : index, children: [
+      for (final t in pane.tabs)
+        switch (t) {
+          PageTab() => _page(pi, t),
+          ScreenTab(:final branch) => KeyedSubtree(
+              key: ValueKey('ws-screen-${pane.id}-$branch'),
+              child: HeroControllerScope.none(
+                child: Navigator(
+                  pages: [MaterialPage<void>(child: widget.screenOf?.call(branch) ?? const SizedBox.shrink())],
+                  onDidRemovePage: (_) {},
+                ),
+              ),
+            ),
+        },
+    ]);
   }
 
   @override
@@ -226,90 +496,243 @@ class _WorkspaceAreaState extends ConsumerState<WorkspaceArea> {
     final body = KeyedSubtree(key: _bodyKey, child: widget.body);
     if (!widget.enabled) return body;
     final ws = ref.watch(workspaceProvider);
-    final pages = [for (final t in ws.tabs) if (t is PageTab) t];
-    final active = ws.activeTab;
-    final index = active is PageTab ? pages.indexOf(active) + 1 : 0;
-    return Column(children: [
-      WorkspaceTabBar(
-        tabs: ws.tabs,
-        active: ws.active,
-        screenLabel: widget.screenLabel,
-        onSelect: _select,
-        onClose: _close,
-      ),
-      const Divider(height: 1),
-      Expanded(
-        key: const ValueKey('ws-content'),
-        child: IndexedStack(index: index, children: [
-          body,
-          for (final p in pages)
-            KeyedSubtree(
-              key: ValueKey('ws-page-${p.key}'),
-              child: HeroControllerScope.none(
-                child: Navigator(
-                  key: p.navigatorKey,
-                  pages: [MaterialPage<void>(key: ValueKey(p.key), child: Builder(builder: p.builder))],
-                  // The page's own pop (saved, archived, deleted, closed)
-                  // closes its tab.
-                  onDidRemovePage: (_) => _close(p),
-                ),
+    final ctl = ref.read(workspaceProvider.notifier);
+    ctl.maxPanes = switch (Theme.of(context).platform) {
+      TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => maxPanesTouch,
+      _ => maxPanesDesktop,
+    };
+    final canSplit = widget.split && ws.panes.length < ctl.maxPanes;
+
+    Widget pane(int pi) {
+      final p = ws.panes[pi];
+      return Listener(
+        key: ValueKey('ws-pane-${p.id}'),
+        // A click anywhere in a pane gives it the focus.
+        onPointerDown: (_) => ctl.focusPane(pi),
+        child: Column(children: [
+          WorkspaceTabBar(
+            pane: pi,
+            tabs: p.tabs,
+            active: p.active,
+            focused: ws.panes.length > 1 && pi == ws.activePane,
+            fold: pi == 0,
+            canSplit: canSplit,
+            screenLabel: widget.screenLabel,
+            onSelect: (t) => _select(pi, t),
+            onClose: (t) => _close(pi, t),
+            onMove: (d, before) => _move(d, pi, before: before),
+            onMoved: _follow,
+          ),
+          const Divider(height: 1),
+          Expanded(
+            child: DragTarget<WorkspaceDrag>(
+              // A tab dropped on another pane's content goes there.
+              onWillAcceptWithDetails: (d) => d.data.pane != pi,
+              onAcceptWithDetails: (d) => _move(d.data, pi),
+              builder: (context, candidates, _) => Stack(fit: StackFit.expand, children: [
+                _paneContent(pi, p, body),
+                if (candidates.isNotEmpty)
+                  IgnorePointer(child: ColoredBox(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08))),
+              ]),
+            ),
+          ),
+        ]),
+      );
+    }
+
+    if (!widget.split) {
+      if (ws.panes.length == 1) return pane(0);
+      // Narrower than the split width: the active pane alone. The others
+      // stay built (the router's screens, what was typed), out of sight.
+      return Stack(fit: StackFit.expand, children: [
+        for (var pi = 0; pi < ws.panes.length; pi++)
+          Offstage(key: ValueKey('ws-slot-${ws.panes[pi].id}'), offstage: pi != ws.activePane, child: pane(pi)),
+      ]);
+    }
+    return LayoutBuilder(builder: (context, c) {
+      final total = c.maxWidth;
+      final row = Row(children: [
+        for (var pi = 0; pi < ws.panes.length; pi++) ...[
+          if (pi > 0) _PaneDivider(index: pi - 1, total: total),
+          SizedBox(
+            key: ValueKey('ws-slot-${ws.panes[pi].id}'),
+            width: (total - 6.0 * (ws.panes.length - 1)) * ws.sizes[pi],
+            child: pane(pi),
+          ),
+        ],
+      ]);
+      return Stack(fit: StackFit.expand, children: [
+        row,
+        // A tab dropped on the right edge opens a new pane there (the edge
+        // lets clicks through: only a dragged tab lands on it).
+        if (canSplit)
+          PositionedDirectional(
+            end: 0,
+            top: 0,
+            bottom: 0,
+            width: 48,
+            child: DragTarget<WorkspaceDrag>(
+              onAcceptWithDetails: (d) => _move(d.data, ws.panes.length),
+              builder: (context, candidates, _) => SizedBox.expand(
+                key: const Key('ws-new-pane'),
+                child: candidates.isEmpty
+                    ? null
+                    : ColoredBox(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
               ),
             ),
-        ]),
-      ),
-    ]);
+          ),
+      ]);
+    });
   }
 }
 
-/// The tabs, in a row that scrolls sideways; a tap shows one, the cross or
-/// a middle click closes it. A fold button heads it (the sidebar).
+/// The border between two panes: dragged, it moves; a double click makes them
+/// the same width.
+class _PaneDivider extends ConsumerWidget {
+  const _PaneDivider({required this.index, required this.total});
+  final int index;
+  final double total;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => MouseRegion(
+        cursor: SystemMouseCursors.resizeColumn,
+        child: GestureDetector(
+          key: ValueKey('ws-divider-$index'),
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragUpdate: (d) => ref.read(workspaceProvider.notifier).resize(index, d.delta.dx / total),
+          onDoubleTap: () => ref.read(workspaceProvider.notifier).evenSizes(),
+          child: SizedBox(width: 6, child: Center(child: VerticalDivider(width: 1, color: Theme.of(context).dividerColor))),
+        ),
+      );
+}
+
+enum _TabAction { toSide, moveLeft, moveRight, closeOthers, close }
+
+/// The tabs of a pane, in a row that scrolls sideways: a tap shows one, the
+/// cross or a middle click closes it, a drag moves it (to another place or
+/// pane), a right click (or long press) offers more. The first pane's bar
+/// begins with the sidebar's fold button; a split button opens the active
+/// tab on the side.
 class WorkspaceTabBar extends ConsumerWidget {
   const WorkspaceTabBar({
     super.key,
+    this.pane = 0,
     required this.tabs,
     required this.active,
     required this.screenLabel,
     required this.onSelect,
     required this.onClose,
+    this.onMove,
+    this.onMoved,
+    this.focused = false,
+    this.fold = true,
+    this.canSplit = false,
   });
+  final int pane;
   final List<WorkspaceTab> tabs;
   final String? active;
   final ScreenLabel Function(BuildContext context, int branch) screenLabel;
   final ValueChanged<WorkspaceTab> onSelect;
   final ValueChanged<WorkspaceTab> onClose;
+  final void Function(WorkspaceDrag tab, String? before)? onMove;
+
+  /// A tab was moved from the menu (the router may have to follow).
+  final VoidCallback? onMoved;
+
+  /// This pane has the focus (marked when there are several).
+  final bool focused;
+  final bool fold;
+  final bool canSplit;
+
+  Future<void> _menu(BuildContext context, WidgetRef ref, WorkspaceTab t, Offset at) async {
+    final l = context.l10n;
+    final ws = ref.read(workspaceProvider);
+    final ctl = ref.read(workspaceProvider.notifier);
+    final movable = ctl.canClose(t, pane: pane);
+    final a = await showMenu<_TabAction>(
+      context: context,
+      position: RelativeRect.fromLTRB(at.dx, at.dy, at.dx, at.dy),
+      items: [
+        if (canSplit || ws.panes.length > 1)
+          PopupMenuItem(key: const Key('ws-menu-side'), value: _TabAction.toSide, child: Text(l.wsOpenToSide)),
+        if (movable && pane > 0)
+          PopupMenuItem(key: const Key('ws-menu-left'), value: _TabAction.moveLeft, child: Text(l.wsMoveLeft)),
+        if (movable && (pane + 1 < ws.panes.length || canSplit))
+          PopupMenuItem(key: const Key('ws-menu-right'), value: _TabAction.moveRight, child: Text(l.wsMoveRight)),
+        if (tabs.length > 1)
+          PopupMenuItem(key: const Key('ws-menu-others'), value: _TabAction.closeOthers, child: Text(l.wsCloseOthers)),
+        if (movable)
+          PopupMenuItem(key: const Key('ws-menu-close'), value: _TabAction.close, child: Text(MaterialLocalizations.of(context).closeButtonLabel)),
+      ],
+    );
+    switch (a) {
+      case _TabAction.toSide:
+        ctl.openToSide(t.key, from: pane);
+      case _TabAction.moveLeft:
+        ctl.move(t.key, from: pane, to: pane - 1);
+        onMoved?.call();
+      case _TabAction.moveRight:
+        ctl.move(t.key, from: pane, to: pane + 1);
+        onMoved?.call();
+      case _TabAction.closeOthers:
+        for (final o in [...tabs]) {
+          if (o.key != t.key) onClose(o);
+        }
+      case _TabAction.close:
+        onClose(t);
+      case null:
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final folded = ref.watch(sidebarFoldedProvider);
+    final ctl = ref.read(workspaceProvider.notifier);
     return Material(
-      color: theme.colorScheme.surfaceContainerLow,
+      color: focused ? theme.colorScheme.surfaceContainer : theme.colorScheme.surfaceContainerLow,
       child: SizedBox(
         height: 40,
         child: Row(children: [
-          IconButton(
-            key: const Key('ws-fold'),
-            tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-            icon: Icon(folded ? Icons.menu : Icons.menu_open),
-            onPressed: () => ref.read(sidebarFoldedProvider.notifier).state = !folded,
-          ),
+          if (fold)
+            IconButton(
+              key: const Key('ws-fold'),
+              tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+              icon: Icon(folded ? Icons.menu : Icons.menu_open),
+              onPressed: () => ref.read(sidebarFoldedProvider.notifier).state = !folded,
+            ),
           Expanded(
-            child: ListView(
-              key: const Key('ws-tabs'),
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final t in tabs)
-                  _Tab(
-                    tab: t,
-                    active: t.key == active,
-                    closable: ref.read(workspaceProvider.notifier).canClose(t),
-                    screenLabel: screenLabel,
-                    onSelect: () => onSelect(t),
-                    onClose: () => onClose(t),
-                  ),
-              ],
+            child: DragTarget<WorkspaceDrag>(
+              // Dropped on the bar (not on a tab): at the end of this pane.
+              onAcceptWithDetails: (d) => onMove?.call(d.data, null),
+              builder: (context, _, __) => ListView(
+                key: ValueKey('ws-tabs-$pane'),
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (final t in tabs)
+                    _Tab(
+                      pane: pane,
+                      tab: t,
+                      active: t.key == active,
+                      closable: ctl.canClose(t, pane: pane),
+                      screenLabel: screenLabel,
+                      onSelect: () => onSelect(t),
+                      onClose: () => onClose(t),
+                      onMenu: (at) => _menu(context, ref, t, at),
+                      onDropBefore: onMove == null ? null : (d) => onMove!(d, t.key),
+                    ),
+                ],
+              ),
             ),
           ),
+          if (canSplit && active != null)
+            IconButton(
+              key: ValueKey('ws-split-$pane'),
+              tooltip: context.l10n.wsOpenToSide,
+              icon: const Icon(Icons.vertical_split_outlined, size: 20),
+              onPressed: () => ctl.openToSide(active!, from: pane),
+            ),
         ]),
       ),
     );
@@ -318,19 +741,25 @@ class WorkspaceTabBar extends ConsumerWidget {
 
 class _Tab extends ConsumerWidget {
   const _Tab({
+    required this.pane,
     required this.tab,
     required this.active,
     required this.closable,
     required this.screenLabel,
     required this.onSelect,
     required this.onClose,
+    required this.onMenu,
+    required this.onDropBefore,
   });
+  final int pane;
   final WorkspaceTab tab;
   final bool active;
   final bool closable;
   final ScreenLabel Function(BuildContext context, int branch) screenLabel;
   final VoidCallback onSelect;
   final VoidCallback onClose;
+  final ValueChanged<Offset> onMenu;
+  final ValueChanged<WorkspaceDrag>? onDropBefore;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -341,7 +770,37 @@ class _Tab extends ConsumerWidget {
       PageTab() => (t.liveTitle?.call(ref) ?? t.title, t.icon),
     };
     final colour = active ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant;
-    return Listener(
+    Widget chip({bool dragging = false}) => Container(
+          constraints: const BoxConstraints(maxWidth: 220),
+          height: 40,
+          padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
+          decoration: BoxDecoration(
+            color: active || dragging ? theme.colorScheme.surface : null,
+            border: Border(bottom: BorderSide(color: active ? theme.colorScheme.primary : Colors.transparent, width: 2)),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 16, color: colour),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge?.copyWith(color: active ? theme.colorScheme.onSurface : colour)),
+            ),
+            if (closable && !dragging)
+              IconButton(
+                key: ValueKey('ws-close-${t.key}'),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                visualDensity: VisualDensity.compact,
+                iconSize: 16,
+                icon: const Icon(Icons.close),
+                onPressed: onClose,
+              )
+            else
+              const SizedBox(width: 8),
+          ]),
+        );
+    final body = Listener(
       // A middle click closes it, as in a browser.
       onPointerDown: (e) {
         if (e.buttons == 4 && closable) onClose();
@@ -352,35 +811,28 @@ class _Tab extends ConsumerWidget {
         child: InkWell(
           key: ValueKey('ws-tab-${t.key}'),
           onTap: onSelect,
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 220),
-            padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
-            decoration: BoxDecoration(
-              color: active ? theme.colorScheme.surface : null,
-              border: Border(bottom: BorderSide(color: active ? theme.colorScheme.primary : Colors.transparent, width: 2)),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 16, color: colour),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge?.copyWith(color: active ? theme.colorScheme.onSurface : colour)),
-              ),
-              if (closable)
-                IconButton(
-                  key: ValueKey('ws-close-${t.key}'),
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  visualDensity: VisualDensity.compact,
-                  iconSize: 16,
-                  icon: const Icon(Icons.close),
-                  onPressed: onClose,
-                )
-              else
-                const SizedBox(width: 8),
-            ]),
-          ),
+          onSecondaryTapUp: (d) => onMenu(d.globalPosition),
+          onLongPress: () {
+            final box = context.findRenderObject() as RenderBox?;
+            onMenu(box == null ? Offset.zero : box.localToGlobal(box.size.bottomLeft(Offset.zero)));
+          },
+          child: chip(),
+        ),
+      ),
+    );
+    return DragTarget<WorkspaceDrag>(
+      onWillAcceptWithDetails: (d) => d.data.key != t.key || d.data.pane != pane,
+      onAcceptWithDetails: (d) => onDropBefore?.call(d.data),
+      builder: (context, candidates, _) => DecoratedBox(
+        decoration: BoxDecoration(
+          border: BorderDirectional(start: BorderSide(color: candidates.isEmpty ? Colors.transparent : theme.colorScheme.primary, width: 2)),
+        ),
+        child: Draggable<WorkspaceDrag>(
+          data: WorkspaceDrag(pane, t.key),
+          dragAnchorStrategy: pointerDragAnchorStrategy,
+          feedback: Material(elevation: 4, borderRadius: BorderRadius.circular(6), child: chip(dragging: true)),
+          childWhenDragging: Opacity(opacity: 0.4, child: chip()),
+          child: body,
         ),
       ),
     );

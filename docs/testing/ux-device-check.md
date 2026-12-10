@@ -124,3 +124,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 102 | Windows | Drag the sidebar's edge; double click it; the first button of the tab bar | The sidebar is wider or narrower (200–400), back to its width, folded to icons and back | **auto + anh** |
 | 103 | Both | Make the window narrower than 840 (or an Android tablet in portrait); Settings > Appearance > "Workspace on wide windows" off | One screen at a time as before; pages over everything | **auto + anh** |
 | 104 | Android | A tablet in landscape | The sidebar and tabs; tabs are easy to tap | **anh** |
+| | | **WS2: panes side by side (ADR-0124)** | | |
+| 105 | Windows | A window wider than 1100: Ctrl+click a task on the Overview | The task opens in a pane on the right; the Overview stays on the left | **auto (workspace_split_test) + anh** |
+| 106 | Windows | The split button at the end of the tab bar; then right-click a tab: "Open to the side", "Move to the pane on the right/left", "Close the other tabs" | The shown tab opens beside it (a screen as a second view); the tab moves; the others close | **auto + anh** |
+| 107 | Windows | Drag the border between two panes; double-click it | The widths change (never under a fifth); double-click makes them even | **auto + anh** |
+| 108 | Windows | Drag a tab onto the other pane's tabs, then onto the right edge of the window | It moves there; on the right edge a new pane (3 at most); a pane left empty goes | **auto + anh** |
+| 109 | Windows | With two panes, make the window narrower than 1100 (but wider than 840), then wide again | Only the focused pane shows; choosing a screen in the sidebar shows the first pane; wide again, both side by side as they were | **auto + anh** |
+| 110 | Android | A tablet in landscape: open to the side twice | Two panes at most; the border is easy to drag with a finger | **auto + anh** |

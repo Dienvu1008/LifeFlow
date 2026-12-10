@@ -3044,6 +3044,30 @@ abstract class AppLocalizations {
   /// **'A sidebar and tabs: screens, tasks, times, events and documents open side by side as tabs. Off: one screen at a time.'**
   String get apWorkspaceHint;
 
+  /// No description provided for @wsOpenToSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Open to the side'**
+  String get wsOpenToSide;
+
+  /// No description provided for @wsMoveLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to the pane on the left'**
+  String get wsMoveLeft;
+
+  /// No description provided for @wsMoveRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to the pane on the right'**
+  String get wsMoveRight;
+
+  /// No description provided for @wsCloseOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the other tabs'**
+  String get wsCloseOthers;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

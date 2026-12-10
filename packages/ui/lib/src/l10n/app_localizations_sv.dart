@@ -1730,6 +1730,18 @@ class AppLocalizationsSv extends AppLocalizations {
       'Sidofält och flikar: skärmar, uppgifter, gånger, händelser och dokument öppnas som flikar. Av: en skärm i taget.';
 
   @override
+  String get wsOpenToSide => 'Öppna vid sidan';
+
+  @override
+  String get wsMoveLeft => 'Flytta till rutan till vänster';
+
+  @override
+  String get wsMoveRight => 'Flytta till rutan till höger';
+
+  @override
+  String get wsCloseOthers => 'Stäng de andra flikarna';
+
+  @override
   String get navGoals => 'Mål';
 
   @override
