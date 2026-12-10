@@ -303,6 +303,8 @@ void main() {
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await tester.pumpAndSettle();
       expect(find.text('Moving a task with subtasks to the trash'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('trash-policy-with')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('trash-policy-with')));
       await tester.pumpAndSettle();
       expect(w.trashPolicy, SubtaskTrashPolicy.withSubtasks);

@@ -485,6 +485,8 @@
   "timeMoved": "Movido",
   "timeCancelled": "Cancelado",
   "evNotesFromEvent": "Como no evento",
+  "apWorkspace": "Área de trabalho em janelas largas",
+  "apWorkspaceHint": "Barra lateral e abas: telas, tarefas, vezes, eventos e documentos abrem em abas. Desligado: uma tela de cada vez.",
   "navGoals": "Objetivos",
   "navSettings": "Configurações",
   "navProfiles": "Perfis",

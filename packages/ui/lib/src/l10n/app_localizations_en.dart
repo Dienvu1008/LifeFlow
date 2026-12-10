@@ -1715,6 +1715,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evNotesFromEvent => 'As the event has it';
 
   @override
+  String get apWorkspace => 'Workspace on wide windows';
+
+  @override
+  String get apWorkspaceHint =>
+      'A sidebar and tabs: screens, tasks, times, events and documents open side by side as tabs. Off: one screen at a time.';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

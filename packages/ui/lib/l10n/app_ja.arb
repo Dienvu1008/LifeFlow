@@ -485,6 +485,8 @@
   "timeMoved": "移動済み",
   "timeCancelled": "中止",
   "evNotesFromEvent": "予定と同じ",
+  "apWorkspace": "広いウィンドウのワークスペース",
+  "apWorkspaceHint": "サイドバーとタブ：画面、タスク、回、予定、ドキュメントがタブで開きます。オフ：一度に1画面。",
   "navGoals": "目標",
   "navSettings": "設定",
   "navProfiles": "プロフィール",

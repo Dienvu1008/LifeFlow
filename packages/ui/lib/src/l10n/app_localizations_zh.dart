@@ -1663,6 +1663,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get evNotesFromEvent => '与活动相同';
 
   @override
+  String get apWorkspace => '宽窗口的工作区';
+
+  @override
+  String get apWorkspaceHint => '侧边栏和标签页：屏幕、任务、某一次、活动和文档以标签页打开。关闭：一次一个屏幕。';
+
+  @override
   String get navGoals => '目标';
 
   @override

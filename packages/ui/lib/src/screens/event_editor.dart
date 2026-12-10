@@ -10,6 +10,7 @@ import 'package:foundation/foundation.dart';
 
 import '../messages.dart';
 import '../providers.dart';
+import '../workspace/workspace.dart';
 import '../documents/document_page.dart' show ItemDocumentsSection;
 import '../widgets/item_files.dart';
 import '../widgets/place_links.dart';
@@ -32,11 +33,16 @@ Future<void> openEventEditor(BuildContext context, WidgetRef ref, {String? event
   }
   final reminders = eventId == null ? const <ReminderInput>[] : await readReminders(ref, ReminderSubject.event, eventId);
   if (!context.mounted) return;
-  await Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
-    fullscreenDialog: true,
-    builder: (_) =>
-        EventEditorPage(existing: existing, date: date, time: time, allDay: allDay, listId: listId, defaults: defaults, initialReminders: reminders),
-  ));
+  Widget page(BuildContext _) =>
+      EventEditorPage(existing: existing, date: date, time: time, allDay: allDay, listId: listId, defaults: defaults, initialReminders: reminders);
+  // WS1 (ADR-0123): an event that exists opens as a tab of the workspace; a
+  // new one is a form over everything until it is saved.
+  if (existing == null) {
+    await Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: page));
+    return;
+  }
+  final title = existing.input.title;
+  await openWorkspacePage(context, key: 'event:$eventId', title: title, icon: Icons.event, builder: page);
 }
 
 void _snack(BuildContext context, String m) => ScaffoldMessenger.of(context)

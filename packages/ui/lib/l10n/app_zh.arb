@@ -485,6 +485,8 @@
   "timeMoved": "已移动",
   "timeCancelled": "已取消",
   "evNotesFromEvent": "与活动相同",
+  "apWorkspace": "宽窗口的工作区",
+  "apWorkspaceHint": "侧边栏和标签页：屏幕、任务、某一次、活动和文档以标签页打开。关闭：一次一个屏幕。",
   "navGoals": "目标",
   "navSettings": "设置",
   "navProfiles": "档案",

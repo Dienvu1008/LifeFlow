@@ -227,16 +227,21 @@ class DirectorySettingsService implements SettingsService {
     final f = await directory.readSetting(_font);
     final s = double.tryParse(await directory.readSetting(_textScale) ?? '');
     final c = await directory.readSetting(_completeButton);
+    final w = await directory.readSetting(_workspace);
     return const AppearanceSettings().copyWith(
       dragHandles: DragHandles.values.where((v) => v.name == h).firstOrNull,
       font: AppFont.values.where((v) => v.name == f).firstOrNull,
       textScale: s,
       completeButton: c == null ? null : c != 'false',
+      workspace: w == null ? null : w != 'false',
     );
   }
 
   /// UX4 (ADR-0115): the complete box on Timeline and Calendar items.
   static const _completeButton = 'ui.items.completeButton';
+
+  /// WS1 (ADR-0123): the workspace on wide windows.
+  static const _workspace = 'ui.workspace';
 
   @override
   Future<void> setAppearance(AppearanceSettings settings) async {
@@ -245,6 +250,7 @@ class DirectorySettingsService implements SettingsService {
     await directory.writeSetting(_font, s.font.name);
     await directory.writeSetting(_textScale, '${s.textScale}');
     await directory.writeSetting(_completeButton, '${s.completeButton}');
+    await directory.writeSetting(_workspace, '${s.workspace}');
   }
 
   static const _maxOcc = 'planning.maxOccurrences';

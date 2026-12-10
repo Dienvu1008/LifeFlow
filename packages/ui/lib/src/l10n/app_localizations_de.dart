@@ -1732,6 +1732,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get evNotesFromEvent => 'Wie beim Ereignis';
 
   @override
+  String get apWorkspace => 'Arbeitsbereich in breiten Fenstern';
+
+  @override
+  String get apWorkspaceHint =>
+      'Seitenleiste und Tabs: Ansichten, Aufgaben, Termine, Ereignisse und Dokumente öffnen sich als Tabs. Aus: eine Ansicht nach der anderen.';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

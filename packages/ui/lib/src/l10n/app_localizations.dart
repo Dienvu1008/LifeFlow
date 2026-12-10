@@ -3032,6 +3032,18 @@ abstract class AppLocalizations {
   /// **'As the event has it'**
   String get evNotesFromEvent;
 
+  /// No description provided for @apWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace on wide windows'**
+  String get apWorkspace;
+
+  /// No description provided for @apWorkspaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A sidebar and tabs: screens, tasks, times, events and documents open side by side as tabs. Off: one screen at a time.'**
+  String get apWorkspaceHint;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

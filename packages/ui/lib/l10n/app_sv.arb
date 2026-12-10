@@ -485,6 +485,8 @@
   "timeMoved": "Flyttad",
   "timeCancelled": "Inställd",
   "evNotesFromEvent": "Som händelsen har det",
+  "apWorkspace": "Arbetsyta i breda fönster",
+  "apWorkspaceHint": "Sidofält och flikar: skärmar, uppgifter, gånger, händelser och dokument öppnas som flikar. Av: en skärm i taget.",
   "navGoals": "Mål",
   "navSettings": "Inställningar",
   "navProfiles": "Profiler",

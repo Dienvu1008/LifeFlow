@@ -1720,6 +1720,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get evNotesFromEvent => 'Kuten tapahtumassa';
 
   @override
+  String get apWorkspace => 'Työtila leveissä ikkunoissa';
+
+  @override
+  String get apWorkspaceHint =>
+      'Sivupalkki ja välilehdet: näkymät, tehtävät, kerrat, tapahtumat ja asiakirjat avautuvat välilehtinä. Pois: yksi näkymä kerrallaan.';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

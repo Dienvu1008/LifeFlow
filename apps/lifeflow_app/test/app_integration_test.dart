@@ -179,7 +179,7 @@ class World {
   final device = RecordingReminders();
   final aiKeys = MemoryAiKeys();
 
-  Future<void> open(StoragePlatform platform, {bool fallback = false}) async {
+  Future<void> open(StoragePlatform platform, {bool fallback = false, bool workspace = false}) async {
     base = await Directory.systemTemp.createTemp('lifeflow_app_');
     directory = await ProfileDirectory.open(
       baseDir: base,
@@ -187,6 +187,9 @@ class World {
       keysFor: keys.call,
       background: false,
     );
+    // WS1 (ADR-0123): these tests were written for one screen at a time (at a
+    // width of 1000, wide); the workspace has a test of its own.
+    await directory.writeSetting('ui.workspace', '$workspace');
   }
 
   Widget root(StoragePlatform platform, {bool fallback = false, String? initial}) =>
@@ -213,12 +216,12 @@ class World {
 }
 
 Future<World> pumpApp(WidgetTester tester, StoragePlatform platform,
-    {bool fallback = false, double width = 1000}) async {
+    {bool fallback = false, double width = 1000, bool workspace = false}) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final w = World();
-  await tester.runAsync(() => w.open(platform, fallback: fallback));
+  await tester.runAsync(() => w.open(platform, fallback: fallback, workspace: workspace));
   final active = await tester.runAsync(() => w.directory.active());
   await tester.pumpWidget(w.root(platform, fallback: fallback, initial: active!.id));
   await settle(tester);
@@ -285,6 +288,42 @@ void main() {
     });
     expect(rows!.tasks.single.title, 'Write the report');
     expect(rows.audit.where((a) => a.action == 'CreateTask'), hasLength(1));
+    await finish(tester, w);
+  });
+
+  testWidgets('WS1 (ADR-0123): on a wide window a task opens as a tab; renamed, its tab follows; trashed, it closes',
+      (tester) async {
+    final w = await pumpApp(tester, StoragePlatform.windows, width: 1300, workspace: true);
+    expect(find.byKey(const Key('ws-tabs')), findsOneWidget);
+    await tapAddTask(tester);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Write the report');
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.pump();
+    await settle(tester);
+    await tester.tap(find.text('Write the report'));
+    await settle(tester);
+    expect(find.byKey(const Key('task-page')), findsOneWidget);
+    final tab = find.byWidgetPredicate((x) => x.key is ValueKey<String> && (x.key! as ValueKey<String>).value.startsWith('ws-tab-task:'));
+    expect(tab, findsOneWidget);
+    // Renamed on its page: the tab follows the store.
+    await tester.tap(find.byKey(const Key('task-page-rename')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Send the report');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pump();
+    await settle(tester);
+    expect(find.descendant(of: tab, matching: find.text('Send the report')), findsOneWidget);
+    // The Overview is still there in its tab.
+    await tester.tap(find.byKey(const ValueKey('ws-tab-screen:0')));
+    await settle(tester);
+    expect(find.byKey(const Key('task-page')), findsNothing);
+    await tester.tap(tab);
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('task-page-trash')));
+    await tester.pump();
+    await settle(tester);
+    expect(tab, findsNothing);
     await finish(tester, w);
   });
 

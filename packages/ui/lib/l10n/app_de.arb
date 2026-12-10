@@ -485,6 +485,8 @@
   "timeMoved": "Verschoben",
   "timeCancelled": "Abgesagt",
   "evNotesFromEvent": "Wie beim Ereignis",
+  "apWorkspace": "Arbeitsbereich in breiten Fenstern",
+  "apWorkspaceHint": "Seitenleiste und Tabs: Ansichten, Aufgaben, Termine, Ereignisse und Dokumente öffnen sich als Tabs. Aus: eine Ansicht nach der anderen.",
   "navGoals": "Ziele",
   "navSettings": "Einstellungen",
   "navProfiles": "Profile",

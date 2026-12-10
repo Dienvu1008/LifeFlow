@@ -485,6 +485,8 @@
   "timeMoved": "Déplacé",
   "timeCancelled": "Annulé",
   "evNotesFromEvent": "Comme pour l’événement",
+  "apWorkspace": "Espace de travail sur les fenêtres larges",
+  "apWorkspaceHint": "Barre latérale et onglets : écrans, tâches, fois, événements et documents s’ouvrent en onglets. Désactivé : un écran à la fois.",
   "navGoals": "Objectifs",
   "navSettings": "Paramètres",
   "navProfiles": "Profils",

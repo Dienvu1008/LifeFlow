@@ -67,6 +67,8 @@ GoRouter createRouter({String initialLocation = '/overview'}) => GoRouter(
               // P03 T6b (D1, D4): the focus bar on every screen, and the
               // question about a session found at start.
               focusBar: const FocusBar(),
+              // WS1 (ADR-0123): the workspace on wide windows (on unless turned off).
+              workspace: ref.watch(appearanceProvider).valueOrNull?.workspace ?? true,
               body: FocusLaunchPrompt(child: shell),
             ),
           ),

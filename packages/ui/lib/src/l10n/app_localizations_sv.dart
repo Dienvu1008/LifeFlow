@@ -1723,6 +1723,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get evNotesFromEvent => 'Som händelsen har det';
 
   @override
+  String get apWorkspace => 'Arbetsyta i breda fönster';
+
+  @override
+  String get apWorkspaceHint =>
+      'Sidofält och flikar: skärmar, uppgifter, gånger, händelser och dokument öppnas som flikar. Av: en skärm i taget.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override
