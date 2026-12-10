@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../widgets/readable_width.dart';
 
 import '../l10n.dart';
 import '../providers.dart';
@@ -280,7 +281,7 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
     final hours = [for (var h = 0; h <= 24; h++) h];
     return Scaffold(
       appBar: AppBar(title: Text(l.aiAssistant)),
-      body: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
+      body: ReadableWidth(child: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
         header(l.aiPreferred),
         RadioGroup<AiEngineSite>(
           groupValue: s.preferred,
@@ -434,7 +435,7 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
             RadioListTile(key: const Key('ai-lang-en'), value: 'en', title: Text(l.aiLangEn)),
           ]),
         ),
-      ]),
+      ])),
     );
   }
 

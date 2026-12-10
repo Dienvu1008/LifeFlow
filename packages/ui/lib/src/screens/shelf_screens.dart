@@ -14,6 +14,7 @@
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../widgets/readable_width.dart';
 
 import '../l10n.dart';
 import '../messages.dart';
@@ -199,7 +200,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
     final all = ref.watch(archivedEntriesProvider);
     return Scaffold(
       appBar: AppBar(leading: shellMenuButton(context), title: Text(l.navArchive), actions: const [OptionsMenu()]),
-      body: Column(children: [
+      body: ReadableWidth(child: Column(children: [
         SwitchListTile(
           key: const Key('archive-show-scheduled'),
           title: Text(l.shelfShowScheduled),
@@ -254,7 +255,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
             },
           ),
         ),
-      ]),
+      ])),
     );
   }
 }
@@ -343,7 +344,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
           const OptionsMenu(),
         ],
       ),
-      body: Column(children: [
+      body: ReadableWidth(child: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -408,7 +409,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
             },
           ),
         ),
-      ]),
+      ])),
     );
   }
 }

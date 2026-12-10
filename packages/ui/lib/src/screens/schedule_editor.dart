@@ -4,6 +4,7 @@
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../widgets/readable_width.dart';
 
 import '../messages.dart';
 import '../providers.dart';
@@ -217,7 +218,7 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
           ),
         ],
       ),
-      body: ListView(
+      body: ReadableWidth(child: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           if (_error != null) EditorError(_error!),
@@ -263,7 +264,7 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
             ),
           ],
         ],
-      ),
+      )),
     );
   }
 }

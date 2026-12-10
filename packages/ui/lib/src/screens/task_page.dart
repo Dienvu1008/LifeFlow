@@ -6,6 +6,7 @@
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../widgets/readable_width.dart';
 
 import '../habit_text.dart';
 import '../l10n.dart';
@@ -202,7 +203,7 @@ class _TaskPageState extends ConsumerState<TaskPage> {
           ),
         ],
       ),
-      body: ListView(
+      body: ReadableWidth(child: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           ListTile(
@@ -417,7 +418,7 @@ class _TaskPageState extends ConsumerState<TaskPage> {
           ),
           ItemDocumentsSection(type: DocumentItemType.task, itemId: t.id, editable: true),
         ],
-      ),
+      )),
     );
   }
 }

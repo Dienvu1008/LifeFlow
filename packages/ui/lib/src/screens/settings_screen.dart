@@ -3,6 +3,7 @@ import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
+import '../widgets/readable_width.dart';
 
 import '../shell.dart' show shellMenuButton;
 import '../providers.dart';
@@ -210,7 +211,7 @@ class SettingsScreen extends ConsumerWidget {
     final policy = ref.watch(subtaskTrashPolicyProvider);
     return Scaffold(
       appBar: AppBar(leading: shellMenuButton(context), title: Text(context.l10n.settings)),
-      body: ListView(
+      body: ReadableWidth(child: ListView(
         children: [
           const _AppearanceSettings(),
           const Divider(height: 32),
@@ -282,7 +283,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
         ],
-      ),
+      )),
     );
   }
 }

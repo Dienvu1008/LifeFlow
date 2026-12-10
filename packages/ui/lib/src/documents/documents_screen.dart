@@ -5,6 +5,7 @@
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../widgets/readable_width.dart';
 
 import '../l10n.dart';
 import '../messages.dart';
@@ -233,7 +234,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
               child: const Icon(Icons.add),
             )
           : null,
-      body: _tree(context, canEdit),
+      body: ReadableWidth(maxWidth: layout == DocumentsLayout.grid ? double.infinity : readableWidth, child: _tree(context, canEdit)),
     );
   }
 
@@ -522,7 +523,7 @@ class DocumentsTrashPage extends ConsumerWidget {
     final canEdit = ref.watch(canEditShownProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l.docTrash)),
-      body: ref.watch(trashedDocumentsProvider).when(
+      body: ReadableWidth(child: ref.watch(trashedDocumentsProvider).when(
             loading: () => Center(child: CircularProgressIndicator(semanticsLabel: l.docLoading)),
             error: (e, _) => Center(child: Text(l.docCouldNotLoad)),
             data: (list) => list.isEmpty
@@ -546,7 +547,7 @@ class DocumentsTrashPage extends ConsumerWidget {
                             : null,
                       ),
                   ]),
-          ),
+          )),
     );
   }
 }

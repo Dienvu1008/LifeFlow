@@ -138,3 +138,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 114 | Windows | Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+W, Ctrl+\ (with the cursor in a text field too) | The next or previous tab; the shown tab closes; it opens to the side. Typing in a field is not disturbed | **auto + anh** |
 | 115 | Windows | Ctrl+P; type a word without its Vietnamese marks; arrows; Enter; Ctrl+P again and Escape | The open tabs and screens, then the tasks, events, documents and goals that match; Enter opens the chosen one; Escape closes the box | **auto + anh** |
 | 116 | Android | A tablet with a keyboard: the same keys | The same as on Windows | **anh** |
+| | | **WS4a: readable widths, panes that measure themselves, room for fingers (ADR-0126)** | | |
+| 117 | Windows | A wide window: the Overview, the Timeline, Settings, a task's tab; scroll with the mouse over the empty sides | The content is in the middle, no wider than about 840; the wheel over the sides scrolls it | **auto (wide_layout_test) + anh** |
+| 118 | Windows | Documents as a list, then as a grid; open a document | The list in the middle; the grid across the pane; the document's text in the middle and its toolbar whole | **auto + anh** |
+| 119 | Windows | The Calendar alone in a wide window, then beside another pane | A month alone; a week when its pane is narrow | **auto + anh** |
+| 120 | Windows | Hover the cross of a tab and the split button | "Close (Ctrl+W)" and "Open to the side (Ctrl+\)" | **auto + anh** |
+| 121 | Android | A tablet in landscape: swipe the tabs; long press a tab and drag it to the right edge; long press another and let go | The tabs scroll; the tab moves to a new pane; the menu shows | **auto + anh** |
+| 122 | Android | Drag the border between panes and the sidebar's edge with a finger; close a tab with its cross | Each is easy to catch; nothing is hit by mistake | **anh** |

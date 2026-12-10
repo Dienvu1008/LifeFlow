@@ -7,6 +7,7 @@ import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
+import '../widgets/readable_width.dart';
 
 import '../messages.dart';
 import '../providers.dart';
@@ -268,7 +269,7 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
           TextButton(key: const Key('event-save'), onPressed: _busy ? null : _save, child: Text(context.l10n.save)),
         ],
       ),
-      body: ListView(
+      body: ReadableWidth(child: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           if (_error != null) EditorError(_error!),
@@ -397,7 +398,7 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
             ),
           ],
         ],
-      ),
+      )),
     );
   }
 }
