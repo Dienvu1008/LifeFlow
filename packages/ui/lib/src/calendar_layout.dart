@@ -150,12 +150,14 @@ Map<String, List<String>> conflictTitles(CalendarRange range) {
   return out;
 }
 
-/// "09:00–10:30", "All day", "From 22:00" (spans days), with a foreign zone.
-String entryTime(CalendarEntry e, {required String deviceZone}) {
-  final s = e.start, end = e.end;
+/// "09:00–10:30", "All day", "From 22:00" (spans days), on the device's
+/// clock. UX12 (ADR-0128): no zone; [withZone] (a time's sheet): the item's
+/// own time too when its zone shows another.
+String entryTime(CalendarEntry e, {required String deviceZone, bool withZone = false}) {
+  final s = e.deviceStart, end = e.deviceEnd;
   if (!s.isTimed) return 'All day';
-  final from = formatTimeOnly(s, deviceZone: deviceZone);
+  final from = deviceTimeText(e.start, s, withZone: withZone);
   if (end == null || !end.isTimed) return from;
-  if (end.date == s.date && end.zone == s.zone) return '$from–${end.time}';
+  if (end.date == s.date) return '$from–${end.time}';
   return 'From $from';
 }

@@ -43,11 +43,19 @@ SpaceView shownAs(SpaceView s, {SpaceRole? role, SpaceLeft left = SpaceLeft.no, 
 
 const personalHidden = SpaceView(id: 'personal', shared: false, isShown: false);
 
+/// Opens the drawer and, UX12 (ADR-0128), its spaces (closed at first).
+Future<void> openSpaces(WidgetTester tester) async {
+  await openDrawer(tester);
+  if (find.byTooltip('Show the spaces').evaluate().isNotEmpty) {
+    await tester.tap(find.byTooltip('Show the spaces'));
+    await tester.pumpAndSettle();
+  }
+}
 void main() {
   testWidgets('the drawer lists the spaces; showing one shows its bar and syncs it at once (B1, B12)', (tester) async {
     final s = FakeSpaces(spaces: [personalShown, family]);
     await pumpApp(tester, world(), s, size: const Size(400, 800));
-    await openDrawer(tester);
+    await openSpaces(tester);
     expect(find.byKey(const Key('drawer-spaces')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('drawer-spaces')), matching: find.text('Personal')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('drawer-spaces')), matching: find.text('Owner')), findsOneWidget);
@@ -63,7 +71,11 @@ void main() {
     await pumpApp(tester, world(), s, size: const Size(400, 800));
     await openDrawer(tester);
     expect(find.text('Space: Personal'), findsOneWidget);
-    expect(find.byKey(const ValueKey('space-fam')), findsOneWidget, reason: 'open at first');
+    // UX12 (ADR-0128): closed at first.
+    expect(find.byKey(const ValueKey('space-fam')), findsNothing, reason: 'closed at first');
+    await tester.tap(find.byTooltip('Show the spaces'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('space-fam')), findsOneWidget);
 
     await tester.tap(find.byTooltip('Collapse the spaces'));
     await tester.pump();
@@ -81,14 +93,14 @@ void main() {
     expect(find.byKey(const ValueKey('space-fam')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('space-fam')));
     await tester.pumpAndSettle();
-    await openDrawer(tester);
+    await openSpaces(tester);
     expect(find.text('Space: Family'), findsOneWidget, reason: 'the shown space');
   });
 
   testWidgets('P06d: a collapsed list stays collapsed when the drawer is opened again', (tester) async {
     final s = FakeSpaces(spaces: [personalShown, family]);
     await pumpApp(tester, world(), s, size: const Size(400, 800));
-    await openDrawer(tester);
+    await openSpaces(tester);
     await tester.tap(find.byTooltip('Collapse the spaces'));
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(390, 400)); // outside the drawer
@@ -137,7 +149,7 @@ void main() {
   testWidgets('a new space is named and shown', (tester) async {
     final s = FakeSpaces();
     await pumpApp(tester, world(), s, size: const Size(400, 800));
-    await openDrawer(tester);
+    await openSpaces(tester);
     await tester.tap(find.byKey(const Key('space-new')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Family');
@@ -154,7 +166,7 @@ void main() {
           workspaceId: 'fam', role: SpaceRole.editor, kind: InviteKind.approve, leave: LeaveRule.keepReadOnly,
           export: ExportRule.ownerOnly);
     await pumpApp(tester, world(), s, size: const Size(400, 800));
-    await openDrawer(tester);
+    await openSpaces(tester);
     await tester.tap(find.byKey(const Key('space-join')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('join-space-code')), 'lifeflow://join/ABC');
@@ -178,7 +190,7 @@ void main() {
   testWidgets('a code that is not valid says so', (tester) async {
     final s = FakeSpaces();
     await pumpApp(tester, world(), s, size: const Size(400, 800));
-    await openDrawer(tester);
+    await openSpaces(tester);
     await tester.tap(find.byKey(const Key('space-join')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('join-space-code')), 'nope');

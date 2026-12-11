@@ -233,6 +233,49 @@ class _TaskPageState extends ConsumerState<TaskPage> {
               },
             ),
           ),
+          // UX12 (ADR-0128): how it is split up, right under its name.
+          section(l.tpSubtasks),
+          // UX9 (ADR-0120): its subtasks keep their place in the Overview.
+          if (subtasks.isNotEmpty)
+            SwitchListTile(
+              key: const Key('task-page-lock'),
+              secondary: Icon(t.lockSubtasks ? Icons.lock_outline : Icons.lock_open_outlined),
+              title: Text(l.lockTitle),
+              subtitle: Text(l.lockHint),
+              value: t.lockSubtasks,
+              onChanged: (v) => reportResult(context, ref.read(taskServiceProvider).setLockSubtasks(t.id, locked: v)),
+            ),
+          for (final s in subtasks)
+            ListTile(
+              key: ValueKey('task-page-sub-${s.id}'),
+              leading: Checkbox(
+                value: s.isDone,
+                semanticLabel: s.isDone ? l.ovMarkNotDone(s.title) : l.ovComplete(s.title),
+                onChanged: (_) => s.isDone
+                    ? reportResult(context, ref.read(taskServiceProvider).reopen(s.id))
+                    : completeTask(context, ref, rows[s.id]!),
+              ),
+              title: Text(s.title,
+                  style: s.isDone ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => openTaskPage(context, s.id),
+            ),
+          if (level < maxTaskLevel)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const Key('task-page-add-subtask'),
+                  onPressed: () async {
+                    final id = await addTaskWithDialog(context, ref, t.id);
+                    if (id != null) ref.read(collapsedItemsProvider.notifier).expand(t.id);
+                  },
+                  icon: const Icon(Icons.add),
+                  label: Text(l.ovAddSubtask),
+                ),
+              ),
+            ),
           if (parent != null)
             ListTile(
               key: const Key('task-page-parent'),
@@ -327,48 +370,6 @@ class _TaskPageState extends ConsumerState<TaskPage> {
           // UX6 (ADR-0117): its checklist, under the notes (a time's own list is
           // on that time's page, UX10).
           ChecklistSection(task: t, repeats: t.schedule?.repeat != null),
-          section(l.tpSubtasks),
-          // UX9 (ADR-0120): its subtasks keep their place in the Overview.
-          if (subtasks.isNotEmpty)
-            SwitchListTile(
-              key: const Key('task-page-lock'),
-              secondary: Icon(t.lockSubtasks ? Icons.lock_outline : Icons.lock_open_outlined),
-              title: Text(l.lockTitle),
-              subtitle: Text(l.lockHint),
-              value: t.lockSubtasks,
-              onChanged: (v) => reportResult(context, ref.read(taskServiceProvider).setLockSubtasks(t.id, locked: v)),
-            ),
-          for (final s in subtasks)
-            ListTile(
-              key: ValueKey('task-page-sub-${s.id}'),
-              leading: Checkbox(
-                value: s.isDone,
-                semanticLabel: s.isDone ? l.ovMarkNotDone(s.title) : l.ovComplete(s.title),
-                onChanged: (_) => s.isDone
-                    ? reportResult(context, ref.read(taskServiceProvider).reopen(s.id))
-                    : completeTask(context, ref, rows[s.id]!),
-              ),
-              title: Text(s.title,
-                  style: s.isDone ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => openTaskPage(context, s.id),
-            ),
-          if (level < maxTaskLevel)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  key: const Key('task-page-add-subtask'),
-                  onPressed: () async {
-                    final id = await addTaskWithDialog(context, ref, t.id);
-                    if (id != null) ref.read(collapsedItemsProvider.notifier).expand(t.id);
-                  },
-                  icon: const Icon(Icons.add),
-                  label: Text(l.ovAddSubtask),
-                ),
-              ),
-            ),
         ],
         side: [
           // UX5 (ADR-0116): where it happens.

@@ -357,6 +357,10 @@ abstract interface class ZoneCatalog {
   /// All zone names, sorted.
   List<String> zoneNames();
   bool isKnown(String zone);
+
+  /// UX12 (ADR-0128): [p] as the clock of [zone] shows it (a date-only point
+  /// as it is). An unknown zone leaves it as it is.
+  SchedulePointInput inZone(SchedulePointInput p, String zone);
 }
 
 /// Read model of a local profile for the profile chooser.

@@ -96,7 +96,8 @@ void main() {
                 )),
             task('b', 'Report', schedule: TaskScheduleInput(deadline: SchedulePointInput.date(day(13)))),
           ]));
-      expect(find.text('Thu 12 Nov 14:00 (Europe/Berlin)–15:00'), findsOneWidget);
+      // UX12 (ADR-0128): on the device's clock (Asia/Ho_Chi_Minh), without a zone.
+      expect(find.text('Thu 12 Nov 20:00–21:00'), findsOneWidget);
       expect(find.text('Due Fri 13 Nov'), findsOneWidget);
     });
   });

@@ -323,7 +323,8 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
           for (final e in entries)
             switch (e) {
               TaskEntry(:final item) => _TimeRow(
-                  time: item.start ?? item.end,
+                  // UX12: the device's time.
+                  time: item.deviceStart ?? item.start ?? item.end,
                   colour: shownColorIndexOf(byId, item.taskId),
                   child: TaskOccurrenceTile(
                     item: item,
@@ -334,7 +335,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
                   ),
                 ),
               EventEntry(:final item) => _TimeRow(
-                  time: item.start,
+                  time: item.deviceStart ?? item.start,
                   colour: eventColours[item.eventId],
                   child: _EventRow(item: item, conflictWith: data.conflicts[e.key] ?? const []),
                 ),
@@ -489,27 +490,37 @@ class _TimeRow extends ConsumerWidget {
     final t = time;
     final label = t == null || !t.isTimed
         ? context.l10n.tlAllDay
-        : formatTimeOnly(t, deviceZone: ref.watch(deviceZoneProvider));
+        : '${t.time}';
     final c = itemColorOf(context, colour);
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 64,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 12, top: 14),
-              child: Text(label,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      )),
-            ),
+    // UX12 (ADR-0128): no IntrinsicHeight: a row's height is its tile's (the
+    // tile's subtasks and lines measured too few, and the tile ran over the
+    // next day). The colour bar is the tile's edge.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 64,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 12, top: 14),
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.visible,
+                softWrap: false,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    )),
           ),
-          Container(width: 4, color: c ?? Colors.transparent),
-          Expanded(child: child),
-        ],
-      ),
+        ),
+        Expanded(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: BorderDirectional(start: BorderSide(color: c ?? Colors.transparent, width: 4)),
+            ),
+            child: Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: child),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -521,10 +532,9 @@ class _EventRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final zone = ref.watch(deviceZoneProvider);
-    final e = item.end;
+    final e = item.deviceEnd ?? item.end;
     final parts = [
-      if (e != null && e.isTimed) '– ${formatTimeOnly(e, deviceZone: zone)}',
+      if (e != null && e.isTimed) '– ${e.time}',
       // UX5 (ADR-0116): the place's name and details.
       if (item.place != null && item.place!.summary.isNotEmpty)
         item.place!.summary

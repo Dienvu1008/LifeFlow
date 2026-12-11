@@ -931,8 +931,10 @@ class EventTile extends ConsumerWidget {
     final zone = ref.watch(deviceZoneProvider);
     final theme = Theme.of(context);
     final parts = <String>[
-      entryTime(entry, deviceZone: zone),
-      if (entry.lastDay != ev.start.date) 'Until ${formatPoint(ev.end!, today: today, deviceZone: zone)}',
+      // UX12 (ADR-0128): the device's clock; in a sheet, the event's own too.
+      entryTime(entry, deviceZone: zone, withZone: inSheet),
+      if (entry.lastDay != ev.start.date)
+        'Until ${formatDate(entry.deviceEnd!.date, today: today)} ${deviceTimeText(ev.end!, entry.deviceEnd!, withZone: inSheet)}'.trimRight(),
       // UX5 (ADR-0116): the place's name and details.
       if (ev.place != null && ev.place!.summary.isNotEmpty)
         ev.place!.summary

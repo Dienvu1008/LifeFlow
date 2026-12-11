@@ -47,6 +47,19 @@ final agendaQueriesProvider =
 final zoneCatalogProvider =
     Provider<ZoneCatalog>((ref) => _notWired('zoneCatalogProvider'));
 
+/// UX12 (ADR-0128): a point as the device's clock shows it (as it is where
+/// no zones are wired: isolated widget tests).
+final onDeviceProvider = Provider<SchedulePointInput Function(SchedulePointInput p)>((ref) {
+  ZoneCatalog? zones;
+  try {
+    zones = ref.watch(zoneCatalogProvider);
+  } on UnimplementedError {
+    zones = null;
+  }
+  final device = ref.watch(deviceZoneProvider);
+  return (p) => zones == null ? p : zones.inZone(p, device);
+});
+
 final eventServiceProvider = Provider<EventService>((ref) => _notWired('eventServiceProvider'));
 final calendarServiceProvider = Provider<CalendarService>((ref) => _notWired('calendarServiceProvider'));
 final calendarQueriesProvider = Provider<CalendarQueries>((ref) => _notWired('calendarQueriesProvider'));

@@ -27,13 +27,17 @@ import 'tasks_screen.dart' show showTextDialog;
 import '../workspace/workspace.dart';
 
 /// The date and hours of a time: "Today · 09:00–11:00".
+/// UX12 (ADR-0128): on the device's clock ([deviceStart], [deviceEnd]), with
+/// the item's own time when its zone shows another (a time's page).
 String timeLineOf(SchedulePointInput? start, SchedulePointInput? end, LocalDate date,
-    {required LocalDate today, required String zone}) {
+    {required LocalDate today, required String zone, SchedulePointInput? deviceStart, SchedulePointInput? deviceEnd}) {
   final s = start, e = end;
-  final hours = s != null && s.isTimed
-      ? (e != null && e.isTimed && e.date == s.date
-          ? '${formatTimeOnly(s, deviceZone: zone)}–${formatTimeOnly(e, deviceZone: zone)}'
-          : formatTimeOnly(s, deviceZone: zone))
+  final ds = s == null ? null : deviceStart ?? s;
+  final de = e == null ? null : deviceEnd ?? e;
+  final hours = s != null && ds != null && ds.isTimed
+      ? (e != null && de != null && de.isTimed && de.date == ds.date
+          ? '${deviceTimeText(s, ds, withZone: true)}–${deviceTimeText(e, de, withZone: true)}'
+          : deviceTimeText(s, ds, withZone: true))
       : null;
   return [formatDate(date, today: today), if (hours != null) hours].join(' · ');
 }
@@ -157,7 +161,7 @@ class _TimePreviewState extends ConsumerState<_TimePreview> {
                 const SizedBox(width: 6),
                 Expanded(child: Text(notes, key: const Key('sheet-notes'), maxLines: 3, overflow: TextOverflow.ellipsis)),
               ]),
-            if (items.isNotEmpty)
+            if (items.isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Row(children: [
@@ -167,6 +171,28 @@ class _TimePreviewState extends ConsumerState<_TimePreview> {
                       key: const Key('sheet-checklist'), style: theme.textTheme.bodySmall),
                 ]),
               ),
+              // UX12 (ADR-0128): every item, ticked here for this time.
+              for (final c in items)
+                Row(key: ValueKey('sheet-check-${c.id}'), children: [
+                  SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: Checkbox(
+                      key: ValueKey('sheet-tick-${c.id}'),
+                      value: c.done,
+                      semanticLabel: c.done ? l.ovMarkNotDone(c.text) : l.ovComplete(c.text),
+                      onChanged: (v) => reportResult(context,
+                          ref.read(taskChecklistsProvider).tick(checklistTimeOf(widget.item), c.id, done: v ?? false)),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(c.text,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: c.done ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
+                  ),
+                ]),
+            ],
           ]),
         );
       },
@@ -368,7 +394,8 @@ class _TaskTimePageState extends ConsumerState<TaskTimePage> {
                     style: theme.textTheme.titleLarge?.copyWith(decoration: _done ? TextDecoration.lineThrough : null)),
               ]),
               subtitle: Text(
-                [timeLineOf(i.start ?? i.deadline, i.end, i.date, today: today, zone: zone), ...marks].join(' · '),
+                [timeLineOf(i.start ?? i.deadline, i.end, i.date,
+                    today: today, zone: zone, deviceStart: i.deviceStart, deviceEnd: i.deviceEnd), ...marks].join(' · '),
                 key: const Key('time-when'),
               ),
             ),
@@ -385,9 +412,7 @@ class _TaskTimePageState extends ConsumerState<TaskTimePage> {
               ),
             ),
             if (_time.hasSeries) TimeLayerBar(time: _time, layer: _layer, onChanged: _setLayer, everyTime: false),
-            _section(context, l.tpNotes),
-            if (d != null) TimeNotesField(key: ValueKey('tv-notes-$_layer'), time: _time, layer: _layer, notes: d.notes),
-            ChecklistSection(task: t, repeats: t.schedule?.repeat != null, time: _time, layer: _layer, list: d?.checklist),
+            // UX12 (ADR-0128): how it is split up, right under the time.
             if (direct.isNotEmpty) ...[
               _section(context, l.tpSubtasks),
               if (d != null) TimeSubtasksControl(time: _time, layer: _layer, chosen: d.subtasks, all: direct),
@@ -402,6 +427,9 @@ class _TaskTimePageState extends ConsumerState<TaskTimePage> {
                   ),
                 ),
             ],
+            _section(context, l.tpNotes),
+            if (d != null) TimeNotesField(key: ValueKey('tv-notes-$_layer'), time: _time, layer: _layer, notes: d.notes),
+            ChecklistSection(task: t, repeats: t.schedule?.repeat != null, time: _time, layer: _layer, list: d?.checklist),
           ], side: [
             _section(context, l.placeSection),
             if (d != null) TimePlaceTile(time: _time, layer: _layer, place: d.place),
@@ -531,7 +559,8 @@ class _EventTimePageState extends ConsumerState<EventTimePage> {
                   key: const Key('time-title'),
                   style: theme.textTheme.titleLarge?.copyWith(decoration: ev.isCancelled ? TextDecoration.lineThrough : null)),
               subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text([timeLineOf(ev.start, ev.end, ev.date, today: today, zone: zone), ...marks].join(' · '),
+                Text([timeLineOf(ev.start, ev.end, ev.date,
+                        today: today, zone: zone, deviceStart: ev.deviceStart, deviceEnd: ev.deviceEnd), ...marks].join(' · '),
                     key: const Key('time-when')),
                 if (whole != null && whole.title != _title)
                   Text(l.timeRenamedFrom(whole.title), key: const Key('time-renamed'), style: theme.textTheme.bodySmall),

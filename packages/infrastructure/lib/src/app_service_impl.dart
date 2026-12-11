@@ -398,6 +398,12 @@ class KernelZoneCatalog implements ZoneCatalog {
   /// (never a guess that silently shifts timed items).
   String deviceZoneOr(String? reported) =>
       reported != null && isKnown(reported) ? reported : 'UTC';
+
+  @override
+  SchedulePointInput inZone(SchedulePointInput p, String zone) {
+    if (!p.isTimed || p.zone == zone || !isKnown(zone) || !isKnown(p.zone!)) return p;
+    return devicePointOf(pointOf(p), zone) ?? p;
+  }
 }
 
 /// Query limits for the agenda and calendar, from the device settings

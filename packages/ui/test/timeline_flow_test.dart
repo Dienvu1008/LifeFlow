@@ -71,7 +71,8 @@ void main() {
     expect(tester.getTopLeft(find.text('Call the bank')).dy, lessThan(tester.getTopLeft(find.text('Standup')).dy));
     // The task's colour on the left of its row (palette index 3).
     final ctx = tester.element(find.text('Call the bank'));
-    final bar = tester.widgetList<Container>(find.byType(Container)).where((c) => c.color == itemColorOf(ctx, 3));
+    // UX12: the bar is the edge of the row's tile.
+    final bar = tester.widgetList<DecoratedBox>(find.byType(DecoratedBox)).map((d) => switch (d.decoration) { BoxDecoration(border: BorderDirectional(:final start)) => start.color, _ => null }).where((c) => c == itemColorOf(ctx, 3));
     expect(bar, isNotEmpty);
     // Ticking works as in the agenda.
     await tester.tap(find.bySemanticsLabel('Complete Call the bank'));

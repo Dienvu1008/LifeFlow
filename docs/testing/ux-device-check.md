@@ -151,3 +151,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 125 | Windows | Settings in a wide window; choose each part on the left; change a setting | The chosen part alone on the right; the setting is kept. Narrow: one long list as before | **auto + anh** |
 | 126 | Windows | Goals in a wide window with several goals; open one | Cards side by side with their progress; a card opens its goal. The trash is a list | **auto + anh** |
 | 127 | Android | A tablet in landscape: the same four | The same, easy to read; two panes side by side show one column each | **anh** |
+| | | **UX12: the device's clock, rows that fit, open sheets (ADR-0128)** | | |
+| 128 | Both | A narrow window (or a phone): the Timeline with a repeating task that has subtasks, and a subtask with its own time | Each row is as tall as what it shows; nothing runs over the next day's header | **auto (timeline_rows_test) + anh** |
+| 129 | Both | Items made in Asia/Ho_Chi_Minh, on Windows and on the phone: the Timeline, the Overview, the Calendar | Only the hour ("09:00"), no zone | **auto + anh** |
+| 130 | Both | A task at 09:00 in Europe/Berlin: its row, its sheet, its time's page | The row: the device's hour; the sheet and the page: "15:00 (09:00 Europe/Berlin)" | **auto + anh** |
+| 131 | Both | Tap a time with a checklist and subtasks; tick an item in the sheet | Every item and subtask shows at once; the tick is kept for that time | **auto + anh** |
+| 132 | Both | Open a task's page and a time's page of a task with subtasks | The subtasks are right under the name | **auto + anh** |
+| 133 | Android | Open the drawer | "Space: …" with its button; the spaces are closed until opened | **auto + anh** |

@@ -710,7 +710,8 @@ class _TaskItem extends ConsumerWidget {
     final period = tracked == null ? null : currentPeriodLine(tracked);
     final schedule = t.schedule == null
         ? null
-        : describeSchedule(t.schedule!, today: ref.watch(todayProvider)(), deviceZone: ref.watch(deviceZoneProvider));
+        : describeSchedule(t.schedule!,
+            today: ref.watch(todayProvider)(), deviceZone: ref.watch(deviceZoneProvider), onDevice: ref.watch(onDeviceProvider));
     final meta = [if (schedule != null) schedule, if (period != null) period];
     return _frame(
       context,
@@ -825,7 +826,8 @@ class _EventItem extends ConsumerWidget {
     final e = row.event;
     final when = e.schedule == null
         ? null
-        : describeSchedule(e.schedule!, today: ref.watch(todayProvider)(), deviceZone: ref.watch(deviceZoneProvider));
+        : describeSchedule(e.schedule!,
+            today: ref.watch(todayProvider)(), deviceZone: ref.watch(deviceZoneProvider), onDevice: ref.watch(onDeviceProvider));
     return _frame(
       context,
       indent: row.indent,
