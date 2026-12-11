@@ -1708,6 +1708,45 @@ class AppLocalizationsZh extends AppLocalizations {
   String get apCardFilled => '填充';
 
   @override
+  String get calColours => '颜色';
+
+  @override
+  String get calColoursHint => '日历和时间线中的周六和周日，以及时间线的日期标题。';
+
+  @override
+  String get calSaturday => '周六';
+
+  @override
+  String get calSunday => '周日';
+
+  @override
+  String get calDayHeaders => '时间线的日期标题';
+
+  @override
+  String get calDayHeadersHint => '跟随主题。今天、周六和周日保留各自的颜色。';
+
+  @override
+  String get calColourNone => '无（跟随主题）';
+
+  @override
+  String get cpHex => '十六进制代码';
+
+  @override
+  String get cpSample => '周六 12 · 周日 13';
+
+  @override
+  String get cpNone => '无颜色';
+
+  @override
+  String get cpUse => '使用';
+
+  @override
+  String get cpShade => '色调：饱和度和亮度';
+
+  @override
+  String get cpHue => '色相';
+
+  @override
   String get navGoals => '目标';
 
   @override

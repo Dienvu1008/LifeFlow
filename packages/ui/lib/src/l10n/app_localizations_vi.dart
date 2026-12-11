@@ -1765,6 +1765,47 @@ class AppLocalizationsVi extends AppLocalizations {
   String get apCardFilled => 'Nền màu';
 
   @override
+  String get calColours => 'Màu';
+
+  @override
+  String get calColoursHint =>
+      'Thứ 7 và chủ nhật trong lịch và trên Dòng thời gian, và tiêu đề ngày của Dòng thời gian.';
+
+  @override
+  String get calSaturday => 'Thứ 7';
+
+  @override
+  String get calSunday => 'Chủ nhật';
+
+  @override
+  String get calDayHeaders => 'Tiêu đề ngày trên Dòng thời gian';
+
+  @override
+  String get calDayHeadersHint =>
+      'Theo giao diện. Hôm nay, thứ 7 và chủ nhật giữ màu riêng.';
+
+  @override
+  String get calColourNone => 'Không (theo giao diện)';
+
+  @override
+  String get cpHex => 'Mã hex';
+
+  @override
+  String get cpSample => 'T7 12 · CN 13';
+
+  @override
+  String get cpNone => 'Không màu';
+
+  @override
+  String get cpUse => 'Dùng';
+
+  @override
+  String get cpShade => 'Sắc độ: độ bão hòa và độ sáng';
+
+  @override
+  String get cpHue => 'Màu sắc';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

@@ -3122,6 +3122,84 @@ abstract class AppLocalizations {
   /// **'Filled'**
   String get apCardFilled;
 
+  /// No description provided for @calColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours'**
+  String get calColours;
+
+  /// No description provided for @calColoursHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday and Sunday in the calendars and on the Timeline, and the Timeline\'s day headers.'**
+  String get calColoursHint;
+
+  /// No description provided for @calSaturday.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get calSaturday;
+
+  /// No description provided for @calSunday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get calSunday;
+
+  /// No description provided for @calDayHeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Day headers on the Timeline'**
+  String get calDayHeaders;
+
+  /// No description provided for @calDayHeadersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As the theme. Today, Saturday and Sunday keep their own.'**
+  String get calDayHeadersHint;
+
+  /// No description provided for @calColourNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None (as the theme)'**
+  String get calColourNone;
+
+  /// No description provided for @cpHex.
+  ///
+  /// In en, this message translates to:
+  /// **'Hex code'**
+  String get cpHex;
+
+  /// No description provided for @cpSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat 12 · Sun 13'**
+  String get cpSample;
+
+  /// No description provided for @cpNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No colour'**
+  String get cpNone;
+
+  /// No description provided for @cpUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get cpUse;
+
+  /// No description provided for @cpShade.
+  ///
+  /// In en, this message translates to:
+  /// **'Shade: saturation and brightness'**
+  String get cpShade;
+
+  /// No description provided for @cpHue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get cpHue;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

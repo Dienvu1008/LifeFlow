@@ -17,6 +17,7 @@ import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:foundation/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
+import '../widgets/day_colours.dart';
 
 import '../calendar_layout.dart' show weekStartOf;
 import '../widgets/item_card.dart';
@@ -390,6 +391,25 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
               // Dogfooding T3: one dot per item in its own colour (neutral
               // without one); a long row of dots scrolls.
               calendarBuilders: CalendarBuilders<TimelineEntry>(
+                // UX14 (ADR-0130): Saturday's and Sunday's colours.
+                dowBuilder: (context, d) {
+                  final c = weekdayColourOf(context, LocalDate(d.year, d.month, d.day).weekday);
+                  if (c == null) return null;
+                  return Center(
+                    child: ExcludeSemantics(
+                      child: Text(DateFormat.E().format(d), key: ValueKey('tl-dow-${d.weekday}'), style: TextStyle(color: c)),
+                    ),
+                  );
+                },
+                defaultBuilder: (context, d, _) {
+                  final c = weekdayColourOf(context, LocalDate(d.year, d.month, d.day).weekday);
+                  if (c == null) return null;
+                  return Container(
+                    margin: const EdgeInsets.all(6),
+                    alignment: Alignment.center,
+                    child: Text(d.day.toString(), key: ValueKey('tl-day-${d.year}-${d.month}-${d.day}'), style: TextStyle(color: c)),
+                  );
+                },
                 markerBuilder: (context, day, entries) => entries.isEmpty
                     ? null
                     : DayMarks(colours: [
@@ -446,8 +466,10 @@ class _DayHeader extends StatelessWidget {
           header: true,
           child: Text(
             text,
+            // UX14 (ADR-0130): Saturday's and Sunday's colours, today's, or
+            // the one chosen for the headers.
             style: theme.textTheme.titleSmall?.copyWith(
-              color: isToday ? theme.colorScheme.primary : null,
+              color: dayHeaderColourOf(context, date.weekday, today: isToday),
               fontWeight: isToday ? FontWeight.w700 : null,
             ),
           ),

@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_quill/flutter_quill.dart' show FlutterQuillLocalizations;
 
 import 'documents/documents_screen.dart';
+import 'widgets/day_colours.dart';
 
 import 'l10n.dart';
 import 'languages.dart' show resolveAppLocale;
@@ -168,10 +169,12 @@ class LifeFlowApp extends ConsumerWidget {
         // Dates and weekday names follow the app's language.
         Intl.defaultLocale = Localizations.localeOf(context).toLanguageTag();
         final mq = MediaQuery.of(context);
-        if (look.textScale == 1.0) return child!;
+        // UX14 (ADR-0130): the days' colours for every screen.
+        final scoped = DayColoursScope(colours: look.dayColours, child: child!);
+        if (look.textScale == 1.0) return scoped;
         return MediaQuery(
           data: mq.copyWith(textScaler: TextScaler.linear(mq.textScaler.scale(14) / 14 * look.textScale)),
-          child: child!,
+          child: scoped,
         );
       },
       themeMode: switch (preference) {

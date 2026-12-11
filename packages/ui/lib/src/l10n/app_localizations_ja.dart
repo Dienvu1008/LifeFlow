@@ -1722,6 +1722,45 @@ class AppLocalizationsJa extends AppLocalizations {
   String get apCardFilled => '塗りつぶし';
 
   @override
+  String get calColours => '色';
+
+  @override
+  String get calColoursHint => 'カレンダーとタイムラインの土曜と日曜、タイムラインの日付見出し。';
+
+  @override
+  String get calSaturday => '土曜日';
+
+  @override
+  String get calSunday => '日曜日';
+
+  @override
+  String get calDayHeaders => 'タイムラインの日付見出し';
+
+  @override
+  String get calDayHeadersHint => 'テーマどおり。今日・土曜・日曜はそれぞれの色。';
+
+  @override
+  String get calColourNone => 'なし（テーマどおり）';
+
+  @override
+  String get cpHex => '16進コード';
+
+  @override
+  String get cpSample => '土 12 · 日 13';
+
+  @override
+  String get cpNone => '色なし';
+
+  @override
+  String get cpUse => '使う';
+
+  @override
+  String get cpShade => '濃淡：彩度と明るさ';
+
+  @override
+  String get cpHue => '色相';
+
+  @override
   String get navGoals => '目標';
 
   @override

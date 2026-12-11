@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 import '../widgets/readable_width.dart';
 import '../widgets/two_columns.dart';
+import '../widgets/colour_picker.dart';
 
 import '../shell.dart' show shellMenuButton;
 import '../providers.dart';
@@ -283,7 +284,7 @@ List<SettingsSection> settingsSections(BuildContext context) {
   return [
     (key: 'appearance', label: l.appearance, icon: Icons.palette_outlined, body: const [_AppearanceSettings()]),
     (key: 'tasks', label: l.tasks, icon: Icons.task_alt, body: const [SizedBox(height: 16), _TaskSettings()]),
-    (key: 'calendar', label: l.calendar, icon: Icons.calendar_month_outlined, body: const [SizedBox(height: 16), _CalendarSettings()]),
+    (key: 'calendar', label: l.calendar, icon: Icons.calendar_month_outlined, body: const [SizedBox(height: 16), _CalendarSettings(), _DayColourSettings()]),
     (key: 'results', label: l.stResults, icon: Icons.straighten_outlined, body: const [SizedBox(height: 8), _ResultSettings()]),
     (key: 'reminders', label: l.reminders, icon: Icons.notifications_outlined, body: const [SizedBox(height: 16), _ReminderSettings()]),
     // P04 T5 (D9): Settings → Sync; P06 T7: Settings → Assistant (where the
@@ -498,6 +499,57 @@ class _CalendarSettings extends ConsumerWidget {
   }
 }
 
+/// UX14 (ADR-0130): Saturday's and Sunday's colours in the calendars, and the
+/// Timeline's day headers' colour; each its own (one colour for both days:
+/// the other day's is offered first).
+class _DayColourSettings extends ConsumerWidget {
+  const _DayColourSettings();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final look = ref.watch(appearanceProvider).valueOrNull ?? const AppearanceSettings();
+    final d = look.dayColours;
+    Future<void> save(DayColours next) async {
+      await ref.read(settingsServiceProvider).setAppearance(look.copyWith(dayColours: next));
+      ref.invalidate(appearanceProvider);
+    }
+
+    Future<void> pick(String title, int? current, int? other, DayColours Function(int? v) next) async {
+      final r = await showColourPicker(context,
+          title: title, initial: current == null ? null : Color(current), extra: [if (other != null) Color(other)]);
+      if (r == null) return;
+      await save(next(r.colour?.toARGB32()));
+    }
+
+    Widget tile(String key, String title, String? hint, int? value, VoidCallback onTap) => ListTile(
+          key: Key(key),
+          title: Text(title),
+          subtitle: Text(hint ?? (value == null ? l.calColourNone : hexOf(Color(value)))),
+          trailing: Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: value == null ? null : Color(value),
+              shape: BoxShape.circle,
+              border: Border.all(color: Theme.of(context).dividerColor),
+            ),
+            child: value == null ? const Icon(Icons.block, size: 16) : null,
+          ),
+          onTap: onTap,
+        );
+
+    return Column(key: const Key('day-colours'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      ListTile(title: Text(l.calColours, style: Theme.of(context).textTheme.titleSmall), subtitle: Text(l.calColoursHint)),
+      tile('colour-saturday', l.calSaturday, null, d.saturday,
+          () => pick(l.calSaturday, d.saturday, d.sunday, (v) => DayColours(saturday: v, sunday: d.sunday, dayHeader: d.dayHeader))),
+      tile('colour-sunday', l.calSunday, null, d.sunday,
+          () => pick(l.calSunday, d.sunday, d.saturday, (v) => DayColours(saturday: d.saturday, sunday: v, dayHeader: d.dayHeader))),
+      tile('colour-day-header', l.calDayHeaders, d.dayHeader == null ? l.calDayHeadersHint : null, d.dayHeader,
+          () => pick(l.calDayHeaders, d.dayHeader, null, (v) => DayColours(saturday: d.saturday, sunday: d.sunday, dayHeader: v))),
+    ]);
+  }
+}
 /// P02 T7: what the device allows for reminders, and how to change it.
 class _ReminderSettings extends ConsumerWidget {
   const _ReminderSettings();

@@ -242,6 +242,12 @@ class DirectorySettingsService implements SettingsService {
     final c = await directory.readSetting(_completeButton);
     final w = await directory.readSetting(_workspace);
     final cs = await directory.readSetting(_cardStyle);
+    Future<int?> colour(String key) async => int.tryParse(await directory.readSetting(key) ?? '');
+    final days = DayColours(
+      saturday: await colour(_saturday),
+      sunday: await colour(_sunday),
+      dayHeader: await colour(_dayHeader),
+    );
     return const AppearanceSettings().copyWith(
       dragHandles: DragHandles.values.where((v) => v.name == h).firstOrNull,
       font: AppFont.values.where((v) => v.name == f).firstOrNull,
@@ -249,6 +255,7 @@ class DirectorySettingsService implements SettingsService {
       completeButton: c == null ? null : c != 'false',
       workspace: w == null ? null : w != 'false',
       cardStyle: CardStyle.values.where((v) => v.name == cs).firstOrNull,
+      dayColours: days,
     );
   }
 
@@ -261,6 +268,11 @@ class DirectorySettingsService implements SettingsService {
   /// UX13 (ADR-0129): the items' card style.
   static const _cardStyle = 'ui.cardStyle';
 
+  /// UX14 (ADR-0130): the days' colours ('' = none).
+  static const _saturday = 'ui.colour.saturday';
+  static const _sunday = 'ui.colour.sunday';
+  static const _dayHeader = 'ui.colour.dayHeader';
+
   @override
   Future<void> setAppearance(AppearanceSettings settings) async {
     final s = settings.copyWith(); // clamped
@@ -270,6 +282,10 @@ class DirectorySettingsService implements SettingsService {
     await directory.writeSetting(_completeButton, '${s.completeButton}');
     await directory.writeSetting(_workspace, '${s.workspace}');
     await directory.writeSetting(_cardStyle, s.cardStyle.name);
+    final d = s.dayColours;
+    await directory.writeSetting(_saturday, '${d.saturday ?? ''}');
+    await directory.writeSetting(_sunday, '${d.sunday ?? ''}');
+    await directory.writeSetting(_dayHeader, '${d.dayHeader ?? ''}');
   }
 
   static const _maxOcc = 'planning.maxOccurrences';

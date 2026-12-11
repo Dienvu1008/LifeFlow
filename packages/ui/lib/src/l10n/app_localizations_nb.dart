@@ -1768,6 +1768,47 @@ class AppLocalizationsNb extends AppLocalizations {
   String get apCardFilled => 'Fylt';
 
   @override
+  String get calColours => 'Farger';
+
+  @override
+  String get calColoursHint =>
+      'Lørdag og søndag i kalenderne og på tidslinjen, og tidslinjens dagoverskrifter.';
+
+  @override
+  String get calSaturday => 'Lørdag';
+
+  @override
+  String get calSunday => 'Søndag';
+
+  @override
+  String get calDayHeaders => 'Dagoverskrifter på tidslinjen';
+
+  @override
+  String get calDayHeadersHint =>
+      'Som temaet. I dag, lørdag og søndag beholder sin egen.';
+
+  @override
+  String get calColourNone => 'Ingen (som temaet)';
+
+  @override
+  String get cpHex => 'Hex-kode';
+
+  @override
+  String get cpSample => 'lør. 12 · søn. 13';
+
+  @override
+  String get cpNone => 'Ingen farge';
+
+  @override
+  String get cpUse => 'Bruk';
+
+  @override
+  String get cpShade => 'Nyanse: metning og lysstyrke';
+
+  @override
+  String get cpHue => 'Fargetone';
+
+  @override
   String get navGoals => 'Mål';
 
   @override
