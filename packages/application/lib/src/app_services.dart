@@ -159,6 +159,7 @@ class AppearanceSettings {
     this.completeButton = true,
     this.workspace = true,
     this.cardStyle = CardStyle.sideBar,
+    this.dayColours = const DayColours(),
   });
   final DragHandles dragHandles;
   final AppFont font;
@@ -177,8 +178,17 @@ class AppearanceSettings {
 
   /// UX13 (ADR-0129): how items' cards show their colour.
   final CardStyle cardStyle;
+  /// UX14 (ADR-0130): the colours of Saturday, Sunday and the Timeline's day
+  /// headers.
+  final DayColours dayColours;
   AppearanceSettings copyWith(
-          {DragHandles? dragHandles, AppFont? font, double? textScale, bool? completeButton, bool? workspace, CardStyle? cardStyle}) =>
+          {DragHandles? dragHandles,
+          AppFont? font,
+          double? textScale,
+          bool? completeButton,
+          bool? workspace,
+          CardStyle? cardStyle,
+          DayColours? dayColours}) =>
       AppearanceSettings(
         dragHandles: dragHandles ?? this.dragHandles,
         font: font ?? this.font,
@@ -186,6 +196,7 @@ class AppearanceSettings {
         completeButton: completeButton ?? this.completeButton,
         workspace: workspace ?? this.workspace,
         cardStyle: cardStyle ?? this.cardStyle,
+        dayColours: dayColours ?? this.dayColours,
       );
 
   @override
@@ -196,9 +207,32 @@ class AppearanceSettings {
       o.textScale == textScale &&
       o.completeButton == completeButton &&
       o.workspace == workspace &&
-      o.cardStyle == cardStyle;
+      o.cardStyle == cardStyle &&
+      o.dayColours == dayColours;
   @override
-  int get hashCode => Object.hash(dragHandles, font, textScale, completeButton, workspace, cardStyle);
+  int get hashCode => Object.hash(dragHandles, font, textScale, completeButton, workspace, cardStyle, dayColours);
+}
+
+/// UX14 (ADR-0130): the colour of Saturday's and Sunday's names and dates in
+/// the calendars, and of the Timeline's day headers, as 0xAARRGGBB; null:
+/// the theme's (no colour of their own).
+class DayColours {
+  const DayColours({this.saturday, this.sunday, this.dayHeader});
+  final int? saturday;
+  final int? sunday;
+  final int? dayHeader;
+
+  /// [weekday]'s colour (Saturday's, Sunday's; none for the other days).
+  int? of(Weekday weekday) => switch (weekday) {
+        Weekday.saturday => saturday,
+        Weekday.sunday => sunday,
+        _ => null,
+      };
+
+  @override
+  bool operator ==(Object o) => o is DayColours && o.saturday == saturday && o.sunday == sunday && o.dayHeader == dayHeader;
+  @override
+  int get hashCode => Object.hash(saturday, sunday, dayHeader);
 }
 
 /// UX13 (ADR-0129): an item's card in the Overview and the Timeline: a bar of

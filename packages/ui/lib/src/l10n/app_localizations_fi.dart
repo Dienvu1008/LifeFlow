@@ -1768,6 +1768,47 @@ class AppLocalizationsFi extends AppLocalizations {
   String get apCardFilled => 'Täytetty';
 
   @override
+  String get calColours => 'Värit';
+
+  @override
+  String get calColoursHint =>
+      'Lauantai ja sunnuntai kalentereissa ja aikajanalla sekä aikajanan päiväotsikot.';
+
+  @override
+  String get calSaturday => 'Lauantai';
+
+  @override
+  String get calSunday => 'Sunnuntai';
+
+  @override
+  String get calDayHeaders => 'Aikajanan päiväotsikot';
+
+  @override
+  String get calDayHeadersHint =>
+      'Kuten teema. Tänään, lauantai ja sunnuntai pitävät omansa.';
+
+  @override
+  String get calColourNone => 'Ei mitään (kuten teema)';
+
+  @override
+  String get cpHex => 'Hex-koodi';
+
+  @override
+  String get cpSample => 'la 12 · su 13';
+
+  @override
+  String get cpNone => 'Ei väriä';
+
+  @override
+  String get cpUse => 'Käytä';
+
+  @override
+  String get cpShade => 'Sävy: kylläisyys ja kirkkaus';
+
+  @override
+  String get cpHue => 'Värisävy';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

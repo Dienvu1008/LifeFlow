@@ -1774,6 +1774,47 @@ class AppLocalizationsRu extends AppLocalizations {
   String get apCardFilled => 'Заливка';
 
   @override
+  String get calColours => 'Цвета';
+
+  @override
+  String get calColoursHint =>
+      'Суббота и воскресенье в календарях и на ленте времени, а также заголовки дней на ленте.';
+
+  @override
+  String get calSaturday => 'Суббота';
+
+  @override
+  String get calSunday => 'Воскресенье';
+
+  @override
+  String get calDayHeaders => 'Заголовки дней на ленте времени';
+
+  @override
+  String get calDayHeadersHint =>
+      'Как в теме. Сегодня, суббота и воскресенье сохраняют свои.';
+
+  @override
+  String get calColourNone => 'Нет (как в теме)';
+
+  @override
+  String get cpHex => 'Код hex';
+
+  @override
+  String get cpSample => 'сб 12 · вс 13';
+
+  @override
+  String get cpNone => 'Без цвета';
+
+  @override
+  String get cpUse => 'Выбрать';
+
+  @override
+  String get cpShade => 'Оттенок: насыщенность и яркость';
+
+  @override
+  String get cpHue => 'Тон';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

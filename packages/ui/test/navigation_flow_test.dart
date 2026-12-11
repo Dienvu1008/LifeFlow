@@ -70,7 +70,8 @@ void main() {
     await goToTab(tester, 'Settings');
     final tick = find.byKey(const Key('results-tick'));
     await tester.scrollUntilVisible(tick, 300, scrollable: find.byType(Scrollable).last);
-    await tester.ensureVisible(tick);
+    // In the middle (UX14: more above it now; not under the focus bar).
+    await Scrollable.ensureVisible(tester.element(tick), alignment: 0.5);
     await tester.pumpAndSettle();
     expect(find.text('Measured tasks you tick yourself'), findsOneWidget);
     ManualResults? chosen() => tester.widget<RadioGroup<ManualResults>>(find.byType(RadioGroup<ManualResults>)).groupValue;

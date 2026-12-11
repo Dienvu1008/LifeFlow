@@ -328,6 +328,21 @@ void main() {
     expect(const AppearanceSettings().copyWith(completeButton: false).completeButton, isFalse);
   });
 
+  test('UX14: the days\' colours are a device setting; none is none; an unreadable one is none', () async {
+    final s = DirectorySettingsService(dir);
+    expect((await s.appearance()).dayColours, const DayColours());
+    await s.setAppearance(const AppearanceSettings(dayColours: DayColours(saturday: 0xFFD32F2F, sunday: 0xFFD32F2F, dayHeader: 0xFF1976D2)));
+    expect((await DirectorySettingsService(dir).appearance()).dayColours,
+        const DayColours(saturday: 0xFFD32F2F, sunday: 0xFFD32F2F, dayHeader: 0xFF1976D2));
+    await s.setAppearance(const AppearanceSettings(dayColours: DayColours(sunday: 0xFF1976D2)));
+    expect((await s.appearance()).dayColours, const DayColours(sunday: 0xFF1976D2));
+    expect(await dir.readSetting('ui.colour.saturday'), '');
+    await dir.writeSetting('ui.colour.sunday', 'red');
+    expect((await s.appearance()).dayColours.sunday, isNull);
+    expect(const DayColours(saturday: 1).of(Weekday.saturday), 1);
+    expect(const DayColours(saturday: 1, sunday: 2).of(Weekday.monday), isNull);
+  });
+
   test('UX13: the card style is a device setting (the side bar by default; an unknown value is the default)', () async {
     final s = DirectorySettingsService(dir);
     expect((await s.appearance()).cardStyle, CardStyle.sideBar);

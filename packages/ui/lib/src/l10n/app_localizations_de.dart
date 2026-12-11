@@ -1780,6 +1780,47 @@ class AppLocalizationsDe extends AppLocalizations {
   String get apCardFilled => 'Gefüllt';
 
   @override
+  String get calColours => 'Farben';
+
+  @override
+  String get calColoursHint =>
+      'Samstag und Sonntag in den Kalendern und der Zeitleiste sowie die Tagesüberschriften der Zeitleiste.';
+
+  @override
+  String get calSaturday => 'Samstag';
+
+  @override
+  String get calSunday => 'Sonntag';
+
+  @override
+  String get calDayHeaders => 'Tagesüberschriften in der Zeitleiste';
+
+  @override
+  String get calDayHeadersHint =>
+      'Wie das Design. Heute, Samstag und Sonntag behalten ihre eigene.';
+
+  @override
+  String get calColourNone => 'Keine (wie das Design)';
+
+  @override
+  String get cpHex => 'Hex-Code';
+
+  @override
+  String get cpSample => 'Sa 12 · So 13';
+
+  @override
+  String get cpNone => 'Keine Farbe';
+
+  @override
+  String get cpUse => 'Verwenden';
+
+  @override
+  String get cpShade => 'Ton: Sättigung und Helligkeit';
+
+  @override
+  String get cpHue => 'Farbton';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

@@ -1773,6 +1773,47 @@ class AppLocalizationsPt extends AppLocalizations {
   String get apCardFilled => 'Preenchido';
 
   @override
+  String get calColours => 'Cores';
+
+  @override
+  String get calColoursHint =>
+      'Sábado e domingo nos calendários e na linha do tempo, e os títulos dos dias da linha do tempo.';
+
+  @override
+  String get calSaturday => 'Sábado';
+
+  @override
+  String get calSunday => 'Domingo';
+
+  @override
+  String get calDayHeaders => 'Títulos dos dias na linha do tempo';
+
+  @override
+  String get calDayHeadersHint =>
+      'Como o tema. Hoje, sábado e domingo mantêm a sua.';
+
+  @override
+  String get calColourNone => 'Nenhuma (como o tema)';
+
+  @override
+  String get cpHex => 'Código hex';
+
+  @override
+  String get cpSample => 'sáb. 12 · dom. 13';
+
+  @override
+  String get cpNone => 'Sem cor';
+
+  @override
+  String get cpUse => 'Usar';
+
+  @override
+  String get cpShade => 'Tom: saturação e brilho';
+
+  @override
+  String get cpHue => 'Matiz';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

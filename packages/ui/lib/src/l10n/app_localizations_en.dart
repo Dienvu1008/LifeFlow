@@ -1763,6 +1763,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apCardFilled => 'Filled';
 
   @override
+  String get calColours => 'Colours';
+
+  @override
+  String get calColoursHint =>
+      'Saturday and Sunday in the calendars and on the Timeline, and the Timeline\'s day headers.';
+
+  @override
+  String get calSaturday => 'Saturday';
+
+  @override
+  String get calSunday => 'Sunday';
+
+  @override
+  String get calDayHeaders => 'Day headers on the Timeline';
+
+  @override
+  String get calDayHeadersHint =>
+      'As the theme. Today, Saturday and Sunday keep their own.';
+
+  @override
+  String get calColourNone => 'None (as the theme)';
+
+  @override
+  String get cpHex => 'Hex code';
+
+  @override
+  String get cpSample => 'Sat 12 · Sun 13';
+
+  @override
+  String get cpNone => 'No colour';
+
+  @override
+  String get cpUse => 'Use';
+
+  @override
+  String get cpShade => 'Shade: saturation and brightness';
+
+  @override
+  String get cpHue => 'Hue';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

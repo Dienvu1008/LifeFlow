@@ -1748,6 +1748,47 @@ class AppLocalizationsTh extends AppLocalizations {
   String get apCardFilled => 'เติมสี';
 
   @override
+  String get calColours => 'สี';
+
+  @override
+  String get calColoursHint =>
+      'วันเสาร์และวันอาทิตย์ในปฏิทินและไทม์ไลน์ และหัวข้อวันของไทม์ไลน์';
+
+  @override
+  String get calSaturday => 'วันเสาร์';
+
+  @override
+  String get calSunday => 'วันอาทิตย์';
+
+  @override
+  String get calDayHeaders => 'หัวข้อวันบนไทม์ไลน์';
+
+  @override
+  String get calDayHeadersHint =>
+      'ตามธีม วันนี้ วันเสาร์ และวันอาทิตย์ใช้สีของตัวเอง';
+
+  @override
+  String get calColourNone => 'ไม่มี (ตามธีม)';
+
+  @override
+  String get cpHex => 'รหัสฐานสิบหก';
+
+  @override
+  String get cpSample => 'ส. 12 · อา. 13';
+
+  @override
+  String get cpNone => 'ไม่มีสี';
+
+  @override
+  String get cpUse => 'ใช้';
+
+  @override
+  String get cpShade => 'เฉด: ความอิ่มตัวและความสว่าง';
+
+  @override
+  String get cpHue => 'โทนสี';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

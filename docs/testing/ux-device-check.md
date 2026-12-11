@@ -164,3 +164,8 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 136 | Both | Settings > Appearance > Cards: Filled; look at the Overview and the Timeline in light and dark | Each card in a tone of its colour, its text easy to read; items without a colour neutral | **auto + anh** |
 | 137 | Both | Cards: Side bar (the default) | Plain cards with a bar of the colour at their side | **auto + anh** |
 | 138 | Both | Turn "Complete box on items" off; open a task's menu in the Overview | No box in the Overview, the Timeline or the Calendar; the menu has "Mark as completed" | **auto + anh** |
+| | | **UX14: colours for Saturday, Sunday and the day headers (ADR-0130)** | | |
+| 139 | Both | Settings > Calendar > Colours: Saturday red; Sunday: the first ready colour (Saturday's) | Both red; the Calendar's month, week, day and year views and the Timeline's month calendar show Saturday and Sunday in red | **auto (day_colours_test) + anh** |
+| 140 | Both | Sunday another colour (drag in the square and the hue bar, or type a hex code) | Sunday in its own colour; the sample in the picker showed it before | **auto + anh** |
+| 141 | Both | Day headers on the Timeline: a colour | The Timeline's day headers in it; Saturday and Sunday in theirs; today as the theme's | **auto + anh** |
+| 142 | Both | Each colour back to "No colour"; light and dark themes | The calendars as before | **auto + anh** |

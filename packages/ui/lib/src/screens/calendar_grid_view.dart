@@ -5,6 +5,7 @@
 // Positions come from calendar_grid.dart (pure); times are the device's
 // wall clock resolved by the Time Kernel (deviceStart/deviceEnd).
 import 'dart:async';
+import '../widgets/day_colours.dart';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -309,7 +310,9 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
             header: true,
             button: true,
             child: Column(children: [
-              Text(weekdayShort(d.weekday), style: theme.textTheme.labelSmall),
+              // UX14 (ADR-0130): Saturday's and Sunday's colours.
+              Text(weekdayShort(d.weekday),
+                  style: theme.textTheme.labelSmall?.copyWith(color: weekdayColourOf(context, d.weekday))),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: isToday
@@ -319,7 +322,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                     : null,
                 child: Text(d.day.toString(),
                     style: theme.textTheme.titleSmall?.copyWith(
-                        color: isToday ? theme.colorScheme.onPrimary : null)),
+                        color: isToday ? theme.colorScheme.onPrimary : weekdayColourOf(context, d.weekday))),
               ),
             ]),
           ),
@@ -658,7 +661,7 @@ class YearView extends StatelessWidget {
                         child: ExcludeSemantics(
                           child: Text(weekdayShort(w).substring(0, 1),
                               textAlign: TextAlign.center,
-                              style: theme.textTheme.labelSmall),
+                              style: theme.textTheme.labelSmall?.copyWith(color: weekdayColourOf(context, w))),
                         ),
                       ),
                   ]),
@@ -701,7 +704,7 @@ class YearView extends StatelessWidget {
                                                               ? theme
                                                                   .colorScheme
                                                                   .onPrimary
-                                                              : null)),
+                                                              : weekdayColourOf(context, d.weekday))),
                                             ),
                                             if ((counts[d] ?? 0) > 0)
                                               Container(

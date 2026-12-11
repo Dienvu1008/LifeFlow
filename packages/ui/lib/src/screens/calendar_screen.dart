@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 import 'package:go_router/go_router.dart';
+import '../widgets/day_colours.dart';
 
 import '../calendar_layout.dart';
 import '../calendar_reschedule.dart';
@@ -666,7 +667,10 @@ class _MonthView extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Text(weekdayShort(d), textAlign: TextAlign.center, style: theme.textTheme.labelMedium),
+                    // UX14 (ADR-0130): Saturday's and Sunday's colours.
+                    child: Text(weekdayShort(d),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.labelMedium?.copyWith(color: weekdayColourOf(context, d))),
                   ),
                 ),
             ],
@@ -735,7 +739,7 @@ class _MonthCell extends StatelessWidget {
                               ? theme.colorScheme.onPrimary
                               : outside
                                   ? theme.disabledColor
-                                  : null,
+                                  : weekdayColourOf(context, day.weekday),
                         ),
                       ),
                     ),

@@ -1720,6 +1720,45 @@ class AppLocalizationsKo extends AppLocalizations {
   String get apCardFilled => '채우기';
 
   @override
+  String get calColours => '색';
+
+  @override
+  String get calColoursHint => '캘린더와 타임라인의 토요일·일요일, 타임라인의 날짜 제목.';
+
+  @override
+  String get calSaturday => '토요일';
+
+  @override
+  String get calSunday => '일요일';
+
+  @override
+  String get calDayHeaders => '타임라인의 날짜 제목';
+
+  @override
+  String get calDayHeadersHint => '테마대로. 오늘, 토요일, 일요일은 각자의 색.';
+
+  @override
+  String get calColourNone => '없음(테마대로)';
+
+  @override
+  String get cpHex => '16진 코드';
+
+  @override
+  String get cpSample => '토 12 · 일 13';
+
+  @override
+  String get cpNone => '색 없음';
+
+  @override
+  String get cpUse => '사용';
+
+  @override
+  String get cpShade => '명암: 채도와 밝기';
+
+  @override
+  String get cpHue => '색조';
+
+  @override
   String get navGoals => '목표';
 
   @override
