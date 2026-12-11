@@ -5,6 +5,7 @@ import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foundation/foundation.dart';
+import 'package:ui/src/widgets/item_card.dart';
 import 'package:ui/ui.dart';
 
 import 'fake_world.dart';
@@ -72,7 +73,7 @@ void main() {
     // The task's colour on the left of its row (palette index 3).
     final ctx = tester.element(find.text('Call the bank'));
     // UX12: the bar is the edge of the row's tile.
-    final bar = tester.widgetList<DecoratedBox>(find.byType(DecoratedBox)).map((d) => switch (d.decoration) { BoxDecoration(border: BorderDirectional(:final start)) => start.color, _ => null }).where((c) => c == itemColorOf(ctx, 3));
+    final bar = tester.widgetList<ItemCardPiece>(find.byType(ItemCardPiece)).map((p) => p.colour).where((c) => c == itemColorOf(ctx, 3));
     expect(bar, isNotEmpty);
     // Ticking works as in the agenda.
     await tester.tap(find.bySemanticsLabel('Complete Call the bank'));

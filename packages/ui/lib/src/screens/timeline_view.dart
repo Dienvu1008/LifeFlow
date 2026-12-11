@@ -19,6 +19,7 @@ import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../calendar_layout.dart' show weekStartOf;
+import '../widgets/item_card.dart';
 import '../widgets/animated_reveal.dart';
 import '../l10n.dart';
 import '../providers.dart';
@@ -494,7 +495,7 @@ class _TimeRow extends ConsumerWidget {
     final c = itemColorOf(context, colour);
     // UX12 (ADR-0128): no IntrinsicHeight: a row's height is its tile's (the
     // tile's subtasks and lines measured too few, and the tile ran over the
-    // next day). The colour bar is the tile's edge.
+    // next day).
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -512,12 +513,13 @@ class _TimeRow extends ConsumerWidget {
                     )),
           ),
         ),
+        // UX13 (ADR-0129): each time is a card (its subtasks in it).
         Expanded(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: BorderDirectional(start: BorderSide(color: c ?? Colors.transparent, width: 4)),
-            ),
-            child: Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: child),
+          child: ItemCardPiece(
+            style: cardStyleOf(ref),
+            colour: c,
+            margin: const EdgeInsetsDirectional.fromSTEB(0, 3, 8, 3),
+            child: child,
           ),
         ),
       ],

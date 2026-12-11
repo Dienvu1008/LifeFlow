@@ -227,6 +227,74 @@ List<OverviewRow> overviewRows(OverviewIndex ix, Set<String> collapsed) {
   return out;
 }
 
+/// UX13 (ADR-0129): where a row is in the cards: in a list's card (its
+/// first and last row), in an item's card (a level-1 item with what is under
+/// it: its first and last row), and how deep under that item.
+class CardPlace {
+  const CardPlace({
+    required this.inList,
+    this.listFirst = false,
+    this.listLast = false,
+    this.itemFirst = false,
+    this.itemLast = false,
+    this.depth = 0,
+  });
+  final bool inList;
+  final bool listFirst;
+  final bool listLast;
+  final bool itemFirst;
+  final bool itemLast;
+
+  /// Steps under the card's level-1 item (0: the item itself).
+  final int depth;
+
+  @override
+  bool operator ==(Object o) =>
+      o is CardPlace &&
+      o.inList == inList &&
+      o.listFirst == listFirst &&
+      o.listLast == listLast &&
+      o.itemFirst == itemFirst &&
+      o.itemLast == itemLast &&
+      o.depth == depth;
+  @override
+  int get hashCode => Object.hash(inList, listFirst, listLast, itemFirst, itemLast, depth);
+  @override
+  String toString() =>
+      'CardPlace(${inList ? 'list${listFirst ? '^' : ''}${listLast ? 'v' : ''} ' : ''}item${itemFirst ? '^' : ''}${itemLast ? 'v' : ''} $depth)';
+}
+
+/// The card places of [rows] (as [overviewRows] makes them).
+List<CardPlace> cardPlaces(List<OverviewRow> rows) {
+  bool isHeader(OverviewRow r) => r is ListRow || r is LooseHeaderRow;
+  final out = <CardPlace>[];
+  var inList = false;
+  for (var i = 0; i < rows.length; i++) {
+    final r = rows[i];
+    final next = i + 1 < rows.length ? rows[i + 1] : null;
+    final endOfGroup = next == null || isHeader(next);
+    switch (r) {
+      case ListRow():
+        inList = true;
+        out.add(CardPlace(inList: true, listFirst: true, listLast: endOfGroup));
+      case LooseHeaderRow():
+        inList = false;
+        out.add(const CardPlace(inList: false));
+      case TaskItemRow() || EventItemRow():
+        final base = inList ? 1 : 0;
+        out.add(CardPlace(
+          inList: inList,
+          listLast: inList && endOfGroup,
+          itemFirst: r.indent <= base,
+          // The next row starts another item (or the list ends).
+          itemLast: endOfGroup || next.indent <= base,
+          depth: (r.indent - base).clamp(0, 99),
+        ));
+    }
+  }
+  return out;
+}
+
 // --- Moves ---------------------------------------------------------------
 
 /// A proposed change: one command.

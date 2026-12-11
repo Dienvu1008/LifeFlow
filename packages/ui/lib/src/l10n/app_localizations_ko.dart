@@ -1352,7 +1352,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get apCompleteButton => '항목의 완료 체크박스';
 
   @override
-  String get apCompleteButtonHint => '타임라인과 캘린더에서. 끄면: 항목의 옵션 메뉴에서 완료로 표시합니다.';
+  String get apCompleteButtonHint =>
+      '개요, 타임라인, 캘린더에서. 끄면: 항목의 옵션 메뉴에서 완료로 표시합니다.';
 
   @override
   String get itMarkCompleted => '완료로 표시';
@@ -1705,6 +1706,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get stSyncAssistant => '동기화 및 도우미';
+
+  @override
+  String get apCardStyle => '카드';
+
+  @override
+  String get apCardStyleHint => '개요와 타임라인에서 할 일, 일정, 목록이 색을 보여 주는 방식.';
+
+  @override
+  String get apCardSideBar => '옆 막대';
+
+  @override
+  String get apCardFilled => '채우기';
 
   @override
   String get navGoals => '목표';

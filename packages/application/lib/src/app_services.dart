@@ -158,6 +158,7 @@ class AppearanceSettings {
     this.textScale = 1.0,
     this.completeButton = true,
     this.workspace = true,
+    this.cardStyle = CardStyle.sideBar,
   });
   final DragHandles dragHandles;
   final AppFont font;
@@ -174,13 +175,17 @@ class AppearanceSettings {
   /// sidebar and tabs. Off: one screen at a time, as on a phone.
   final bool workspace;
 
-  AppearanceSettings copyWith({DragHandles? dragHandles, AppFont? font, double? textScale, bool? completeButton, bool? workspace}) =>
+  /// UX13 (ADR-0129): how items' cards show their colour.
+  final CardStyle cardStyle;
+  AppearanceSettings copyWith(
+          {DragHandles? dragHandles, AppFont? font, double? textScale, bool? completeButton, bool? workspace, CardStyle? cardStyle}) =>
       AppearanceSettings(
         dragHandles: dragHandles ?? this.dragHandles,
         font: font ?? this.font,
         textScale: (textScale ?? this.textScale).clamp(textScaleRange.min, textScaleRange.max),
         completeButton: completeButton ?? this.completeButton,
         workspace: workspace ?? this.workspace,
+        cardStyle: cardStyle ?? this.cardStyle,
       );
 
   @override
@@ -190,10 +195,16 @@ class AppearanceSettings {
       o.font == font &&
       o.textScale == textScale &&
       o.completeButton == completeButton &&
-      o.workspace == workspace;
+      o.workspace == workspace &&
+      o.cardStyle == cardStyle;
   @override
-  int get hashCode => Object.hash(dragHandles, font, textScale, completeButton, workspace);
+  int get hashCode => Object.hash(dragHandles, font, textScale, completeButton, workspace, cardStyle);
 }
+
+/// UX13 (ADR-0129): an item's card in the Overview and the Timeline: a bar of
+/// its colour at its side on a plain card (the default), or the card filled
+/// with a tone of its colour (its text in the tone that reads on it).
+enum CardStyle { sideBar, filled }
 
 /// What happens to subtasks when their parent is moved to the trash.
 enum SubtaskTrashPolicy {

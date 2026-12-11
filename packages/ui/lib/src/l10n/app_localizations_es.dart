@@ -1398,7 +1398,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get apCompleteButtonHint =>
-      'En la cronología y en el calendario. Desactivada: márcalo como completado desde el menú de opciones del elemento.';
+      'En el resumen, la cronología y el calendario. Desactivada: márcalo como completado desde el menú de opciones del elemento.';
 
   @override
   String get itMarkCompleted => 'Marcar como completado';
@@ -1761,6 +1761,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stSyncAssistant => 'Sincronización y asistente';
+
+  @override
+  String get apCardStyle => 'Tarjetas';
+
+  @override
+  String get apCardStyleHint =>
+      'Cómo muestran su color las tareas, los eventos y las listas en el resumen y la cronología.';
+
+  @override
+  String get apCardSideBar => 'Barra lateral';
+
+  @override
+  String get apCardFilled => 'Relleno';
 
   @override
   String get navGoals => 'Metas';

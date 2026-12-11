@@ -1389,7 +1389,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get apCompleteButtonHint =>
-      'Trên Dòng thời gian và Lịch. Tắt: đánh dấu hoàn thành trong menu tuỳ chọn của mục.';
+      'Trên Tổng quan, Dòng thời gian và Lịch. Tắt: đánh dấu hoàn thành trong menu tuỳ chọn của mục.';
 
   @override
   String get itMarkCompleted => 'Đánh dấu đã hoàn thành';
@@ -1750,6 +1750,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get stSyncAssistant => 'Đồng bộ và trợ lý';
+
+  @override
+  String get apCardStyle => 'Thẻ';
+
+  @override
+  String get apCardStyleHint =>
+      'Cách công việc, sự kiện và danh sách hiện màu của chúng ở Tổng quan và Dòng thời gian.';
+
+  @override
+  String get apCardSideBar => 'Dải màu bên cạnh';
+
+  @override
+  String get apCardFilled => 'Nền màu';
 
   @override
   String get navGoals => 'Mục tiêu';

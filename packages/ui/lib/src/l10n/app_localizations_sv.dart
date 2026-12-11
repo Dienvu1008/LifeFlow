@@ -1393,7 +1393,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get apCompleteButtonHint =>
-      'På tidslinjen och i kalendern. Av: markera ett objekt som klart i dess alternativmeny.';
+      'I översikten, på tidslinjen och i kalendern. Av: markera ett objekt som klart i dess alternativmeny.';
 
   @override
   String get itMarkCompleted => 'Markera som klar';
@@ -1756,6 +1756,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get stSyncAssistant => 'Synkronisering och assistent';
+
+  @override
+  String get apCardStyle => 'Kort';
+
+  @override
+  String get apCardStyleHint =>
+      'Hur uppgifter, händelser och listor visar sin färg i översikten och på tidslinjen.';
+
+  @override
+  String get apCardSideBar => 'Sidofält';
+
+  @override
+  String get apCardFilled => 'Fylld';
 
   @override
   String get navGoals => 'Mål';

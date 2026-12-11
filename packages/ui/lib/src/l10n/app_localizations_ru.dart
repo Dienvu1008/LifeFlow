@@ -1395,7 +1395,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get apCompleteButtonHint =>
-      'На ленте времени и в календаре. Выкл.: отмечайте выполнение в меню параметров элемента.';
+      'В обзоре, на ленте времени и в календаре. Выкл.: отмечайте выполнение в меню параметров элемента.';
 
   @override
   String get itMarkCompleted => 'Отметить как выполненное';
@@ -1759,6 +1759,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get stSyncAssistant => 'Синхронизация и помощник';
+
+  @override
+  String get apCardStyle => 'Карточки';
+
+  @override
+  String get apCardStyleHint =>
+      'Как задачи, события и списки показывают свой цвет в обзоре и на ленте времени.';
+
+  @override
+  String get apCardSideBar => 'Полоса сбоку';
+
+  @override
+  String get apCardFilled => 'Заливка';
 
   @override
   String get navGoals => 'Цели';

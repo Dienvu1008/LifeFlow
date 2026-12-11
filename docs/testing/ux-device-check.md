@@ -158,3 +158,9 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 131 | Both | Tap a time with a checklist and subtasks; tick an item in the sheet | Every item and subtask shows at once; the tick is kept for that time | **auto + anh** |
 | 132 | Both | Open a task's page and a time's page of a task with subtasks | The subtasks are right under the name | **auto + anh** |
 | 133 | Android | Open the drawer | "Space: …" with its button; the spaces are closed until opened | **auto + anh** |
+| | | **UX13: items in cards (ADR-0129)** | | |
+| 134 | Both | The Overview with a list holding a task with subtasks and an event, and items in no list | The list is a large card; inside it the task and its subtasks share one card, the event has its own; items in no list are cards of their own | **auto (cards_test) + anh** |
+| 135 | Both | Drag a task into another list, and a subtask under another task | The cards follow: the task in the other list's card, the subtask in its new task's card | **anh** |
+| 136 | Both | Settings > Appearance > Cards: Filled; look at the Overview and the Timeline in light and dark | Each card in a tone of its colour, its text easy to read; items without a colour neutral | **auto + anh** |
+| 137 | Both | Cards: Side bar (the default) | Plain cards with a bar of the colour at their side | **auto + anh** |
+| 138 | Both | Turn "Complete box on items" off; open a task's menu in the Overview | No box in the Overview, the Timeline or the Calendar; the menu has "Mark as completed" | **auto + anh** |
