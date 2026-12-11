@@ -1354,7 +1354,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get apCompleteButton => '項目の完了チェックボックス';
 
   @override
-  String get apCompleteButtonHint => 'タイムラインとカレンダー。オフ: 項目のオプションメニューから完了にします。';
+  String get apCompleteButtonHint =>
+      '概要、タイムライン、カレンダー。オフ: 項目のオプションメニューから完了にします。';
 
   @override
   String get itMarkCompleted => '完了にする';
@@ -1707,6 +1708,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get stSyncAssistant => '同期とアシスタント';
+
+  @override
+  String get apCardStyle => 'カード';
+
+  @override
+  String get apCardStyleHint => '概要とタイムラインでタスク、予定、リストの色をどう表示するか。';
+
+  @override
+  String get apCardSideBar => 'サイドバー';
+
+  @override
+  String get apCardFilled => '塗りつぶし';
 
   @override
   String get navGoals => '目標';

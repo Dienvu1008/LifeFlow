@@ -1396,7 +1396,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get apCompleteButtonHint =>
-      'Na linha do tempo e no calendário. Desligada: marque um item como concluído no menu de opções.';
+      'Na visão geral, na linha do tempo e no calendário. Desligada: marque um item como concluído no menu de opções.';
 
   @override
   String get itMarkCompleted => 'Marcar como concluído';
@@ -1758,6 +1758,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get stSyncAssistant => 'Sincronização e assistente';
+
+  @override
+  String get apCardStyle => 'Cartões';
+
+  @override
+  String get apCardStyleHint =>
+      'Como tarefas, eventos e listas mostram sua cor na visão geral e na linha do tempo.';
+
+  @override
+  String get apCardSideBar => 'Barra lateral';
+
+  @override
+  String get apCardFilled => 'Preenchido';
 
   @override
   String get navGoals => 'Objetivos';

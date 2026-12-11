@@ -18,6 +18,7 @@ import '../schedule_text.dart';
 import '../task_actions.dart';
 import '../task_tree.dart' show isLockedRow, isLockedUnder, shownColorIndexOf;
 import '../theme/lifeflow_theme.dart';
+import '../widgets/item_card.dart';
 import '../widgets/row_drag.dart';
 import 'event_editor.dart';
 import 'focus_page.dart';
@@ -285,6 +286,9 @@ class _OverviewViewState extends ConsumerState<OverviewView> {
         }
         final ix = OverviewIndex(lists: lists, tasks: list, events: events);
         final rows = overviewRows(ix, collapsed);
+        // UX13 (ADR-0129): each row draws its part of the cards.
+        final places = cardPlaces(rows);
+        final style = cardStyleOf(ref);
         final reveal = widget.revealId;
         if (reveal != null && reveal != _revealed) {
           final i = rows.indexWhere((r) => r.id == reveal);
@@ -337,7 +341,7 @@ class _OverviewViewState extends ConsumerState<OverviewView> {
                   _dragging = null;
                   _hover = null;
                 }),
-                child: _rowWidget(ix, rows[i]),
+                child: _card(context, ix, rows[i], places[i], style, _rowWidget(ix, rows[i])),
               );
               return rows[i].id == _revealing ? KeyedSubtree(key: _revealKey, child: row) : row;
             },
@@ -363,6 +367,50 @@ class _OverviewViewState extends ConsumerState<OverviewView> {
 
   MovePlan? _planFor(OverviewIndex ix, List<OverviewRow> rows, String? dragged, _Hover h) =>
       dragged == null ? null : lockedOut(ix, resolveDrop(ix, rows, dragged, h.index, h.zone, h.shift));
+
+  /// UX13 (ADR-0129): [child] in its part of the cards: a list's large card
+  /// holding its items' cards; a level-1 item's card holding what is under
+  /// it; an item in no list in its own card.
+  Widget _card(BuildContext context, OverviewIndex ix, OverviewRow r, CardPlace p, CardStyle style, Widget child) {
+    if (r is LooseHeaderRow) return child;
+    final scoped = _CardScope(place: p, child: child);
+    final listColour = switch (r) {
+      ListRow(:final list) => itemColorOf(context, list.colorIndex),
+      _ => itemColorOf(context, ix.lists[ix.listOf(r.id)]?.colorIndex),
+    };
+    final listBg = listCardColour(context, listColour, style);
+    final listBar = style == CardStyle.sideBar ? listColour : null;
+    if (r is ListRow) {
+      return CardPiece(
+        first: true,
+        last: p.listLast,
+        background: listBg,
+        bar: listBar,
+        margin: EdgeInsets.fromLTRB(8, 8, 8, p.listLast ? 4 : 0),
+        child: scoped,
+      );
+    }
+    final colour = switch (r) {
+      TaskItemRow(:final task) => itemColorOf(context, shownColorIndexOf(ix.tasks, task.id)),
+      EventItemRow(:final event) => itemColorOf(context, event.colorIndex),
+      _ => null,
+    };
+    final item = ItemCardPiece(style: style, colour: colour, first: p.itemFirst, last: p.itemLast, child: scoped);
+    if (!p.inList) {
+      return Padding(padding: EdgeInsets.fromLTRB(8, p.itemFirst ? 6 : 0, 8, 0), child: item);
+    }
+    return CardPiece(
+      first: false,
+      last: p.listLast,
+      background: listBg,
+      bar: listBar,
+      margin: EdgeInsets.fromLTRB(8, 0, 8, p.listLast ? 4 : 0),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(8, p.itemFirst ? 4 : 0, 8, (p.itemLast ? 4 : 0) + (p.listLast ? 4 : 0)),
+        child: item,
+      ),
+    );
+  }
 
   Widget _rowWidget(OverviewIndex ix, OverviewRow r) => switch (r) {
         ListRow() => _ListHeader(ix: ix, row: r),
@@ -521,8 +569,26 @@ String _titleOf(OverviewRow r) => switch (r) {
       LooseHeaderRow() => '',
     };
 
-/// The colour bar on the left (U-D4) and the indentation of a row.
+/// UX13: where the row is in the cards, for its indentation.
+class _CardScope extends InheritedWidget {
+  const _CardScope({required this.place, required super.child});
+  final CardPlace place;
+  static CardPlace? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_CardScope>()?.place;
+  @override
+  bool updateShouldNotify(_CardScope old) => old.place != place;
+}
+
+/// The colour bar on the left (U-D4) and the indentation of a row. UX13
+/// (ADR-0129): in a card, the card shows the colour, and the row is
+/// indented under its card's level-1 item.
 Widget _frame(BuildContext context, {required int indent, required int? colour, required Widget child}) {
+  final place = _CardScope.of(context);
+  if (place != null) {
+    return Padding(
+      padding: EdgeInsetsDirectional.only(start: place.depth * _indentStep),
+      child: longPressRowDrag(context, child),
+    );
+  }
   final c = itemColorOf(context, colour);
   return Padding(
     padding: EdgeInsetsDirectional.only(start: indent * _indentStep),
@@ -713,6 +779,9 @@ class _TaskItem extends ConsumerWidget {
         : describeSchedule(t.schedule!,
             today: ref.watch(todayProvider)(), deviceZone: ref.watch(deviceZoneProvider), onDevice: ref.watch(onDeviceProvider));
     final meta = [if (schedule != null) schedule, if (period != null) period];
+    // UX13 (ADR-0129): the box can be hidden (Settings > Appearance, as on
+    // the Timeline and in the Calendar); then the menu offers it.
+    final showBox = (ref.watch(appearanceProvider).valueOrNull ?? const AppearanceSettings()).completeButton;
     return _frame(
       context,
       indent: row.indent,
@@ -724,20 +793,21 @@ class _TaskItem extends ConsumerWidget {
         leading: Row(mainAxisSize: MainAxisSize.min, children: [
           const RowDragHandle(),
           _toggle(context, ref, t.id, t.title, show: row.hasChildren, collapsed: row.collapsed),
-          auto
-              ? Checkbox(
+          if (!showBox)
+            const SizedBox(width: 8)
+          else if (auto)
+            Checkbox(
                   value: tracked.isRepeating ? false : tracked.isCompleteNow,
                   semanticLabel: l.ovDoneFromMeasurements(t.title),
                   onChanged: null,
                 )
-              : Checkbox(
-                  value: t.isDone,
-                  semanticLabel: t.isDone ? l.ovMarkNotDone(t.title) : l.ovComplete(t.title),
-                  // Unchecking a done task reopens it (a completion can be undone).
-                  onChanged: (_) => t.isDone
-                      ? reportResult(context, ref.read(taskServiceProvider).reopen(t.id))
-                      : completeTask(context, ref, row.row),
-                ),
+          else
+            Checkbox(
+              value: t.isDone,
+              semanticLabel: t.isDone ? l.ovMarkNotDone(t.title) : l.ovComplete(t.title),
+              // Unchecking a done task reopens it (a completion can be undone).
+              onChanged: (_) => _toggleDone(context, ref),
+            ),
         ]),
         title: Text(
           t.title,
@@ -758,6 +828,7 @@ class _TaskItem extends ConsumerWidget {
           tooltip: l.actionsForTitle(t.title),
           onSelected: (a) => _onAction(context, ref, a),
           itemBuilder: (context) => [
+            if (!showBox && !auto) _item('done', t.isDone ? l.itMarkNotCompleted : l.itMarkCompleted),
             if (!t.isDone) _item('focus', l.ovFocus),
             _item('rename', l.ovRename),
             _item('schedule', l.ovSchedule),
@@ -779,11 +850,18 @@ class _TaskItem extends ConsumerWidget {
     );
   }
 
+  Future<void> _toggleDone(BuildContext context, WidgetRef ref) async {
+    final t = row.task;
+    t.isDone ? await reportResult(context, ref.read(taskServiceProvider).reopen(t.id)) : await completeTask(context, ref, row.row);
+  }
+
   Future<void> _onAction(BuildContext context, WidgetRef ref, String a) async {
     final l = context.l10n;
     final t = row.task;
     if (await _onMoveAction(context, ref, ix, t.id, a) || !context.mounted) return;
     switch (a) {
+      case 'done':
+        await _toggleDone(context, ref);
       case 'lock' || 'unlock':
         await reportResult(context, ref.read(taskServiceProvider).setLockSubtasks(t.id, locked: a == 'lock'));
       case 'space':

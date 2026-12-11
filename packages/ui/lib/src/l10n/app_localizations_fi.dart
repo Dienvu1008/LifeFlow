@@ -1390,7 +1390,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get apCompleteButtonHint =>
-      'Aikajanalla ja kalenterissa. Pois: merkitse valmiiksi kohteen asetusvalikosta.';
+      'Yleiskatsauksessa, aikajanalla ja kalenterissa. Pois: merkitse valmiiksi kohteen asetusvalikosta.';
 
   @override
   String get itMarkCompleted => 'Merkitse valmiiksi';
@@ -1753,6 +1753,19 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get stSyncAssistant => 'Synkronointi ja avustaja';
+
+  @override
+  String get apCardStyle => 'Kortit';
+
+  @override
+  String get apCardStyleHint =>
+      'Miten tehtävät, tapahtumat ja listat näyttävät värinsä yleiskatsauksessa ja aikajanalla.';
+
+  @override
+  String get apCardSideBar => 'Sivupalkki';
+
+  @override
+  String get apCardFilled => 'Täytetty';
 
   @override
   String get navGoals => 'Tavoitteet';

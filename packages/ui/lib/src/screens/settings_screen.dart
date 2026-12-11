@@ -154,6 +154,22 @@ class _LookSettings extends ConsumerWidget {
         value: look.completeButton,
         onChanged: (v) => save(look.copyWith(completeButton: v)),
       ),
+      // UX13 (ADR-0129): how the items' cards show their colour.
+      ListTile(title: Text(l.apCardStyle), subtitle: Text(l.apCardStyleHint)),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: SegmentedButton<CardStyle>(
+          key: const Key('card-style'),
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+                value: CardStyle.sideBar, label: Text(l.apCardSideBar), icon: const Icon(Icons.view_sidebar_outlined)),
+            ButtonSegment(value: CardStyle.filled, label: Text(l.apCardFilled), icon: const Icon(Icons.rectangle)),
+          ],
+          selected: {look.cardStyle},
+          onSelectionChanged: (s) => save(look.copyWith(cardStyle: s.first)),
+        ),
+      ),
       // WS1 (ADR-0123): the workspace on wide windows.
       SwitchListTile(
         key: const Key('appearance-workspace'),

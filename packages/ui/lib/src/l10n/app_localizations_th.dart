@@ -1375,7 +1375,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get apCompleteButtonHint =>
-      'บนไทม์ไลน์และในปฏิทิน ปิด: ทำเครื่องหมายว่าเสร็จจากเมนูตัวเลือกของรายการ';
+      'ในภาพรวม บนไทม์ไลน์ และในปฏิทิน ปิด: ทำเครื่องหมายว่าเสร็จจากเมนูตัวเลือกของรายการ';
 
   @override
   String get itMarkCompleted => 'ทำเครื่องหมายว่าเสร็จแล้ว';
@@ -1733,6 +1733,19 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get stSyncAssistant => 'การซิงค์และผู้ช่วย';
+
+  @override
+  String get apCardStyle => 'การ์ด';
+
+  @override
+  String get apCardStyleHint =>
+      'วิธีที่งาน กิจกรรม และรายการแสดงสีในภาพรวมและไทม์ไลน์';
+
+  @override
+  String get apCardSideBar => 'แถบด้านข้าง';
+
+  @override
+  String get apCardFilled => 'เติมสี';
 
   @override
   String get navGoals => 'เป้าหมาย';

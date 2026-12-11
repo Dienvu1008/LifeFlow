@@ -241,12 +241,14 @@ class DirectorySettingsService implements SettingsService {
     final s = double.tryParse(await directory.readSetting(_textScale) ?? '');
     final c = await directory.readSetting(_completeButton);
     final w = await directory.readSetting(_workspace);
+    final cs = await directory.readSetting(_cardStyle);
     return const AppearanceSettings().copyWith(
       dragHandles: DragHandles.values.where((v) => v.name == h).firstOrNull,
       font: AppFont.values.where((v) => v.name == f).firstOrNull,
       textScale: s,
       completeButton: c == null ? null : c != 'false',
       workspace: w == null ? null : w != 'false',
+      cardStyle: CardStyle.values.where((v) => v.name == cs).firstOrNull,
     );
   }
 
@@ -256,6 +258,9 @@ class DirectorySettingsService implements SettingsService {
   /// WS1 (ADR-0123): the workspace on wide windows.
   static const _workspace = 'ui.workspace';
 
+  /// UX13 (ADR-0129): the items' card style.
+  static const _cardStyle = 'ui.cardStyle';
+
   @override
   Future<void> setAppearance(AppearanceSettings settings) async {
     final s = settings.copyWith(); // clamped
@@ -264,6 +269,7 @@ class DirectorySettingsService implements SettingsService {
     await directory.writeSetting(_textScale, '${s.textScale}');
     await directory.writeSetting(_completeButton, '${s.completeButton}');
     await directory.writeSetting(_workspace, '${s.workspace}');
+    await directory.writeSetting(_cardStyle, s.cardStyle.name);
   }
 
   static const _maxOcc = 'planning.maxOccurrences';

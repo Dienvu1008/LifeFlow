@@ -1390,7 +1390,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get apCompleteButtonHint =>
-      'På tidslinjen og i kalenderen. Av: merk et element som fullført fra valgmenyen.';
+      'I oversikten, på tidslinjen og i kalenderen. Av: merk et element som fullført fra valgmenyen.';
 
   @override
   String get itMarkCompleted => 'Merk som fullført';
@@ -1753,6 +1753,19 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get stSyncAssistant => 'Synkronisering og assistent';
+
+  @override
+  String get apCardStyle => 'Kort';
+
+  @override
+  String get apCardStyleHint =>
+      'Hvordan oppgaver, hendelser og lister viser fargen sin i oversikten og på tidslinjen.';
+
+  @override
+  String get apCardSideBar => 'Sidelinje';
+
+  @override
+  String get apCardFilled => 'Fylt';
 
   @override
   String get navGoals => 'Mål';

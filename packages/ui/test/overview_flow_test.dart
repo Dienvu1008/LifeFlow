@@ -5,6 +5,8 @@ import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ui/src/theme/lifeflow_theme.dart' show itemColorOf;
+import 'package:ui/src/widgets/item_card.dart';
 import 'fake_world.dart';
 
 FakeWorld world() {
@@ -150,10 +152,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('colour-0')));
     await tester.pumpAndSettle();
     expect(w.calls.last, 'task.color:A:0');
-    // The bar on the left takes the colour.
-    final bar = tester.widgetList<DecoratedBox>(
-        find.ancestor(of: find.byKey(const ValueKey('task-A')), matching: find.byType(DecoratedBox)));
-    expect(bar.any((d) => (d.decoration as BoxDecoration?)?.border is BorderDirectional), isTrue);
+    // UX13: its card takes the colour.
+    final card = tester.widget<ItemCardPiece>(find.ancestor(of: find.byKey(const ValueKey('task-A')), matching: find.byType(ItemCardPiece)));
+    expect(card.colour, itemColorOf(tester.element(find.byKey(const ValueKey('task-A'))), 0));
     await menu(tester, 'Call mum', 'Colour…');
     await tester.tap(find.byKey(const Key('colour-none')));
     await tester.pumpAndSettle();

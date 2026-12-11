@@ -5,6 +5,7 @@ import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foundation/foundation.dart';
+import 'package:ui/src/widgets/item_card.dart';
 import 'package:ui/ui.dart';
 
 import 'fake_world.dart';
@@ -81,7 +82,7 @@ void main() {
       expect(tester.widget<Text>(path).data, 'Learn machine learning / Gradient descent');
       expect(tester.getTopLeft(path).dy, lessThan(tester.getTopLeft(find.text('Several variables')).dy));
       final ctx = tester.element(find.text('Several variables'));
-      final bars = tester.widgetList<DecoratedBox>(find.byType(DecoratedBox)).map((d) => switch (d.decoration) { BoxDecoration(border: BorderDirectional(:final start)) => start.color, _ => null }).toList();
+      final bars = tester.widgetList<ItemCardPiece>(find.byType(ItemCardPiece)).map((p) => p.colour).toList();
       expect(bars, contains(itemColorOf(ctx, 5)));
       expect(bars, isNot(contains(itemColorOf(ctx, 9))));
     });
@@ -163,14 +164,9 @@ void main() {
       final w = world(const []);
       await pump(tester, w, 'Overview');
       final ctx = tester.element(find.text('Gradient descent'));
-      // The row's colour is the start border of its frame.
-      Color? barOf(String title) {
-        final box = tester.widget<DecoratedBox>(find
-            .ancestor(of: find.text(title), matching: find.byWidgetPredicate(
-                (x) => x is DecoratedBox && x.decoration is BoxDecoration && (x.decoration as BoxDecoration).border is BorderDirectional))
-            .first);
-        return ((box.decoration as BoxDecoration).border! as BorderDirectional).start.color;
-      }
+      // UX13: the row's colour is its card's.
+      Color? barOf(String title) =>
+          tester.widget<ItemCardPiece>(find.ancestor(of: find.text(title), matching: find.byType(ItemCardPiece)).first).colour;
       expect(barOf('Gradient descent'), itemColorOf(ctx, 5));
       expect(barOf('Partial derivatives'), itemColorOf(ctx, 5), reason: 'its own colour 2 is not shown');
       expect(barOf('Call the bank'), itemColorOf(ctx, 3));

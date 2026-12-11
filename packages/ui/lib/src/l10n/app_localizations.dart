@@ -2477,7 +2477,7 @@ abstract class AppLocalizations {
   /// No description provided for @apCompleteButtonHint.
   ///
   /// In en, this message translates to:
-  /// **'On the Timeline and in the Calendar. Off: mark an item completed from its options menu.'**
+  /// **'In the Overview, on the Timeline and in the Calendar. Off: mark an item completed from its options menu.'**
   String get apCompleteButtonHint;
 
   /// No description provided for @itMarkCompleted.
@@ -3097,6 +3097,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync and assistant'**
   String get stSyncAssistant;
+
+  /// No description provided for @apCardStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get apCardStyle;
+
+  /// No description provided for @apCardStyleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How tasks, events and lists show their colour in the Overview and on the Timeline.'**
+  String get apCardStyleHint;
+
+  /// No description provided for @apCardSideBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Side bar'**
+  String get apCardSideBar;
+
+  /// No description provided for @apCardFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled'**
+  String get apCardFilled;
 
   /// No description provided for @navGoals.
   ///

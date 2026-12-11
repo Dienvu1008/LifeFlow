@@ -1345,7 +1345,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get apCompleteButton => '项目上的完成复选框';
 
   @override
-  String get apCompleteButtonHint => '在时间线和日历中。关闭后：在项目的选项菜单中标记为已完成。';
+  String get apCompleteButtonHint => '在概览、时间线和日历中。关闭后：在项目的选项菜单中标记为已完成。';
 
   @override
   String get itMarkCompleted => '标记为已完成';
@@ -1694,6 +1694,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stSyncAssistant => '同步与助手';
+
+  @override
+  String get apCardStyle => '卡片';
+
+  @override
+  String get apCardStyleHint => '任务、活动和列表在概览和时间线中显示颜色的方式。';
+
+  @override
+  String get apCardSideBar => '侧边色条';
+
+  @override
+  String get apCardFilled => '填充';
 
   @override
   String get navGoals => '目标';

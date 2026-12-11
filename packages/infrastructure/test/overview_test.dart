@@ -328,6 +328,17 @@ void main() {
     expect(const AppearanceSettings().copyWith(completeButton: false).completeButton, isFalse);
   });
 
+  test('UX13: the card style is a device setting (the side bar by default; an unknown value is the default)', () async {
+    final s = DirectorySettingsService(dir);
+    expect((await s.appearance()).cardStyle, CardStyle.sideBar);
+    await s.setAppearance(const AppearanceSettings(cardStyle: CardStyle.filled));
+    expect((await DirectorySettingsService(dir).appearance()).cardStyle, CardStyle.filled);
+    expect(await dir.readSetting('ui.cardStyle'), 'filled');
+    await dir.writeSetting('ui.cardStyle', 'striped');
+    expect((await s.appearance()).cardStyle, CardStyle.sideBar);
+    expect(const AppearanceSettings(cardStyle: CardStyle.filled), isNot(const AppearanceSettings()));
+  });
+
   test('the expand state is a device setting', () async {
     final s = DirectorySettingsService(dir);
     expect(await s.collapsedItems(), isEmpty);

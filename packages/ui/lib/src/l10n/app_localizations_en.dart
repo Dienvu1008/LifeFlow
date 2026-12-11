@@ -1387,7 +1387,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apCompleteButtonHint =>
-      'On the Timeline and in the Calendar. Off: mark an item completed from its options menu.';
+      'In the Overview, on the Timeline and in the Calendar. Off: mark an item completed from its options menu.';
 
   @override
   String get itMarkCompleted => 'Mark as completed';
@@ -1748,6 +1748,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stSyncAssistant => 'Sync and assistant';
+
+  @override
+  String get apCardStyle => 'Cards';
+
+  @override
+  String get apCardStyleHint =>
+      'How tasks, events and lists show their colour in the Overview and on the Timeline.';
+
+  @override
+  String get apCardSideBar => 'Side bar';
+
+  @override
+  String get apCardFilled => 'Filled';
 
   @override
   String get navGoals => 'Goals';

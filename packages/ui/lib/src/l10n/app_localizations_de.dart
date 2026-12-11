@@ -1402,7 +1402,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get apCompleteButtonHint =>
-      'In der Zeitleiste und im Kalender. Aus: als erledigt markieren im Optionsmenü des Eintrags.';
+      'In der Übersicht, der Zeitleiste und im Kalender. Aus: als erledigt markieren im Optionsmenü des Eintrags.';
 
   @override
   String get itMarkCompleted => 'Als erledigt markieren';
@@ -1765,6 +1765,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stSyncAssistant => 'Synchronisierung und Assistent';
+
+  @override
+  String get apCardStyle => 'Karten';
+
+  @override
+  String get apCardStyleHint =>
+      'Wie Aufgaben, Termine und Listen ihre Farbe in der Übersicht und der Zeitleiste zeigen.';
+
+  @override
+  String get apCardSideBar => 'Seitenleiste';
+
+  @override
+  String get apCardFilled => 'Gefüllt';
 
   @override
   String get navGoals => 'Ziele';
