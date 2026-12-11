@@ -465,6 +465,18 @@ class FakeWorld
   @override
   bool isKnown(String zone) => zones.contains(zone);
 
+  /// UX12: the zones' offsets in November (no summer time in the tests).
+  static const _offsets = {'Asia/Ho_Chi_Minh': 7, 'Europe/Berlin': 1, 'UTC': 0};
+
+  @override
+  SchedulePointInput inZone(SchedulePointInput p, String zone) {
+    if (!p.isTimed || p.zone == zone || !isKnown(zone) || !isKnown(p.zone!)) return p;
+    final d = p.date, t = p.time!;
+    final at = DateTime.utc(d.year, d.month, d.day, t.hour, t.minute)
+        .add(Duration(hours: _offsets[zone]! - _offsets[p.zone!]!));
+    return SchedulePointInput.at(LocalDate(at.year, at.month, at.day), TimeOfDayValue(at.hour, at.minute), zone);
+  }
+
   @override
   Future<ProfileView?> active() async =>
       profiles.firstWhere((p) => p.id == activeId).asActive(true);

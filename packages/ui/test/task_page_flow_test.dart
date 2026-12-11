@@ -128,7 +128,7 @@ void main() {
     final w = world();
     await pumpApp(tester, w);
     await openPage(tester, 'Visa');
-    // UX6: the checklist is above the subtasks; they may be further down.
+    // UX12 (ADR-0128): the subtasks are right under the name.
     await tester.ensureVisible(find.bySemanticsLabel('Complete Photos'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Complete Photos'));
@@ -148,6 +148,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(w.calls.last, 'create:Pay the fee:p');
     expect(find.text('Pay the fee'), findsOneWidget);
+    await tester.ensureVisible(find.text('Photos'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Photos'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('task-page-parent')), findsOneWidget);

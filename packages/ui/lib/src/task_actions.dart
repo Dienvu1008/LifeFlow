@@ -205,18 +205,24 @@ class TaskOccurrenceTile extends ConsumerWidget {
 
   String _subtitle(String zone) {
     final s = item.start, e = item.end, d = item.deadline;
+    // UX12 (ADR-0128): the device's clock, without a zone; in a sheet, the
+    // item's own time too when its zone shows another.
+    final ds = s == null ? null : (item.deviceStart ?? s);
+    final de = e == null ? null : (item.deviceEnd ?? (s == null ? item.deviceStart : null) ?? e);
+    final dd = d == null ? null : (s == null && e == null ? (item.deviceStart ?? d) : d);
+    String t(SchedulePointInput own, SchedulePointInput shown) => deviceTimeText(own, shown, withZone: inSheet);
     final parts = <String>[
       if (item.isOverdue) 'Planned ${formatDate(item.date, today: today)}',
       if (showDate && !item.isOverdue) formatDate(item.date, today: today),
-      if (showTimes && s != null && s.isTimed)
-        e != null && e.isTimed && e.date == s.date && e.zone == s.zone
-            ? '${formatTimeOnly(s, deviceZone: zone)}–${e.time}'
-            : formatTimeOnly(s, deviceZone: zone),
-      if (s != null && e != null && e.date != s.date)
-        'Until ${formatPoint(e, today: today, deviceZone: zone)}'
-      else if (s == null && e != null && e.isTimed)
-        'Ends ${formatTimeOnly(e, deviceZone: zone)}',
-      if (d != null) 'Due ${formatPoint(d, today: today, deviceZone: zone)}',
+      if (showTimes && s != null && ds != null && ds.isTimed)
+        de != null && de.isTimed && de.date == ds.date && e!.zone == s.zone
+            ? '${t(s, ds)}–${de.time}'
+            : t(s, ds),
+      if (ds != null && de != null && de.date != ds.date)
+        'Until ${formatDate(de.date, today: today)}${de.isTimed ? ' ${t(e!, de)}' : ''}'
+      else if (s == null && e != null && de != null && de.isTimed)
+        'Ends ${t(e, de)}',
+      if (d != null && dd != null) 'Due ${formatDate(dd.date, today: today)}${dd.isTimed ? ' ${t(d, dd)}' : ''}',
       if (item.isRepeating) 'Repeats',
       if (item.isExtra) 'Another time',
       if (item.isMoved) 'Moved',
@@ -300,7 +306,8 @@ class TaskOccurrenceTile extends ConsumerWidget {
                 if (period != null) Text(period, key: ValueKey('period-${i.taskId}')),
                 if (conflictWith.isNotEmpty) ConflictBadge(conflictWith),
                 // UX9 (ADR-0120): the subtasks this time carries.
-                if (subtree.isNotEmpty) ItemSubtree(item: i, rows: subtree),
+                // UX12 (ADR-0128): open at once in a time's sheet.
+                if (subtree.isNotEmpty) ItemSubtree(item: i, rows: subtree, alwaysOpen: inSheet),
               ],
             ),
       trailing: PopupMenuButton<_OccurrenceAction>(
@@ -439,7 +446,11 @@ class ItemSubtree extends ConsumerWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(open ? Icons.expand_less : Icons.expand_more, size: 16),
             const SizedBox(width: 2),
-            Text(l.subtreeCount(done, rows.length), key: ValueKey('subtree-count-$_key'), style: theme.textTheme.bodySmall),
+            // UX12: wraps in a narrow row rather than overflow.
+            Flexible(
+              child: Text(l.subtreeCount(done, rows.length),
+                  key: ValueKey('subtree-count-$_key'), style: theme.textTheme.bodySmall),
+            ),
           ]),
         ),
       ),

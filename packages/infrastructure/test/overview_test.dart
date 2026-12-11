@@ -337,6 +337,20 @@ void main() {
     expect(await s.collapsedItems(), isEmpty);
   });
 
+  test('UX12: a point as another zone\'s clock shows it (summer time included)', () {
+    const zones = KernelZoneCatalog();
+    final day = LocalDate(2026, 11, 9);
+    final berlin = SchedulePointInput.at(day, TimeOfDayValue(9, 0), 'Europe/Berlin');
+    expect(zones.inZone(berlin, 'Asia/Ho_Chi_Minh'), SchedulePointInput.at(day, TimeOfDayValue(15, 0), 'Asia/Ho_Chi_Minh'));
+    final july = SchedulePointInput.at(LocalDate(2026, 7, 1), TimeOfDayValue(9, 0), 'Europe/Berlin');
+    expect(zones.inZone(july, 'Asia/Ho_Chi_Minh').time, TimeOfDayValue(14, 0));
+    final late = SchedulePointInput.at(day, TimeOfDayValue(20, 0), 'Europe/Berlin');
+    expect(zones.inZone(late, 'Asia/Ho_Chi_Minh').date, day.addDays(1));
+    expect(zones.inZone(berlin, 'Europe/Berlin'), berlin);
+    expect(zones.inZone(SchedulePointInput.date(day), 'Asia/Ho_Chi_Minh'), SchedulePointInput.date(day));
+    expect(zones.inZone(berlin, 'Nowhere/Else'), berlin);
+  });
+
   test('WS3: the workspace layout is a device setting, one per profile; null forgets it', () async {
     final s = DirectorySettingsService(dir);
     expect(await s.workspaceLayout('p1'), isNull);

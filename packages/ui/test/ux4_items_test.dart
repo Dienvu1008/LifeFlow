@@ -81,7 +81,7 @@ void main() {
       expect(tester.widget<Text>(path).data, 'Learn machine learning / Gradient descent');
       expect(tester.getTopLeft(path).dy, lessThan(tester.getTopLeft(find.text('Several variables')).dy));
       final ctx = tester.element(find.text('Several variables'));
-      final bars = tester.widgetList<Container>(find.byType(Container)).map((c) => c.color).toList();
+      final bars = tester.widgetList<DecoratedBox>(find.byType(DecoratedBox)).map((d) => switch (d.decoration) { BoxDecoration(border: BorderDirectional(:final start)) => start.color, _ => null }).toList();
       expect(bars, contains(itemColorOf(ctx, 5)));
       expect(bars, isNot(contains(itemColorOf(ctx, 9))));
     });

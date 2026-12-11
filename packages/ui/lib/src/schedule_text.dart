@@ -44,6 +44,18 @@ String formatTimeOnly(SchedulePointInput p, {required String deviceZone}) {
   return p.zone == deviceZone ? '${p.time}' : '${p.time} (${p.zone})';
 }
 
+/// UX12 (ADR-0128): a time as the device's clock shows it ([shown], resolved
+/// from [own]), without a zone. [withZone] (a time's sheet or page): when
+/// the item's own zone shows another time, that too: "15:00 (09:00
+/// Europe/Berlin)". A zone that only has another name (Asia/Bangkok and
+/// Asia/Ho_Chi_Minh, or Asia/Saigon) shows the same time, so nothing.
+String deviceTimeText(SchedulePointInput own, SchedulePointInput shown, {bool withZone = false}) {
+  if (!shown.isTimed) return '';
+  final base = '${shown.time}';
+  if (!withZone || !own.isTimed || (own.time == shown.time && own.date == shown.date)) return base;
+  return '$base (${own.time} ${own.zone})';
+}
+
 String describeRepeat(RepeatInput r) {
   final n = r.interval;
   final unit = switch (r.frequency) {
@@ -70,12 +82,17 @@ String describeRepeat(RepeatInput r) {
 }
 
 /// One line for a task row: "Start Today 09:00 · Due Fri 13 Nov · Every week".
-String describeSchedule(TaskScheduleInput s, {required LocalDate today, required String deviceZone}) {
-  String f(SchedulePointInput p) => formatPoint(p, today: today, deviceZone: deviceZone);
+/// UX12 (ADR-0128): [onDevice] given (the Overview), its points as the
+/// device's clock shows them, without a zone; a repeat in another zone reads
+/// at its first time's hour on the device.
+String describeSchedule(TaskScheduleInput s,
+    {required LocalDate today, required String deviceZone, SchedulePointInput Function(SchedulePointInput p)? onDevice}) {
+  SchedulePointInput d(SchedulePointInput p) => onDevice == null ? p : onDevice(p);
+  String f(SchedulePointInput p) => formatPoint(d(p), today: today, deviceZone: onDevice == null ? deviceZone : d(p).zone ?? deviceZone);
   final parts = <String>[
-    if (s.start != null && s.end != null && s.start!.date == s.end!.date &&
+    if (s.start != null && s.end != null && d(s.start!).date == d(s.end!).date &&
         s.start!.isTimed && s.start!.zone == s.end!.zone)
-      '${f(s.start!)}–${s.end!.time}'
+      '${f(s.start!)}–${d(s.end!).time}'
     else ...[
       if (s.start != null) 'Start ${f(s.start!)}',
       if (s.end != null) 'End ${f(s.end!)}',

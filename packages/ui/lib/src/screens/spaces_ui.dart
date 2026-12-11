@@ -202,9 +202,9 @@ class _JoinDialogState extends State<_JoinDialog> {
 
 // --- The switcher -------------------------------------------------------------
 
-/// P06d: whether the spaces in the drawer are open (kept while the app runs;
-/// open by default, as the list always was).
-final drawerSpacesOpenProvider = StateProvider<bool>((ref) => true);
+/// P06d: whether the spaces in the drawer are open (kept while the app runs).
+/// UX12 (ADR-0128): closed until opened.
+final drawerSpacesOpenProvider = StateProvider<bool>((ref) => false);
 
 /// The spaces in the drawer: a line with the space shown and a button to
 /// collapse or expand the list; the list is one entry each, then New and Join.
