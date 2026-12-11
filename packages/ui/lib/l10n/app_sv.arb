@@ -494,6 +494,8 @@
   "wsQuickOpenHint": "Gå till en flik, skärm, uppgift, händelse, ett dokument eller mål",
   "wsQuickOpenNothing": "Inga träffar",
   "wsEventGone": "Den här händelsen finns inte längre.",
+  "stResults": "Mätta uppgifter",
+  "stSyncAssistant": "Synkronisering och assistent",
   "navGoals": "Mål",
   "navSettings": "Inställningar",
   "navProfiles": "Profiler",

@@ -494,6 +494,8 @@
   "wsQuickOpenHint": "Gå til en fane, skjerm, oppgave, hendelse, et dokument eller mål",
   "wsQuickOpenNothing": "Ingen treff",
   "wsEventGone": "Denne hendelsen finnes ikke lenger.",
+  "stResults": "Målte oppgaver",
+  "stSyncAssistant": "Synkronisering og assistent",
   "navGoals": "Mål",
   "navSettings": "Innstillinger",
   "navProfiles": "Profiler",

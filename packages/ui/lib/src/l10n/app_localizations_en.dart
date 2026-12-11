@@ -1744,6 +1744,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wsEventGone => 'This event no longer exists.';
 
   @override
+  String get stResults => 'Measured tasks';
+
+  @override
+  String get stSyncAssistant => 'Sync and assistant';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

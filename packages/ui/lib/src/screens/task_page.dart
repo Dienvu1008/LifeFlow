@@ -6,7 +6,7 @@
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../widgets/readable_width.dart';
+import '../widgets/two_columns.dart';
 
 import '../habit_text.dart';
 import '../l10n.dart';
@@ -203,9 +203,10 @@ class _TaskPageState extends ConsumerState<TaskPage> {
           ),
         ],
       ),
-      body: ReadableWidth(child: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
-        children: [
+      // WS4b (ADR-0127): what it is on the left; when, where and what goes
+      // with it on the right, in a wide pane.
+      body: TwoColumns(
+        main: [
           ListTile(
             leading: Checkbox(
               key: const Key('task-page-done'),
@@ -326,43 +327,6 @@ class _TaskPageState extends ConsumerState<TaskPage> {
           // UX6 (ADR-0117): its checklist, under the notes (a time's own list is
           // on that time's page, UX10).
           ChecklistSection(task: t, repeats: t.schedule?.repeat != null),
-          // UX5 (ADR-0116): where it happens.
-          section(l.placeSection),
-          PlaceTile(
-            place: t.place,
-            onEdit: () async {
-              final r = await showDialog<(PlaceInput?,)>(context: context, builder: (_) => PlaceDialog(initial: t.place));
-              if (r == null || !context.mounted) return;
-              await reportResult(context, ref.read(taskServiceProvider).setPlace(t.id, r.$1));
-            },
-          ),
-          section(l.tpPlan),
-          ListTile(
-            key: const Key('task-page-schedule'),
-            leading: const Icon(Icons.event_outlined),
-            title: Text(l.tpSchedule),
-            subtitle: Text(t.schedule == null
-                ? l.tpNotScheduled
-                : describeSchedule(t.schedule!, today: today, deviceZone: zone)),
-            onTap: () => openScheduleEditor(context, ref, taskId: t.id, title: t.title, initial: t.schedule),
-          ),
-          // P06c: times outside its own repeat.
-          ExtraTimesSection(subject: ExtraTimeSubject.task, subjectId: t.id, title: t.title),
-          ListTile(
-            key: const Key('task-page-habit'),
-            leading: const Icon(Icons.track_changes_outlined),
-            title: Text(l.ovHabitAndTarget),
-            subtitle: Text(tracked == null ? l.tpNotTracked : (currentPeriodLine(tracked) ?? statsLine(tracked))),
-            onTap: () => openHabitPage(context, taskId: t.id, title: t.title),
-          ),
-          // UX2 (ADR-0109): what was focused on it.
-          TaskFocusSection(taskId: t.id),
-          ListTile(
-            key: const Key('task-page-goals'),
-            leading: const Icon(Icons.flag_outlined),
-            title: Text(l.ovGoals),
-            onTap: () => showGoalsOfTask(context, ref, taskId: t.id, title: t.title),
-          ),
           section(l.tpSubtasks),
           // UX9 (ADR-0120): its subtasks keep their place in the Overview.
           if (subtasks.isNotEmpty)
@@ -405,6 +369,45 @@ class _TaskPageState extends ConsumerState<TaskPage> {
                 ),
               ),
             ),
+        ],
+        side: [
+          // UX5 (ADR-0116): where it happens.
+          section(l.placeSection),
+          PlaceTile(
+            place: t.place,
+            onEdit: () async {
+              final r = await showDialog<(PlaceInput?,)>(context: context, builder: (_) => PlaceDialog(initial: t.place));
+              if (r == null || !context.mounted) return;
+              await reportResult(context, ref.read(taskServiceProvider).setPlace(t.id, r.$1));
+            },
+          ),
+          section(l.tpPlan),
+          ListTile(
+            key: const Key('task-page-schedule'),
+            leading: const Icon(Icons.event_outlined),
+            title: Text(l.tpSchedule),
+            subtitle: Text(t.schedule == null
+                ? l.tpNotScheduled
+                : describeSchedule(t.schedule!, today: today, deviceZone: zone)),
+            onTap: () => openScheduleEditor(context, ref, taskId: t.id, title: t.title, initial: t.schedule),
+          ),
+          // P06c: times outside its own repeat.
+          ExtraTimesSection(subject: ExtraTimeSubject.task, subjectId: t.id, title: t.title),
+          ListTile(
+            key: const Key('task-page-habit'),
+            leading: const Icon(Icons.track_changes_outlined),
+            title: Text(l.ovHabitAndTarget),
+            subtitle: Text(tracked == null ? l.tpNotTracked : (currentPeriodLine(tracked) ?? statsLine(tracked))),
+            onTap: () => openHabitPage(context, taskId: t.id, title: t.title),
+          ),
+          // UX2 (ADR-0109): what was focused on it.
+          TaskFocusSection(taskId: t.id),
+          ListTile(
+            key: const Key('task-page-goals'),
+            leading: const Icon(Icons.flag_outlined),
+            title: Text(l.ovGoals),
+            onTap: () => showGoalsOfTask(context, ref, taskId: t.id, title: t.title),
+          ),
           // UX5 (ADR-0116): its web links, and its documents (P05a T8; linked
           // from here too).
           LinksSection(
@@ -418,7 +421,7 @@ class _TaskPageState extends ConsumerState<TaskPage> {
           ),
           ItemDocumentsSection(type: DocumentItemType.task, itemId: t.id, editable: true),
         ],
-      )),
+      ),
     );
   }
 }

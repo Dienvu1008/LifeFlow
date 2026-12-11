@@ -494,6 +494,8 @@
   "wsQuickOpenHint": "Ir a una pestaña, pantalla, tarea, evento, documento u objetivo",
   "wsQuickOpenNothing": "No hay coincidencias",
   "wsEventGone": "Este evento ya no existe.",
+  "stResults": "Tareas medidas",
+  "stSyncAssistant": "Sincronización y asistente",
   "navGoals": "Metas",
   "navSettings": "Ajustes",
   "navProfiles": "Perfiles",

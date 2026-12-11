@@ -3086,6 +3086,18 @@ abstract class AppLocalizations {
   /// **'This event no longer exists.'**
   String get wsEventGone;
 
+  /// No description provided for @stResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured tasks'**
+  String get stResults;
+
+  /// No description provided for @stSyncAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync and assistant'**
+  String get stSyncAssistant;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

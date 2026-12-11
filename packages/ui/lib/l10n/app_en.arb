@@ -847,6 +847,8 @@
   "wsQuickOpenHint": "Go to a tab, screen, task, event, document or goal",
   "wsQuickOpenNothing": "Nothing matches",
   "wsEventGone": "This event no longer exists.",
+  "stResults": "Measured tasks",
+  "stSyncAssistant": "Sync and assistant",
   "navGoals": "Goals",
   "navSettings": "Settings",
   "navProfiles": "Profiles",

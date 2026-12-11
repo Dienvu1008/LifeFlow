@@ -1749,6 +1749,12 @@ class AppLocalizationsNb extends AppLocalizations {
   String get wsEventGone => 'Denne hendelsen finnes ikke lenger.';
 
   @override
+  String get stResults => 'Målte oppgaver';
+
+  @override
+  String get stSyncAssistant => 'Synkronisering og assistent';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

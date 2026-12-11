@@ -145,3 +145,9 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 120 | Windows | Hover the cross of a tab and the split button | "Close (Ctrl+W)" and "Open to the side (Ctrl+\)" | **auto + anh** |
 | 121 | Android | A tablet in landscape: swipe the tabs; long press a tab and drag it to the right edge; long press another and let go | The tabs scroll; the tab moves to a new pane; the menu shows | **auto + anh** |
 | 122 | Android | Drag the border between panes and the sidebar's edge with a finger; close a tab with its cross | Each is easy to catch; nothing is hit by mistake | **anh** |
+| | | **WS4b: two columns in wide panes (ADR-0127)** | | |
+| 123 | Windows | A wide window, one pane: open a task; type in its notes; make the window narrower, then wide again | Notes, checklist and subtasks on the left; plan, place, links, files and documents on the right; one list when narrow; what was typed stays | **auto (two_columns_test) + anh** |
+| 124 | Windows | Timeline: a time's sheet, "Details of this time"; also an event's time | This time, its notes and checklist on the left; its place, links, files and documents on the right | **auto + anh** |
+| 125 | Windows | Settings in a wide window; choose each part on the left; change a setting | The chosen part alone on the right; the setting is kept. Narrow: one long list as before | **auto + anh** |
+| 126 | Windows | Goals in a wide window with several goals; open one | Cards side by side with their progress; a card opens its goal. The trash is a list | **auto + anh** |
+| 127 | Android | A tablet in landscape: the same four | The same, easy to read; two panes side by side show one column each | **anh** |

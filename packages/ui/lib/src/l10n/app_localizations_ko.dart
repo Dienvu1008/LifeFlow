@@ -1701,6 +1701,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get wsEventGone => '이 일정은 더 이상 없습니다.';
 
   @override
+  String get stResults => '측정하는 할 일';
+
+  @override
+  String get stSyncAssistant => '동기화 및 도우미';
+
+  @override
   String get navGoals => '목표';
 
   @override

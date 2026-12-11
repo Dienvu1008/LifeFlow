@@ -1690,6 +1690,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wsEventGone => '此活动已不存在。';
 
   @override
+  String get stResults => '计量任务';
+
+  @override
+  String get stSyncAssistant => '同步与助手';
+
+  @override
   String get navGoals => '目标';
 
   @override

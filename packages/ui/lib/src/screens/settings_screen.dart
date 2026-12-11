@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 import '../widgets/readable_width.dart';
+import '../widgets/two_columns.dart';
 
 import '../shell.dart' show shellMenuButton;
 import '../providers.dart';
@@ -202,19 +203,14 @@ class _LookSettings extends ConsumerWidget {
     ]);
   }
 }
-/// App settings of this device.
-class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+/// Moving a task with subtasks to the trash: what happens to them.
+class _TaskSettings extends ConsumerWidget {
+  const _TaskSettings();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final policy = ref.watch(subtaskTrashPolicyProvider);
-    return Scaffold(
-      appBar: AppBar(leading: shellMenuButton(context), title: Text(context.l10n.settings)),
-      body: ReadableWidth(child: ListView(
-        children: [
-          const _AppearanceSettings(),
-          const Divider(height: 32),
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
             child: Text(context.l10n.tasks, style: Theme.of(context).textTheme.titleSmall),
@@ -258,32 +254,104 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const Divider(height: 32),
-          const _CalendarSettings(),
-          const Divider(height: 32),
-          const _ResultSettings(),
-          const Divider(height: 32),
-          const _ReminderSettings(),
-          const Divider(height: 32),
-          // P04 T5 (D9): Settings → Sync.
-          const SyncSettingsTile(),
-          // P06 T7: Settings → Assistant (where the app has one).
-          const AssistantSettingsTile(),
-          const Divider(height: 32),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-            child: Text(context.l10n.about, style: Theme.of(context).textTheme.titleSmall),
-          ),
-          ListTile(
-            key: const Key('open-source-licenses'),
-            leading: const Icon(Icons.description_outlined),
-            title: Text(context.l10n.openSourceLicenses),
-            subtitle: Text(context.l10n.theLicensesOfTheSoftwareLifeflow),
-            onTap: () => showLicensePage(context: context, applicationName: 'LifeFlow'),
-          ),
-          const SizedBox(height: 24),
-        ],
-      )),
+    ]);
+  }
+}
+
+/// A part of Settings: its name in the list of a wide pane, and what it has.
+typedef SettingsSection = ({String key, String label, IconData icon, List<Widget> body});
+
+/// The parts of Settings, in order.
+List<SettingsSection> settingsSections(BuildContext context) {
+  final l = context.l10n;
+  return [
+    (key: 'appearance', label: l.appearance, icon: Icons.palette_outlined, body: const [_AppearanceSettings()]),
+    (key: 'tasks', label: l.tasks, icon: Icons.task_alt, body: const [SizedBox(height: 16), _TaskSettings()]),
+    (key: 'calendar', label: l.calendar, icon: Icons.calendar_month_outlined, body: const [SizedBox(height: 16), _CalendarSettings()]),
+    (key: 'results', label: l.stResults, icon: Icons.straighten_outlined, body: const [SizedBox(height: 8), _ResultSettings()]),
+    (key: 'reminders', label: l.reminders, icon: Icons.notifications_outlined, body: const [SizedBox(height: 16), _ReminderSettings()]),
+    // P04 T5 (D9): Settings → Sync; P06 T7: Settings → Assistant (where the
+    // app has one).
+    (key: 'sync', label: l.stSyncAssistant, icon: Icons.sync, body: const [SyncSettingsTile(), AssistantSettingsTile()]),
+    (
+      key: 'about',
+      label: l.about,
+      icon: Icons.info_outline,
+      body: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          child: Text(l.about, style: Theme.of(context).textTheme.titleSmall),
+        ),
+        ListTile(
+          key: const Key('open-source-licenses'),
+          leading: const Icon(Icons.description_outlined),
+          title: Text(l.openSourceLicenses),
+          subtitle: Text(l.theLicensesOfTheSoftwareLifeflow),
+          onTap: () => showLicensePage(context: context, applicationName: 'LifeFlow'),
+        ),
+      ],
+    ),
+  ];
+}
+
+/// App settings of this device. WS4b (ADR-0127): in a wide pane, the list of
+/// its parts on the left and the chosen part on the right; one list
+/// otherwise.
+class SettingsScreen extends ConsumerStatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  String _shown = 'appearance';
+
+  @override
+  Widget build(BuildContext context) {
+    final sections = settingsSections(context);
+    return Scaffold(
+      appBar: AppBar(leading: shellMenuButton(context), title: Text(context.l10n.settings)),
+      body: LayoutBuilder(builder: (context, box) {
+        if (box.maxWidth < twoColumnsMinWidth) {
+          return ReadableWidth(
+            child: ListView(children: [
+              for (final (i, s) in sections.indexed) ...[
+                if (i > 0) const Divider(height: 32),
+                ...s.body,
+              ],
+              const SizedBox(height: 24),
+            ]),
+          );
+        }
+        final shown = sections.where((s) => s.key == _shown).firstOrNull ?? sections.first;
+        return ReadableWidth(
+          maxWidth: twoColumnsMaxWidth,
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(
+              width: 260,
+              child: ListView(key: const Key('settings-sections'), padding: const EdgeInsets.symmetric(vertical: 8), children: [
+                for (final s in sections)
+                  ListTile(
+                    key: ValueKey('settings-section-${s.key}'),
+                    leading: Icon(s.icon),
+                    title: Text(s.label),
+                    selected: s.key == shown.key,
+                    shape: const StadiumBorder(),
+                    onTap: () => setState(() => _shown = s.key),
+                  ),
+              ]),
+            ),
+            VerticalDivider(width: 1, color: Theme.of(context).dividerColor),
+            Expanded(
+              child: ListView(
+                key: ValueKey('settings-part-${shown.key}'),
+                children: [...shown.body, const SizedBox(height: 24)],
+              ),
+            ),
+          ]),
+        );
+      }),
     );
   }
 }

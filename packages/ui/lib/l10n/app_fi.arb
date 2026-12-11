@@ -494,6 +494,8 @@
   "wsQuickOpenHint": "Siirry välilehteen, näkymään, tehtävään, tapahtumaan, asiakirjaan tai tavoitteeseen",
   "wsQuickOpenNothing": "Ei osumia",
   "wsEventGone": "Tätä tapahtumaa ei ole enää.",
+  "stResults": "Mitattavat tehtävät",
+  "stSyncAssistant": "Synkronointi ja avustaja",
   "navGoals": "Tavoitteet",
   "navSettings": "Asetukset",
   "navProfiles": "Profiilit",

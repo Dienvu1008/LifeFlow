@@ -7,7 +7,7 @@ import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
-import '../widgets/readable_width.dart';
+import '../widgets/two_columns.dart';
 
 import '../calendar_layout.dart' show CalendarEntry;
 import '../documents/document_page.dart' show ItemDocumentsSection;
@@ -337,13 +337,15 @@ class _TaskTimePageState extends ConsumerState<TaskTimePage> {
     return Scaffold(
       key: const Key('task-time-page'),
       appBar: AppBar(title: Text(l.timePageTitle), actions: [TaskTimeMenu(item: i, row: widget.row, today: today)]),
-      body: ReadableWidth(child: StreamBuilder<TimeDetails>(
+      // WS4b (ADR-0127): this time on the left; where, and what goes with
+      // it, on the right in a wide pane.
+      body: StreamBuilder<TimeDetails>(
         stream: _details,
         builder: (context, snap) {
           final d = snap.data;
           final chosen = d?.subtasks.value;
           final subtree = subtreeOf(byId.values, t.id, chosen: chosen);
-          return ListView(padding: const EdgeInsets.only(bottom: 32), children: [
+          return TwoColumns(main: [
             ListTile(
               key: const Key('time-header'),
               leading: Checkbox(
@@ -386,8 +388,6 @@ class _TaskTimePageState extends ConsumerState<TaskTimePage> {
             _section(context, l.tpNotes),
             if (d != null) TimeNotesField(key: ValueKey('tv-notes-$_layer'), time: _time, layer: _layer, notes: d.notes),
             ChecklistSection(task: t, repeats: t.schedule?.repeat != null, time: _time, layer: _layer, list: d?.checklist),
-            _section(context, l.placeSection),
-            if (d != null) TimePlaceTile(time: _time, layer: _layer, place: d.place),
             if (direct.isNotEmpty) ...[
               _section(context, l.tpSubtasks),
               if (d != null) TimeSubtasksControl(time: _time, layer: _layer, chosen: d.subtasks, all: direct),
@@ -402,12 +402,15 @@ class _TaskTimePageState extends ConsumerState<TaskTimePage> {
                   ),
                 ),
             ],
+          ], side: [
+            _section(context, l.placeSection),
+            if (d != null) TimePlaceTile(time: _time, layer: _layer, place: d.place),
             if (t.links.isNotEmpty) LinksSection(links: t.links, onChanged: null),
             if (t.files.isNotEmpty) ItemFilesSection(files: t.files, onChanged: null),
             ItemDocumentsSection(type: DocumentItemType.task, itemId: t.id),
           ]);
         },
-      )),
+      ),
     );
   }
 }
@@ -513,14 +516,14 @@ class _EventTimePageState extends ConsumerState<EventTimePage> {
     return Scaffold(
       key: const Key('event-time-page'),
       appBar: AppBar(title: Text(l.timePageTitle), actions: [EventTimeMenu(event: ev, today: today)]),
-      body: ReadableWidth(child: FutureBuilder<EventDetails?>(
+      body: FutureBuilder<EventDetails?>(
         future: _whole,
         builder: (context, snap) {
           final whole = snap.data?.input;
           final place = _location == null || _location!.isEmpty
               ? null
               : (whole?.effectivePlace?.name == _location ? whole!.effectivePlace : PlaceInput(name: _location));
-          return ListView(padding: const EdgeInsets.only(bottom: 32), children: [
+          return TwoColumns(main: [
             ListTile(
               key: const Key('time-header'),
               leading: const Icon(Icons.event),
@@ -588,6 +591,7 @@ class _EventTimePageState extends ConsumerState<EventTimePage> {
                     TextButton(key: const Key('time-clear-notes'), onPressed: () => _save(eventNotes: true), child: Text(l.tvClear)),
                 ]),
               ),
+          ], side: [
             _section(context, l.placeSection),
             PlaceTile(place: place),
             if (_canChange)
@@ -628,7 +632,7 @@ class _EventTimePageState extends ConsumerState<EventTimePage> {
             ItemDocumentsSection(type: DocumentItemType.event, itemId: ev.eventId),
           ]);
         },
-      )),
+      ),
     );
   }
 }

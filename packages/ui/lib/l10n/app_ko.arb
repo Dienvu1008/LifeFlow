@@ -494,6 +494,8 @@
   "wsQuickOpenHint": "탭, 화면, 할 일, 일정, 문서 또는 목표로 이동",
   "wsQuickOpenNothing": "일치하는 항목 없음",
   "wsEventGone": "이 일정은 더 이상 없습니다.",
+  "stResults": "측정하는 할 일",
+  "stSyncAssistant": "동기화 및 도우미",
   "navGoals": "목표",
   "navSettings": "설정",
   "navProfiles": "프로필",
