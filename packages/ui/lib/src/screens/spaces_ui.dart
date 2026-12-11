@@ -11,6 +11,7 @@
 //              visible is shown first (PRIV-002)
 // Every action goes through the SharingService and SpaceService ports.
 import 'dart:async';
+import '../widgets/readable_width.dart';
 
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
@@ -560,7 +561,7 @@ class SpacePage extends ConsumerWidget {
     return Scaffold(
       key: const Key('space-page'),
       appBar: AppBar(title: Text(name)),
-      body: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
+      body: ReadableWidth(child: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
         if (s.rulesChanged)
           MaterialBanner(
             key: const Key('space-rules-changed'),
@@ -690,7 +691,7 @@ class SpacePage extends ConsumerWidget {
               },
             ),
         ],
-      ]),
+      ])),
     );
   }
 }

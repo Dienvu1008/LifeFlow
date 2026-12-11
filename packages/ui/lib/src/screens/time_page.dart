@@ -7,6 +7,7 @@ import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
+import '../widgets/readable_width.dart';
 
 import '../calendar_layout.dart' show CalendarEntry;
 import '../documents/document_page.dart' show ItemDocumentsSection;
@@ -336,7 +337,7 @@ class _TaskTimePageState extends ConsumerState<TaskTimePage> {
     return Scaffold(
       key: const Key('task-time-page'),
       appBar: AppBar(title: Text(l.timePageTitle), actions: [TaskTimeMenu(item: i, row: widget.row, today: today)]),
-      body: StreamBuilder<TimeDetails>(
+      body: ReadableWidth(child: StreamBuilder<TimeDetails>(
         stream: _details,
         builder: (context, snap) {
           final d = snap.data;
@@ -406,7 +407,7 @@ class _TaskTimePageState extends ConsumerState<TaskTimePage> {
             ItemDocumentsSection(type: DocumentItemType.task, itemId: t.id),
           ]);
         },
-      ),
+      )),
     );
   }
 }
@@ -512,7 +513,7 @@ class _EventTimePageState extends ConsumerState<EventTimePage> {
     return Scaffold(
       key: const Key('event-time-page'),
       appBar: AppBar(title: Text(l.timePageTitle), actions: [EventTimeMenu(event: ev, today: today)]),
-      body: FutureBuilder<EventDetails?>(
+      body: ReadableWidth(child: FutureBuilder<EventDetails?>(
         future: _whole,
         builder: (context, snap) {
           final whole = snap.data?.input;
@@ -627,7 +628,7 @@ class _EventTimePageState extends ConsumerState<EventTimePage> {
             ItemDocumentsSection(type: DocumentItemType.event, itemId: ev.eventId),
           ]);
         },
-      ),
+      )),
     );
   }
 }

@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import '../widgets/readable_width.dart';
 
 import '../l10n.dart';
 import '../providers.dart';
@@ -136,7 +137,7 @@ class SyncScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l.sySync)),
-      body: ListView(children: [...children, const SizedBox(height: 24)]),
+      body: ReadableWidth(child: ListView(children: [...children, const SizedBox(height: 24)])),
     );
   }
 
@@ -494,14 +495,14 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
     };
     return Scaffold(
       appBar: AppBar(title: Text(_step == _Step.join ? l.syJoinTitle : l.syTurnOnTitle)),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ReadableWidth(child: ListView(padding: const EdgeInsets.all(16), children: [
         ...body,
         if (_error != null && _step != _Step.problem) ...[
           const SizedBox(height: 12),
           Text(_error!, key: const Key('setup-error'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
         ],
         if (_busy) const Padding(padding: EdgeInsets.only(top: 16), child: LinearProgressIndicator()),
-      ]),
+      ])),
     );
   }
 

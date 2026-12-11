@@ -31,6 +31,9 @@ Future<void> pump(WidgetTester tester, FakeWorld w, {double width = 1400}) async
   await tester.pumpAndSettle();
 }
 
+/// A computer (the tests' platform is Android otherwise): a mouse drags tabs.
+final desktop = TargetPlatformVariant.only(TargetPlatform.windows);
+
 Finder tab(String key) => find.byKey(ValueKey('ws-tab-$key'));
 Finder tabIn(int pane, String key) => find.descendant(of: find.byKey(ValueKey('ws-tabs-$pane')), matching: tab(key));
 Finder divider(int i) => find.byKey(ValueKey('ws-divider-$i'));
@@ -231,7 +234,7 @@ void main() {
     await dragTab(tester, tab('task:t'), tester.getCenter(tab('screen:0')));
     expect(find.byKey(const ValueKey('ws-tabs-1')), findsNothing);
     expect(tabIn(0, 'task:t'), findsOneWidget);
-  });
+  }, variant: desktop);
 
   testWidgets('the tab menu: open to the side, move right and left, close the others', (tester) async {
     await pump(tester, world());

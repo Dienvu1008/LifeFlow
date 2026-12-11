@@ -1,6 +1,7 @@
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../widgets/readable_width.dart';
 
 import '../habit_text.dart';
 import '../messages.dart';
@@ -79,11 +80,11 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
                 onEvent: () => openEventEditor(context, ref),
               )
             : null,
-        body: OverviewView(
+        body: ReadableWidth(child: OverviewView(
           revealId: _revealId,
           onRevealed: () => _revealId = null,
           onAddSubtask: _addTask,
-        ),
+        )),
       );
 }
 
@@ -100,7 +101,7 @@ class TimelineScreen extends ConsumerWidget {
           titleSpacing: 0,
           title: const TimelineBar(),
         ),
-        body: const TimelineView(),
+        body: ReadableWidth(child: const TimelineView()),
       );
 }
 /// P03 UX U6 (U-D2, ADR-0050): Habits is a destination of its own.
@@ -134,7 +135,7 @@ class HabitsScreen extends ConsumerWidget {
           },
           child: const Icon(Icons.add),
         ),
-        body: const _HabitList(),
+        body: ReadableWidth(child: const _HabitList()),
       );
 }
 

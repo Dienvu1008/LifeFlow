@@ -98,6 +98,24 @@ int maxPanesFor(TargetPlatform platform) => switch (platform) {
       _ => maxPanesDesktop,
     };
 
+/// WS4 (ADR-0126): a tablet or a phone (fingers, not a mouse).
+bool isTouchPlatform(TargetPlatform platform) => maxPanesFor(platform) == maxPanesTouch;
+
+/// The height of a pane's tab bar: taller for a finger.
+double tabBarHeightFor(TargetPlatform platform) => isTouchPlatform(platform) ? 48 : 40;
+
+/// The width of the border between panes, and of the sidebar's edge: wider
+/// for a finger.
+double edgeWidthFor(TargetPlatform platform) => isTouchPlatform(platform) ? 16 : 6;
+
+/// [label] with its key, as "Close (Ctrl+W)" ("⌘W" on a Mac); just
+/// [label] on a tablet or a phone.
+String withShortcut(BuildContext context, String label, String key) => switch (Theme.of(context).platform) {
+      TargetPlatform.macOS => '$label (⌘$key)',
+      final p when isTouchPlatform(p) => label,
+      _ => '$label (Ctrl+$key)',
+    };
+
 /// Panes side by side from this window width.
 const splitBreakpoint = 1100.0;
 
@@ -638,7 +656,14 @@ class _WorkspaceAreaState extends ConsumerState<WorkspaceArea> {
               onWillAcceptWithDetails: (d) => d.data.pane != pi,
               onAcceptWithDetails: (d) => _move(d.data, pi),
               builder: (context, candidates, _) => Stack(fit: StackFit.expand, children: [
-                _paneContent(pi, p, body),
+                // WS4 (ADR-0126): what is in a pane measures the pane, not the
+                // window (the Calendar's view, a list's readable width).
+                LayoutBuilder(
+                  builder: (context, box) => MediaQuery(
+                    data: MediaQuery.of(context).copyWith(size: box.biggest),
+                    child: _paneContent(pi, p, body),
+                  ),
+                ),
                 if (candidates.isNotEmpty)
                   IgnorePointer(child: ColoredBox(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08))),
               ]),
@@ -659,12 +684,13 @@ class _WorkspaceAreaState extends ConsumerState<WorkspaceArea> {
     }
     return LayoutBuilder(builder: (context, c) {
       final total = c.maxWidth;
+      final edge = edgeWidthFor(Theme.of(context).platform);
       final row = Row(children: [
         for (var pi = 0; pi < ws.panes.length; pi++) ...[
           if (pi > 0) _PaneDivider(index: pi - 1, total: total),
           SizedBox(
             key: ValueKey('ws-slot-${ws.panes[pi].id}'),
-            width: (total - 6.0 * (ws.panes.length - 1)) * ws.sizes[pi],
+            width: (total - edge * (ws.panes.length - 1)) * ws.sizes[pi],
             child: pane(pi),
           ),
         ],
@@ -709,7 +735,7 @@ class _PaneDivider extends ConsumerWidget {
           behavior: HitTestBehavior.opaque,
           onHorizontalDragUpdate: (d) => ref.read(workspaceProvider.notifier).resize(index, d.delta.dx / total),
           onDoubleTap: () => ref.read(workspaceProvider.notifier).evenSizes(),
-          child: SizedBox(width: 6, child: Center(child: VerticalDivider(width: 1, color: Theme.of(context).dividerColor))),
+          child: SizedBox(width: edgeWidthFor(Theme.of(context).platform), child: Center(child: VerticalDivider(width: 1, color: Theme.of(context).dividerColor))),
         ),
       );
 }
@@ -795,7 +821,7 @@ class WorkspaceTabBar extends ConsumerWidget {
     return Material(
       color: focused ? theme.colorScheme.surfaceContainer : theme.colorScheme.surfaceContainerLow,
       child: SizedBox(
-        height: 40,
+        height: tabBarHeightFor(theme.platform),
         child: Row(children: [
           if (fold)
             IconButton(
@@ -831,7 +857,7 @@ class WorkspaceTabBar extends ConsumerWidget {
           if (canSplit && active != null)
             IconButton(
               key: ValueKey('ws-split-$pane'),
-              tooltip: context.l10n.wsOpenToSide,
+              tooltip: withShortcut(context, context.l10n.wsOpenToSide, r'\'),
               icon: const Icon(Icons.vertical_split_outlined, size: 20),
               onPressed: () => ctl.openToSide(active!, from: pane),
             ),
@@ -873,10 +899,12 @@ class _Tab extends ConsumerWidget {
     };
     // WS3: a page made again whose title is not known (yet, or any more).
     if (label.isEmpty) label = '…';
+    // WS4 (ADR-0126): a finger needs more room, and a key is worth telling.
+    final touch = isTouchPlatform(theme.platform);
     final colour = active ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant;
     Widget chip({bool dragging = false}) => Container(
           constraints: const BoxConstraints(maxWidth: 220),
-          height: 40,
+          height: tabBarHeightFor(theme.platform),
           padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
           decoration: BoxDecoration(
             color: active || dragging ? theme.colorScheme.surface : null,
@@ -894,8 +922,8 @@ class _Tab extends ConsumerWidget {
             if (closable && !dragging)
               IconButton(
                 key: ValueKey('ws-close-${t.key}'),
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                visualDensity: VisualDensity.compact,
+                tooltip: withShortcut(context, MaterialLocalizations.of(context).closeButtonTooltip, 'W'),
+                visualDensity: touch ? VisualDensity.standard : VisualDensity.compact,
                 iconSize: 16,
                 icon: const Icon(Icons.close),
                 onPressed: onClose,
@@ -912,32 +940,59 @@ class _Tab extends ConsumerWidget {
       child: Tooltip(
         message: label,
         waitDuration: const Duration(milliseconds: 600),
+        // On a tablet a long press is the drag's (and the menu's).
+        triggerMode: touch ? TooltipTriggerMode.manual : null,
         child: InkWell(
           key: ValueKey('ws-tab-${t.key}'),
           onTap: onSelect,
           onSecondaryTapUp: (d) => onMenu(d.globalPosition),
-          onLongPress: () {
-            final box = context.findRenderObject() as RenderBox?;
-            onMenu(box == null ? Offset.zero : box.localToGlobal(box.size.bottomLeft(Offset.zero)));
-          },
+          // On a tablet a long press picks the tab up (below); let go where
+          // it was, it offers the menu.
+          onLongPress: touch
+              ? null
+              : () {
+                  final box = context.findRenderObject() as RenderBox?;
+                  onMenu(box == null ? Offset.zero : box.localToGlobal(box.size.bottomLeft(Offset.zero)));
+                },
           child: chip(),
         ),
       ),
     );
+    bool self(WorkspaceDrag d) => d.key == t.key && d.pane == pane;
+    final data = WorkspaceDrag(pane, t.key);
+    final feedback = Material(elevation: 4, borderRadius: BorderRadius.circular(6), child: chip(dragging: true));
+    final dimmed = Opacity(opacity: 0.4, child: chip());
     return DragTarget<WorkspaceDrag>(
-      onWillAcceptWithDetails: (d) => d.data.key != t.key || d.data.pane != pane,
-      onAcceptWithDetails: (d) => onDropBefore?.call(d.data),
+      // Dropped on itself it does not move (and on a tablet, the menu).
+      onAcceptWithDetails: (d) {
+        if (!self(d.data)) {
+          onDropBefore?.call(d.data);
+        } else if (touch) {
+          onMenu(d.offset);
+        }
+      },
       builder: (context, candidates, _) => DecoratedBox(
         decoration: BoxDecoration(
-          border: BorderDirectional(start: BorderSide(color: candidates.isEmpty ? Colors.transparent : theme.colorScheme.primary, width: 2)),
+          border: BorderDirectional(
+              start: BorderSide(
+                  color: candidates.any((c) => c != null && !self(c)) ? theme.colorScheme.primary : Colors.transparent, width: 2)),
         ),
-        child: Draggable<WorkspaceDrag>(
-          data: WorkspaceDrag(pane, t.key),
-          dragAnchorStrategy: pointerDragAnchorStrategy,
-          feedback: Material(elevation: 4, borderRadius: BorderRadius.circular(6), child: chip(dragging: true)),
-          childWhenDragging: Opacity(opacity: 0.4, child: chip()),
-          child: body,
-        ),
+        // WS4: on a tablet a swipe scrolls the tabs; a long press drags one.
+        child: touch
+            ? LongPressDraggable<WorkspaceDrag>(
+                data: data,
+                dragAnchorStrategy: pointerDragAnchorStrategy,
+                feedback: feedback,
+                childWhenDragging: dimmed,
+                child: body,
+              )
+            : Draggable<WorkspaceDrag>(
+                data: data,
+                dragAnchorStrategy: pointerDragAnchorStrategy,
+                feedback: feedback,
+                childWhenDragging: dimmed,
+                child: body,
+              ),
       ),
     );
   }
@@ -958,7 +1013,9 @@ class SidebarResizeHandle extends ConsumerWidget {
             ref.read(sidebarWidthProvider.notifier).state = w.clamp(minSidebarWidth, maxSidebarWidth);
           },
           onDoubleTap: () => ref.read(sidebarWidthProvider.notifier).state = defaultSidebarWidth,
-          child: SizedBox(width: 6, child: Center(child: VerticalDivider(width: 1, color: Theme.of(context).dividerColor))),
+          child: SizedBox(
+              width: edgeWidthFor(Theme.of(context).platform),
+              child: Center(child: VerticalDivider(width: 1, color: Theme.of(context).dividerColor))),
         ),
       );
 }

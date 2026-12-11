@@ -10,6 +10,7 @@ import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
+import '../widgets/readable_width.dart';
 
 import '../documents/document_page.dart' show ItemDocumentsSection;
 import '../habit_text.dart' show formatRate;
@@ -129,7 +130,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
               child: const Icon(Icons.add),
             )
           : null,
-      body: goals.when(
+      body: ReadableWidth(child: goals.when(
         loading: () => Center(child: CircularProgressIndicator(semanticsLabel: context.l10n.loadingGoals)),
         error: (e, _) => Center(child: Text(context.l10n.couldNotLoadTheGoals)),
         data: (list) {
@@ -174,7 +175,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
             ],
           );
         },
-      ),
+      )),
     );
   }
 }
@@ -252,11 +253,11 @@ class GoalPage extends ConsumerWidget {
             ),
         ],
       ),
-      body: goals.isLoading && g == null
+      body: ReadableWidth(child: goals.isLoading && g == null
           ? Center(child: CircularProgressIndicator(semanticsLabel: context.l10n.loading))
           : g == null
               ? Center(child: Text(context.l10n.thisGoalIsInTheTrash, key: Key('goal-gone')))
-              : _GoalBody(goal: g),
+              : _GoalBody(goal: g)),
     );
   }
 

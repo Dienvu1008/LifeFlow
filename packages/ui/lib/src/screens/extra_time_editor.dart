@@ -6,6 +6,7 @@ import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
+import '../widgets/readable_width.dart';
 
 import '../l10n.dart';
 import '../messages.dart';
@@ -160,7 +161,7 @@ class _ExtraTimeEditorPageState extends ConsumerState<ExtraTimeEditorPage> {
           ),
         ],
       ),
-      body: ListView(
+      body: ReadableWidth(child: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           if (_error != null) EditorError(_error!),
@@ -178,7 +179,7 @@ class _ExtraTimeEditorPageState extends ConsumerState<ExtraTimeEditorPage> {
           RepeatFields(
               draft: _repeat, firstDayOfWeek: widget.defaults.firstDayOfWeek, today: today, anchor: _start.date),
         ],
-      ),
+      )),
     );
   }
 }

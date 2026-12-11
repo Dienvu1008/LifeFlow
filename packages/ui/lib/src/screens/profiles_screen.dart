@@ -1,6 +1,7 @@
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../widgets/readable_width.dart';
 
 import '../messages.dart';
 import '../shell.dart' show ProfileAvatar, shellMenuButton;
@@ -20,7 +21,7 @@ class ProfilesScreen extends ConsumerWidget {
     final profiles = ref.watch(profilesProvider);
     return Scaffold(
       appBar: AppBar(leading: shellMenuButton(context), title: Text(context.l10n.profiles)),
-      body: profiles.when(
+      body: ReadableWidth(child: profiles.when(
         loading: () => Center(
           child: CircularProgressIndicator(semanticsLabel: context.l10n.loadingProfiles),
         ),
@@ -40,7 +41,7 @@ class ProfilesScreen extends ConsumerWidget {
             ],
           );
         },
-      ),
+      )),
     );
   }
 }

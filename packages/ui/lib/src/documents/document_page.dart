@@ -21,6 +21,7 @@
 import '../assistant/assistant_page.dart';
 import 'dart:async';
 import 'dart:convert';
+import '../widgets/readable_width.dart';
 
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
@@ -553,6 +554,8 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
           ),
         ],
       ),
+      // WS4: the toolbar spans the pane; the editor keeps its text at a
+      // reading width itself (maxContentWidth).
       body: !_loaded
           ? Center(child: CircularProgressIndicator(semanticsLabel: l.loading))
           : d == null
@@ -590,7 +593,7 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
                               scrollController: _scroll,
                               config: q.QuillEditorConfig(
                                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                                maxContentWidth: 760,
+                                maxContentWidth: readingWidth,
                                 placeholder: l.docPlaceholder,
                                 onLaunchUrl: _openLink,
                                 embedBuilders: [AttachmentEmbedBuilder(_files)],
@@ -1214,7 +1217,7 @@ class DocumentHistoryPage extends ConsumerWidget {
         space == null ? const <String, String>{} : ref.watch(memberNamesProvider(space.id)).valueOrNull ?? const <String, String>{};
     return Scaffold(
       appBar: AppBar(title: Text(l.docHistory)),
-      body: FutureBuilder<List<DocumentRevisionView>>(
+      body: ReadableWidth(child: FutureBuilder<List<DocumentRevisionView>>(
         future: ref.read(documentQueriesProvider).revisions(documentId),
         builder: (context, snap) {
           final list = snap.data;
@@ -1250,7 +1253,7 @@ class DocumentHistoryPage extends ConsumerWidget {
               ),
           ]);
         },
-      ),
+      )),
     );
   }
 }
@@ -1326,7 +1329,7 @@ class _RevisionPageState extends ConsumerState<RevisionPage> {
                   controller: c,
                   config: q.QuillEditorConfig(
                     padding: const EdgeInsets.all(16),
-                    maxContentWidth: 760,
+                    maxContentWidth: readingWidth,
                     embedBuilders: [AttachmentEmbedBuilder(_files)],
                   ),
                 ),

@@ -11,6 +11,7 @@ import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
+import '../widgets/readable_width.dart';
 
 import '../l10n.dart';
 import '../providers.dart';
@@ -198,7 +199,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
     final message = r == null ? null : aiOutcomeText(context, r, _purpose);
     return Scaffold(
       appBar: AppBar(title: Text(l.aiAssistant)),
-      body: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+      body: ReadableWidth(child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
         ListTile(
           key: const Key('ai-day'),
           leading: const Icon(Icons.event),
@@ -253,7 +254,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
           ),
         const Divider(height: 32),
         const AiHistoryList(),
-      ]),
+      ])),
     );
   }
 }
@@ -436,7 +437,7 @@ class AiSessionPage extends ConsumerWidget {
     final h = ref.watch(aiHistoryProvider);
     return Scaffold(
       appBar: AppBar(title: Text(session.title)),
-      body: h == null
+      body: ReadableWidth(child: h == null
           ? const SizedBox.shrink()
           : FutureBuilder<(List<AiMessageView>, List<AiProposalView>)>(
               future: _load(h),
@@ -457,7 +458,7 @@ class AiSessionPage extends ConsumerWidget {
                   ],
                 ]);
               },
-            ),
+            )),
     );
   }
 }

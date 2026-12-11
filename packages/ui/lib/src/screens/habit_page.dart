@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
+import '../widgets/readable_width.dart';
 
 import '../habit_text.dart';
 import '../messages.dart';
@@ -71,13 +72,13 @@ class HabitPage extends ConsumerWidget {
             tooltip: context.l10n.close, icon: const Icon(Icons.close), onPressed: () => Navigator.of(context).pop()),
         title: Text(context.l10n.habitPageTitle(taskTitle), overflow: TextOverflow.ellipsis),
       ),
-      body: tracking.when(
+      body: ReadableWidth(child: tracking.when(
         loading: () => Center(child: CircularProgressIndicator(semanticsLabel: context.l10n.loading)),
         error: (e, _) => Center(child: Text(context.l10n.couldNotLoadThisTask)),
         data: (v) => v == null
             ? Center(child: Text(context.l10n.thisTaskNoLongerExists))
             : _HabitBody(view: v),
-      ),
+      )),
     );
   }
 }
