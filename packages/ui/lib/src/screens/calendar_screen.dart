@@ -317,6 +317,10 @@ class _CalendarPage extends ConsumerWidget {
               CalendarMode.year => YearView(
                   year: anchor.year,
                   counts: {for (final MapEntry(:key, :value) in view.byDay.entries) key: value.length},
+                  // UX15 (ADR-0131): each item's own colour.
+                  colours: {
+                    for (final MapEntry(:key, :value) in view.byDay.entries) key: [for (final e in value) _colorOf(ref, e, Theme.of(context))],
+                  },
                   first: first,
                   today: today,
                   onDay: toDay,
@@ -691,7 +695,7 @@ class _MonthView extends StatelessWidget {
   }
 }
 
-class _MonthCell extends StatelessWidget {
+class _MonthCell extends ConsumerWidget {
   const _MonthCell(this.v, this.day, this.month, {required this.wide, required this.onTap});
   final _ViewData v;
   final LocalDate day;
@@ -700,7 +704,7 @@ class _MonthCell extends StatelessWidget {
   final ValueChanged<LocalDate> onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final entries = v.on(day);
     final isToday = day == v.today;
@@ -765,11 +769,16 @@ class _MonthCell extends StatelessWidget {
                     ),
                   )
                 else if (n > 0)
+                  // UX15 (ADR-0131): one dot per item, in its own colour.
                   Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(n > 3 ? '•••+' : '•' * n,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: theme.colorScheme.primary, fontSize: 12, height: 1)),
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Center(
+                      child: DayDots(
+                        key: ValueKey('month-dots-$day'),
+                        colours: [for (final e in entries.take(3)) _colorOf(ref, e, theme)],
+                        more: n > 3,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -978,33 +987,60 @@ class EventTile extends ConsumerWidget {
 
 /// UX10 (ADR-0121): the actions of one time of an event (its item's menu, and
 /// the menu of its time page).
-List<PopupMenuEntry<_EventAction>> _eventMenu(BuildContext context, EventItem ev) => [
-          if (ev.place case final p? when mapUrlOf(p) != null)
-            PopupMenuItem(key: const Key('event-menu-open-map'), value: _EventAction.openMap, child: Text(context.l10n.placeOpenMap)),
-          PopupMenuItem(
-              value: _EventAction.edit, child: Text(ev.isRepeating && !ev.isExtra ? 'Edit every time…' : 'Edit event…')),
-          // P06c: an extra time can be dropped (E3 adds its change).
-          if (ev.isRepeating || ev.isExtra)
-            const PopupMenuItem(value: _EventAction.skip, child: Text('Skip this time')),
-          if (ev.isExtra && !ev.isRepeating)
-            PopupMenuItem(value: _EventAction.changeExtra, child: Text(context.l10n.extraChange)),
-          if (ev.isExtra && ev.isRepeating)
-            PopupMenuItem(value: _EventAction.removeExtra, child: Text(context.l10n.extraRemoveAll)),
-          PopupMenuItem(value: _EventAction.addExtra, child: Text(context.l10n.extraAdd)),
-          if (ev.isRepeating) ...[
-            if (!ev.isCancelled)
-              const PopupMenuItem(value: _EventAction.cancelThis, child: Text('Cancel this time')),
-            const PopupMenuItem(value: _EventAction.move, child: Text('Move this time…')),
-            const PopupMenuItem(value: _EventAction.editThis, child: Text('Rename this time…')),
-            if (ev.isMoved || ev.isCancelled)
-              const PopupMenuItem(value: _EventAction.undoThis, child: Text('Undo the change to this time')),
-          ],
-          if (ev.isCancelled)
-            const PopupMenuItem(value: _EventAction.uncancelAll, child: Text('Un-cancel the event'))
-          else
-            PopupMenuItem(
-                value: _EventAction.cancelAll,
-                child: Text(ev.isRepeating ? 'Cancel every time' : 'Cancel the event')),
+List<PopupMenuEntry<_EventAction>> _eventMenu(BuildContext context, EventItem ev) => [
+
+          if (ev.place case final p? when mapUrlOf(p) != null)
+
+            PopupMenuItem(key: const Key('event-menu-open-map'), value: _EventAction.openMap, child: Text(context.l10n.placeOpenMap)),
+
+          PopupMenuItem(
+
+              value: _EventAction.edit, child: Text(ev.isRepeating && !ev.isExtra ? 'Edit every time…' : 'Edit event…')),
+
+          // P06c: an extra time can be dropped (E3 adds its change).
+
+          if (ev.isRepeating || ev.isExtra)
+
+            const PopupMenuItem(value: _EventAction.skip, child: Text('Skip this time')),
+
+          if (ev.isExtra && !ev.isRepeating)
+
+            PopupMenuItem(value: _EventAction.changeExtra, child: Text(context.l10n.extraChange)),
+
+          if (ev.isExtra && ev.isRepeating)
+
+            PopupMenuItem(value: _EventAction.removeExtra, child: Text(context.l10n.extraRemoveAll)),
+
+          PopupMenuItem(value: _EventAction.addExtra, child: Text(context.l10n.extraAdd)),
+
+          if (ev.isRepeating) ...[
+
+            if (!ev.isCancelled)
+
+              const PopupMenuItem(value: _EventAction.cancelThis, child: Text('Cancel this time')),
+
+            const PopupMenuItem(value: _EventAction.move, child: Text('Move this time…')),
+
+            const PopupMenuItem(value: _EventAction.editThis, child: Text('Rename this time…')),
+
+            if (ev.isMoved || ev.isCancelled)
+
+              const PopupMenuItem(value: _EventAction.undoThis, child: Text('Undo the change to this time')),
+
+          ],
+
+          if (ev.isCancelled)
+
+            const PopupMenuItem(value: _EventAction.uncancelAll, child: Text('Un-cancel the event'))
+
+          else
+
+            PopupMenuItem(
+
+                value: _EventAction.cancelAll,
+
+                child: Text(ev.isRepeating ? 'Cancel every time' : 'Cancel the event')),
+
           const PopupMenuItem(value: _EventAction.trash, child: Text('Move to trash')),
     ];
 
