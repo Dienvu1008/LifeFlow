@@ -124,8 +124,9 @@ void main() {
     expect(tester.getSize(find.byKey(const Key('doc-grid'))).width, greaterThan(readableWidth + 100));
   });
 
-  testWidgets('a task\'s page in a wide tab is no wider than 840', (tester) async {
-    await pump(tester, world());
+  testWidgets('a task\'s page in a tab under two columns\' width is no wider than 840', (tester) async {
+    // WS4b: from 1080 it is in two columns (two_columns_test).
+    await pump(tester, world(), width: 1300);
     await tester.tap(find.text('Visa'));
     await tester.pumpAndSettle();
     final list = find.descendant(of: find.byKey(const Key('task-page')), matching: find.byType(ListView)).first;

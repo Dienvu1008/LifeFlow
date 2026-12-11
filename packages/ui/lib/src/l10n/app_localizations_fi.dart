@@ -1749,6 +1749,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get wsEventGone => 'Tätä tapahtumaa ei ole enää.';
 
   @override
+  String get stResults => 'Mitattavat tehtävät';
+
+  @override
+  String get stSyncAssistant => 'Synkronointi ja avustaja';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

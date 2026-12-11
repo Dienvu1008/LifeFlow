@@ -494,6 +494,8 @@
   "wsQuickOpenHint": "ไปที่แท็บ หน้าจอ งาน กิจกรรม เอกสาร หรือเป้าหมาย",
   "wsQuickOpenNothing": "ไม่พบรายการที่ตรงกัน",
   "wsEventGone": "กิจกรรมนี้ไม่มีอยู่แล้ว",
+  "stResults": "งานที่วัดผล",
+  "stSyncAssistant": "การซิงค์และผู้ช่วย",
   "navGoals": "เป้าหมาย",
   "navSettings": "การตั้งค่า",
   "navProfiles": "โปรไฟล์",

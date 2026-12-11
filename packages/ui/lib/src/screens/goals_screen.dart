@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 import '../widgets/readable_width.dart';
+import '../widgets/two_columns.dart';
 
 import '../documents/document_page.dart' show ItemDocumentsSection;
 import '../habit_text.dart' show formatRate;
@@ -130,7 +131,10 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
               child: const Icon(Icons.add),
             )
           : null,
-      body: ReadableWidth(child: goals.when(
+      // WS4b (ADR-0127): in a wide pane the goals are cards in a grid.
+      body: LayoutBuilder(builder: (context, box) {
+        final grid = box.maxWidth >= goalsGridMinWidth && _list != _GoalList.trash;
+        return ReadableWidth(maxWidth: grid ? twoColumnsMaxWidth : readableWidth, child: goals.when(
         loading: () => Center(child: CircularProgressIndicator(semanticsLabel: context.l10n.loadingGoals)),
         error: (e, _) => Center(child: Text(context.l10n.couldNotLoadTheGoals)),
         data: (list) {
@@ -149,6 +153,15 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
               ),
+            );
+          }
+          if (grid) {
+            return GridView(
+              key: const Key('goal-grid'),
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: goalCardMaxWidth, mainAxisExtent: goalCardHeight, crossAxisSpacing: 8, mainAxisSpacing: 8),
+              children: [for (final g in list) _GoalCard(goal: g, today: today)],
             );
           }
           return ListView(
@@ -175,7 +188,62 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
             ],
           );
         },
-      )),
+      ));
+      }),
+    );
+  }
+}
+
+/// Goals in a grid from this width of the pane; a card is at most this wide
+/// and this high.
+const goalsGridMinWidth = 900.0;
+const goalCardMaxWidth = 400.0;
+const goalCardHeight = 140.0;
+
+/// A goal as a card of the grid: what the list's tile says.
+class _GoalCard extends StatelessWidget {
+  const _GoalCard({required this.goal, required this.today});
+  final GoalView goal;
+  final LocalDate today;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = goal;
+    final theme = Theme.of(context);
+    return Card.outlined(
+      key: ValueKey('goal-${g.id}'),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openGoalPage(context, g.id),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(g.kind == GoalKindInput.goal ? Icons.flag_outlined : Icons.work_outline, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(g.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(decoration: g.status == GoalState.done ? TextDecoration.lineThrough : null)),
+              ),
+            ]),
+            const SizedBox(height: 4),
+            Text(
+                [
+                  goalKindLabel(g.kind),
+                  if (g.status != GoalState.active) goalStateLabel(g.status),
+                  if (g.targetDate != null) 'by ${formatDate(g.targetDate!, today: today)}',
+                ].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall),
+            const Spacer(),
+            _ProgressBar(goal: g),
+          ]),
+        ),
+      ),
     );
   }
 }

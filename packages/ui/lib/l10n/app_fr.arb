@@ -494,6 +494,8 @@
   "wsQuickOpenHint": "Aller à un onglet, un écran, une tâche, un événement, un document ou un objectif",
   "wsQuickOpenNothing": "Aucun résultat",
   "wsEventGone": "Cet événement n’existe plus.",
+  "stResults": "Tâches mesurées",
+  "stSyncAssistant": "Synchronisation et assistant",
   "navGoals": "Objectifs",
   "navSettings": "Paramètres",
   "navProfiles": "Profils",

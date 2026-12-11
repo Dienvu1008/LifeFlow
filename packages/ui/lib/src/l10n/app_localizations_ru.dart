@@ -1755,6 +1755,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get wsEventGone => 'Этого события больше нет.';
 
   @override
+  String get stResults => 'Измеряемые задачи';
+
+  @override
+  String get stSyncAssistant => 'Синхронизация и помощник';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

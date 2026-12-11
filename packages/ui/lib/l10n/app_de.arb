@@ -494,6 +494,8 @@
   "wsQuickOpenHint": "Zu einem Tab, einer Ansicht, Aufgabe, einem Termin, Dokument oder Ziel",
   "wsQuickOpenNothing": "Nichts passt",
   "wsEventGone": "Dieser Termin existiert nicht mehr.",
+  "stResults": "Gemessene Aufgaben",
+  "stSyncAssistant": "Synchronisierung und Assistent",
   "navGoals": "Ziele",
   "navSettings": "Einstellungen",
   "navProfiles": "Profile",

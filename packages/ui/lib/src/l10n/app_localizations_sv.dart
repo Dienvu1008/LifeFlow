@@ -1752,6 +1752,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get wsEventGone => 'Den här händelsen finns inte längre.';
 
   @override
+  String get stResults => 'Mätta uppgifter';
+
+  @override
+  String get stSyncAssistant => 'Synkronisering och assistent';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

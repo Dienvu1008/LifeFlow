@@ -1729,6 +1729,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get wsEventGone => 'กิจกรรมนี้ไม่มีอยู่แล้ว';
 
   @override
+  String get stResults => 'งานที่วัดผล';
+
+  @override
+  String get stSyncAssistant => 'การซิงค์และผู้ช่วย';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

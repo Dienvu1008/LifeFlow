@@ -494,6 +494,8 @@
   "wsQuickOpenHint": "转到标签页、屏幕、任务、活动、文档或目标",
   "wsQuickOpenNothing": "没有匹配项",
   "wsEventGone": "此活动已不存在。",
+  "stResults": "计量任务",
+  "stSyncAssistant": "同步与助手",
   "navGoals": "目标",
   "navSettings": "设置",
   "navProfiles": "档案",

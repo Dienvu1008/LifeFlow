@@ -1703,6 +1703,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get wsEventGone => 'この予定はもうありません。';
 
   @override
+  String get stResults => '計測するタスク';
+
+  @override
+  String get stSyncAssistant => '同期とアシスタント';
+
+  @override
   String get navGoals => '目標';
 
   @override

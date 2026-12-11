@@ -494,6 +494,8 @@
   "wsQuickOpenHint": "タブ、画面、タスク、予定、ドキュメント、目標へ移動",
   "wsQuickOpenNothing": "一致するものはありません",
   "wsEventGone": "この予定はもうありません。",
+  "stResults": "計測するタスク",
+  "stSyncAssistant": "同期とアシスタント",
   "navGoals": "目標",
   "navSettings": "設定",
   "navProfiles": "プロフィール",

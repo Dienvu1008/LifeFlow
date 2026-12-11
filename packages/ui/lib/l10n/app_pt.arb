@@ -494,6 +494,8 @@
   "wsQuickOpenHint": "Ir para uma aba, tela, tarefa, evento, documento ou meta",
   "wsQuickOpenNothing": "Nada corresponde",
   "wsEventGone": "Este evento não existe mais.",
+  "stResults": "Tarefas medidas",
+  "stSyncAssistant": "Sincronização e assistente",
   "navGoals": "Objetivos",
   "navSettings": "Configurações",
   "navProfiles": "Perfis",

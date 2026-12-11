@@ -494,6 +494,8 @@
   "wsQuickOpenHint": "Перейти к вкладке, экрану, задаче, событию, документу или цели",
   "wsQuickOpenNothing": "Ничего не найдено",
   "wsEventGone": "Этого события больше нет.",
+  "stResults": "Измеряемые задачи",
+  "stSyncAssistant": "Синхронизация и помощник",
   "navGoals": "Цели",
   "navSettings": "Настройки",
   "navProfiles": "Профили",

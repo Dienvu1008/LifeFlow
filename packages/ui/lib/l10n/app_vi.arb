@@ -494,6 +494,8 @@
   "wsQuickOpenHint": "Đến một tab, màn hình, công việc, sự kiện, tài liệu hoặc mục tiêu",
   "wsQuickOpenNothing": "Không có gì khớp",
   "wsEventGone": "Sự kiện này không còn nữa.",
+  "stResults": "Công việc đo lường",
+  "stSyncAssistant": "Đồng bộ và trợ lý",
   "navGoals": "Mục tiêu",
   "navSettings": "Cài đặt",
   "navProfiles": "Hồ sơ",

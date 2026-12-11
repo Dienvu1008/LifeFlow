@@ -1746,6 +1746,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get wsEventGone => 'Sự kiện này không còn nữa.';
 
   @override
+  String get stResults => 'Công việc đo lường';
+
+  @override
+  String get stSyncAssistant => 'Đồng bộ và trợ lý';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override
