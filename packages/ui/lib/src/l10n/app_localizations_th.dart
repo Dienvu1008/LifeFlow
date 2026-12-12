@@ -1789,6 +1789,23 @@ class AppLocalizationsTh extends AppLocalizations {
   String get cpHue => 'โทนสี';
 
   @override
+  String get docNewMindmap => 'แผนผังความคิดใหม่';
+
+  @override
+  String get docNewFlowchart => 'ผังงานใหม่';
+
+  @override
+  String get docNewSketch => 'ภาพร่างใหม่';
+
+  @override
+  String get docNewFlashcards => 'บัตรคำใหม่';
+
+  @override
+  String docComingSoon(String what) {
+    return '$what: จะมีในเวอร์ชันถัดไป';
+  }
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

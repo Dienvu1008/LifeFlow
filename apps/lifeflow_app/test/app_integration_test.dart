@@ -450,7 +450,8 @@ void main() {
     await settle(tester);
     // P03 UX U4: the Timeline shows the daily repeat on every day; today first.
     expect(find.text('Water the plants'), findsWidgets);
-    expect(find.text('Repeats'), findsWidgets);
+    // UX16 (ADR-0132): "Repeats" is in the time's sheet, not on the row.
+    expect(find.text('Repeats'), findsNothing);
 
     // D5: ticking marks only today's occurrence; the task stays open.
     await tester.tap(find.bySemanticsLabel('Complete Water the plants').first);

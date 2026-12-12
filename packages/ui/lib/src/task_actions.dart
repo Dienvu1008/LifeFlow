@@ -181,8 +181,13 @@ class TaskOccurrenceTile extends ConsumerWidget {
     this.showTimes = true,
     this.conflictWith = const [],
     this.inSheet = false,
+    this.showMarks = true,
   });
   final AgendaItem item;
+
+  /// UX16 (ADR-0132): "Repeats", "Another time" and "Moved" (not on the
+  /// Timeline, where the item's sheet and page say it).
+  final bool showMarks;
 
   /// UX10 (ADR-0121): shown in a time's sheet: a tap opens the time's page
   /// (in a list a tap opens the sheet).
@@ -223,9 +228,9 @@ class TaskOccurrenceTile extends ConsumerWidget {
       else if (s == null && e != null && de != null && de.isTimed)
         'Ends ${t(e, de)}',
       if (d != null && dd != null) 'Due ${formatDate(dd.date, today: today)}${dd.isTimed ? ' ${t(d, dd)}' : ''}',
-      if (item.isRepeating) 'Repeats',
-      if (item.isExtra) 'Another time',
-      if (item.isMoved) 'Moved',
+      if (showMarks && item.isRepeating) 'Repeats',
+      if (showMarks && item.isExtra) 'Another time',
+      if (showMarks && item.isMoved) 'Moved',
     ];
     return parts.join(' · ');
   }

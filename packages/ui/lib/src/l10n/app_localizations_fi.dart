@@ -1809,6 +1809,23 @@ class AppLocalizationsFi extends AppLocalizations {
   String get cpHue => 'Värisävy';
 
   @override
+  String get docNewMindmap => 'Uusi miellekartta';
+
+  @override
+  String get docNewFlowchart => 'Uusi vuokaavio';
+
+  @override
+  String get docNewSketch => 'Uusi luonnos';
+
+  @override
+  String get docNewFlashcards => 'Uudet muistikortit';
+
+  @override
+  String docComingSoon(String what) {
+    return '$what: tulossa myöhemmässä versiossa.';
+  }
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

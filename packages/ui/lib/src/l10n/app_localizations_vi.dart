@@ -1806,6 +1806,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get cpHue => 'Màu sắc';
 
   @override
+  String get docNewMindmap => 'Sơ đồ tư duy mới';
+
+  @override
+  String get docNewFlowchart => 'Lưu đồ mới';
+
+  @override
+  String get docNewSketch => 'Bản vẽ mới';
+
+  @override
+  String get docNewFlashcards => 'Thẻ ghi nhớ mới';
+
+  @override
+  String docComingSoon(String what) {
+    return '$what: đang được phát triển, sẽ có trong phiên bản sau.';
+  }
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

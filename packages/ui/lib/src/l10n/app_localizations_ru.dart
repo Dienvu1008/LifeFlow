@@ -1815,6 +1815,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cpHue => 'Тон';
 
   @override
+  String get docNewMindmap => 'Новая интеллект-карта';
+
+  @override
+  String get docNewFlowchart => 'Новая блок-схема';
+
+  @override
+  String get docNewSketch => 'Новый набросок';
+
+  @override
+  String get docNewFlashcards => 'Новые карточки';
+
+  @override
+  String docComingSoon(String what) {
+    return '$what: появится в следующей версии.';
+  }
+
+  @override
   String get navGoals => 'Цели';
 
   @override

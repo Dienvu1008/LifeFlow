@@ -1759,6 +1759,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cpHue => '색조';
 
   @override
+  String get docNewMindmap => '새 마인드맵';
+
+  @override
+  String get docNewFlowchart => '새 순서도';
+
+  @override
+  String get docNewSketch => '새 스케치';
+
+  @override
+  String get docNewFlashcards => '새 플래시카드';
+
+  @override
+  String docComingSoon(String what) {
+    return '$what: 이후 버전에서 제공됩니다.';
+  }
+
+  @override
   String get navGoals => '목표';
 
   @override

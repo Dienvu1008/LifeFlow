@@ -3200,6 +3200,36 @@ abstract class AppLocalizations {
   /// **'Hue'**
   String get cpHue;
 
+  /// No description provided for @docNewMindmap.
+  ///
+  /// In en, this message translates to:
+  /// **'New mind map'**
+  String get docNewMindmap;
+
+  /// No description provided for @docNewFlowchart.
+  ///
+  /// In en, this message translates to:
+  /// **'New flowchart'**
+  String get docNewFlowchart;
+
+  /// No description provided for @docNewSketch.
+  ///
+  /// In en, this message translates to:
+  /// **'New sketch'**
+  String get docNewSketch;
+
+  /// No description provided for @docNewFlashcards.
+  ///
+  /// In en, this message translates to:
+  /// **'New flashcards'**
+  String get docNewFlashcards;
+
+  /// No description provided for @docComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'{what}: coming in a later version.'**
+  String docComingSoon(String what);
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

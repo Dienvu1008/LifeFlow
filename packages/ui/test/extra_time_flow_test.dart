@@ -47,7 +47,8 @@ void main() {
       await tester.tap(find.text('Timeline'));
       await tester.pumpAndSettle();
       expect(find.byKey(ValueKey('agenda-t1@$mon#x1')), findsOneWidget);
-      expect(find.textContaining('Another time'), findsOneWidget);
+      // UX16 (ADR-0132): not said on the Timeline's row (its sheet says it).
+      expect(find.textContaining('Another time'), findsNothing);
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
       expect(w.calls, ['extra.done:x1:true']);

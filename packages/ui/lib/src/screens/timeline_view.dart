@@ -310,7 +310,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
                 _TimeRow(
                   time: null,
                   colour: shownColorIndexOf(byId, i.taskId),
-                  child: TaskOccurrenceTile(item: i, row: rows[i.taskId], today: today, showTimes: false),
+                  child: TaskOccurrenceTile(item: i, row: rows[i.taskId], today: today, showTimes: false, showMarks: false),
                 ),
           ],
           if (entries.isEmpty && !(isToday && data.overdue.isNotEmpty))
@@ -333,6 +333,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
                     row: rows[item.taskId],
                     today: today,
                     showTimes: false,
+                    showMarks: false,
                     conflictWith: data.conflicts[e.key] ?? const [],
                   ),
                 ),
@@ -364,9 +365,13 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
         AnimatedReveal(
           key: const Key('timeline-calendar-reveal'),
           open: open,
-          child: Material(
+          // UX16 (ADR-0132): the calendar in a card of its own.
+          child: Card.filled(
             key: const Key('timeline-calendar'),
             color: Theme.of(context).colorScheme.surfaceContainerLow,
+            margin: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius)),
             child: TableCalendar<TimelineEntry>(
               firstDay: DateTime(today.year - 10),
               lastDay: DateTime(today.year + 10, 12, 31),

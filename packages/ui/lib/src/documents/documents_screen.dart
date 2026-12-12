@@ -18,6 +18,7 @@ import '../task_actions.dart' show reportResult, showMessage;
 import '../overview_tree.dart' show DropZone;
 import '../widgets/options_menu.dart';
 import '../widgets/row_drag.dart';
+import '../widgets/speed_dial.dart';
 import 'document_page.dart';
 import 'documents_grid.dart';
 import 'pdf_import.dart';
@@ -225,13 +226,26 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
           const OptionsMenu(),
         ],
       ),
+      // UX16 (ADR-0132): the + opens a speed dial, as in the Overview.
       floatingActionButton: canEdit
-          ? FloatingActionButton(
-              key: const Key('docs-fab'),
+          ? SpeedDial(
+              mainKey: 'docs-fab',
               heroTag: 'fab-documents',
-              tooltip: l.docAdd,
-              onPressed: () => _addMenu(context),
-              child: const Icon(Icons.add),
+              openTooltip: l.docAdd,
+              closeTooltip: l.ovCloseAddMenu,
+              entries: [
+                for (final (key, label, icon) in [
+                  ('fab-new-flashcard', l.docNewFlashcards, Icons.style_outlined),
+                  ('fab-new-sketch', l.docNewSketch, Icons.draw_outlined),
+                  ('fab-new-flowchart', l.docNewFlowchart, Icons.account_tree_outlined),
+                  ('fab-new-mindmap', l.docNewMindmap, Icons.hub_outlined),
+                ])
+                  SpeedDialEntry(key: key, label: label, icon: icon, onPressed: () => showMessage(context, l.docComingSoon(label))),
+                SpeedDialEntry(
+                    key: 'fab-add-pdf', label: l.docAddPdf, icon: Icons.picture_as_pdf_outlined, onPressed: () => _add(context, 'pdf')),
+                SpeedDialEntry(
+                    key: 'fab-new-document', label: l.docNew, icon: Icons.description_outlined, onPressed: () => _add(context, 'document')),
+              ],
             )
           : null,
       body: ReadableWidth(maxWidth: layout == DocumentsLayout.grid ? double.infinity : readableWidth, child: _tree(context, canEdit)),
@@ -239,30 +253,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
   }
 
   /// P06f: what the button adds: a document, or a PDF in a document.
-  Future<void> _addMenu(BuildContext context) async {
-    final l = context.l10n;
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(
-            key: const Key('fab-new-document'),
-            leading: const Icon(Icons.description_outlined),
-            title: Text(l.docNew),
-            onTap: () => Navigator.pop(context, 'document'),
-          ),
-          ListTile(
-            key: const Key('fab-add-pdf'),
-            leading: const Icon(Icons.picture_as_pdf_outlined),
-            title: Text(l.docAddPdf),
-            subtitle: Text(l.docAddPdfHint),
-            onTap: () => Navigator.pop(context, 'pdf'),
-          ),
-        ]),
-      ),
-    );
-    if (choice == null || !context.mounted) return;
+  Future<void> _add(BuildContext context, String choice) async {
     // In the grid, inside a document's level, what is added goes under it.
     final parent = _folderIn(ref.read(documentTreeProvider).valueOrNull);
     if (choice == 'pdf') {

@@ -250,7 +250,8 @@ void main() {
       expect(find.text('Planned Fri 6 Nov'), findsOneWidget);
       // The time is in the time column; the subtitle keeps the rest.
       expect(find.text('18:00'), findsOneWidget);
-      expect(find.text('Repeats'), findsOneWidget);
+      // UX16 (ADR-0132): "Repeats" is for the time's sheet, not the row.
+      expect(find.textContaining('Repeats'), findsNothing);
       expect(find.text('All day'), findsOneWidget); // the overdue task has no time
       // The group folds.
       await tester.tap(find.byKey(const Key('overdue-toggle')));
@@ -288,7 +289,8 @@ void main() {
       await show(tester, 'Timeline');
       expect(find.text('Tomorrow · Tue 10 Nov'), findsOneWidget);
       expect(find.text('Wed 11 Nov'), findsOneWidget);
-      expect(find.text('Repeats · Moved'), findsOneWidget);
+      // UX16 (ADR-0132): the marks are in the time's sheet, not on the row.
+      expect(find.textContaining('Moved'), findsNothing);
 
       await tester.tap(find.byTooltip('Actions for Gym').first);
       await tester.pumpAndSettle();
@@ -353,7 +355,7 @@ void main() {
     await goToTab(tester, 'Timeline');
     expect(tester.takeException(), isNull);
     expect(find.text('09:00'), findsOneWidget);
-    expect(find.text('Repeats'), findsOneWidget);
+    expect(find.text('Repeats'), findsNothing, reason: 'UX16: not on the Timeline row');
   });
 
   testWidgets('phone width with a large font: the drawer labels stay on one line (device check)',
