@@ -33,6 +33,7 @@ DocumentBody sample() => DocumentBody([
 void main() {
   _previewTests();
   _pdfKindTests();
+  toggleTests();
   group('format', () {
     test('a body round-trips exactly, ids, marks, links, ticks, indents and files included', () {
       final s = sample().encode();
@@ -493,6 +494,60 @@ void _pdfKindTests() {
       expect(withLinkTitles(b, (_) => 'x').kind, DocumentKind.pdf);
       expect(b.plainText(), 'Hóa đơn.PDF');
       expect(relationsOf(parentId: null, body: b).attachments, {hash});
+    });
+  });
+}
+
+void toggleTests() {
+  group('UX21 (ADR-0137): toggles', () {
+    DocBlock p(String id, String text, {int indent = 0, bool toggle = false}) =>
+        DocBlock(id, BlockType.paragraph, runs: [TextRun(text)], indent: indent, toggle: toggle);
+
+    test('a toggle and the indents under it are stored and read back; a body without them is written as before', () {
+      final b = DocumentBody([
+        p('t', 'Chuyến đi', toggle: true),
+        p('a', 'Vé', indent: 1),
+        DocBlock('f', BlockType.attachment,
+            attachment: const AttachmentRef(hash: hash, name: 'vé.pdf', size: 1, mime: 'application/pdf'), indent: 1),
+        p('z', 'Sau'),
+      ]);
+      final s = b.encode();
+      expect(s, contains('"toggle":true'));
+      expect(s, startsWith('{"v":1,'), reason: 'no new format version');
+      final back = DocumentBody.decode(s);
+      expect([for (final x in back.blocks) (x.indent, x.toggle)], [(0, true), (1, false), (1, false), (0, false)]);
+      expect(back.encode(), s);
+      expect(sample().encode(), isNot(contains('"toggle"')));
+      expect(DocumentBody([p('a', 'x')]).encode(), '{"v":1,"blocks":[{"id":"a","type":"paragraph","runs":[{"t":"x"}]}]}');
+    });
+
+    test('a toggle is a paragraph', () {
+      expect(DocumentBody([p('t', 'x', toggle: true)]).validate(), isNull);
+      expect(DocumentBody([DocBlock('h', BlockType.heading1, runs: [TextRun('x')], toggle: true)]).validate(), 'a toggle is a paragraph');
+      expect(DocumentBody([p('t', 'x', indent: maxBlockIndent + 1)]).validate(), contains('an indent is'));
+    });
+
+    test('what a toggle holds: the blocks after it with a greater indent', () {
+      final blocks = [
+        p('t', 'A', toggle: true),
+        p('a', 'a', indent: 1),
+        p('h', 'H', indent: 1, toggle: true),
+        p('h1', 'h', indent: 2),
+        p('z', 'Z'),
+      ];
+      expect(toggleEnd(blocks, 0), 4);
+      expect(toggleEnd(blocks, 2), 4);
+      expect(toggleEnd(blocks, 4), 5, reason: 'holds nothing');
+      expect(toggleEnd(blocks, 1), 2);
+    });
+
+    test('link titles keep a toggle and its indents', () {
+      final b = DocumentBody([
+        DocBlock('t', BlockType.paragraph, runs: [TextRun('Xem '), TextRun('cũ', doc: 'd1')], toggle: true),
+        p('a', 'x', indent: 1),
+      ]);
+      final out = withLinkTitles(b, (_) => 'Mới');
+      expect([for (final x in out.blocks) (x.indent, x.toggle)], [(0, true), (1, false)]);
     });
   });
 }

@@ -1863,6 +1863,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stLinkPreviewPopup => 'Dans une fenêtre';
 
   @override
+  String get docToolToggle => 'Repliable (bascule)';
+
+  @override
+  String get docToggleOpen => 'Afficher le contenu';
+
+  @override
+  String get docToggleClose => 'Masquer le contenu';
+
+  @override
+  String docFoldedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lignes de plus',
+      one: '1 ligne de plus',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

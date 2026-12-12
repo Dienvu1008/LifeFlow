@@ -3278,6 +3278,30 @@ abstract class AppLocalizations {
   /// **'In a popup'**
   String get stLinkPreviewPopup;
 
+  /// No description provided for @docToolToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapsible (toggle)'**
+  String get docToolToggle;
+
+  /// No description provided for @docToggleOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Show what is in it'**
+  String get docToggleOpen;
+
+  /// No description provided for @docToggleClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide what is in it'**
+  String get docToggleClose;
+
+  /// No description provided for @docFoldedLines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more line} other{{count} more lines}}'**
+  String docFoldedLines(int count);
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

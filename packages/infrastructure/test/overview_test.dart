@@ -432,6 +432,17 @@ void main() {
     await dir.writeSetting('ui.timeline.layout', 'cards');
     expect(await s.timelineLayout(), TimelineLayout.list, reason: 'a bad value is the list');
   });
+  test('UX21: the toggles closed in a document are kept on the device, per document; none by default or when unreadable', () async {
+    final s = DirectorySettingsService(dir);
+    expect(await s.closedToggles('d1'), isEmpty);
+    await s.setClosedToggles('d1', {'b2', 'a1'});
+    expect(await DirectorySettingsService(dir).closedToggles('d1'), {'a1', 'b2'});
+    expect(await s.closedToggles('d2'), isEmpty, reason: 'each document its own');
+    await s.setClosedToggles('d1', {});
+    expect(await s.closedToggles('d1'), isEmpty);
+    await dir.writeSetting('ui.documents.closed.d1', '{not json');
+    expect(await s.closedToggles('d1'), isEmpty);
+  });
   test('UX20: where a linked document is previewed is a device setting; the sheet by default and for a bad value', () async {
     final s = DirectorySettingsService(dir);
     expect(await s.linkPreviewStyle(), LinkPreviewStyle.sheet);

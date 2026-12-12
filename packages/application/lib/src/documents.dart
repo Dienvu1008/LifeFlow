@@ -31,6 +31,7 @@ export 'package:domain/domain.dart'
         maxDocumentBlocks,
         maxDocumentTextLength,
         maxDocumentTitleLength,
+        toggleEnd,
         withLinkTitles;
 
 enum DocumentItemType { task, event, goal }

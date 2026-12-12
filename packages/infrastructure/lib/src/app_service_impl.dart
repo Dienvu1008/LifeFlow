@@ -115,6 +115,24 @@ class DirectorySettingsService implements SettingsService {
     return v != null && v >= 1 ? v : null;
   }
 
+  // UX21 (ADR-0137): which toggles of a document are closed here.
+  static String _closedToggles(String documentId) => 'ui.documents.closed.$documentId';
+
+  @override
+  Future<Set<String>> closedToggles(String documentId) async {
+    final v = await directory.readSetting(_closedToggles(documentId));
+    if (v == null || v.isEmpty) return {};
+    try {
+      return {for (final id in jsonDecode(v) as List) id as String};
+    } on Object {
+      return {}; // an unreadable setting only opens the toggles
+    }
+  }
+
+  @override
+  Future<void> setClosedToggles(String documentId, Set<String> blockIds) =>
+      directory.writeSetting(_closedToggles(documentId), blockIds.isEmpty ? '' : jsonEncode(blockIds.toList()..sort()));
+
   @override
   Future<void> setLastPdfPage(String hash, int page) async {
     if (page < 1) return;

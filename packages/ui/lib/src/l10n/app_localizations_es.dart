@@ -1859,6 +1859,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get stLinkPreviewPopup => 'En una ventana emergente';
 
   @override
+  String get docToolToggle => 'Plegable (desplegable)';
+
+  @override
+  String get docToggleOpen => 'Mostrar lo que contiene';
+
+  @override
+  String get docToggleClose => 'Ocultar lo que contiene';
+
+  @override
+  String docFoldedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count líneas más',
+      one: '1 línea más',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navGoals => 'Metas';
 
   @override

@@ -21,6 +21,9 @@
 import '../assistant/assistant_page.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter_quill/quill_delta.dart' show Delta;
 import '../widgets/readable_width.dart';
 
 import 'package:application/application.dart';
@@ -93,6 +96,12 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
   late final DocumentService _service;
   late final DocumentQueries _queries;
   late final AttachmentService _files;
+
+  /// UX21: where the toggles closed on this device are kept.
+  SettingsService? _settings;
+
+  /// The toggles closed on this device, as last stored.
+  Set<String> _closedStored = const {};
   final _title = TextEditingController();
   final _focus = FocusNode();
   final _scroll = ScrollController();
@@ -147,6 +156,11 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     _service = ref.read(documentServiceProvider);
     _queries = ref.read(documentQueriesProvider);
     _files = ref.read(attachmentServiceProvider);
+    try {
+      _settings = ref.read(settingsServiceProvider);
+    } on UnimplementedError {
+      _settings = null;
+    }
     _life = AppLifecycleListener(onInactive: _saveSoon, onHide: _hidden, onPause: _hidden);
     _title.addListener(_edited);
     _load();
@@ -179,6 +193,16 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
       if (!mounted) return;
       body = withLinkTitles(body, (id) => targets[id]?.state == LinkState.ok ? targets[id]!.title : null);
     }
+    // UX21 (ADR-0137): the toggles closed on this device open closed.
+    var closed = <String>{};
+    if (d != null) {
+      try {
+        closed = await _settings?.closedToggles(widget.documentId) ?? <String>{};
+      } on Object {
+        closed = <String>{}; // an unreadable setting only opens them
+      }
+      if (!mounted) return;
+    }
     setState(() {
       _doc = d;
       _loaded = true;
@@ -188,13 +212,15 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
       _title.removeListener(_edited);
       _title.text = d.title;
       _title.addListener(_edited);
-      _ids = blockIdsOf(body);
+      _closedStored = closed;
+      _closed = {...closed};
+      _ids = lineIdsOf(body, closed: closed);
       _baseline = body.encode();
       _state = SaveState.saved;
       // UX19: a PDF document has no text to edit (its page is the viewer).
       if (!d.isUnreadable && d.body.kind == DocumentKind.text) {
         final c = q.QuillController(
-          document: quillDocumentOf(body, dark: Theme.of(context).brightness == Brightness.dark),
+          document: quillDocumentOf(body, dark: Theme.of(context).brightness == Brightness.dark, closed: closed),
           selection: const TextSelection.collapsed(offset: 0),
           readOnly: _readOnly,
         );
@@ -227,9 +253,195 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     unawaited(_reader?.pause());
   }
 
+  // --- toggles (UX21, ADR-0137) ---------------------------------------------------
+
+  /// The toggles closed here now (kept on this device).
+  Set<String> _closed = {};
+
+  static List<q.Line> _linesOf(q.Document doc) => [
+        for (final n in doc.root.children)
+          if (n is q.Line) n else if (n is q.Block) ...n.children.whereType<q.Line>(),
+      ];
+
+  static int _indentOf(q.Line l) => (l.style.attributes[q.Attribute.indent.key]?.value as int?) ?? 0;
+
+  static bool _isToggle(q.Line l) => l.style.attributes[q.Attribute.list.key]?.value == toggleListValue;
+
+  static bool _isFold(q.Line? l) =>
+      l != null && l.children.length == 1 && l.children.first is q.Embed && (l.children.first as q.Embed).value.type == foldEmbedType;
+
+  /// A tap on a toggle's arrow: closed, it opens; open, it closes.
+  void _toggleLine(q.Line toggle) {
+    final next = toggle.nextLine;
+    if (_isFold(next)) {
+      _openFold(next!);
+    } else {
+      _closeToggle(toggle);
+    }
+  }
+
+  /// The lines a toggle holds (after it, with a greater indent) go into one
+  /// fold embed in their place, through the controller (so undo brings them
+  /// back).
+  void _closeToggle(q.Line toggle) {
+    final c = _c;
+    if (c == null) return;
+    final lines = _linesOf(c.document);
+    final read = editorLinesOf(c.document.toDelta(), ids: _ids);
+    final i = lines.indexOf(toggle);
+    if (i < 0 || read.length != lines.length) return;
+    final indent = _indentOf(toggle);
+    var j = i + 1;
+    while (j < lines.length && _indentOf(lines[j]) > indent) {
+      j++;
+    }
+    if (j == i + 1) return; // nothing in it
+    final held = [for (var k = i + 1; k < j; k++) ...read[k].blocks];
+    final start = lines[i + 1].documentOffset;
+    final end = lines[j - 1].documentOffset + lines[j - 1].length;
+    _ids = [...lineIdsOfLines(read.sublist(0, i + 1)), '', ...lineIdsOfLines(read.sublist(j))];
+    c.compose(_replace(start, end - start, foldDeltaOf(held, indent)), c.selection, q.ChangeSource.local);
+    _storeClosed(add: read[i].blocks.firstOrNull?.id);
+  }
+
+  /// A fold embed gives its lines back (a toggle closed inside it stays so).
+  void _openFold(q.Line fold) {
+    final c = _c;
+    if (c == null || !_isFold(fold)) return;
+    final held = foldedBlocksOf((fold.children.first as q.Embed).value.data) ?? const <DocBlock>[];
+    final lines = _linesOf(c.document);
+    final k = lines.indexOf(fold);
+    final read = editorLinesOf(c.document.toDelta(), ids: _ids);
+    if (k < 0 || read.length != lines.length) return;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final toggleId = k > 0 ? read[k - 1].blocks.firstOrNull?.id : null;
+    _ids = [
+      ...lineIdsOfLines(read.sublist(0, k)),
+      ...blocksLineIdsOf(held, closed: _closed),
+      ...lineIdsOfLines(read.sublist(k + 1)),
+    ];
+    c.compose(_replace(fold.documentOffset, fold.length, blocksDeltaOf(held, dark: dark, closed: _closed)), c.selection,
+        q.ChangeSource.local);
+    _storeClosed(remove: toggleId);
+  }
+
+  /// The change that puts [lines] in place of [length] characters at [at].
+  static Delta _replace(int at, int length, Delta lines) {
+    final d = Delta()..retain(at);
+    for (final op in lines.toList()) {
+      d.push(op);
+    }
+    return d..delete(length);
+  }
+
+  /// Every toggle opened (before reading aloud, which follows the text).
+  void _openAll() {
+    final c = _c;
+    if (c == null) return;
+    for (var n = 0; n < 1000; n++) {
+      final fold = _linesOf(c.document).where(_isFold).firstOrNull;
+      if (fold == null) return;
+      _openFold(fold);
+    }
+  }
+
+  /// Which toggles are closed, from the editor (whatever undo did) and the
+  /// ones closed inside a closed one; kept on this device when it changed.
+  /// Also on leaving and before a save ([rebuild] false while leaving).
+  void _storeClosed({String? add, String? remove, bool rebuild = true}) {
+    final c = _c;
+    if (c == null) return;
+    final read = editorLinesOf(c.document.toDelta(), ids: _ids);
+    // The ids read now are the ids saved later (a new line keeps its own).
+    _ids = lineIdsOfLines(read);
+    final known = {..._closed, if (add != null) add}..remove(remove);
+    final now = <String>{
+      for (var k = 0; k + 1 < read.length; k++)
+        if (read[k].blocks.length == 1 && read[k].blocks.first.toggle && read[k + 1].fold) read[k].blocks.first.id,
+      for (final l in read)
+        if (l.fold)
+          for (final b in l.blocks)
+            if (b.toggle && known.contains(b.id)) b.id,
+    };
+    _closed = now;
+    if (!setEquals(now, _closedStored)) {
+      _closedStored = now;
+      unawaited(_settings?.setClosedToggles(widget.documentId, now));
+    }
+    if (rebuild && mounted) setState(() {});
+  }
+
+  /// The toolbar's toggle: the chosen lines become a toggle (the first) and
+  /// what it holds (the others, one step in); on a toggle, it is a line again
+  /// and what it held comes out one step.
+  void _makeToggle() {
+    final c = _c;
+    if (c == null || _readOnly) return;
+    final from = c.selection.start, to = c.selection.end;
+    final chosen = [
+      for (final l in _linesOf(c.document))
+        if (l.documentOffset <= to && l.documentOffset + l.length > from && !_isFold(l)) (at: l.documentOffset, indent: _indentOf(l)),
+    ];
+    if (chosen.isEmpty) return;
+    final firstLine = _linesOf(c.document).firstWhere((l) => l.documentOffset == chosen.first.at);
+    if (_isToggle(firstLine)) return _untoggle(firstLine);
+    final first = chosen.first;
+    for (final a in <q.Attribute>[q.Attribute.header, q.Attribute.blockQuote, q.Attribute.codeBlock]) {
+      c.formatText(first.at, 0, q.Attribute.clone(a, null));
+    }
+    c.formatText(first.at, 0, q.Attribute.clone(q.Attribute.list, toggleListValue));
+    final rest = chosen.skip(1).toList();
+    if (rest.isEmpty) return;
+    final shift = first.indent + 1 - rest.map((r) => r.indent).reduce(math.min);
+    if (shift <= 0) return;
+    for (final r in rest) {
+      c.formatText(r.at, 0, q.Attribute.getIndentLevel((r.indent + shift).clamp(0, maxBlockIndent)));
+    }
+  }
+
+  void _untoggle(q.Line toggle) {
+    final c = _c;
+    if (c == null) return;
+    final at = toggle.documentOffset;
+    if (_isFold(toggle.nextLine)) _openFold(toggle.nextLine!);
+    final lines = _linesOf(c.document);
+    final i = lines.indexWhere((l) => l.documentOffset == at);
+    if (i < 0) return;
+    final indent = _indentOf(lines[i]);
+    final held = [
+      for (var j = i + 1; j < lines.length && _indentOf(lines[j]) > indent; j++) (at: lines[j].documentOffset, indent: _indentOf(lines[j])),
+    ];
+    c.formatText(at, 0, q.Attribute.clone(q.Attribute.list, null));
+    for (final h in held) {
+      c.formatText(h.at, 0, h.indent - 1 <= 0 ? q.Attribute.clone(q.Attribute.indent, null) : q.Attribute.getIndentLevel(h.indent - 1));
+    }
+  }
+
+  /// The arrow before a toggle's line.
+  Widget? _leading(q.Node node, q.LeadingConfig config) {
+    if (node is! q.Line || !_isToggle(node)) return null;
+    final l = context.l10n;
+    final closed = _isFold(node.nextLine);
+    return Semantics(
+      button: true,
+      label: closed ? l.docToggleOpen : l.docToggleClose,
+      child: InkWell(
+        key: ValueKey(closed ? 'doc-toggle-closed' : 'doc-toggle-open'),
+        customBorder: const CircleBorder(),
+        onTap: () => _toggleLine(node),
+        child: SizedBox(
+          width: config.width ?? 28,
+          child: Icon(closed ? Icons.arrow_right : Icons.arrow_drop_down, size: 24),
+        ),
+      ),
+    );
+  }
+
   // --- read aloud (P05b T4) ------------------------------------------------------
 
   Future<void> _openReader() async {
+    // UX21: what is read is shown: every toggle opened first.
+    _openAll();
     await _save();
     final c = _c;
     if (c == null || !mounted) return;
@@ -288,8 +500,13 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
       await _inFlight;
     }
     final c = _c;
-    if (c == null || _readOnly) return;
-    final body = bodyOf(c.document.toDelta(), ids: _ids);
+    if (c == null) return;
+    // UX21: what is closed now (undo may have opened one) is kept first.
+    _storeClosed(rebuild: false);
+    if (_readOnly) return;
+    // UX21: read once: the ids of what is saved are the ids kept after.
+    final lines = editorLinesOf(c.document.toDelta(), ids: _ids);
+    final body = bodyOfLines(lines);
     final title = _titleNow;
     if (title == _savedTitle && body.encode() == _baseline) {
       if (mounted && _state != SaveState.saved) setState(() => _state = SaveState.saved);
@@ -306,7 +523,8 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
       if (r is CommandOk) {
         _baseline = body.encode();
         _savedTitle = title;
-        _ids = blockIdsOf(body);
+        // UX21: by the editor's lines (a closed toggle is one line).
+        _ids = lineIdsOfLines(lines);
         _version = r.newVersion.value;
         if (mounted) {
           setState(() => _state = _dirty ? SaveState.unsaved : SaveState.saved);
@@ -334,6 +552,8 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     _reader?.dispose();
     // Leaving the page saves it (C7); the service is kept, the page is gone.
     final c = _c;
+    // UX21: and keeps which toggles are closed (undo may have opened one).
+    if (c != null && _loaded) _storeClosed(rebuild: false);
     if (c != null && !_readOnly && _loaded) {
       final body = bodyOf(c.document.toDelta(), ids: _ids);
       final title = _titleNow;
@@ -580,7 +800,12 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
                           onSubmitted: (_) => _toggleTitle(),
                         ),
                       ),
-                    if (!_readOnly && c != null) _Toolbar(controller: c, onLink: () => _pickLink(c.selection.baseOffset, 0), onAttach: _attach),
+                    if (!_readOnly && c != null)
+                      _Toolbar(
+                          controller: c,
+                          onLink: () => _pickLink(c.selection.baseOffset, 0),
+                          onAttach: _attach,
+                          onToggle: _makeToggle),
                     const Divider(height: 1),
                     Expanded(
                       child: c == null
@@ -595,12 +820,17 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
                                 maxContentWidth: readingWidth,
                                 placeholder: l.docPlaceholder,
                                 onLaunchUrl: _openLink,
-                                embedBuilders: [AttachmentEmbedBuilder(_files)],
+                                embedBuilders: [AttachmentEmbedBuilder(_files), FoldEmbedBuilder(onOpen: _openFold)],
+                                // UX21 (ADR-0137): a toggle's arrow; what it
+                                // holds starts under its text.
+                                // ignore: experimental_member_use (the spike: only the arrow depends on it)
+                                customLeadingBlockBuilder: _leading,
                                 customStyles: q.DefaultStyles(
                                   link: TextStyle(
                                       color: Theme.of(context).colorScheme.primary,
                                       fontWeight: FontWeight.w600,
                                       decoration: TextDecoration.none),
+                                  lists: q.DefaultStyles.getInstance(context).lists?.copyWith(indentWidthBuilder: toggleIndentWidth),
                                 ),
                               ),
                             ),
@@ -738,8 +968,11 @@ class _SaveStateIcon extends ConsumerWidget {
 }
 
 class _Toolbar extends StatelessWidget {
-  const _Toolbar({required this.controller, required this.onLink, required this.onAttach});
+  const _Toolbar({required this.controller, required this.onLink, required this.onAttach, required this.onToggle});
   final q.QuillController controller;
+
+  /// UX21: the chosen lines as a toggle (or a toggle a line again).
+  final VoidCallback onToggle;
   final VoidCallback onLink;
   final VoidCallback onAttach;
 
@@ -782,6 +1015,7 @@ class _Toolbar extends StatelessWidget {
         b('code', l.docToolCode, Icons.code, () => _block(q.Attribute.codeBlock)),
         b('indent', l.docToolIndent, Icons.format_indent_increase, () => controller.indentSelection(true)),
         b('outdent', l.docToolOutdent, Icons.format_indent_decrease, () => controller.indentSelection(false)),
+        b('toggle', l.docToolToggle, Icons.arrow_drop_down_circle_outlined, onToggle),
         const SizedBox(width: 8),
         b('bold', l.docToolBold, Icons.format_bold, () => _toggle(q.Attribute.bold)),
         b('italic', l.docToolItalic, Icons.format_italic, () => _toggle(q.Attribute.italic)),
@@ -1139,6 +1373,58 @@ class _ItemLinkPickerState extends ConsumerState<ItemLinkPicker> {
         ]),
       ),
       actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel))],
+    );
+  }
+}
+
+// --- toggles in the editor (UX21, ADR-0137) ------------------------------------
+
+/// A line indented under a toggle starts under the toggle's text (two font
+/// sizes a step, the room of the arrow); lists keep Quill's own indents.
+q.HorizontalSpacing toggleIndentWidth(
+    q.Block block, BuildContext context, int count, q.LeadingBlockNumberPointWidth numberPointWidth) {
+  final attrs = block.style.attributes;
+  if (attrs.containsKey(q.Attribute.list.key) || attrs.containsKey(q.Attribute.blockQuote.key) || attrs.containsKey(q.Attribute.codeBlock.key)) {
+    final base = q.TextBlockUtils.defaultIndentWidthBuilder(block, context, count, numberPointWidth);
+    final indent = attrs[q.Attribute.indent.key]?.value;
+    if (attrs[q.Attribute.list.key]?.value != toggleListValue || indent is! int) return base;
+    // A toggle inside a toggle: its arrow under the outer one's text.
+    final fontSize = q.DefaultStyles.getInstance(context).paragraph?.style.fontSize ?? 16;
+    return q.HorizontalSpacing(base.left + fontSize * indent, base.right);
+  }
+  final indent = attrs[q.Attribute.indent.key]?.value;
+  if (indent is! int) return q.TextBlockUtils.defaultIndentWidthBuilder(block, context, count, numberPointWidth);
+  final fontSize = q.DefaultStyles.getInstance(context).paragraph?.style.fontSize ?? 16;
+  return q.HorizontalSpacing(fontSize * 2 * indent, 0);
+}
+
+/// A closed toggle's fold: a quiet bar saying how much is in it; a tap
+/// opens it.
+class FoldEmbedBuilder extends q.EmbedBuilder {
+  const FoldEmbedBuilder({required this.onOpen});
+  final void Function(q.Line fold) onOpen;
+
+  @override
+  String get key => foldEmbedType;
+
+  @override
+  Widget build(BuildContext context, q.EmbedContext embedContext) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final n = foldedBlocksOf(embedContext.node.value.data)?.length ?? 0;
+    final line = embedContext.node.parent;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: InkWell(
+        key: const Key('doc-fold'),
+        borderRadius: BorderRadius.circular(6),
+        onTap: line is q.Line ? () => onOpen(line) : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          child: Text(l.docFoldedLines(n),
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontStyle: FontStyle.italic)),
+        ),
+      ),
     );
   }
 }

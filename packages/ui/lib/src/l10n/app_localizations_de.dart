@@ -1863,6 +1863,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stLinkPreviewPopup => 'In einem Fenster';
 
   @override
+  String get docToolToggle => 'Einklappbar (Toggle)';
+
+  @override
+  String get docToggleOpen => 'Inhalt zeigen';
+
+  @override
+  String get docToggleClose => 'Inhalt ausblenden';
+
+  @override
+  String docFoldedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Zeilen',
+      one: '1 weitere Zeile',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

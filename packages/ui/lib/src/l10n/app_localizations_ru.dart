@@ -1857,6 +1857,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stLinkPreviewPopup => 'Во всплывающем окне';
 
   @override
+  String get docToolToggle => 'Сворачиваемый блок';
+
+  @override
+  String get docToggleOpen => 'Показать содержимое';
+
+  @override
+  String get docToggleClose => 'Скрыть содержимое';
+
+  @override
+  String docFoldedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ещё $count строки',
+      many: 'ещё $count строк',
+      few: 'ещё $count строки',
+      one: 'ещё 1 строка',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navGoals => 'Цели';
 
   @override
