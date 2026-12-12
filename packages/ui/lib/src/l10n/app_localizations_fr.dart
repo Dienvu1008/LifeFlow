@@ -1838,6 +1838,18 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get tlShowGrid => 'Afficher en grille horaire';
+
+  @override
+  String get tlShowList => 'Afficher en liste';
+
+  @override
+  String get tlSkipEmptyDays => 'Masquer les jours sans éléments';
+
+  @override
+  String get tlShowEveryDay => 'Afficher tous les jours';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

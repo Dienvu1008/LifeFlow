@@ -1776,6 +1776,18 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get tlShowGrid => '시간 격자로 보기';
+
+  @override
+  String get tlShowList => '목록으로 보기';
+
+  @override
+  String get tlSkipEmptyDays => '항목 없는 날 건너뛰기';
+
+  @override
+  String get tlShowEveryDay => '모든 날 보기';
+
+  @override
   String get navGoals => '목표';
 
   @override

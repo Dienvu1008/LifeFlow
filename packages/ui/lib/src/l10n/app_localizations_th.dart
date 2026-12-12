@@ -1806,6 +1806,18 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get tlShowGrid => 'แสดงเป็นตารางเวลา';
+
+  @override
+  String get tlShowList => 'แสดงเป็นรายการ';
+
+  @override
+  String get tlSkipEmptyDays => 'ข้ามวันที่ไม่มีรายการ';
+
+  @override
+  String get tlShowEveryDay => 'แสดงทุกวัน';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

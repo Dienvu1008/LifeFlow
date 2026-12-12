@@ -3230,6 +3230,30 @@ abstract class AppLocalizations {
   /// **'{what}: coming in a later version.'**
   String docComingSoon(String what);
 
+  /// No description provided for @tlShowGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as a time grid'**
+  String get tlShowGrid;
+
+  /// No description provided for @tlShowList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as a list'**
+  String get tlShowList;
+
+  /// No description provided for @tlSkipEmptyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip days without items'**
+  String get tlSkipEmptyDays;
+
+  /// No description provided for @tlShowEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every day'**
+  String get tlShowEveryDay;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

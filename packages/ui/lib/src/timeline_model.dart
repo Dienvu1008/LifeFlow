@@ -162,3 +162,39 @@ TimelineData buildTimeline({
     to: to ?? today,
   );
 }
+
+/// UX18 (ADR-0134): the windows loaded for the Timeline's time grid as one
+/// range: each event, task and overlap once (an item spanning two windows
+/// comes back from both); cut short when any window was.
+CalendarRange mergeRanges(Iterable<CalendarRange> ranges) {
+  final events = <String, EventItem>{};
+  final tasks = <String, AgendaItem>{};
+  final conflicts = <String, ConflictView>{};
+  var truncated = false;
+  for (final r in ranges) {
+    for (final e in r.events) {
+      events.putIfAbsent(eventOccurrenceKey(e.eventId, e.originalDate, extraId: e.extraId), () => e);
+    }
+    for (final t in r.tasks) {
+      tasks.putIfAbsent(taskOccurrenceKey(t.taskId, t.originalDate, extraId: t.extraId), () => t);
+    }
+    for (final c in r.conflicts) {
+      conflicts.putIfAbsent('${c.first}|${c.second}', () => c);
+    }
+    truncated = truncated || r.truncated;
+  }
+  return CalendarRange(
+    events: [...events.values],
+    tasks: [...tasks.values],
+    conflicts: [...conflicts.values],
+    truncated: truncated,
+  );
+}
+
+/// UX18: the days of [from]..[to] the time grid shows: all of them, or with
+/// [skipEmpty] only those with items, and always [anchor] and [today].
+List<LocalDate> gridDays(LocalDate from, LocalDate to, Map<LocalDate, List<Object>> byDay,
+    {required bool skipEmpty, required LocalDate anchor, required LocalDate today}) => [
+      for (var d = from; !d.isAfter(to); d = d.addDays(1))
+        if (!skipEmpty || (byDay[d]?.isNotEmpty ?? false) || d == anchor || d == today) d,
+    ];

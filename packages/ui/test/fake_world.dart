@@ -249,6 +249,25 @@ class FakeWorld
     documentsLayoutValue = layout;
   }
 
+  // UX18 (ADR-0134).
+  TimelineLayout timelineLayoutValue = TimelineLayout.list;
+  bool timelineSkipsEmpty = false;
+  @override
+  Future<TimelineLayout> timelineLayout() async => timelineLayoutValue;
+  @override
+  Future<void> setTimelineLayout(TimelineLayout layout) async {
+    calls.add('settings.timelineLayout:${layout.name}');
+    timelineLayoutValue = layout;
+  }
+
+  @override
+  Future<bool> timelineSkipsEmptyDays() async => timelineSkipsEmpty;
+  @override
+  Future<void> setTimelineSkipsEmptyDays(bool skip) async {
+    calls.add('settings.timelineSkipEmpty:$skip');
+    timelineSkipsEmpty = skip;
+  }
+
   String? appLanguageValue;
   @override
   Future<String?> appLanguage() async => appLanguageValue;

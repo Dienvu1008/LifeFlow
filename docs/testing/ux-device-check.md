@@ -184,3 +184,12 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 152 | Both | Tap an event on the grid; drag its bottom dot; tap an empty slot | Its sheet shows and the grid still answers; the event ends later and keeps its place and notes; the sheet goes and a new frame shows | **auto + anh** |
 | 153 | Both | Tap one time of a repeating task, drag its bottom dot | Only that time is longer; the other times keep the series' length | **auto + anh** |
 | 154 | Both | Long-press an item and drag it to another hour | It moves as before | **anh** |
+| | | **UX18: the Timeline as a time grid (ADR-0134)** | | |
+| 155 | Android | Timeline: tap the grid button in the app bar; close and reopen the app | The time grid: three days from today, 00:00–23:00 filling the height; it opens as a grid again; the button is on the bar (not only in the menu) | **auto (timeline_grid_test) + anh** |
+| 156 | Both | Swipe the days to the left past the end of the month | The corner's "Nov 2026" is pushed out by "Dec 2026"; the app bar says December; Today appears and brings today back | **auto + anh** |
+| 157 | Both | Swipe far back and far ahead | Days keep coming, with their items, without jumps | **auto + anh** |
+| 158 | Android | Pinch up and down on the hour bar; pinch sideways in the days | The hours get taller (then scroll) and never shorter than the screen; the days get wider or narrower, the first day stays | **auto + anh** |
+| 159 | Both | A day with an all-day item | Its item is in the row under the dates and scrolls with them | **auto + anh** |
+| 160 | Both | Tap an empty slot, then New task; tap an event and drag its bottom dot; long-press an event and drag it to the next day | As on the Calendar's week (UX17); the Calendar shows no frame from it | **auto + anh** |
+| 161 | Both | Menu: Skip days without items; then Show every day | Only days with items, today and the first day; then every day again; the choice is kept | **auto + anh** |
+| 162 | Windows | Ctrl+wheel over the hours, then over the days | The hours zoom; the number of days changes | **auto + anh** |

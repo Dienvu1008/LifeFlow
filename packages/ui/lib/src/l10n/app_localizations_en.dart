@@ -1821,6 +1821,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tlShowGrid => 'Show as a time grid';
+
+  @override
+  String get tlShowList => 'Show as a list';
+
+  @override
+  String get tlSkipEmptyDays => 'Skip days without items';
+
+  @override
+  String get tlShowEveryDay => 'Show every day';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

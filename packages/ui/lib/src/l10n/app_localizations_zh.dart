@@ -1764,6 +1764,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get tlShowGrid => '以时间网格显示';
+
+  @override
+  String get tlShowList => '以列表显示';
+
+  @override
+  String get tlSkipEmptyDays => '跳过没有项目的日子';
+
+  @override
+  String get tlShowEveryDay => '显示每一天';
+
+  @override
   String get navGoals => '目标';
 
   @override

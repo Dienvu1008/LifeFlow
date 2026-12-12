@@ -1831,6 +1831,18 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get tlShowGrid => 'Ver como grade de horários';
+
+  @override
+  String get tlShowList => 'Ver como lista';
+
+  @override
+  String get tlSkipEmptyDays => 'Pular dias sem itens';
+
+  @override
+  String get tlShowEveryDay => 'Mostrar todos os dias';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

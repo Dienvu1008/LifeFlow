@@ -31,7 +31,9 @@ import '../theme/lifeflow_theme.dart';
 import '../timeline_model.dart';
 import '../widgets/bar_actions.dart';
 import '../widgets/marquee_text.dart';
+import '../widgets/options_menu.dart';
 import 'time_page.dart';
+import 'timeline_grid.dart';
 
 /// The day the Timeline is centred on; null = today. Choosing a day in the
 /// month calendar (or "Today" in the Calendar tab) sets it.
@@ -173,6 +175,16 @@ class TimelineBar extends ConsumerWidget {
         key: const Key('timeline-prev'), label: l.calPrevious, icon: Icons.chevron_left, onPressed: () => stepTimelineCalendar(ref, -1));
     final next = BarAction(
         key: const Key('timeline-next'), label: l.calNext, icon: Icons.chevron_right, onPressed: () => stepTimelineCalendar(ref, 1));
+    // UX18 (ADR-0134): a list or a time grid (kept on this device); the
+    // grid can leave out the days without items.
+    final grid = ref.watch(timelineLayoutProvider) == TimelineLayout.grid;
+    final skip = ref.watch(timelineSkipEmptyDaysProvider);
+    final layout = BarAction(
+      key: const Key('timeline-layout'),
+      label: grid ? l.tlShowList : l.tlShowGrid,
+      icon: grid ? Icons.view_agenda_outlined : Icons.calendar_view_week_outlined,
+      onPressed: () => ref.read(timelineLayoutProvider.notifier).set(grid ? TimelineLayout.list : TimelineLayout.grid),
+    );
     return BarTitleActions(
       title: button,
       // The label, the arrow, the gap and the button's own padding.
@@ -180,6 +192,16 @@ class TimelineBar extends ConsumerWidget {
       groups: [
         if (todayShown) BarGroup([goToday], priority: 1),
         if (open) BarGroup([previous, next], priority: 2),
+        BarGroup([layout], priority: 3),
+      ],
+      options: [
+        if (grid)
+          MenuOption(
+            key: const Key('timeline-skip-empty'),
+            label: skip ? l.tlShowEveryDay : l.tlSkipEmptyDays,
+            icon: skip ? Icons.calendar_view_day_outlined : Icons.filter_list,
+            onSelected: () => ref.read(timelineSkipEmptyDaysProvider.notifier).set(!skip),
+          ),
       ],
     );
   }
@@ -262,7 +284,9 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
     final anchor = ref.watch(timelineAnchorProvider) ?? today;
     final jump = ref.watch(timelineJumpProvider);
     if (anchor != _anchor || jump != _jump) _reset(anchor, jump);
-    _checkToday();
+    // UX18 (ADR-0134): the time grid tells what is in view itself.
+    final grid = ref.watch(timelineLayoutProvider) == TimelineLayout.grid;
+    if (!grid) _checkToday();
     final windows = [
       for (var i = -_back; i < _ahead; i++)
         () {
@@ -442,7 +466,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
               subtitle: Text(l.tlTruncatedHint),
             ),
           ),
-        Expanded(child: list),
+        Expanded(child: grid ? const TimelineGridView() : list),
       ],
     );
   }

@@ -15,6 +15,8 @@ import 'event_editor.dart';
 import 'focus_page.dart';
 import 'overview_view.dart';
 import 'timeline_view.dart';
+import 'calendar_grid_view.dart' show timelineSelectionProvider;
+import 'calendar_screen.dart' show gridAddDial;
 import '../l10n.dart';
 import 'habit_page.dart';
 
@@ -90,19 +92,24 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
 
 /// P03 UX U4/U6 (ADR-0048, ADR-0050): the Timeline destination. No Focus
 /// and no "+" here (dogfooding T1): items are added in the Overview or the
-/// Calendar.
+/// Calendar. UX18 (ADR-0134): as a time grid it takes the whole width, and
+/// a span chosen on it has the Calendar's + for it.
 class TimelineScreen extends ConsumerWidget {
   const TimelineScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-        appBar: AppBar(
-          leading: shellMenuButton(context),
-          titleSpacing: 0,
-          title: const TimelineBar(),
-        ),
-        body: ReadableWidth(child: const TimelineView()),
-      );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final grid = ref.watch(timelineLayoutProvider) == TimelineLayout.grid;
+    return Scaffold(
+      appBar: AppBar(
+        leading: shellMenuButton(context),
+        titleSpacing: 0,
+        title: const TimelineBar(),
+      ),
+      body: grid ? const TimelineView() : ReadableWidth(child: const TimelineView()),
+      floatingActionButton: grid ? gridAddDial(context, ref, timelineSelectionProvider, heroTag: 'fab-timeline') : null,
+    );
+  }
 }
 /// P03 UX U6 (U-D2, ADR-0050): Habits is a destination of its own.
 class HabitsScreen extends ConsumerWidget {

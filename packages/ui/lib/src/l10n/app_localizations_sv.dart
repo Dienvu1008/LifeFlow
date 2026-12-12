@@ -1829,6 +1829,18 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get tlShowGrid => 'Visa som tidsrutnät';
+
+  @override
+  String get tlShowList => 'Visa som lista';
+
+  @override
+  String get tlSkipEmptyDays => 'Hoppa över dagar utan objekt';
+
+  @override
+  String get tlShowEveryDay => 'Visa alla dagar';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

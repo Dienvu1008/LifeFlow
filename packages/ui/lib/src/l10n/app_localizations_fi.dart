@@ -1826,6 +1826,18 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get tlShowGrid => 'Näytä aikaruudukkona';
+
+  @override
+  String get tlShowList => 'Näytä luettelona';
+
+  @override
+  String get tlSkipEmptyDays => 'Ohita päivät ilman kohteita';
+
+  @override
+  String get tlShowEveryDay => 'Näytä kaikki päivät';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

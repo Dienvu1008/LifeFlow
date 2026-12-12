@@ -142,6 +142,10 @@ enum ThemePreference { system, light, dark }
 /// dragging) or as a grid of cards.
 enum DocumentsLayout { list, grid }
 
+/// UX18 (ADR-0134): the Timeline as a list of days or as a time grid
+/// (days side by side, the hours down).
+enum TimelineLayout { list, grid }
+
 /// Dogfooding O1: when the Overview shows drag handles. [auto] = with a
 /// pointer (Windows, macOS, Linux), not on phones.
 enum DragHandles { auto, always, never }
@@ -390,6 +394,13 @@ abstract interface class SettingsService {
   /// this device (list by default).
   Future<DocumentsLayout> documentsLayout();
   Future<void> setDocumentsLayout(DocumentsLayout layout);
+
+  /// UX18 (ADR-0134): how the Timeline shows on this device (a list by
+  /// default), and whether its time grid leaves out the days without items.
+  Future<TimelineLayout> timelineLayout();
+  Future<void> setTimelineLayout(TimelineLayout layout);
+  Future<bool> timelineSkipsEmptyDays();
+  Future<void> setTimelineSkipsEmptyDays(bool skip);
 
   /// P06h (ADR-0103): the app's language on this device, an ARB code such as
   /// de, or null for the device's own language.
