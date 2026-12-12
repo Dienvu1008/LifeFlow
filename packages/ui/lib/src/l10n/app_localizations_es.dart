@@ -1834,6 +1834,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get tlShowGrid => 'Ver como cuadrícula de horas';
+
+  @override
+  String get tlShowList => 'Ver como lista';
+
+  @override
+  String get tlSkipEmptyDays => 'Omitir días sin elementos';
+
+  @override
+  String get tlShowEveryDay => 'Mostrar todos los días';
+
+  @override
   String get navGoals => 'Metas';
 
   @override

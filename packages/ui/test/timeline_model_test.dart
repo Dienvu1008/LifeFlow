@@ -99,4 +99,36 @@ void main() {
     final d2 = buildTimeline(windows: [(timelineWindow(far, 0), null)], todayAgenda: null, today: today);
     expect(d2.visibleDays(far, today), [far]);
   });
+
+  group('UX18 (ADR-0134): the time grid', () {
+    test('its windows as one range: each item and overlap once; cut short when one window was', () {
+      final a = range([event('E', today, hour: 9)], [task('T', today, hour: 10)], c: const [ConflictView('event:E@x', 'task:T@x')]);
+      final b = range([event('E', today, hour: 9), event('F', today.addDays(1))], [task('T', today, hour: 10)],
+          c: const [ConflictView('event:E@x', 'task:T@x')], truncated: true);
+      expect(mergeRanges([b, a]).truncated, isTrue, reason: 'a later whole window does not undo it');
+      final m = mergeRanges([a, b]);
+      expect([for (final e in m.events) e.eventId], ['E', 'F']);
+      expect([for (final t in m.tasks) t.taskId], ['T']);
+      expect(m.conflicts, hasLength(1));
+      expect(m.truncated, isTrue);
+      expect(mergeRanges([a]).truncated, isFalse);
+      // Two times of one item are two items.
+      final c = range([event('E', today, hour: 9), event('E', today.addDays(7), hour: 9)], const []);
+      expect(mergeRanges([c]).events, hasLength(2));
+    });
+
+    test('its days: every day, or only those with items and always today and the anchor', () {
+      final from = today.addDays(-2), to = today.addDays(4);
+      final byDay = {
+        today.addDays(-1): ['x'],
+        today.addDays(3): ['y'],
+        today.addDays(4): <String>[],
+      };
+      expect(gridDays(from, to, byDay, skipEmpty: false, anchor: today, today: today), [
+        for (var i = -2; i <= 4; i++) today.addDays(i),
+      ]);
+      expect(gridDays(from, to, byDay, skipEmpty: true, anchor: today.addDays(1), today: today),
+          [today.addDays(-1), today, today.addDays(1), today.addDays(3)]);
+    });
+  });
 }

@@ -417,6 +417,20 @@ void main() {
     expect(await s.documentsLayout(), DocumentsLayout.list);
     await dir.writeSetting('ui.documents.layout', 'grid');
     expect(await s.documentsLayout(), DocumentsLayout.grid, reason: 'by its name');
+  });
+  test('UX18: the Timeline\'s layout and its skipping of empty days are device settings; list and every day by default', () async {
+    final s = DirectorySettingsService(dir);
+    expect(await s.timelineLayout(), TimelineLayout.list);
+    expect(await s.timelineSkipsEmptyDays(), isFalse);
+    await s.setTimelineLayout(TimelineLayout.grid);
+    await s.setTimelineSkipsEmptyDays(true);
+    final again = DirectorySettingsService(dir);
+    expect(await again.timelineLayout(), TimelineLayout.grid);
+    expect(await again.timelineSkipsEmptyDays(), isTrue);
+    await s.setTimelineSkipsEmptyDays(false);
+    expect(await s.timelineSkipsEmptyDays(), isFalse);
+    await dir.writeSetting('ui.timeline.layout', 'cards');
+    expect(await s.timelineLayout(), TimelineLayout.list, reason: 'a bad value is the list');
   });  test('P05b D7: the reading speed and the voice per language are device settings; bad values fall back', () async {
     final s = DirectorySettingsService(dir);
     expect(await s.readingSpeed(), 1.0);

@@ -1832,6 +1832,18 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get tlShowGrid => 'Показать сеткой времени';
+
+  @override
+  String get tlShowList => 'Показать списком';
+
+  @override
+  String get tlSkipEmptyDays => 'Пропускать пустые дни';
+
+  @override
+  String get tlShowEveryDay => 'Показывать все дни';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

@@ -1823,6 +1823,18 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get tlShowGrid => 'Xem dạng lưới thời gian';
+
+  @override
+  String get tlShowList => 'Xem dạng danh sách';
+
+  @override
+  String get tlSkipEmptyDays => 'Bỏ qua ngày trống';
+
+  @override
+  String get tlShowEveryDay => 'Hiện mọi ngày';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

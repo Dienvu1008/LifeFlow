@@ -120,6 +120,45 @@ class DocumentsLayoutNotifier extends StateNotifier<DocumentsLayout> {
   }
 }
 
+SettingsService? _settingsOrNull(Ref ref) {
+  try {
+    return ref.watch(settingsServiceProvider);
+  } on UnimplementedError {
+    return null;
+  }
+}
+
+/// UX18 (ADR-0134): the Timeline as a list or a time grid on this device;
+/// until the stored choice is read, the list.
+final timelineLayoutProvider = StateNotifierProvider<DeviceChoice<TimelineLayout>, TimelineLayout>((ref) {
+  final s = _settingsOrNull(ref);
+  return DeviceChoice(TimelineLayout.list, s?.timelineLayout, s?.setTimelineLayout);
+});
+
+/// UX18: whether the Timeline's time grid leaves out the days without items.
+final timelineSkipEmptyDaysProvider = StateNotifierProvider<DeviceChoice<bool>, bool>((ref) {
+  final s = _settingsOrNull(ref);
+  return DeviceChoice(false, s?.timelineSkipsEmptyDays, s?.setTimelineSkipsEmptyDays);
+});
+
+/// A choice kept on this device: [initial] until the stored one is read; a
+/// choice made before that is not undone by it.
+class DeviceChoice<T> extends StateNotifier<T> {
+  DeviceChoice(super.initial, Future<T> Function()? read, this._write) {
+    read?.call().then((v) {
+      if (mounted && !_touched) state = v;
+    }, onError: (Object _) {});
+  }
+  final Future<void> Function(T)? _write;
+  var _touched = false;
+
+  Future<void> set(T value) async {
+    _touched = true;
+    if (mounted) state = value;
+    await _write?.call(value);
+  }
+}
+
 /// P06h (ADR-0103): the stored app language, read before the first frame by
 /// the composition root so the app does not flash in the wrong language.
 final initialLanguageProvider = Provider<String?>((ref) => null);

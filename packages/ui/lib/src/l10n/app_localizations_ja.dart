@@ -1778,6 +1778,18 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get tlShowGrid => 'タイムグリッドで表示';
+
+  @override
+  String get tlShowList => 'リストで表示';
+
+  @override
+  String get tlSkipEmptyDays => '予定のない日を省く';
+
+  @override
+  String get tlShowEveryDay => 'すべての日を表示';
+
+  @override
   String get navGoals => '目標';
 
   @override

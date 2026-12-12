@@ -269,32 +269,36 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ),
             ),
           ]),
-          floatingActionButton: _addAt(context, ref.watch(calendarSelectionProvider)),
+          // Above the view switcher.
+          floatingActionButton: gridAddDial(context, ref, calendarSelectionProvider, heroTag: 'fab-calendar', bottom: 56),
         ),
       ),
     );
   }
+}
 
-  /// UX17 (ADR-0133): what can be added in the span chosen (a new one), as
-  /// the Overview's +; its X lets go of the span.
-  Widget? _addAt(BuildContext context, GridSelection? sel) {
-    if (sel == null || sel.entry != null) return null;
-    final l = context.l10n;
-    // The dial closing (onOpenChanged) lets go of the span first.
-    void pick(String choice) => _slotAction(context, ref, choice, sel);
+/// UX17 (ADR-0133): what can be added in the span chosen (a new one) on a
+/// grid, as the Overview's +; its X lets go of the span. UX18: the
+/// Calendar's or the Timeline's ([selection]).
+Widget? gridAddDial(BuildContext context, WidgetRef ref, StateProvider<GridSelection?> selection,
+    {required String heroTag, double bottom = 0}) {
+  final sel = ref.watch(selection);
+  if (sel == null || sel.entry != null) return null;
+  final l = context.l10n;
+  // The dial closing (onOpenChanged) lets go of the span first.
+  void pick(String choice) => _slotAction(context, ref, choice, sel);
 
-    return Padding(
-      // Above the view switcher.
-      padding: const EdgeInsets.only(bottom: 56),
-      child: SpeedDial(
+  return Padding(
+    padding: EdgeInsets.only(bottom: bottom),
+    child: SpeedDial(
         key: const Key('slot-dial'),
         mainKey: 'slot-close',
-        heroTag: 'fab-calendar',
+        heroTag: heroTag,
         openTooltip: l.ovAddMenu,
         closeTooltip: l.ovCloseAddMenu,
         open: true,
         onOpenChanged: (open) {
-          if (!open) clearGridSelection(ref);
+          if (!open) clearGridSelection(ref, selection);
         },
         entries: [
           SpeedDialEntry(
@@ -304,8 +308,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           SpeedDialEntry(key: 'slot-event', label: l.calNewEvent, icon: Icons.event_outlined, onPressed: () => pick('event')),
         ],
       ),
-    );
-  }
+  );
 }
 
 /// UX17 (ADR-0133): the open item's sheet beside the grid (not a route: the
@@ -321,21 +324,32 @@ void closeEntrySheet(WidgetRef ref) {
   }
 }
 
-/// Lets go of the span chosen on the grid (and its item's sheet).
-void clearGridSelection(WidgetRef ref) {
+/// Lets go of the span chosen on the grid (the Calendar's, or [selection])
+/// and its item's sheet.
+void clearGridSelection(WidgetRef ref, [StateProvider<GridSelection?>? selection]) {
+  final s = selection ?? calendarSelectionProvider;
   closeEntrySheet(ref);
-  if (ref.read(calendarSelectionProvider) != null) ref.read(calendarSelectionProvider.notifier).state = null;
+  if (ref.read(s) != null) ref.read(s.notifier).state = null;
+}
+
+/// UX17 (ADR-0133): a tap on an empty slot chooses an hour from there; the
+/// screen's + then offers what to add in it.
+void chooseGridSlot(WidgetRef ref, StateProvider<GridSelection?> selection, LocalDate day, int minute) {
+  closeEntrySheet(ref);
+  ref.read(selection.notifier).state =
+      GridSelection(day, minute, (minute + newSelectionMinutes).clamp(minute + slotMinutes, minutesPerDay));
 }
 
 /// UX17 (ADR-0133): an item tapped on the grid: its span chosen (its edges
 /// can be dragged) and its sheet beside the grid; closing the sheet lets go.
 void openEntryOnGrid(BuildContext context, WidgetRef ref, CalendarEntry e, _ViewData v) {
   closeEntrySheet(ref);
+  final selection = v.selection;
   final day = e.deviceStart.date;
   final from = e.deviceStart.time?.minuteOfDay ?? 0;
   final end = e.deviceEnd;
   final to = end == null || end.date != day ? (from + minDrawnMinutes).clamp(from + 1, minutesPerDay) : end.time!.minuteOfDay;
-  ref.read(calendarSelectionProvider.notifier).state = GridSelection(day, from, to, entry: e);
+  ref.read(selection.notifier).state = GridSelection(day, from, to, entry: e);
   late final PersistentBottomSheetController controller;
   controller = showBottomSheet(
     context: context,
@@ -356,10 +370,23 @@ void openEntryOnGrid(BuildContext context, WidgetRef ref, CalendarEntry e, _View
   ref.read(_entrySheetProvider.notifier).state = controller;
   controller.closed.then((_) {
     if (ref.read(_entrySheetProvider) == controller) ref.read(_entrySheetProvider.notifier).state = null;
-    if (ref.read(calendarSelectionProvider)?.entry?.key == e.key) {
-      ref.read(calendarSelectionProvider.notifier).state = null;
+    if (ref.read(selection)?.entry?.key == e.key) {
+      ref.read(selection.notifier).state = null;
     }
   });
+}
+
+/// UX18 (ADR-0134): the Calendar's blocks and all-day chips for another
+/// grid (the Timeline's), with its own chosen span.
+class CalendarGridItems {
+  CalendarGridItems(CalendarRange range, LocalDate from, LocalDate to,
+      {required LocalDate today, required Weekday first, required StateProvider<GridSelection?> selection})
+      : _v = _ViewData(range, from, to, today, first, selection: selection);
+  final _ViewData _v;
+
+  Map<LocalDate, List<CalendarEntry>> get byDay => _v.byDay;
+  Widget block(CalendarEntry e, double height) => _GridBlock(e, _v, height: height);
+  Widget chip(CalendarEntry e) => _EntryChip(e, _v);
 }
 
 /// One period of one view: its own range, loaded on its own.
@@ -401,11 +428,7 @@ class _CalendarPage extends ConsumerWidget {
                   allDay: (e) => _EntryChip(e, view),
                   // UX17 (ADR-0133): a tap chooses an hour there; the
                   // screen's + then offers what to add in it.
-                  onSlot: (d, m) {
-                    closeEntrySheet(ref);
-                    ref.read(calendarSelectionProvider.notifier).state =
-                        GridSelection(d, m, (m + newSelectionMinutes).clamp(m + slotMinutes, minutesPerDay));
-                  },
+                  onSlot: (d, m) => chooseGridSlot(ref, calendarSelectionProvider, d, m),
                   onDay: toDay,
                   // P06d: drag a block to another time or day.
                   canDrag: canDragEntry,
@@ -691,9 +714,14 @@ class _GridBlock extends ConsumerWidget {
 
 /// What every view needs, computed once per range.
 class _ViewData {
-  _ViewData(this.range, this.from, this.to, this.today, this.first)
-      : byDay = entriesByDay(range, from, to),
+  _ViewData(this.range, this.from, this.to, this.today, this.first, {StateProvider<GridSelection?>? selection})
+      : selection = selection ?? calendarSelectionProvider,
+        byDay = entriesByDay(range, from, to),
         conflicts = conflictTitles(range);
+
+  /// UX18: where a tapped block's span goes (the Calendar's, or the
+  /// Timeline grid's).
+  final StateProvider<GridSelection?> selection;
   final CalendarRange range;
   final LocalDate from;
   final LocalDate to;

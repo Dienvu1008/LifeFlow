@@ -186,6 +186,25 @@ class DirectorySettingsService implements SettingsService {
   @override
   Future<void> setDocumentsLayout(DocumentsLayout layout) => directory.writeSetting(_documentsLayout, layout.name);
 
+  // UX18 (ADR-0134).
+  static const _timelineLayout = 'ui.timeline.layout';
+  static const _timelineSkipEmpty = 'ui.timeline.skipEmptyDays';
+
+  @override
+  Future<TimelineLayout> timelineLayout() async {
+    final v = await directory.readSetting(_timelineLayout);
+    return TimelineLayout.values.where((l) => l.name == v).firstOrNull ?? TimelineLayout.list;
+  }
+
+  @override
+  Future<void> setTimelineLayout(TimelineLayout layout) => directory.writeSetting(_timelineLayout, layout.name);
+
+  @override
+  Future<bool> timelineSkipsEmptyDays() async => await directory.readSetting(_timelineSkipEmpty) == 'true';
+
+  @override
+  Future<void> setTimelineSkipsEmptyDays(bool skip) => directory.writeSetting(_timelineSkipEmpty, '$skip');
+
   static const _language = 'ui.language';
   static const languageCodes = {'en', 'fr', 'de', 'zh', 'ja', 'ko', 'vi', 'th', 'es', 'pt', 'nb', 'sv', 'fi', 'ru'};
   @override

@@ -5,6 +5,7 @@
 // Positions come from calendar_grid.dart (pure); times are the device's
 // wall clock resolved by the Time Kernel (deviceStart/deviceEnd).
 import 'dart:async';
+import 'dart:math' as math;
 import '../widgets/day_colours.dart';
 
 import 'package:flutter/gestures.dart';
@@ -57,6 +58,50 @@ const newSelectionMinutes = 60;
 /// The hit area of a selection's handle (its dot is smaller).
 const selectionHandleSize = 28.0;
 
+/// UX18 (ADR-0134): the span chosen on the Timeline's time grid (its own, so
+/// the Calendar's stays as it was).
+final timelineSelectionProvider = StateProvider<GridSelection?>((ref) => null);
+
+/// UX18: the height of an hour on the Timeline's grid; null: the day fills
+/// the height (never less).
+final timelineHourHeightProvider = StateProvider<double?>((ref) => null);
+
+/// UX18: how many days the Timeline's grid shows across (pinch to change).
+final timelineColumnsProvider = StateProvider<double>((ref) => defaultTimelineColumns);
+const defaultTimelineColumns = 3.0;
+const minTimelineColumns = 1.0;
+const maxTimelineColumns = 14.0;
+
+/// UX18 (ADR-0134): the grid as the Timeline's: its days side by side,
+/// scrolled sideways, more loaded near either end. [after] starts with the
+/// day first in view at the start; [before] has the days before it, the
+/// nearest first.
+class EndlessDays {
+  const EndlessDays({
+    required this.before,
+    required this.after,
+    required this.onNearStart,
+    required this.onNearEnd,
+    this.onShown,
+  });
+  final List<LocalDate> before;
+  final List<LocalDate> after;
+  final VoidCallback onNearStart;
+  final VoidCallback onNearEnd;
+
+  /// The first and last day in view (even in part), after each scroll.
+  final void Function(LocalDate first, LocalDate last)? onShown;
+
+  /// The day at [i]: 0 is [after]'s first, -1 the day before it.
+  LocalDate? dayAt(int i) => i >= 0 ? (i < after.length ? after[i] : null) : (-i - 1 < before.length ? before[-i - 1] : null);
+}
+
+/// The height of the Timeline grid's day bar.
+const endlessHeaderHeight = 52.0;
+
+/// The height of its all-day row (its items scroll inside).
+const endlessAllDayHeight = 56.0;
+
 /// Zooms by [factor], within the limits.
 void zoomCalendar(WidgetRef ref, double factor) {
   final n = ref.read(calendarHourHeightProvider.notifier);
@@ -108,7 +153,12 @@ class TimeGridView extends ConsumerStatefulWidget {
     this.onMove,
     this.canRetime,
     this.onRetime,
+    this.selection,
+    this.endless,
   });
+
+  /// The days in order. With [endless], all of them (its before, then its
+  /// after).
   final List<LocalDate> days;
   final Map<LocalDate, List<CalendarEntry>> byDay;
   final LocalDate today;
@@ -131,6 +181,13 @@ class TimeGridView extends ConsumerStatefulWidget {
   final bool Function(CalendarEntry entry)? canRetime;
   final void Function(CalendarEntry entry, int from, int to)? onRetime;
 
+  /// Where the chosen span is kept; the Calendar's by default.
+  final StateProvider<GridSelection?>? selection;
+
+  /// UX18 (ADR-0134): the Timeline's endless grid instead of [days] across
+  /// the width.
+  final EndlessDays? endless;
+
   @override
   ConsumerState<TimeGridView> createState() => _TimeGridViewState();
 }
@@ -149,6 +206,22 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
   Offset? _dragPointer;
   Timer? _autoScroll;
 
+  // UX18 (ADR-0134): the endless grid's sideways scroll (the day bar and the
+  // all-day row follow the grid's), a column's width, the hour height that
+  // fills the height, and what a pinch changes (the hours on their bar, the
+  // columns elsewhere).
+  final _hScroll = ScrollController();
+  final _hHeader = ScrollController();
+  final _hAllDay = ScrollController();
+  double _columnWidth = 120;
+  double _fitHourHeight = defaultHourHeight;
+  bool _pinchHours = false;
+  double? _pinchColumns;
+  LocalDate? _shownFirst;
+  LocalDate? _shownLast;
+
+  StateProvider<GridSelection?> get _selection => widget.selection ?? calendarSelectionProvider;
+
   @override
   void initState() {
     super.initState();
@@ -156,13 +229,15 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
     _tick = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(() {});
     });
+    _hScroll.addListener(_onHScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToStart());
   }
 
   @override
   void didUpdateWidget(TimeGridView old) {
     super.didUpdateWidget(old);
-    if (old.days.first != widget.days.first)
+    // The endless grid loads more days at its start without moving.
+    if (widget.endless == null && old.days.first != widget.days.first)
       WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToStart());
   }
 
@@ -171,10 +246,69 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
     _tick?.cancel();
     _autoScroll?.cancel();
     _scroll.dispose();
+    _hScroll.dispose();
+    _hHeader.dispose();
+    _hAllDay.dispose();
     super.dispose();
   }
 
+  /// The day bar and the all-day row follow the grid; near an end, more days.
+  void _onHScroll() {
+    _syncStrips();
+    _afterHScroll();
+  }
+
+  void _syncStrips() {
+    if (!_hScroll.hasClients) return;
+    final o = _hScroll.offset;
+    for (final c in [_hHeader, _hAllDay]) {
+      if (c.hasClients && c.offset != o) c.jumpTo(o);
+    }
+  }
+
+  void _afterHScroll() {
+    final e = widget.endless;
+    if (e == null || !_hScroll.hasClients) return;
+    final p = _hScroll.position;
+    if (!p.hasContentDimensions || !p.hasViewportDimension) return;
+    final ahead = p.viewportDimension * 2;
+    if (p.extentBefore < ahead) e.onNearStart();
+    if (p.extentAfter < ahead) e.onNearEnd();
+    final w = _columnWidth;
+    final first = (p.pixels / w).floor();
+    final last = ((p.pixels + p.viewportDimension - 1) / w).floor();
+    final a = e.dayAt(first) ?? e.dayAt(first + 1);
+    final b = e.dayAt(last) ?? e.dayAt(last - 1);
+    if (a != null && b != null && (a != _shownFirst || b != _shownLast)) {
+      _shownFirst = a;
+      _shownLast = b;
+      e.onShown?.call(a, b);
+    }
+  }
+
+  /// UX18: keeps the first day in view where it was when the columns change.
+  void _setColumns(double columns) {
+    final n = ref.read(timelineColumnsProvider.notifier);
+    final next = columns.clamp(minTimelineColumns, maxTimelineColumns);
+    if (next == n.state) return;
+    final at = _hScroll.hasClients ? _hScroll.offset / _columnWidth : 0.0;
+    n.state = next;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _hScroll.hasClients) _hScroll.jumpTo(at * _columnWidth);
+    });
+  }
+
+  /// UX18: the hours of the endless grid zoomed; never less than the height.
+  void _setHourHeight(double h) {
+    ref.read(timelineHourHeightProvider.notifier).state =
+        h <= _fitHourHeight + 0.5 ? null : math.min(h, math.max(_fitHourHeight, maxHourHeight));
+  }
+
   GridScale _scale() {
+    if (widget.endless != null) {
+      final h = ref.read(timelineHourHeightProvider);
+      return GridScale(hourHeight: math.max(_fitHourHeight, h ?? 0));
+    }
     final s = ref.read(planningSettingsProvider).valueOrNull;
     final show = ref.read(calendarShowNightProvider);
     return GridScale(
@@ -225,9 +359,24 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
     } else if (p.dy > bottom - edge) {
       dy = step * ((p.dy - (bottom - edge)) / edge).clamp(0.0, 1.0);
     }
-    if (dy == 0) return;
-    final to = (_scroll.offset + dy).clamp(0.0, _scroll.position.maxScrollExtent);
-    if (to != _scroll.offset) _scroll.jumpTo(to);
+    if (dy != 0) {
+      final to = (_scroll.offset + dy).clamp(0.0, _scroll.position.maxScrollExtent);
+      if (to != _scroll.offset) _scroll.jumpTo(to);
+    }
+    // UX18: the endless grid scrolls sideways near its left and right edges.
+    if (widget.endless == null || !_hScroll.hasClients) return;
+    final left = box.localToGlobal(Offset.zero).dx + _gutter;
+    final right = box.localToGlobal(Offset.zero).dx + box.size.width;
+    var dx = 0.0;
+    if (p.dx < left + edge) {
+      dx = -step * ((left + edge - p.dx) / edge).clamp(0.0, 1.0);
+    } else if (p.dx > right - edge) {
+      dx = step * ((p.dx - (right - edge)) / edge).clamp(0.0, 1.0);
+    }
+    if (dx == 0) return;
+    final h = _hScroll.position;
+    final to = (h.pixels + dx).clamp(h.minScrollExtent, h.maxScrollExtent);
+    if (to != h.pixels) _hScroll.jumpTo(to);
   }
 
   /// UX17: the minute (to the nearest [slotMinutes]) at [global] in [day]'s
@@ -252,16 +401,16 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
     final bottom = scale.yOf(sel.end.clamp(0, minutesPerDay));
     void drag(bool start, Offset global) {
       final m = _minuteAt(sel.day, global);
-      final cur = ref.read(calendarSelectionProvider);
+      final cur = ref.read(_selection);
       if (m == null || cur == null) return;
       final next = start
           ? cur.withTimes(m.clamp(0, cur.end - slotMinutes), cur.end)
           : cur.withTimes(cur.start, m.clamp(cur.start + slotMinutes, minutesPerDay));
-      if (next != cur) ref.read(calendarSelectionProvider.notifier).state = next;
+      if (next != cur) ref.read(_selection.notifier).state = next;
     }
 
     void done() {
-      final cur = ref.read(calendarSelectionProvider);
+      final cur = ref.read(_selection);
       final e = cur?.entry;
       if (cur != null && e != null) widget.onRetime?.call(e, cur.start, cur.end);
     }
@@ -370,12 +519,33 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
           );
   }
 
+  /// UX18: whether [global] is on the hour bar.
+  bool _onGutter(Offset global) {
+    final box = _viewKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return false;
+    return box.globalToLocal(global).dx < _gutter;
+  }
+
+  /// UX18: the distance a pinch is measured by: up and down on the hour bar,
+  /// across in the columns (the whole distance when that part is too small).
+  double _spread(Offset a, Offset b) {
+    if (widget.endless == null) return (a - b).distance;
+    final d = _pinchHours ? (a.dy - b.dy).abs() : (a.dx - b.dx).abs();
+    return d >= 16 ? d : (a - b).distance;
+  }
+
   void _onPointerDown(PointerDownEvent e) {
     _pointers[e.pointer] = e.position;
     if (_pointers.length == 2) {
       final p = _pointers.values.toList();
-      _pinchStart = (p[0] - p[1]).distance;
-      _pinchHeight = ref.read(calendarHourHeightProvider);
+      if (widget.endless != null) {
+        // UX18 (ADR-0134): on the hour bar the hours, elsewhere the columns.
+        _pinchHours = _onGutter(p[0]);
+        _pinchColumns = ref.read(timelineColumnsProvider);
+        setState(() {}); // no sideways scrolling while pinching
+      }
+      _pinchStart = _spread(p[0], p[1]);
+      _pinchHeight = widget.endless != null ? _scale().hourHeight : ref.read(calendarHourHeightProvider);
     }
   }
 
@@ -385,24 +555,235 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
     final start = _pinchStart, h = _pinchHeight;
     if (_pointers.length == 2 && start != null && start > 0 && h != null) {
       final p = _pointers.values.toList();
-      ref.read(calendarHourHeightProvider.notifier).state =
-          (h * (p[0] - p[1]).distance / start)
-              .clamp(minHourHeight, maxHourHeight);
+      final ratio = _spread(p[0], p[1]) / start;
+      if (widget.endless == null) {
+        ref.read(calendarHourHeightProvider.notifier).state = (h * ratio).clamp(minHourHeight, maxHourHeight);
+      } else if (_pinchHours) {
+        _setHourHeight(h * ratio);
+      } else if (_pinchColumns case final c? when ratio > 0) {
+        _setColumns(c / ratio); // apart: fewer, wider days
+      }
     }
   }
 
   void _onPointerUp(PointerEvent e) {
+    final was = _pointers.length;
     _pointers.remove(e.pointer);
-    if (_pointers.length < 2) _pinchStart = _pinchHeight = null;
+    if (_pointers.length < 2) {
+      _pinchStart = _pinchHeight = _pinchColumns = null;
+      if (was == 2 && widget.endless != null && mounted) setState(() {});
+    }
   }
 
-  /// Ctrl + wheel zooms; the plain wheel scrolls.
+  /// Ctrl + wheel zooms (UX18: on the Timeline's grid, the hours over their
+  /// bar and the columns elsewhere); the plain wheel scrolls.
   void _onSignal(PointerSignalEvent e) {
     if (e is! PointerScrollEvent || !HardwareKeyboard.instance.isControlPressed)
       return;
     GestureBinding.instance.pointerSignalResolver.register(e, (event) {
       final dy = (event as PointerScrollEvent).scrollDelta.dy;
-      if (dy != 0) zoomCalendar(ref, dy < 0 ? 1.15 : 1 / 1.15);
+      if (dy == 0) return;
+      final f = dy < 0 ? 1.15 : 1 / 1.15;
+      if (widget.endless == null) {
+        zoomCalendar(ref, f);
+      } else if (_onGutter(event.position)) {
+        _setHourHeight(_scale().hourHeight * f);
+      } else {
+        _setColumns(ref.read(timelineColumnsProvider) / f);
+      }
+    });
+  }
+
+  /// UX18: a drag on the day bar or the all-day row scrolls the grid.
+  void _dragBy(double dx) {
+    if (!_hScroll.hasClients) return;
+    final p = _hScroll.position;
+    _hScroll.jumpTo((p.pixels - dx).clamp(p.minScrollExtent, p.maxScrollExtent));
+  }
+
+  /// UX18 (ADR-0134): the corner over the hours says the month and year of
+  /// the first day in view; the next month's first day pushes it out.
+  Widget _monthCorner(BuildContext context, EndlessDays e) {
+    final theme = Theme.of(context);
+    Widget label(LocalDate d, Key key) {
+      final m = DateTime(d.year, d.month);
+      return Semantics(
+        key: key,
+        header: true,
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Text(DateFormat.MMM().format(m),
+              maxLines: 1, overflow: TextOverflow.clip, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
+          Text(DateFormat.y().format(m), maxLines: 1, style: theme.textTheme.labelSmall),
+        ]),
+      );
+    }
+
+    return ClipRect(
+      child: AnimatedBuilder(
+        animation: _hScroll,
+        builder: (context, _) {
+          final o = _hScroll.hasClients && _hScroll.position.hasPixels ? _hScroll.offset : 0.0;
+          final w = _columnWidth;
+          final i = (o / w).floor();
+          final first = e.dayAt(i) ?? e.dayAt(i + 1);
+          if (first == null) return const SizedBox.shrink();
+          LocalDate? next;
+          var shift = 0.0;
+          for (var j = i + 1; j <= i + 3; j++) {
+            final d = e.dayAt(j);
+            if (d == null) break;
+            if (d.month != first.month || d.year != first.year) {
+              final x = j * w - o; // its left edge, from the grid's
+              if (x < _gutter) {
+                next = d;
+                shift = x - _gutter;
+              }
+              break;
+            }
+          }
+          return Stack(children: [
+            Positioned(left: shift, top: 0, bottom: 0, width: _gutter, child: label(first, const Key('timeline-grid-month'))),
+            if (next != null)
+              Positioned(
+                  left: shift + _gutter, top: 0, bottom: 0, width: _gutter, child: label(next, const Key('timeline-grid-month-next'))),
+          ]);
+        },
+      ),
+    );
+  }
+
+  /// UX18 (ADR-0134): the Timeline's grid: the corner, the day bar and the
+  /// all-day row over the hours and the days; the day bar and the all-day
+  /// row scroll sideways with the days. The hours fill the height until
+  /// zoomed on their bar, then scroll up and down.
+  Widget _endless(BuildContext context, EndlessDays e,
+      {required Widget Function(LocalDate) dayLabel,
+      required Map<LocalDate, List<CalendarEntry>> allDay,
+      required bool hasAllDay,
+      required Widget Function() gutter,
+      required Widget Function(LocalDate, int) column,
+      required VoidCallback rescale}) {
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    final columns = ref.watch(timelineColumnsProvider);
+    final pinching = _pointers.length >= 2;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _syncStrips();
+      _afterHScroll();
+    });
+    return LayoutBuilder(builder: (context, box) {
+      final top = endlessHeaderHeight + (hasAllDay ? endlessAllDayHeight : 0);
+      final room = math.max(8.0 * 24, box.maxHeight - top);
+      _fitHourHeight = room / 24;
+      _columnWidth = math.max(40.0, (box.maxWidth - _gutter) / columns);
+      rescale();
+      final scale = _scale();
+      final w = _columnWidth;
+      final line = BorderSide(color: theme.dividerColor);
+
+      Widget strip(ScrollController c, Widget Function(LocalDate d, int i) cell, {required bool user, Key? key}) =>
+          CustomScrollView(
+            key: key,
+            controller: c,
+            scrollDirection: Axis.horizontal,
+            center: const ValueKey('endless-after'),
+            physics: !user || pinching ? const NeverScrollableScrollPhysics() : const _CtrlWheelZooms(),
+            // A mouse drags the days too, as the Calendar's pages.
+            scrollBehavior: ScrollConfiguration.of(context)
+                .copyWith(dragDevices: PointerDeviceKind.values.toSet(), scrollbars: false),
+            slivers: [
+              SliverFixedExtentList(
+                itemExtent: w,
+                delegate: SliverChildBuilderDelegate((_, i) => cell(e.before[i], -i - 1), childCount: e.before.length),
+              ),
+              SliverFixedExtentList(
+                key: const ValueKey('endless-after'),
+                itemExtent: w,
+                delegate: SliverChildBuilderDelegate((_, i) => cell(e.after[i], i), childCount: e.after.length),
+              ),
+            ],
+          );
+
+      Widget follower(ScrollController c, Widget Function(LocalDate d, int i) cell, Key key) => GestureDetector(
+            // The days follow the finger from where it went down.
+            dragStartBehavior: DragStartBehavior.down,
+            onHorizontalDragUpdate: (u) => _dragBy(u.delta.dx),
+            child: strip(c, cell, user: false, key: key),
+          );
+
+      final header = SizedBox(
+        height: endlessHeaderHeight,
+        child: Row(children: [
+          SizedBox(width: _gutter, child: _monthCorner(context, e)),
+          Expanded(child: follower(_hHeader, (d, _) => dayLabel(d), const Key('timeline-grid-days'))),
+        ]),
+      );
+
+      final allDayRow = Container(
+        key: const Key('all-day-row'),
+        height: endlessAllDayHeight,
+        decoration: BoxDecoration(border: Border(bottom: line)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+            width: _gutter,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6, left: 4),
+              child: Text(l.tlAllDay, style: theme.textTheme.labelSmall),
+            ),
+          ),
+          Expanded(
+            child: follower(
+              _hAllDay,
+              (d, _) => Padding(
+                padding: const EdgeInsets.all(2),
+                child: SingleChildScrollView(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    for (final x in allDay[d] ?? const <CalendarEntry>[]) widget.allDay(x),
+                  ]),
+                ),
+              ),
+              const Key('timeline-grid-all-day'),
+            ),
+          ),
+        ]),
+      );
+
+      final body = Listener(
+        key: _viewKey,
+        onPointerDown: _onPointerDown,
+        onPointerMove: _onPointerMove,
+        onPointerUp: _onPointerUp,
+        onPointerCancel: _onPointerUp,
+        onPointerSignal: _onSignal,
+        child: SingleChildScrollView(
+          key: const Key('timeline-grid-hours'),
+          controller: _scroll,
+          physics: pinching ? const NeverScrollableScrollPhysics() : const _CtrlWheelZooms(),
+          child: SizedBox(
+            // Not zoomed: exactly the room (the sum of the hours can run a
+            // fraction of a pixel over it, and the hours would then scroll).
+            height: scale.hourHeight > _fitHourHeight ? scale.height : room,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              gutter(),
+              Expanded(
+                child: strip(
+                  _hScroll,
+                  (d, i) => DecoratedBox(decoration: BoxDecoration(border: Border(left: line)), child: column(d, i)),
+                  user: true,
+                  key: const Key('timeline-grid'),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      );
+
+      return Column(children: [
+        header,
+        if (hasAllDay) allDayRow,
+        Expanded(child: body),
+      ]);
     });
   }
 
@@ -412,8 +793,14 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
     final theme = Theme.of(context);
     ref.watch(calendarHourHeightProvider);
     ref.watch(calendarShowNightProvider);
+    if (widget.endless != null) {
+      ref.watch(timelineHourHeightProvider);
+      ref.watch(timelineColumnsProvider);
+    }
     final settings = ref.watch(planningSettingsProvider).valueOrNull;
-    final scale = _scale();
+    // UX18: set again once the endless grid knows its height (the columns,
+    // built after that, read it then).
+    var scale = _scale();
     final now = ref.watch(nowProvider)();
     final nowMinute = now.hour * 60 + now.minute;
     final days = widget.days;
@@ -504,15 +891,18 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
           );
 
     final folds = scale.hidden;
-    final gutter = SizedBox(
+    // UX18: the Timeline's grid labels 00:00 too (at the top).
+    final firstHour = widget.endless != null ? 0 : 1;
+    Widget gutterOf(GridScale scale) => SizedBox(
+      key: const Key('hour-bar'),
       width: _gutter,
       height: scale.height,
       child: Stack(children: [
-        for (var h = 1; h < 24; h++)
+        for (var h = firstHour; h < 24; h++)
           if (!folds.any((f) => h * 60 > f.$1 && h * 60 < f.$2) &&
               !folds.any((f) => f.$2 == h * 60))
             Positioned(
-              top: scale.yOf(h * 60) - 7,
+              top: math.max(0.0, scale.yOf(h * 60) - 7),
               right: 6,
               child: Text(_hhmm(h * 60),
                   style: theme.textTheme.labelSmall
@@ -620,7 +1010,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                   );
                 }(),
               // UX17 (ADR-0133): the chosen span, with its handles.
-              if (ref.watch(calendarSelectionProvider) case final sel? when sel.day == d)
+              if (ref.watch(_selection) case final sel? when sel.day == d)
                 () {
                   final e = sel.entry;
                   if (e == null) {
@@ -678,6 +1068,16 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
           );
         });
 
+    if (widget.endless case final endless?) {
+      return _endless(context, endless,
+          dayLabel: dayLabel,
+          allDay: allDay,
+          hasAllDay: hasAllDay,
+          gutter: () => gutterOf(scale),
+          column: column,
+          rescale: () => scale = _scale());
+    }
+
     return Column(children: [
       header,
       allDayRow,
@@ -695,7 +1095,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
             controller: _scroll,
             padding: const EdgeInsets.only(bottom: _bottomClearance),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              gutter,
+              gutterOf(scale),
               for (var i = 0; i < days.length; i++)
                 Expanded(
                   child: DecoratedBox(
@@ -711,6 +1111,18 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
       ),
     ]);
   }
+}
+
+/// UX18: the Timeline grid's scrolling leaves Ctrl + the wheel to the zoom.
+class _CtrlWheelZooms extends ScrollPhysics {
+  const _CtrlWheelZooms({super.parent});
+
+  @override
+  _CtrlWheelZooms applyTo(ScrollPhysics? ancestor) => _CtrlWheelZooms(parent: buildParent(ancestor));
+
+  @override
+  bool shouldAcceptUserOffset(ScrollMetrics position) =>
+      !HardwareKeyboard.instance.isControlPressed && super.shouldAcceptUserOffset(position);
 }
 
 class _GridPainter extends CustomPainter {
