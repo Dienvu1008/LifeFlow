@@ -1835,6 +1835,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tlShowEveryDay => 'Hiện mọi ngày';
 
   @override
+  String get stLinkPreview => 'Tài liệu được liên kết';
+
+  @override
+  String get stLinkPreviewHint =>
+      'Chạm vào liên kết sẽ hiện phần đầu tài liệu; rồi mở nó hoặc đọc tiếp';
+
+  @override
+  String get stLinkPreviewSheet => 'Ở dưới cùng';
+
+  @override
+  String get stLinkPreviewPopup => 'Trong cửa sổ nổi';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

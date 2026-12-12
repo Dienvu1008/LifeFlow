@@ -285,6 +285,8 @@ List<SettingsSection> settingsSections(BuildContext context) {
     (key: 'appearance', label: l.appearance, icon: Icons.palette_outlined, body: const [_AppearanceSettings()]),
     (key: 'tasks', label: l.tasks, icon: Icons.task_alt, body: const [SizedBox(height: 16), _TaskSettings()]),
     (key: 'calendar', label: l.calendar, icon: Icons.calendar_month_outlined, body: const [SizedBox(height: 16), _CalendarSettings(), _DayColourSettings()]),
+    // UX20 (ADR-0136): the documents' own settings.
+    (key: 'documents', label: l.navDocuments, icon: Icons.description_outlined, body: const [SizedBox(height: 8), _DocumentSettings()]),
     (key: 'results', label: l.stResults, icon: Icons.straighten_outlined, body: const [SizedBox(height: 8), _ResultSettings()]),
     (key: 'reminders', label: l.reminders, icon: Icons.notifications_outlined, body: const [SizedBox(height: 16), _ReminderSettings()]),
     // P04 T5 (D9): Settings → Sync; P06 T7: Settings → Assistant (where the
@@ -689,4 +691,33 @@ class _NumberDialogState extends State<_NumberDialog> {
           FilledButton(onPressed: _submit, child: Text(context.l10n.save)),
         ],
       );
+}
+
+/// UX20 (ADR-0136): where a linked document's preview shows on this device.
+class _DocumentSettings extends ConsumerWidget {
+  const _DocumentSettings();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final style = ref.watch(linkPreviewStyleProvider);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      ListTile(title: Text(l.stLinkPreview), subtitle: Text(l.stLinkPreviewHint)),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: SegmentedButton<LinkPreviewStyle>(
+          key: const Key('link-preview-style'),
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+                value: LinkPreviewStyle.sheet, label: Text(l.stLinkPreviewSheet), icon: const Icon(Icons.vertical_align_bottom)),
+            ButtonSegment(
+                value: LinkPreviewStyle.popup, label: Text(l.stLinkPreviewPopup), icon: const Icon(Icons.open_in_new_outlined)),
+          ],
+          selected: {style},
+          onSelectionChanged: (s) => ref.read(linkPreviewStyleProvider.notifier).set(s.first),
+        ),
+      ),
+    ]);
+  }
 }

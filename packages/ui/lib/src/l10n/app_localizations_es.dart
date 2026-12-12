@@ -1846,6 +1846,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tlShowEveryDay => 'Mostrar todos los días';
 
   @override
+  String get stLinkPreview => 'Un documento enlazado';
+
+  @override
+  String get stLinkPreviewHint =>
+      'Al tocar un enlace se ve el inicio del documento; luego ábrelo o sigue leyendo';
+
+  @override
+  String get stLinkPreviewSheet => 'Abajo';
+
+  @override
+  String get stLinkPreviewPopup => 'En una ventana emergente';
+
+  @override
   String get navGoals => 'Metas';
 
   @override

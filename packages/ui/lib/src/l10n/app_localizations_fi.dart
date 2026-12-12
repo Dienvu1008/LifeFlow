@@ -1838,6 +1838,19 @@ class AppLocalizationsFi extends AppLocalizations {
   String get tlShowEveryDay => 'Näytä kaikki päivät';
 
   @override
+  String get stLinkPreview => 'Linkitetty asiakirja';
+
+  @override
+  String get stLinkPreviewHint =>
+      'Linkin napautus näyttää asiakirjan alun; avaa se tai jatka lukemista';
+
+  @override
+  String get stLinkPreviewSheet => 'Alhaalla';
+
+  @override
+  String get stLinkPreviewPopup => 'Ponnahdusikkunassa';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

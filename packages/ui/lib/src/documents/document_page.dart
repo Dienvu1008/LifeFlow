@@ -407,7 +407,9 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
         final open = await showDocumentPreview(context,
             title: t!.title ?? target.title,
             body: target.body,
-            note: target.isUnreadable ? l.docUnreadable : null);
+            note: target.isUnreadable ? l.docUnreadable : null,
+            // UX20 (ADR-0136): a sheet or a popup, as chosen on this device.
+            style: ref.read(linkPreviewStyleProvider));
         if (open != true || !mounted) return;
         await _save(); // switching documents saves this one (C7)
         if (mounted) await openDocumentPage(context, id);
@@ -491,6 +493,8 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     final l = context.l10n;
     final d = _doc;
     final canEdit = _canEdit = ref.watch(canEditShownProvider);
+    // UX20: read early, so the first link tapped uses the stored choice.
+    ref.watch(linkPreviewStyleProvider);
     final c = _c;
     if (c != null && c.readOnly != _readOnly) c.readOnly = _readOnly;
     if (_readOnly && _titleOpen) _titleOpen = false;

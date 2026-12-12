@@ -203,8 +203,16 @@ void main() {
     Future<void> openSettings(WidgetTester tester) async {
       await tester.tap(find.text('Settings').first);
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.byKey(const Key('reminder-info')), 300, scrollable: find.byType(Scrollable).last);
-      await tester.pumpAndSettle();
+      // To the top of the reminders (scrolling to the note at their end put
+      // their tiles above the view once more settings came after them).
+      // The settings above load as they come into view and grow, which can
+      // push the reminders out again: scrolled to until they stay (UX20:
+      // more settings above them).
+      final reminders = find.byKey(const Key('reminder-settings'));
+      for (var i = 0; i < 5 && reminders.hitTestable().evaluate().isEmpty; i++) {
+        await tester.scrollUntilVisible(reminders, 300, scrollable: find.byType(Scrollable).last);
+        await tester.pumpAndSettle();
+      }
     }
 
     testWidgets('off: allow; late on Android: allow exact', (tester) async {

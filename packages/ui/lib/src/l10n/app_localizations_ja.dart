@@ -1790,6 +1790,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tlShowEveryDay => 'すべての日を表示';
 
   @override
+  String get stLinkPreview => 'リンクされた文書';
+
+  @override
+  String get stLinkPreviewHint => 'リンクをタップすると文書の冒頭を表示します。開くか、読み続けます';
+
+  @override
+  String get stLinkPreviewSheet => '下部に';
+
+  @override
+  String get stLinkPreviewPopup => 'ポップアップで';
+
+  @override
   String get navGoals => '目標';
 
   @override

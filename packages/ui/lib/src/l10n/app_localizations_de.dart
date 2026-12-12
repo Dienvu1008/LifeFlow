@@ -1850,6 +1850,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tlShowEveryDay => 'Alle Tage anzeigen';
 
   @override
+  String get stLinkPreview => 'Ein verknüpftes Dokument';
+
+  @override
+  String get stLinkPreviewHint =>
+      'Ein Tippen auf einen Link zeigt den Anfang des Dokuments; dann öffnen oder weiterlesen';
+
+  @override
+  String get stLinkPreviewSheet => 'Unten';
+
+  @override
+  String get stLinkPreviewPopup => 'In einem Fenster';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

@@ -3254,6 +3254,30 @@ abstract class AppLocalizations {
   /// **'Show every day'**
   String get tlShowEveryDay;
 
+  /// No description provided for @stLinkPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'A linked document'**
+  String get stLinkPreview;
+
+  /// No description provided for @stLinkPreviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tapping a link shows the start of the document; then open it or read on'**
+  String get stLinkPreviewHint;
+
+  /// No description provided for @stLinkPreviewSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'At the bottom'**
+  String get stLinkPreviewSheet;
+
+  /// No description provided for @stLinkPreviewPopup.
+  ///
+  /// In en, this message translates to:
+  /// **'In a popup'**
+  String get stLinkPreviewPopup;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

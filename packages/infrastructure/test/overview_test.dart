@@ -431,6 +431,14 @@ void main() {
     expect(await s.timelineSkipsEmptyDays(), isFalse);
     await dir.writeSetting('ui.timeline.layout', 'cards');
     expect(await s.timelineLayout(), TimelineLayout.list, reason: 'a bad value is the list');
+  });
+  test('UX20: where a linked document is previewed is a device setting; the sheet by default and for a bad value', () async {
+    final s = DirectorySettingsService(dir);
+    expect(await s.linkPreviewStyle(), LinkPreviewStyle.sheet);
+    await s.setLinkPreviewStyle(LinkPreviewStyle.popup);
+    expect(await DirectorySettingsService(dir).linkPreviewStyle(), LinkPreviewStyle.popup);
+    await dir.writeSetting('ui.documents.linkPreview', 'toast');
+    expect(await s.linkPreviewStyle(), LinkPreviewStyle.sheet);
   });  test('P05b D7: the reading speed and the voice per language are device settings; bad values fall back', () async {
     final s = DirectorySettingsService(dir);
     expect(await s.readingSpeed(), 1.0);
