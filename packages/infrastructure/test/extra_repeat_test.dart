@@ -154,6 +154,11 @@ void main() {
       ok(await extras.changeTaskOccurrence(x, thu, MoveThisOccurrence(thu.addDays(2))));
       final moved = (await items(thu, thu.addDays(2))).where((i) => i.isExtra).single;
       expect((moved.originalDate, moved.date, moved.isMoved), (thu, thu.addDays(2), true));
+      // UX17 (ADR-0133): that time with its own length.
+      final s = moved.start!;
+      ok(await extras.changeTaskOccurrence(x, thu, MoveThisOccurrence(thu.addDays(2), toTime: s.time, minutes: 45)));
+      final longer = (await items(thu, thu.addDays(2))).where((i) => i.isExtra).single;
+      expect(longer.end, SchedulePointInput.at(thu.addDays(2), TimeOfDayValue((s.time!.minuteOfDay + 45) ~/ 60, (s.time!.minuteOfDay + 45) % 60), s.zone!));
       ok(await extras.changeTaskOccurrence(x, second, null));
       ok(await extras.changeTaskOccurrence(x, thu, null));
       a = (await items(thu, thu.addDays(28))).where((i) => i.isExtra).map((i) => i.originalDate).toList();

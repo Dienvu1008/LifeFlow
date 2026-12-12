@@ -153,11 +153,13 @@ final class CancelOccurrence extends ExceptionKind {
 }
 
 /// The occurrence happens on another date (and, for timed items, optionally
-/// at another time; its planned length is kept).
+/// at another time; its planned length is kept). UX17 (ADR-0133): with
+/// [minutes] (and a time), it lasts that long instead.
 final class MoveOccurrence extends ExceptionKind {
-  const MoveOccurrence(this.toDate, {this.toTime});
+  const MoveOccurrence(this.toDate, {this.toTime, this.minutes});
   final LocalDate toDate;
   final TimeOfDayValue? toTime;
+  final int? minutes;
 }
 
 /// The occurrence has different details. The patch belongs to the owner
@@ -273,7 +275,12 @@ ScheduleSpec _moved(ScheduleSpec base, LocalDate original, MoveOccurrence m) {
   final newStart = TimedPoint(ZonedWallClock(s.wallClock.date, t, s.wallClock.zone));
   final e = shifted.end;
   SchedulePoint? newEnd = e;
-  if (e is TimedPoint) {
+  final minutes = m.minutes;
+  if (minutes != null) {
+    // UX17: its own length, ending on the clock of the series' end (or start).
+    final zone = e is TimedPoint ? e.wallClock.zone : s.wallClock.zone;
+    newEnd = TimedPoint(wallClockAt(Instant(instantOf(newStart).utc.add(Duration(minutes: minutes))), zone));
+  } else if (e is TimedPoint) {
     final length = instantOf(e).utc.difference(instantOf(s).utc);
     newEnd = TimedPoint(wallClockAt(Instant(instantOf(newStart).utc.add(length)), e.wallClock.zone));
   }

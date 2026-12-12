@@ -69,12 +69,13 @@ class DriftTaskScheduling implements TaskScheduling {
         null => _run('ClearOccurrenceChange', taskId, {'op': 'clearException', 'originalDate': '$originalDate'}),
         SkipThisOccurrence() => _run('SkipOccurrence', taskId,
             {'op': 'setException', 'originalDate': '$originalDate', 'kind': 'skip'}),
-        MoveThisOccurrence(:final toDate, :final toTime) => _run('MoveOccurrence', taskId, {
+        MoveThisOccurrence(:final toDate, :final toTime, :final minutes) => _run('MoveOccurrence', taskId, {
             'op': 'setException',
             'originalDate': '$originalDate',
             'kind': 'move',
             'moveDate': '$toDate',
             'moveTime': toTime?.toString(),
+            if (minutes != null) 'moveMinutes': minutes,
           }),
       };
 

@@ -132,8 +132,14 @@ class DriftEventService implements EventService {
       SkipEventOccurrence() => _onExisting(eventId, 'SkipEventOccurrence', {...base, 'op': 'setException', 'kind': 'skip'}),
       CancelEventOccurrence() =>
         _onExisting(eventId, 'CancelEventOccurrence', {...base, 'op': 'setException', 'kind': 'cancel'}),
-      MoveEventOccurrence(:final toDate, :final toTime) => _onExisting(eventId, 'MoveEventOccurrence',
-          {...base, 'op': 'setException', 'kind': 'move', 'moveDate': '$toDate', 'moveTime': toTime?.toString()}),
+      MoveEventOccurrence(:final toDate, :final toTime, :final minutes) => _onExisting(eventId, 'MoveEventOccurrence', {
+          ...base,
+          'op': 'setException',
+          'kind': 'move',
+          'moveDate': '$toDate',
+          'moveTime': toTime?.toString(),
+          if (minutes != null) 'moveMinutes': minutes,
+        }),
       EditEventOccurrence(:final title, :final location, :final notes) => _onExisting(eventId, 'EditEventOccurrence', {
           ...base,
           'op': 'setException',

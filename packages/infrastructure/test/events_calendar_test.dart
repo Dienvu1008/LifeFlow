@@ -155,6 +155,12 @@ void main() {
       expect(byOriginal[d(2026, 11, 12)]!.date, d(2026, 11, 20));
       expect(byOriginal[d(2026, 11, 12)]!.start.time, TimeOfDayValue(14, 0));
       expect(byOriginal[d(2026, 11, 12)]!.end!.time, TimeOfDayValue(14, 15)); // length kept
+      // UX17 (ADR-0133): one time with its own length (resized on the grid).
+      expect(await events.changeOccurrence(id, d(2026, 11, 9),
+          MoveEventOccurrence(d(2026, 11, 9), toTime: TimeOfDayValue(8, 45), minutes: 75)), isA<CommandOk>());
+      final resized = (await cal.range(d(2026, 11, 9), d(2026, 11, 9))).events.single;
+      expect((resized.start.time, resized.end!.time, resized.isMoved), (TimeOfDayValue(8, 45), TimeOfDayValue(10, 0), true));
+      expect(resized.deviceEnd!.time, TimeOfDayValue(10, 0));
       expect(byOriginal[d(2026, 11, 13)]!.title, 'Standup (demo)');
       expect(byOriginal[d(2026, 11, 13)]!.location, 'Hall');
       expect(byOriginal[d(2026, 11, 9)]!.location, 'Room 1');

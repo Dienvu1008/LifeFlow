@@ -322,17 +322,16 @@ void main() {
       expect(w.calls.last, 'event.create:Market|2026-11-09|-|-|-|weekly/1');
     });
 
-    testWidgets('a slot offers a new all-day event on that day (C1)', (tester) async {
+    testWidgets('UX17: a slot offers a new event, not an all-day one (the editor has All day)', (tester) async {
       final w = world();
       await pumpCalendar(tester, w);
       await mode(tester, 'Day');
-      await newEventFromSlot(tester, allDay: true);
+      await newEventFromSlot(tester);
+      expect(find.byKey(const Key('slot-allday')), findsNothing);
       await tester.enterText(find.byKey(const Key('event-title')), 'Holiday');
       await tapKey(tester, 'event-save');
-      expect(w.calls.last, 'event.create:Holiday|2026-11-09|-|-|-|-');
-    });
-
-    testWidgets('the Calendar has no + button any more (C1)', (tester) async {
+      expect(w.calls.last, startsWith('event.create:Holiday|2026-11-09T'));
+    });    testWidgets('the Calendar has no + button any more (C1)', (tester) async {
       await pumpCalendar(tester, world());
       expect(find.byType(FloatingActionButton), findsNothing);
     });

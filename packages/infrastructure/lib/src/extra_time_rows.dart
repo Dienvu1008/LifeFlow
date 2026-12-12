@@ -198,7 +198,7 @@ class ExtraTimeRows {
       throw DomainRejection('bad move date or time');
     }
     if (at != null && x.startTime == null) throw DomainRejection('a time without hours cannot move to hours');
-    return tk.MoveOccurrence(to, toTime: at);
+    return tk.MoveOccurrence(to, toTime: at, minutes: ScheduleRows.moveMinutesOfPayload(cmd.payload, timed: at != null));
   }
 
   /// Tombstones the changes and ticks of a removed extra time.

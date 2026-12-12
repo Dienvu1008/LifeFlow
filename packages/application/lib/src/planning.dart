@@ -91,10 +91,13 @@ class SkipThisOccurrence extends OccurrenceChange {
 }
 
 /// On another date (and, for a timed task, optionally at another time).
+/// UX17 (ADR-0133): [minutes] given, this time lasts that long (resized on
+/// the grid); otherwise it keeps the repeat's length. It needs [toTime].
 class MoveThisOccurrence extends OccurrenceChange {
-  const MoveThisOccurrence(this.toDate, {this.toTime});
+  const MoveThisOccurrence(this.toDate, {this.toTime, this.minutes});
   final LocalDate toDate;
   final TimeOfDayValue? toTime;
+  final int? minutes;
 }
 
 /// Schedule commands for tasks. Like [TaskService], everything goes through

@@ -107,9 +107,16 @@ class DriftExtraTimes implements ExtraTimes {
     final (verb, payload) = switch (change) {
       null => ('ClearOccurrenceChangeOf', {...base, 'op': 'clearExtraException'}),
       SkipThisOccurrence() => ('SkipOccurrenceOf', {...base, 'op': 'setExtraException', 'kind': 'skip'}),
-      MoveThisOccurrence(:final toDate, :final toTime) => (
+      MoveThisOccurrence(:final toDate, :final toTime, :final minutes) => (
           'MoveOccurrenceOf',
-          {...base, 'op': 'setExtraException', 'kind': 'move', 'moveDate': '$toDate', 'moveTime': toTime?.toString()}
+          {
+            ...base,
+            'op': 'setExtraException',
+            'kind': 'move',
+            'moveDate': '$toDate',
+            'moveTime': toTime?.toString(),
+            if (minutes != null) 'moveMinutes': minutes,
+          }
         ),
     };
     return _run(ExtraTimeSubject.task, e.subjectId, verb, payload);
@@ -125,9 +132,16 @@ class DriftExtraTimes implements ExtraTimes {
       null => ('ClearOccurrenceChangeOf', {...base, 'op': 'clearExtraException'}),
       SkipEventOccurrence() => ('SkipOccurrenceOf', {...base, 'op': 'setExtraException', 'kind': 'skip'}),
       CancelEventOccurrence() => ('CancelOccurrenceOf', {...base, 'op': 'setExtraException', 'kind': 'cancel'}),
-      MoveEventOccurrence(:final toDate, :final toTime) => (
+      MoveEventOccurrence(:final toDate, :final toTime, :final minutes) => (
           'MoveOccurrenceOf',
-          {...base, 'op': 'setExtraException', 'kind': 'move', 'moveDate': '$toDate', 'moveTime': toTime?.toString()}
+          {
+            ...base,
+            'op': 'setExtraException',
+            'kind': 'move',
+            'moveDate': '$toDate',
+            'moveTime': toTime?.toString(),
+            if (minutes != null) 'moveMinutes': minutes,
+          }
         ),
       EditEventOccurrence(:final title, :final location, :final notes) => (
           'EditOccurrenceOf',
