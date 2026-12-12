@@ -197,7 +197,8 @@ void main() {
     await pumpCalendar(tester, w);
     await openDay(tester, thu);
     await tapSlot(tester, thu, 14 * 60 + 30);
-    expect(find.text('Thu 12 Nov at 14:30'), findsOneWidget);
+    // UX17 (ADR-0133): the hour chosen, in a frame; the + offers what to add.
+    expect(tester.widget<Text>(find.byKey(const Key('selection-time'))).data, '14:30–15:30');
     await tester.tap(find.byKey(const Key('slot-event')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('event-title')), 'Review');
@@ -223,7 +224,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(w.calls.sublist(w.calls.length - 2), [
       'create:Call:null',
-      'setSchedule:new0:start=2026-11-12T09:00[$testZone];end=-;due=-;repeat=-',
+      'setSchedule:new0:start=2026-11-12T09:00[$testZone];end=2026-11-12T10:00[$testZone];due=-;repeat=-',
     ]);
 
     // An unscheduled task gets its schedule.
@@ -234,7 +235,7 @@ void main() {
     expect(find.byKey(const ValueKey('pick-task-d')), findsOneWidget, reason: 'and a done one');
     await tester.tap(find.byKey(const ValueKey('pick-task-t')));
     await tester.pumpAndSettle();
-    expect(w.calls.last, 'setSchedule:t:start=2026-11-12T16:00[$testZone];end=-;due=-;repeat=-');
+    expect(w.calls.last, 'setSchedule:t:start=2026-11-12T16:00[$testZone];end=2026-11-12T17:00[$testZone];due=-;repeat=-');
   });
 
   testWidgets('a task that has a schedule gets another time; the list says what each has; the filter narrows it', (tester) async {
@@ -280,7 +281,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(w.calls.sublist(w.calls.length - 2), [
       'reopen:d',
-      'setSchedule:d:start=2026-11-12T10:00[$testZone];end=-;due=-;repeat=-',
+      'setSchedule:d:start=2026-11-12T10:00[$testZone];end=2026-11-12T11:00[$testZone];due=-;repeat=-',
     ]);
 
     await tapSlot(tester, thu, 14 * 60);

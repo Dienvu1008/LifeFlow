@@ -70,6 +70,28 @@ Future<void> showEventTimeSheet(BuildContext context, EventItem event, {required
       ),
     );
 
+/// UX17 (ADR-0133): a time's sheet that is not a route (the Calendar grid's,
+/// beside which the grid can still be used) tells how it is closed.
+class TimeSheetScope extends InheritedWidget {
+  const TimeSheetScope({super.key, required this.close, required super.child});
+  final VoidCallback close;
+
+  static TimeSheetScope? maybeOf(BuildContext context) => context.getInheritedWidgetOfExactType<TimeSheetScope>();
+
+  @override
+  bool updateShouldNotify(TimeSheetScope old) => false;
+}
+
+/// Closes the time's sheet [context] is in: its own way, else its route.
+void closeTimeSheet(BuildContext context) {
+  final scope = TimeSheetScope.maybeOf(context);
+  if (scope != null) {
+    scope.close();
+  } else {
+    Navigator.of(context).pop();
+  }
+}
+
 /// A time's sheet: its item (box and menu as in the list), what this time
 /// has (its notes, its checklist), and the ways on.
 class TimeSheetBody extends ConsumerWidget {
@@ -104,9 +126,8 @@ class TimeSheetBody extends ConsumerWidget {
             icon: const Icon(Icons.open_in_new),
             label: Text(t != null ? l.timeOpenWholeTask : l.timeOpenWholeEvent),
             onPressed: () {
-              final nav = Navigator.of(context);
               final root = Navigator.of(context, rootNavigator: true);
-              nav.pop();
+              closeTimeSheet(context);
               if (t != null) {
                 openTaskPage(root.context, t.taskId);
               } else if (e != null) {
@@ -206,7 +227,7 @@ class _TimePreviewState extends ConsumerState<_TimePreview> {
 /// WS1 (ADR-0123): a tab of the workspace on a wide window.
 Future<void> openTaskTimePage(BuildContext context, AgendaItem item, {TaskRow? row, bool fromSheet = false}) {
   final root = Navigator.of(context, rootNavigator: true);
-  if (fromSheet) Navigator.of(context).pop();
+  if (fromSheet) closeTimeSheet(context);
   return openWorkspaceTab(
       root.context,
       timePageTab(item.taskId, item.originalDate, item.extraId,
@@ -215,7 +236,7 @@ Future<void> openTaskTimePage(BuildContext context, AgendaItem item, {TaskRow? r
 
 Future<void> openEventTimePage(BuildContext context, EventItem event, {bool fromSheet = false}) {
   final root = Navigator.of(context, rootNavigator: true);
-  if (fromSheet) Navigator.of(context).pop();
+  if (fromSheet) closeTimeSheet(context);
   return openWorkspaceTab(
       root.context,
       timePageTab(event.eventId, event.originalDate, event.extraId,

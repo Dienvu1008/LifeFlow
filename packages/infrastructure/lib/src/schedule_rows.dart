@@ -166,7 +166,16 @@ class ScheduleRows {
     if (at != null && s.startTime == null) {
       throw DomainRejection('an item without a start time cannot move to a time');
     }
-    return tk.MoveOccurrence(to, toTime: at);
+    return tk.MoveOccurrence(to, toTime: at, minutes: moveMinutesOfPayload(cmd.payload, timed: at != null));
+  }
+
+  /// UX17 (ADR-0133): a move's own length (moveMinutes), checked.
+  static int? moveMinutesOfPayload(Map<String, Object?> payload, {required bool timed}) {
+    final m = payload['moveMinutes'];
+    if (m == null) return null;
+    if (m is! int || m < 1 || m > maxMoveMinutes) throw DomainRejection('bad length for this time');
+    if (!timed) throw DomainRejection('a length needs a time');
+    return m;
   }
 
   static (tk.ScheduleSpec, tk.RecurrenceRule?) read(Schedule s) {

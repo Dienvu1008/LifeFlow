@@ -227,6 +227,48 @@ void main() {
       expect((r3 as CommandFailure).reason, contains('no change'));
     });
 
+    test('UX17: one time gets its own length; the others keep theirs; undo; bad lengths refused', () async {
+      await scheduling.setSchedule(id, TaskScheduleInput(
+          start: SchedulePointInput.at(d(2026, 11, 9), TimeOfDayValue(7, 0), 'Asia/Ho_Chi_Minh'),
+          end: SchedulePointInput.at(d(2026, 11, 9), TimeOfDayValue(8, 0), 'Asia/Ho_Chi_Minh'),
+          repeat: RepeatInput(frequency: RepeatFrequency.weekly, end: RepeatUntil(d(2026, 12, 31)))));
+      final r = await scheduling.changeOccurrence(id, d(2026, 11, 16),
+          MoveThisOccurrence(d(2026, 11, 16), toTime: TimeOfDayValue(6, 30), minutes: 150));
+      expect(r, isA<CommandOk>(), reason: '$r');
+      final items = (await agenda.range(d(2026, 11, 16), d(2026, 11, 23))).items;
+      final mine = items.firstWhere((i) => i.originalDate == d(2026, 11, 16));
+      expect((mine.start!.time, mine.end!.time), (TimeOfDayValue(6, 30), TimeOfDayValue(9, 0)));
+      expect(mine.isMoved, isTrue);
+      final next = items.firstWhere((i) => i.originalDate == d(2026, 11, 23));
+      expect((next.start!.time, next.end!.time), (TimeOfDayValue(7, 0), TimeOfDayValue(8, 0)), reason: 'the others as the repeat');
+      // Past midnight: it ends the next day.
+      expect(await scheduling.changeOccurrence(id, d(2026, 11, 23),
+          MoveThisOccurrence(d(2026, 11, 23), toTime: TimeOfDayValue(23, 0), minutes: 120)), isA<CommandOk>());
+      final late = (await agenda.range(d(2026, 11, 23), d(2026, 11, 24))).items.firstWhere((i) => i.originalDate == d(2026, 11, 23));
+      expect(late.end, SchedulePointInput.at(d(2026, 11, 24), TimeOfDayValue(1, 0), 'Asia/Ho_Chi_Minh'));
+      // Undo: the repeat's length again.
+      expect(await scheduling.changeOccurrence(id, d(2026, 11, 16), null), isA<CommandOk>());
+      final back = (await agenda.range(d(2026, 11, 16), d(2026, 11, 16))).items.single;
+      expect(back.end!.time, TimeOfDayValue(8, 0));
+      for (final bad in [0, -5, maxMoveMinutes + 1]) {
+        final f = await scheduling.changeOccurrence(id, d(2026, 11, 30),
+            MoveThisOccurrence(d(2026, 11, 30), toTime: TimeOfDayValue(7, 0), minutes: bad));
+        expect((f as CommandFailure).reason, contains('bad length'), reason: '$bad');
+      }
+      final noTime = await scheduling.changeOccurrence(id, d(2026, 11, 30), MoveThisOccurrence(d(2026, 11, 30), minutes: 30));
+      expect((noTime as CommandFailure).reason, contains('needs a time'));
+    });
+
+    test('UX17: a stored length is read back and checked (an older build keeps the series length)', () {
+      expect(moveMinutesOf(null, timed: true), isNull);
+      expect(moveMinutesOf('{"minutes":90}', timed: true), 90);
+      expect(moveMinutesOf('{}', timed: true), isNull);
+      for (final bad in ['{"minutes":0}', '{"minutes":"90"}', 'not json', '{"minutes":${maxMoveMinutes + 1}}']) {
+        expect(() => moveMinutesOf(bad, timed: true), throwsA(isA<BadScheduleRow>()), reason: bad);
+      }
+      expect(() => moveMinutesOf('{"minutes":30}', timed: false), throwsA(isA<BadScheduleRow>()));
+    });
+
     test('a date-only task cannot move to a time', () async {
       final dateOnly = await task('Date only');
       await scheduling.setSchedule(dateOnly, TaskScheduleInput(

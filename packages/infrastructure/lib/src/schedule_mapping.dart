@@ -226,7 +226,8 @@ tk.OccurrenceException exceptionOf(OccurrenceException r) {
     'cancel' => const tk.CancelOccurrence(),
     'move' => tk.MoveOccurrence(
         _date(r.moveDate) ?? (throw const BadScheduleRow('move without a date')),
-        toTime: _time(r.moveTime)),
+        toTime: _time(r.moveTime),
+        minutes: moveMinutesOf(r.patch, timed: r.moveTime != null)),
     'edit' => tk.EditOccurrence(() {
         try {
           return (jsonDecode(r.patch ?? '{}') as Map).cast<String, Object?>();
@@ -256,8 +257,31 @@ OccurrenceExceptionsCompanion exceptionFields(
     }),
     moveDate: Value(k is tk.MoveOccurrence ? '${k.toDate}' : null),
     moveTime: Value(k is tk.MoveOccurrence ? k.toTime?.toString() : null),
-    patch: Value(k is tk.EditOccurrence ? jsonEncode(k.patch) : null),
+    patch: Value(switch (k) {
+      tk.EditOccurrence(:final patch) => jsonEncode(patch),
+      // UX17 (ADR-0133): a time's own length, in the move's patch.
+      tk.MoveOccurrence(:final minutes?) => jsonEncode({'minutes': minutes}),
+      _ => null,
+    }),
   );
+}
+
+/// UX17 (ADR-0133): the longest a time of a repeat can be made on the grid.
+const maxMoveMinutes = 7 * 24 * 60;
+
+/// The own length (minutes) of a move, from its row's patch; null when it
+/// keeps the series' length. Throws [BadScheduleRow] on a bad one.
+int? moveMinutesOf(String? patch, {required bool timed}) {
+  if (patch == null) return null;
+  final Object? m;
+  try {
+    m = (jsonDecode(patch) as Map)['minutes'];
+  } catch (_) {
+    throw const BadScheduleRow('bad move patch');
+  }
+  if (m == null) return null;
+  if (m is! int || m < 1 || m > maxMoveMinutes || !timed) throw const BadScheduleRow('bad move length');
+  return m;
 }
 
 /// The schedule columns of [spec]/[rule] as JSON (the field names of

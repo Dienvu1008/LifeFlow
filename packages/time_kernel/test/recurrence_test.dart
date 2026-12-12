@@ -267,6 +267,25 @@ void main() {
       expect(moved.schedule.duration, const Duration(minutes: 90));
     });
 
+    test('UX17: a moved occurrence with its own length; one without an end gets one', () {
+      final spec = ScheduleSpec(
+        start: TimedPoint(ZonedWallClock(start, TimeOfDayValue(9, 0), 'Europe/Berlin')),
+        end: TimedPoint(ZonedWallClock(start, TimeOfDayValue(10, 30), 'Europe/Berlin')),
+      );
+      final r = q(spec, weekly, w, ex: [
+        OccurrenceException(d(2026, 11, 16), MoveOccurrence(d(2026, 11, 16), toTime: TimeOfDayValue(8, 0), minutes: 45)),
+      ]);
+      final resized = r.occurrences.firstWhere((o) => o.originalDate == d(2026, 11, 16));
+      expect((resized.schedule.end! as TimedPoint).wallClock, ZonedWallClock(d(2026, 11, 16), TimeOfDayValue(8, 45), 'Europe/Berlin'));
+      expect(r.occurrences.firstWhere((o) => o.originalDate == d(2026, 11, 23)).schedule.duration, const Duration(minutes: 90));
+      final startOnly = ScheduleSpec(start: TimedPoint(ZonedWallClock(start, TimeOfDayValue(9, 0), 'Europe/Berlin')));
+      final s = q(startOnly, weekly, w, ex: [
+        OccurrenceException(d(2026, 11, 16), MoveOccurrence(d(2026, 11, 16), toTime: TimeOfDayValue(9, 0), minutes: 30)),
+      ]);
+      final withEnd = s.occurrences.firstWhere((o) => o.originalDate == d(2026, 11, 16));
+      expect(withEnd.schedule.duration, const Duration(minutes: 30));
+    });
+
     test('LF-INV-PLAN-011: exceptions survive a rule edit that keeps their date', () {
       final ex = [
         OccurrenceException(d(2026, 11, 16), const SkipOccurrence()),

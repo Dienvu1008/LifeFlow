@@ -29,6 +29,34 @@ final calendarHourHeightProvider =
 /// Whether the night hours are shown (hidden by default, U-D5).
 final calendarShowNightProvider = StateProvider<bool>((ref) => false);
 
+/// UX17 (ADR-0133): a span of time chosen on the grid: a new one (a tap on an
+/// empty slot, then what to add there), or an item's ([entry]) to change its
+/// start and end. [start] and [end] are minutes of [day] on the device's clock.
+class GridSelection {
+  const GridSelection(this.day, this.start, this.end, {this.entry});
+  final LocalDate day;
+  final int start;
+  final int end;
+  final CalendarEntry? entry;
+
+  GridSelection withTimes(int start, int end) => GridSelection(day, start, end, entry: entry);
+
+  @override
+  bool operator ==(Object o) =>
+      o is GridSelection && o.day == day && o.start == start && o.end == end && o.entry?.key == entry?.key;
+  @override
+  int get hashCode => Object.hash(day, start, end, entry?.key);
+}
+
+/// The span chosen on the Calendar's grid; null: none.
+final calendarSelectionProvider = StateProvider<GridSelection?>((ref) => null);
+
+/// How long a new span is, from the slot tapped.
+const newSelectionMinutes = 60;
+
+/// The hit area of a selection's handle (its dot is smaller).
+const selectionHandleSize = 28.0;
+
 /// Zooms by [factor], within the limits.
 void zoomCalendar(WidgetRef ref, double factor) {
   final n = ref.read(calendarHourHeightProvider.notifier);
@@ -37,6 +65,9 @@ void zoomCalendar(WidgetRef ref, double factor) {
 
 String _hhmm(int minute) =>
     '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
+
+/// "14:30–15:30" (numbers only, as the other time spans).
+String _span(int from, int to) => '${_hhmm(from)}–${_hhmm(to)}';
 
 const _gutter = 52.0;
 const _bottomClearance = 80.0;
@@ -75,6 +106,8 @@ class TimeGridView extends ConsumerStatefulWidget {
     required this.onDay,
     this.canDrag,
     this.onMove,
+    this.canRetime,
+    this.onRetime,
   });
   final List<LocalDate> days;
   final Map<LocalDate, List<CalendarEntry>> byDay;
@@ -92,6 +125,11 @@ class TimeGridView extends ConsumerStatefulWidget {
   /// drop does (the entry moved by this much on the wall clock).
   final bool Function(CalendarEntry entry)? canDrag;
   final void Function(CalendarEntry entry, Shift shift)? onMove;
+
+  /// UX17 (ADR-0133): whether a chosen item's edges can be dragged, and what
+  /// a drag of them does (the item from minute [from] to [to] of its day).
+  final bool Function(CalendarEntry entry)? canRetime;
+  final void Function(CalendarEntry entry, int from, int to)? onRetime;
 
   @override
   ConsumerState<TimeGridView> createState() => _TimeGridViewState();
@@ -190,6 +228,100 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
     if (dy == 0) return;
     final to = (_scroll.offset + dy).clamp(0.0, _scroll.position.maxScrollExtent);
     if (to != _scroll.offset) _scroll.jumpTo(to);
+  }
+
+  /// UX17: the minute (to the nearest [slotMinutes]) at [global] in [day]'s
+  /// column.
+  int? _minuteAt(LocalDate day, Offset global) {
+    final box = _columnKeys[day]?.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return null;
+    final scale = _scale();
+    final y = box.globalToLocal(global).dy.clamp(0.0, scale.height);
+    final m = scale.minuteAt((y + scale.hourHeight * slotMinutes / 120).clamp(0.0, scale.height - 1));
+    return y >= scale.height - 1 ? minutesPerDay : m;
+  }
+
+  /// UX17: the chosen span's frame on [day]: around [left]..[width] (an
+  /// item's block, or the whole column), with a dot at its top and its
+  /// bottom that drag its start and its end.
+  Widget _selectionFrame(BuildContext context, GridSelection sel, GridScale scale,
+      {required double left, required double width, required bool handles}) {
+    final theme = Theme.of(context);
+    final colour = theme.colorScheme.primary;
+    final top = scale.yOf(sel.start);
+    final bottom = scale.yOf(sel.end.clamp(0, minutesPerDay));
+    void drag(bool start, Offset global) {
+      final m = _minuteAt(sel.day, global);
+      final cur = ref.read(calendarSelectionProvider);
+      if (m == null || cur == null) return;
+      final next = start
+          ? cur.withTimes(m.clamp(0, cur.end - slotMinutes), cur.end)
+          : cur.withTimes(cur.start, m.clamp(cur.start + slotMinutes, minutesPerDay));
+      if (next != cur) ref.read(calendarSelectionProvider.notifier).state = next;
+    }
+
+    void done() {
+      final cur = ref.read(calendarSelectionProvider);
+      final e = cur?.entry;
+      if (cur != null && e != null) widget.onRetime?.call(e, cur.start, cur.end);
+    }
+
+    Widget handle(bool start) => Positioned(
+          key: ValueKey(start ? 'selection-top' : 'selection-bottom'),
+          left: start ? left - selectionHandleSize / 2 + 10 : left + width - selectionHandleSize / 2 - 10,
+          top: (start ? top : bottom) - selectionHandleSize / 2,
+          width: selectionHandleSize,
+          height: selectionHandleSize,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onVerticalDragUpdate: (u) => drag(start, u.globalPosition),
+            onVerticalDragEnd: (_) => done(),
+            child: Center(
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: colour, width: 2.5),
+                ),
+              ),
+            ),
+          ),
+        );
+
+    return Positioned.fill(
+      child: Stack(clipBehavior: Clip.none, children: [
+        Positioned(
+          key: const Key('selection-frame'),
+          top: top,
+          height: (bottom - top).clamp(8.0, double.infinity),
+          left: left,
+          width: width,
+          // Taps go through to the grid and to the block under it.
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: sel.entry == null ? colour.withValues(alpha: 0.12) : null,
+                border: Border.all(color: colour, width: 2),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: sel.entry != null
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Text(_span(sel.start, sel.end),
+                          key: const Key('selection-time'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(color: colour, fontWeight: FontWeight.w600)),
+                    ),
+            ),
+          ),
+        ),
+        if (handles) ...[handle(true), handle(false)],
+      ]),
+    );
   }
 
   /// The minute (to the nearest [slotMinutes]) the top of a dragged block is
@@ -486,6 +618,20 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                     width: blockWidth,
                     child: block,
                   );
+                }(),
+              // UX17 (ADR-0133): the chosen span, with its handles.
+              if (ref.watch(calendarSelectionProvider) case final sel? when sel.day == d)
+                () {
+                  final e = sel.entry;
+                  if (e == null) {
+                    return _selectionFrame(context, sel, scale, left: 1, width: w - 2, handles: true);
+                  }
+                  final p = placed.where((p) => p.span.key == e.key).firstOrNull;
+                  if (p == null) return const SizedBox.shrink();
+                  return _selectionFrame(context, sel, scale,
+                      left: w * p.column / p.columns + 1,
+                      width: w / p.columns - 2,
+                      handles: widget.canRetime?.call(e) ?? false);
                 }(),
               if (_preview case final pv? when pv.day == d)
                 () {

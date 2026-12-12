@@ -400,7 +400,8 @@ class FakeWorld
     final what = switch (change) {
       null => 'undo',
       SkipThisOccurrence() => 'skip',
-      MoveThisOccurrence(:final toDate, :final toTime) => 'move>$toDate${toTime == null ? '' : '@$toTime'}',
+      MoveThisOccurrence(:final toDate, :final toTime, :final minutes) =>
+          'move>$toDate${toTime == null ? '' : '@$toTime'}${minutes == null ? '' : '+${minutes}min'}',
     };
     calls.add('change:$taskId@$originalDate:$what');
     final f = _failure();
@@ -1365,7 +1366,8 @@ class FakeCalendar implements EventService, CalendarQueries {
       null => 'undo',
       SkipEventOccurrence() => 'skip',
       CancelEventOccurrence() => 'cancel',
-      MoveEventOccurrence(:final toDate, :final toTime) => 'move>$toDate${toTime == null ? '' : '@$toTime'}',
+      MoveEventOccurrence(:final toDate, :final toTime, :final minutes) =>
+          'move>$toDate${toTime == null ? '' : '@$toTime'}${minutes == null ? '' : '+${minutes}min'}',
       EditEventOccurrence(:final title, :final location, :final notes) =>
         'edit>$title${location == null ? '' : '@$location'}${notes == null ? '' : '~$notes'}',
     };
@@ -1783,7 +1785,8 @@ class FakeExtraTimes implements ExtraTimes {
     final what = switch (change) {
       null => 'undo',
       SkipThisOccurrence() => 'skip',
-      MoveThisOccurrence(:final toDate, :final toTime) => 'move>$toDate${toTime == null ? '' : '@$toTime'}',
+      MoveThisOccurrence(:final toDate, :final toTime, :final minutes) =>
+          'move>$toDate${toTime == null ? '' : '@$toTime'}${minutes == null ? '' : '+${minutes}min'}',
     };
     calls.add('extra.change:$extraId@$originalDate:$what');
     return _ok(extraId);
@@ -1795,7 +1798,8 @@ class FakeExtraTimes implements ExtraTimes {
       null => 'undo',
       SkipEventOccurrence() => 'skip',
       CancelEventOccurrence() => 'cancel',
-      MoveEventOccurrence(:final toDate, :final toTime) => 'move>$toDate${toTime == null ? '' : '@$toTime'}',
+      MoveEventOccurrence(:final toDate, :final toTime, :final minutes) =>
+          'move>$toDate${toTime == null ? '' : '@$toTime'}${minutes == null ? '' : '+${minutes}min'}',
       EditEventOccurrence(:final title, :final location, :final notes) =>
         'edit>$title${location == null ? '' : '@$location'}${notes == null ? '' : '~$notes'}',
     };
@@ -2082,7 +2086,7 @@ Future<void> tapAddTask(WidgetTester tester) async {
 /// Dogfooding C1: a new event (or all-day event) from a time slot of the
 /// Calendar's day grid (there is no + button). Switches to the day view if
 /// needed; [minute] is after the folded night (00:00–06:00, 48 px an hour).
-Future<void> newEventFromSlot(WidgetTester tester, {int minute = 9 * 60, bool allDay = false}) async {
+Future<void> newEventFromSlot(WidgetTester tester, {int minute = 9 * 60}) async {
   final day = find.byKey(const ValueKey('calendar-mode-day'));
   if (find.byKey(const Key('calendar-grid')).evaluate().isEmpty || day.evaluate().isNotEmpty) {
     await tester.tap(day);
@@ -2093,6 +2097,6 @@ Future<void> newEventFromSlot(WidgetTester tester, {int minute = 9 * 60, bool al
   final grid = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('grid-'));
   await tester.tapAt(tester.getTopLeft(grid.first) + Offset(30, 28 + (minute - 360) * 48 / 60 + 4));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(Key(allDay ? 'slot-allday' : 'slot-event')));
+  await tester.tap(find.byKey(const Key('slot-event')));
   await tester.pumpAndSettle();
 }

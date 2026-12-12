@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 
-import 'calendar_grid.dart' show minutesPerDay;
+import 'calendar_grid.dart' show minDrawnMinutes, minutesPerDay;
 import 'calendar_layout.dart';
 import 'providers.dart';
 import 'task_actions.dart' show reportResult;
@@ -61,14 +61,22 @@ TaskScheduleInput shiftSchedule(TaskScheduleInput x, Shift s) => TaskScheduleInp
     );
 
 /// An event moved by [s].
-EventInput shiftEvent(EventInput x, Shift s) => EventInput(
+EventInput shiftEvent(EventInput x, Shift s) => eventAt(x, shiftPoint(x.start, s), _shift(x.end, s));
+
+/// [x] with another [start] and [end]; the rest as it was. UX17 (ADR-0133):
+/// its place, notes, links and files too (a move used to leave them out).
+EventInput eventAt(EventInput x, SchedulePointInput start, SchedulePointInput? end) => EventInput(
       title: x.title,
-      start: shiftPoint(x.start, s),
-      end: _shift(x.end, s),
+      start: start,
+      end: end,
       location: x.location,
       calendarId: x.calendarId,
       repeat: x.repeat,
       listId: x.listId,
+      place: x.place,
+      links: x.links,
+      files: x.files,
+      notes: x.notes,
     );
 
 /// Whether [e] can be dragged: a timed block of something that is not done
@@ -131,4 +139,79 @@ Future<void> rescheduleEntry(BuildContext context, WidgetRef ref, CalendarEntry 
 
 Future<void> _report(BuildContext context, Future<CommandResult> pending) async {
   await reportResult(context, pending);
+}
+
+/// UX17 (ADR-0133): [e] from minute [from] to minute [to] of its day on the
+/// grid (its top or bottom edge dragged). The start and the end move each by
+/// their own wall-clock shift. One time of a repeat (or of an extra time that
+/// repeats) is changed for that time only: its own start and length.
+Future<void> retimeEntry(BuildContext context, WidgetRef ref, CalendarEntry e, {required int from, required int to}) async {
+  final oldFrom = e.deviceStart.time?.minuteOfDay;
+  if (oldFrom == null || to <= from) return;
+  final oldEnd = e.deviceEnd;
+  final oldTo = oldEnd == null || oldEnd.date != e.deviceStart.date ? oldFrom + slotLength(e) : oldEnd.time!.minuteOfDay;
+  final startShift = Shift(days: 0, minutes: from - oldFrom);
+  final endShift = Shift(days: 0, minutes: to - oldTo);
+  if (startShift.isNone && endShift.isNone) return;
+  final minutes = to - from;
+  SchedulePointInput endOf(SchedulePointInput start, SchedulePointInput? end) =>
+      end == null || !end.isTimed ? shiftPoint(start, Shift(days: 0, minutes: minutes)) : shiftPoint(end, endShift);
+  final t = e.task;
+  final ev = e.event;
+  final extras = ref.read(extraTimesProvider);
+  if (t != null) {
+    final start = shiftPoint(t.start!, startShift);
+    if (t.isExtra && t.isRepeating) {
+      return _report(context,
+          extras.changeTaskOccurrence(t.extraId!, t.originalDate, MoveThisOccurrence(start.date, toTime: start.time, minutes: minutes)));
+    }
+    if (t.isExtra) {
+      final x = (await extras.of(ExtraTimeSubject.task, t.taskId)).where((x) => x.id == t.extraId).firstOrNull;
+      if (x == null || !context.mounted) return;
+      final s = shiftPoint(x.start, startShift);
+      return _report(context, extras.change(x.id, ExtraTimeInput(start: s, end: endOf(s, x.end))));
+    }
+    final scheduling = ref.read(taskSchedulingProvider);
+    if (t.isRepeating) {
+      return _report(context,
+          scheduling.changeOccurrence(t.taskId, t.originalDate, MoveThisOccurrence(start.date, toTime: start.time, minutes: minutes)));
+    }
+    final old = await scheduling.scheduleOf(t.taskId);
+    if (old == null || old.start == null || !context.mounted) return;
+    final s = shiftPoint(old.start!, startShift);
+    return _report(context,
+        scheduling.setSchedule(t.taskId, TaskScheduleInput(start: s, end: endOf(s, old.end), deadline: old.deadline, repeat: old.repeat)));
+  }
+  if (ev == null) return;
+  final events = ref.read(eventServiceProvider);
+  final start = shiftPoint(ev.start, startShift);
+  if (ev.isExtra && ev.isRepeating) {
+    return _report(context,
+        extras.changeEventOccurrence(ev.extraId!, ev.originalDate, MoveEventOccurrence(start.date, toTime: start.time, minutes: minutes)));
+  }
+  if (ev.isExtra) {
+    final x = (await extras.of(ExtraTimeSubject.event, ev.eventId)).where((x) => x.id == ev.extraId).firstOrNull;
+    if (x == null || !context.mounted) return;
+    final s = shiftPoint(x.start, startShift);
+    return _report(context, extras.change(x.id, ExtraTimeInput(start: s, end: endOf(s, x.end))));
+  }
+  if (ev.isRepeating) {
+    return _report(context,
+        events.changeOccurrence(ev.eventId, ev.originalDate, MoveEventOccurrence(start.date, toTime: start.time, minutes: minutes)));
+  }
+  final details = await events.details(ev.eventId);
+  if (details == null || !context.mounted) return;
+  final s = shiftPoint(details.input.start, startShift);
+  return _report(context, events.update(ev.eventId, eventAt(details.input, s, endOf(s, details.input.end))));
+}
+
+/// The length a block without an end is drawn with (minutes).
+int slotLength(CalendarEntry e) => minDrawnMinutes;
+
+/// UX17: whether [e]'s edges can be dragged: it can be moved, and it starts
+/// and ends on one day (on the device's clock).
+bool canRetimeEntry(CalendarEntry e) {
+  if (!canDragEntry(e)) return false;
+  final end = e.deviceEnd;
+  return end == null || end.date == e.deviceStart.date;
 }

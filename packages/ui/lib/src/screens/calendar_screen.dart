@@ -13,6 +13,7 @@ import 'package:foundation/foundation.dart';
 import 'package:go_router/go_router.dart';
 import '../widgets/day_colours.dart';
 
+import '../calendar_grid.dart' show minDrawnMinutes, minutesPerDay, slotMinutes;
 import '../calendar_layout.dart';
 import '../calendar_reschedule.dart';
 import '../l10n.dart';
@@ -27,6 +28,7 @@ import '../widgets/place_links.dart' show openPlaceOnMap;
 import '../widgets/bar_actions.dart';
 import '../widgets/options_menu.dart';
 import '../widgets/schedule_fields.dart';
+import '../widgets/speed_dial.dart';
 import 'calendars_dialog.dart';
 import 'calendar_grid_view.dart';
 import 'event_editor.dart';
@@ -94,7 +96,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
   }
 
-  void _go(({CalendarMode mode, LocalDate anchor}) p) => ref.read(calendarPositionProvider.notifier).state = p;
+  void _go(({CalendarMode mode, LocalDate anchor}) p) {
+    clearGridSelection(ref);
+    ref.read(calendarPositionProvider.notifier).state = p;
+  }
 
   /// Slides [by] pages on (back when negative); presses during a slide add up.
   void _turn(int by) {
@@ -264,10 +269,97 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ),
             ),
           ]),
+          floatingActionButton: _addAt(context, ref.watch(calendarSelectionProvider)),
         ),
       ),
     );
   }
+
+  /// UX17 (ADR-0133): what can be added in the span chosen (a new one), as
+  /// the Overview's +; its X lets go of the span.
+  Widget? _addAt(BuildContext context, GridSelection? sel) {
+    if (sel == null || sel.entry != null) return null;
+    final l = context.l10n;
+    // The dial closing (onOpenChanged) lets go of the span first.
+    void pick(String choice) => _slotAction(context, ref, choice, sel);
+
+    return Padding(
+      // Above the view switcher.
+      padding: const EdgeInsets.only(bottom: 56),
+      child: SpeedDial(
+        key: const Key('slot-dial'),
+        mainKey: 'slot-close',
+        heroTag: 'fab-calendar',
+        openTooltip: l.ovAddMenu,
+        closeTooltip: l.ovCloseAddMenu,
+        open: true,
+        onOpenChanged: (open) {
+          if (!open) clearGridSelection(ref);
+        },
+        entries: [
+          SpeedDialEntry(
+              key: 'slot-schedule-event', label: l.calScheduleEvent, icon: Icons.event_repeat_outlined, onPressed: () => pick('schedule-event')),
+          SpeedDialEntry(key: 'slot-schedule', label: l.calScheduleTask, icon: Icons.schedule, onPressed: () => pick('schedule')),
+          SpeedDialEntry(key: 'slot-task', label: l.calNewTask, icon: Icons.check_box_outlined, onPressed: () => pick('task')),
+          SpeedDialEntry(key: 'slot-event', label: l.calNewEvent, icon: Icons.event_outlined, onPressed: () => pick('event')),
+        ],
+      ),
+    );
+  }
+}
+
+/// UX17 (ADR-0133): the open item's sheet beside the grid (not a route: the
+/// grid can still be used), if any.
+final _entrySheetProvider = StateProvider<PersistentBottomSheetController?>((ref) => null);
+
+/// Closes the item's sheet beside the grid.
+void closeEntrySheet(WidgetRef ref) {
+  final s = ref.read(_entrySheetProvider);
+  if (s != null) {
+    ref.read(_entrySheetProvider.notifier).state = null;
+    s.close();
+  }
+}
+
+/// Lets go of the span chosen on the grid (and its item's sheet).
+void clearGridSelection(WidgetRef ref) {
+  closeEntrySheet(ref);
+  if (ref.read(calendarSelectionProvider) != null) ref.read(calendarSelectionProvider.notifier).state = null;
+}
+
+/// UX17 (ADR-0133): an item tapped on the grid: its span chosen (its edges
+/// can be dragged) and its sheet beside the grid; closing the sheet lets go.
+void openEntryOnGrid(BuildContext context, WidgetRef ref, CalendarEntry e, _ViewData v) {
+  closeEntrySheet(ref);
+  final day = e.deviceStart.date;
+  final from = e.deviceStart.time?.minuteOfDay ?? 0;
+  final end = e.deviceEnd;
+  final to = end == null || end.date != day ? (from + minDrawnMinutes).clamp(from + 1, minutesPerDay) : end.time!.minuteOfDay;
+  ref.read(calendarSelectionProvider.notifier).state = GridSelection(day, from, to, entry: e);
+  late final PersistentBottomSheetController controller;
+  controller = showBottomSheet(
+    context: context,
+    showDragHandle: true,
+    builder: (_) => TimeSheetScope(
+      close: () {
+        if (ref.read(_entrySheetProvider) == controller) ref.read(_entrySheetProvider.notifier).state = null;
+        controller.close();
+      },
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: TimeSheetBody(tile: _EntryTile(e, v, inSheet: true), task: e.task, event: e.event),
+        ),
+      ),
+    ),
+  );
+  ref.read(_entrySheetProvider.notifier).state = controller;
+  controller.closed.then((_) {
+    if (ref.read(_entrySheetProvider) == controller) ref.read(_entrySheetProvider.notifier).state = null;
+    if (ref.read(calendarSelectionProvider)?.entry?.key == e.key) {
+      ref.read(calendarSelectionProvider.notifier).state = null;
+    }
+  });
 }
 
 /// One period of one view: its own range, loaded on its own.
@@ -307,11 +399,19 @@ class _CalendarPage extends ConsumerWidget {
                   today: today,
                   block: (e, h) => _GridBlock(e, view, height: h),
                   allDay: (e) => _EntryChip(e, view),
-                  onSlot: (d, m) => _slotActions(context, ref, d, m),
+                  // UX17 (ADR-0133): a tap chooses an hour there; the
+                  // screen's + then offers what to add in it.
+                  onSlot: (d, m) {
+                    closeEntrySheet(ref);
+                    ref.read(calendarSelectionProvider.notifier).state =
+                        GridSelection(d, m, (m + newSelectionMinutes).clamp(m + slotMinutes, minutesPerDay));
+                  },
                   onDay: toDay,
                   // P06d: drag a block to another time or day.
                   canDrag: canDragEntry,
                   onMove: (e, shift) => rescheduleEntry(context, ref, e, shift),
+                  canRetime: canRetimeEntry,
+                  onRetime: (e, from, to) => retimeEntry(context, ref, e, from: from, to: to),
                 ),
               CalendarMode.month => _MonthView(view, anchor, onDay: toDay),
               CalendarMode.year => YearView(
@@ -349,139 +449,100 @@ class _CalendarPage extends ConsumerWidget {
 
 /// A tap on an empty slot: a new event or task there, or an existing task
 /// scheduled there (P03 UX U5).
-Future<void> _slotActions(BuildContext context, WidgetRef ref, LocalDate day, int minute) async {
-  final l = context.l10n;
-  final time = TimeOfDayValue(minute ~/ 60, minute % 60);
+/// UX17 (ADR-0133): adds [choice] (a new event or task, or one scheduled) in
+/// the span [sel] chosen on the grid.
+Future<void> _slotAction(BuildContext context, WidgetRef ref, String choice, GridSelection sel) async {
+  final day = sel.day;
+  final time = TimeOfDayValue(sel.start ~/ 60, sel.start % 60);
+  final endMinute = sel.end.clamp(sel.start + 1, minutesPerDay - 1);
+  final endTime = TimeOfDayValue(endMinute ~/ 60, endMinute % 60);
   final today = ref.read(todayProvider)();
-  final choice = await showModalBottomSheet<String>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Text(l.calSlotTitle(formatDate(day, today: today), '$time'),
-              key: const Key('slot-title'), style: Theme.of(context).textTheme.titleMedium),
-        ),
-        ListTile(
-          key: const Key('slot-event'),
-          leading: const Icon(Icons.event_outlined),
-          title: Text(l.calNewEvent),
-          onTap: () => Navigator.pop(context, 'event'),
-        ),
-        ListTile(
-          key: const Key('slot-allday'),
-          leading: const Icon(Icons.wb_sunny_outlined),
-          title: Text(l.calNewAllDayEvent),
-          onTap: () => Navigator.pop(context, 'allday'),
-        ),
-        ListTile(
-          key: const Key('slot-task'),
-          leading: const Icon(Icons.check_box_outlined),
-          title: Text(l.calNewTask),
-          onTap: () => Navigator.pop(context, 'task'),
-        ),
-        ListTile(
-          key: const Key('slot-schedule'),
-          leading: const Icon(Icons.schedule),
-          title: Text(l.calScheduleTask),
-          onTap: () => Navigator.pop(context, 'schedule'),
-        ),
-        ListTile(
-          key: const Key('slot-schedule-event'),
-          leading: const Icon(Icons.event_repeat_outlined),
-          title: Text(l.calScheduleEvent),
-          onTap: () => Navigator.pop(context, 'schedule-event'),
-        ),
-      ]),
-    ),
-  );
-  if (choice == null || !context.mounted) return;
-  final start = TaskScheduleInput(start: SchedulePointInput.at(day, time, ref.read(deviceZoneProvider)));
+  final zone = ref.read(deviceZoneProvider);
+  final span = ExtraTimeInput(start: SchedulePointInput.at(day, time, zone), end: SchedulePointInput.at(day, endTime, zone));
+  final start = TaskScheduleInput(start: span.start, end: span.end);
   switch (choice) {
     case 'event':
-      await openEventEditor(context, ref, date: day, time: time);
-    case 'allday':
-      await openEventEditor(context, ref, date: day, allDay: true);
+      await openEventEditor(context, ref, date: day, time: time, endTime: endTime);
     case 'task':
       final id = await addTaskWithDialog(context, ref, null);
       if (id == null || !context.mounted) return;
       await reportResult(context, ref.read(taskSchedulingProvider).setSchedule(id, start));
     case 'schedule':
-      // P06c E4 (ADR-0098): every task; a task with a schedule gets another time.
-      final zone = ref.read(deviceZoneProvider);
-      final tasks = ref.read(tasksProvider).valueOrNull ?? const <TaskView>[];
-      final picked = await showDialog<TaskView>(
-        context: context,
-        builder: (context) => _PickItem<TaskView>(
-          title: l.calPickTask,
-          empty: l.calNoTasks,
-          items: [
-            for (final t in tasks)
-              _Pickable(
-                value: t,
-                key: 'pick-task-${t.id}',
-                title: t.title,
-                subtitle: [
-                  t.schedule == null ? l.tpNotScheduled : describeSchedule(t.schedule!, today: today, deviceZone: zone),
-                  if (t.isDone) l.calDoneReopens,
-                ].join(' · '),
-                struck: t.isDone,
-              ),
-          ],
-        ),
-      );
-      if (picked == null || !context.mounted) return;
-      // A done task is opened again first (the owner's Q5); if that fails, nothing else is done.
-      if (picked.isDone) {
-        final reopened = await reportResult(context, ref.read(taskServiceProvider).reopen(picked.id));
-        if (reopened is! CommandOk || !context.mounted) return;
-      }
-      if (picked.schedule == null) {
-        await reportResult(context, ref.read(taskSchedulingProvider).setSchedule(picked.id, start));
-      } else {
-        await reportResult(
-            context, ref.read(extraTimesProvider).add(ExtraTimeSubject.task, picked.id, _anHourFrom(day, time, ref)));
-      }
+      await _scheduleTaskIn(context, ref, start, span, today: today);
     case 'schedule-event':
-      final zone = ref.read(deviceZoneProvider);
-      final events = ref.read(overviewEventsProvider).valueOrNull ?? const <OverviewEventView>[];
-      final picked = await showDialog<OverviewEventView>(
-        context: context,
-        builder: (context) => _PickItem<OverviewEventView>(
-          title: l.calPickEvent,
-          empty: l.calNoEvents,
-          items: [
-            for (final e in events)
-              _Pickable(
-                value: e,
-                key: 'pick-event-${e.id}',
-                title: e.title,
-                subtitle: [
-                  if (e.schedule != null) describeSchedule(e.schedule!, today: today, deviceZone: zone),
-                  if (e.isCancelled) l.calCancelledEvent,
-                ].join(' · '),
-                enabled: !e.isCancelled,
-              ),
-          ],
-        ),
-      );
-      if (picked == null || !context.mounted) return;
-      await reportResult(
-          context, ref.read(extraTimesProvider).add(ExtraTimeSubject.event, picked.id, _anHourFrom(day, time, ref)));
+      await _scheduleEventIn(context, ref, span, today: today);
   }
 }
 
-/// A time of one hour from [time] on [day] (to 23:59 at the latest), in the
-/// device zone: what a new time defaults to.
-ExtraTimeInput _anHourFrom(LocalDate day, TimeOfDayValue time, WidgetRef ref) {
+/// An existing task in [start] (another time of it, if it has a schedule).
+Future<void> _scheduleTaskIn(BuildContext context, WidgetRef ref, TaskScheduleInput start, ExtraTimeInput span,
+    {required LocalDate today}) async {
+  final l = context.l10n;
+  // P06c E4 (ADR-0098): every task; a task with a schedule gets another time.
   final zone = ref.read(deviceZoneProvider);
-  final end = (time.minuteOfDay + 60).clamp(0, 23 * 60 + 59);
-  return ExtraTimeInput(
-    start: SchedulePointInput.at(day, time, zone),
-    end: SchedulePointInput.at(day, TimeOfDayValue(end ~/ 60, end % 60), zone),
+  final tasks = ref.read(tasksProvider).valueOrNull ?? const <TaskView>[];
+  final picked = await showDialog<TaskView>(
+    context: context,
+    builder: (context) => _PickItem<TaskView>(
+      title: l.calPickTask,
+      empty: l.calNoTasks,
+      items: [
+        for (final t in tasks)
+          _Pickable(
+            value: t,
+            key: 'pick-task-${t.id}',
+            title: t.title,
+            subtitle: [
+              t.schedule == null ? l.tpNotScheduled : describeSchedule(t.schedule!, today: today, deviceZone: zone),
+              if (t.isDone) l.calDoneReopens,
+            ].join(' · '),
+            struck: t.isDone,
+          ),
+      ],
+    ),
   );
+  if (picked == null || !context.mounted) return;
+  // A done task is opened again first (the owner's Q5); if that fails, nothing else is done.
+  if (picked.isDone) {
+    final reopened = await reportResult(context, ref.read(taskServiceProvider).reopen(picked.id));
+    if (reopened is! CommandOk || !context.mounted) return;
+  }
+  if (picked.schedule == null) {
+    await reportResult(context, ref.read(taskSchedulingProvider).setSchedule(picked.id, start));
+  } else {
+    await reportResult(context, ref.read(extraTimesProvider).add(ExtraTimeSubject.task, picked.id, span));
+  }
 }
+
+/// An existing event in [span] (another time of it).
+Future<void> _scheduleEventIn(BuildContext context, WidgetRef ref, ExtraTimeInput span, {required LocalDate today}) async {
+  final l = context.l10n;
+  final zone = ref.read(deviceZoneProvider);
+  final events = ref.read(overviewEventsProvider).valueOrNull ?? const <OverviewEventView>[];
+  final picked = await showDialog<OverviewEventView>(
+    context: context,
+    builder: (context) => _PickItem<OverviewEventView>(
+      title: l.calPickEvent,
+      empty: l.calNoEvents,
+      items: [
+        for (final e in events)
+          _Pickable(
+            value: e,
+            key: 'pick-event-${e.id}',
+            title: e.title,
+            subtitle: [
+              if (e.schedule != null) describeSchedule(e.schedule!, today: today, deviceZone: zone),
+              if (e.isCancelled) l.calCancelledEvent,
+            ].join(' · '),
+            enabled: !e.isCancelled,
+          ),
+      ],
+    ),
+  );
+  if (picked == null || !context.mounted) return;
+  await reportResult(context, ref.read(extraTimesProvider).add(ExtraTimeSubject.event, picked.id, span));
+}
+
 
 class _Pickable<T> {
   const _Pickable({
@@ -590,14 +651,7 @@ class _GridBlock extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: ValueKey('chip-${e.key}'),
-          onTap: () => showModalBottomSheet<void>(
-            context: context,
-            showDragHandle: true,
-            builder: (_) => SafeArea(
-                child: Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: TimeSheetBody(tile: _EntryTile(e, v, inSheet: true), task: e.task, event: e.event))),
-          ),
+          onTap: () => openEntryOnGrid(context, ref, e, v),
           child: DecoratedBox(
             decoration: BoxDecoration(border: Border(left: BorderSide(color: color, width: 3))),
             child: Padding(

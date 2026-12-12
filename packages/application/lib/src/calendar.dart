@@ -89,10 +89,13 @@ class CancelEventOccurrence extends EventOccurrenceChange {
   const CancelEventOccurrence();
 }
 
+/// UX17 (ADR-0133): [minutes] given, this time lasts that long (resized on
+/// the grid); otherwise it keeps the event's length. It needs [toTime].
 class MoveEventOccurrence extends EventOccurrenceChange {
-  const MoveEventOccurrence(this.toDate, {this.toTime});
+  const MoveEventOccurrence(this.toDate, {this.toTime, this.minutes});
   final LocalDate toDate;
   final TimeOfDayValue? toTime;
+  final int? minutes;
 }
 
 /// Another title or location for this occurrence only.

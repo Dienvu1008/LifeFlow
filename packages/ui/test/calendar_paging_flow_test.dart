@@ -154,7 +154,7 @@ void main() {
     expect(grid.offset, lessThan(before));
     await tester.tap(find.byKey(const ValueKey('grid-2026-11-11')));
     await _settle(tester);
-    expect(find.byKey(const Key('slot-title')), findsOneWidget);
+    expect(find.byKey(const Key('selection-frame')), findsOneWidget); // UX17: the hour chosen
   });
 
   testWidgets('two fingers (pinch zoom) do not turn the page', (tester) async {

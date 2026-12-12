@@ -176,3 +176,11 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 145 | Both | The Timeline with a repeating task, a moved time and an extra time; tap one | No "Repeats", "Moved" or "Another time" on the rows; the sheet says them | **auto (ux16_test) + anh** |
 | 146 | Both | Open the Timeline's month calendar | It is a rounded card under the bar | **auto + anh** |
 | 147 | Both | Documents: tap +; tap New mind map; tap + and the X | Buttons above the + (New document nearest it); a message that the mind map comes later; the X closes them | **auto + anh** |
+| | | **UX17: choosing a span of time on the Calendar's grid (ADR-0133)** | | |
+| 148 | Both | Calendar, day or week view: tap an empty slot at 14:30 | A frame 14:30–15:30 with two dots; the + open with New event, New task, Schedule a task here, Schedule an event here (no all-day event) | **auto (time_selection_test) + anh** |
+| 149 | Both | Drag the bottom dot down an hour, then the top dot up half an hour | The frame and its times follow in 15-minute steps; it never gets shorter than 15 minutes | **auto + anh** |
+| 150 | Both | With a span chosen, tap New task (or New event) and save | The item has the span's start and end; the frame and the + go | **auto + anh** |
+| 151 | Both | Tap the X of the +; then choose a span and page to the next day | The frame goes each time | **auto + anh** |
+| 152 | Both | Tap an event on the grid; drag its bottom dot; tap an empty slot | Its sheet shows and the grid still answers; the event ends later and keeps its place and notes; the sheet goes and a new frame shows | **auto + anh** |
+| 153 | Both | Tap one time of a repeating task, drag its bottom dot | Only that time is longer; the other times keep the series' length | **auto + anh** |
+| 154 | Both | Long-press an item and drag it to another hour | It moves as before | **anh** |
