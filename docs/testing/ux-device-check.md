@@ -193,3 +193,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 160 | Both | Tap an empty slot, then New task; tap an event and drag its bottom dot; long-press an event and drag it to the next day | As on the Calendar's week (UX17); the Calendar shows no frame from it | **auto + anh** |
 | 161 | Both | Menu: Skip days without items; then Show every day | Only days with items, today and the first day; then every day again; the choice is kept | **auto + anh** |
 | 162 | Windows | Ctrl+wheel over the hours, then over the days | The hours zoom; the number of days changes | **auto + anh** |
+| | | **UX19: a PDF as a document of its own (ADR-0135)** | | |
+| 163 | Both | Documents: + → Add a PDF, choose a PDF | It opens on its pages at once (no text page first); its title is the file's name; the tree shows it with a PDF icon | **auto (pdf_document_test, pdf_integration_test) + anh** |
+| 164 | Both | On its page: menu → Rename; also find, zoom, read aloud | The new title shows; the viewer's buttons work as before | **auto + anh** |
+| 165 | Both | In the tree: its menu → New subdocument | The subdocument is under it; the PDF keeps its fold and a PDF mark | **auto + anh** |
+| 166 | Both | Open a document that already held a PDF (made before this version) | Unchanged: its text, and the file in it | **auto + anh** |
+| 167 | Both | Sync to the other device (with this version), open the PDF there | "On another device" (files stay on the device that added them), its menu there | **anh** |
+| 168 | Both | Move it to the trash, open it from the trash, Restore | A banner with Restore over its pages; back in the tree | **auto + anh** |

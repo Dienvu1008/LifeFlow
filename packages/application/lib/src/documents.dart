@@ -2,7 +2,7 @@
 // The body's value types are the domain's (ADR-0066): they are the published
 // language of this port, re-exported here so the UI never imports `domain`
 // (FF-ARCH-04) and never sees the editor library's format.
-import 'package:domain/domain.dart' show DocumentBody, LinkState, RevisionReason;
+import 'package:domain/domain.dart' show AttachmentRef, DocumentBody, DocumentKind, LinkState, RevisionReason;
 import 'package:foundation/foundation.dart';
 
 import 'command.dart';
@@ -14,7 +14,9 @@ export 'package:domain/domain.dart'
         BlockType,
         DocBlock,
         DocumentBody,
+        DocumentKind,
         Highlight,
+        isPdfFile,
         LinkState,
         RevisionReason,
         TextColor,
@@ -35,11 +37,21 @@ enum DocumentItemType { task, event, goal }
 
 /// A document in the tree (no body).
 class DocumentNodeView {
-  const DocumentNodeView({required this.id, required this.title, this.parentId, required this.orderKey});
+  const DocumentNodeView({
+    required this.id,
+    required this.title,
+    this.parentId,
+    required this.orderKey,
+    this.kind = DocumentKind.text,
+  });
   final String id;
   final String title;
   final String? parentId;
   final String orderKey;
+
+  /// UX19 (ADR-0135): a text document or a PDF.
+  final DocumentKind kind;
+  bool get isPdf => kind == DocumentKind.pdf;
 }
 
 class DocumentView {
@@ -131,6 +143,10 @@ abstract interface class DocumentService {
   /// A new document, empty, at the end of [parentId]'s subdocuments (or
   /// after [afterId]). Its first revision is written with it.
   Future<CommandResult> create(String title, {String? parentId, String? afterId});
+
+  /// UX19 (ADR-0135): a PDF document of [file] (already kept by the
+  /// attachment store), in one command, placed as [create] places one.
+  Future<CommandResult> createPdf(String title, AttachmentRef file, {String? parentId, String? afterId});
 
   /// Stores the title and the body as one revision (C5, C7). When nothing
   /// changed since the stored version, nothing is written and the result is

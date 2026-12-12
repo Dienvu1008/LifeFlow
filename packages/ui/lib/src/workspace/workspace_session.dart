@@ -297,7 +297,8 @@ class _QuickOpenDialogState extends ConsumerState<QuickOpenDialog> {
       item('event:${e.id}', e.title, Icons.event, (c, ref) => openEventEditor(c, ref, eventId: e.id));
     }
     for (final d in ref.watch(documentTreeProvider).valueOrNull ?? const []) {
-      item('doc:${d.id}', d.title, Icons.description_outlined, (c, _) => openDocumentPage(c, d.id));
+      item('doc:${d.id}', d.title, d.isPdf ? Icons.picture_as_pdf_outlined : Icons.description_outlined,
+          (c, _) => openDocumentPage(c, d.id));
     }
     for (final g in ref.watch(goalsProvider(false)).valueOrNull ?? const []) {
       item('goal:${g.id}', g.title, Icons.flag_outlined, (c, _) => openGoalPage(c, g.id));

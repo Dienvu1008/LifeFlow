@@ -47,9 +47,25 @@ Future<void> openPdfPage(BuildContext context, AttachmentRef file, AttachmentSer
         builder: (_) => PdfPage(file: file, files: files, page: page, find: find));
 
 class PdfPage extends ConsumerStatefulWidget {
-  const PdfPage({super.key, required this.file, required this.files, this.page, this.find});
+  const PdfPage({
+    super.key,
+    required this.file,
+    required this.files,
+    this.page,
+    this.find,
+    this.title,
+    this.actions = const [],
+    this.banner,
+  });
   final AttachmentRef file;
   final AttachmentService files;
+
+  /// UX19 (ADR-0135): as a PDF document's page: its title (else the file's
+  /// name), its own actions after the viewer's, and a banner over the pages
+  /// (in the trash).
+  final Widget? title;
+  final List<Widget> actions;
+  final Widget? banner;
 
   /// The page to open at, instead of the last one shown (a search hit).
   final int? page;
@@ -229,7 +245,8 @@ class _PdfPageState extends ConsumerState<PdfPage> {
         autofocus: true,
         child: Scaffold(
           appBar: AppBar(
-            title: Text(widget.file.name, overflow: TextOverflow.ellipsis),
+            titleSpacing: widget.title == null ? null : 0,
+            title: widget.title ?? Text(widget.file.name, overflow: TextOverflow.ellipsis),
             actions: [
               if (ready) ...[
                 IconButton(key: const Key('pdf-find'), tooltip: l.pdfFind, icon: const Icon(Icons.search), onPressed: _openFind),
@@ -251,9 +268,10 @@ class _PdfPageState extends ConsumerState<PdfPage> {
                 IconButton(key: const Key('pdf-zoom-out'), tooltip: l.pdfZoomOut, icon: const Icon(Icons.zoom_out), onPressed: c.zoomOut),
                 IconButton(key: const Key('pdf-zoom-in'), tooltip: l.pdfZoomIn, icon: const Icon(Icons.zoom_in), onPressed: c.zoomIn),
               ],
+              ...widget.actions,
             ],
           ),
-          body: FutureBuilder<(AttachmentContent, int)>(
+          body: _withBanner(FutureBuilder<(AttachmentContent, int)>(
             future: _opened,
             builder: (context, snap) {
               final opened = snap.data;
@@ -311,10 +329,15 @@ class _PdfPageState extends ConsumerState<PdfPage> {
                 if (ready) _PageBar(controls: c),
               ]);
             },
-          ),
+          )),
         ),
       ),
     );
+  }
+
+  Widget _withBanner(Widget body) {
+    final b = widget.banner;
+    return b == null ? body : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [b, Expanded(child: body)]);
   }
 }
 

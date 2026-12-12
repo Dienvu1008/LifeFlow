@@ -1,7 +1,7 @@
-// P06f (ADR-0101): "Add a PDF" from the Documents button: choose a PDF, and a
-// document is made with the file in it (its name for the title) and opened,
-// where the PDF opens in the viewer (P05b). The file is kept on the device as
-// any attachment (ADR-0072), with the same 25 MB limit.
+// P06f (ADR-0101): "Add a PDF" from the Documents button: choose a PDF and
+// it is added (its name for the title). UX19 (ADR-0135): as a PDF document
+// of its own, which opens on its pages. The file is kept on the device as any
+// attachment (ADR-0072), with the same 25 MB limit.
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +11,6 @@ import '../messages.dart';
 import '../providers.dart';
 import '../task_actions.dart' show showMessage;
 import 'document_page.dart' show formatBytes, openDocumentPage;
-import 'quill_adapter.dart' show newBlockId;
 
 /// The title of a document made from the PDF named [fileName]: the name
 /// without its `.pdf`, trimmed and cut to the longest title; "PDF" when
@@ -63,21 +62,10 @@ Future<void> addPdfFlow(BuildContext context, WidgetRef ref, {String? parentId})
     return showMessage(
         context, added.problem == AttachmentProblem.tooLarge ? l.docFileTooLarge(formatBytes(maxAttachmentBytes)) : l.docFileNotKept);
   }
-  final title = pdfTitleOf(f.name);
-  final created = await documents.create(title, parentId: parentId);
+  // UX19 (ADR-0135): the PDF itself, as a document of its own, in one
+  // command; it opens on its pages.
+  final created = await documents.createPdf(pdfTitleOf(f.name), file, parentId: parentId);
   if (!context.mounted) return;
   if (created is CommandFailure) return showMessage(context, describeFailure(created));
-  final id = (created as CommandOk).entityId;
-  // The file, then a line to write under it.
-  final body = DocumentBody([
-    DocBlock(newBlockId(), BlockType.attachment, attachment: file),
-    DocBlock(newBlockId(), BlockType.paragraph),
-  ]);
-  final saved = await documents.save(id, title: title, body: body);
-  if (!context.mounted) return;
-  if (saved is CommandFailure) {
-    final why = describeFailure(saved);
-    showMessage(context, [l.docPdfNotAttached, why].join(' '));
-  }
-  await openDocumentPage(context, id);
+  await openDocumentPage(context, (created as CommandOk).entityId);
 }

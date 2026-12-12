@@ -415,6 +415,75 @@ void main() {
     ok(await docs.trash(id));
     expect(await db.searchDocumentIds(personal, 'bánh xèo'), isEmpty);
   });
+
+  group('UX19 (ADR-0135): a PDF document', () {
+    const hash = 'sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+    const pdf = AttachmentRef(hash: hash, name: 'Hóa đơn điện.pdf', size: 52000, mime: 'application/pdf');
+
+    test('made in one command: its file is its body, its first revision with it; the tree knows it is a PDF', () async {
+      final id = ok(await docs.createPdf('Hóa đơn điện', pdf));
+      final v = (await queries.document(id))!;
+      expect(v.body.kind, DocumentKind.pdf);
+      expect(v.body.pdfFile, pdf);
+      expect([for (final r in await queries.revisions(id)) r.documentVersion], [1]);
+      final row = await (db.select(db.documents)..where((d) => d.id.equals(id))).getSingle();
+      expect(row.body, startsWith('{"v":1,"kind":"pdf"'));
+      final text = await newDoc('Ghi chú');
+      final tree = await queries.watchTree().first;
+      expect({for (final n in tree) n.id: n.isPdf}, {id: true, text: false});
+      // Search and the PDF's pages find it as they find a document holding one.
+      expect(await db.searchDocumentIds(personal, 'hóa đơn'), [id]);
+      final files = await (db.select(db.documentFileIndex)..where((f) => f.documentId.equals(id))).get();
+      expect([for (final f in files) f.hash], [hash]);
+    });
+
+    test('it can have subdocuments, and goes to the trash with them', () async {
+      final id = ok(await docs.createPdf('Hợp đồng', pdf));
+      final sub = await newDoc('Ghi chú về hợp đồng', parentId: id);
+      final under = ok(await docs.createPdf('Phụ lục', pdf, parentId: id, afterId: sub));
+      final tree = await queries.watchTree().first;
+      expect([for (final n in tree) (n.id, n.parentId)], [(id, null), (sub, id), (under, id)]);
+      ok(await docs.trash(id));
+      expect(await queries.watchTree().first, isEmpty);
+    });
+
+    test('a new title keeps it a PDF; it never becomes a text document, nor a text document a PDF', () async {
+      final id = ok(await docs.createPdf('Hóa đơn', pdf));
+      later();
+      ok(await docs.rename(id, 'Hóa đơn tháng 11'));
+      final v = (await queries.document(id))!;
+      expect((v.title, v.body.kind, v.version), ('Hóa đơn tháng 11', DocumentKind.pdf, 2));
+      refused(await docs.save(id, title: 'Hóa đơn', body: text('Ghi chú')), 'keeps its kind');
+      final t = await newDoc('Ghi chú');
+      refused(await docs.save(t, title: 'Ghi chú', body: DocumentBody.pdf('b1', pdf)), 'keeps its kind');
+    });
+
+    test('an earlier version comes back a PDF, also after an older app made it text', () async {
+      final id = ok(await docs.createPdf('Hóa đơn', pdf));
+      later();
+      ok(await docs.rename(id, 'Khác'));
+      final first = (await queries.revisions(id)).last;
+      ok(await docs.restoreRevision(id, first.id));
+      var v = (await queries.document(id))!;
+      expect((v.title, v.body.kind), ('Hóa đơn', DocumentKind.pdf));
+      // An older app's save (it does not know the kind): a text body with the file.
+      final older = DocumentBody([DocBlock('f', BlockType.attachment, attachment: pdf), DocBlock('p', BlockType.paragraph)]).encode();
+      await (db.update(db.documents)..where((d) => d.id.equals(id))).write(DocumentsCompanion(body: Value(older)));
+      expect((await queries.watchTree().first).single.isPdf, isFalse);
+      later();
+      ok(await docs.restoreRevision(id, first.id));
+      v = (await queries.document(id))!;
+      expect(v.body.kind, DocumentKind.pdf);
+    });
+
+    test('only a PDF file, named by its hash, makes one', () async {
+      refused(await docs.createPdf('Ảnh', const AttachmentRef(hash: hash, name: 'a.png', size: 1, mime: 'image/png')), 'PDF file only');
+      refused(await docs.createPdf('Hỏng', const AttachmentRef(hash: 'sha256:xyz', name: 'a.pdf', size: 1, mime: 'application/pdf')),
+          'sha256');
+      refused(await docs.createPdf('  ', pdf), 'title');
+      expect(await queries.watchTree().first, isEmpty);
+    });
+  });
 }
 
 Future<CommandResult> newDocResult(DocumentService docs, String title, {String? parentId}) =>

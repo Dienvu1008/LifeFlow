@@ -353,7 +353,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('fab-add-pdf')));
       await tester.pumpAndSettle();
-      expect(w.calls, contains('doc.create:vé:$a'));
+      expect(w.calls, contains('doc.createPdf:vé:vé.pdf:$a'));
     });
 
     testWidgets('a viewer: cards, no menu on them and no button', (tester) async {

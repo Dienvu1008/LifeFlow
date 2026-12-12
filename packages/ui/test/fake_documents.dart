@@ -91,6 +91,16 @@ class FakeDocuments implements DocumentService, DocumentQueries, SearchQueries, 
   }
 
   @override
+  Future<CommandResult> createPdf(String title, AttachmentRef file, {String? parentId, String? afterId}) async {
+    calls.add('doc.createPdf:$title:${file.name}:$parentId');
+    final f = _failure();
+    if (f != null) return f;
+    final id = put(title, parentId: parentId, body: DocumentBody.pdf('b1', file));
+    _revisionBodies['$id-r1'] = docs[id]!.body;
+    return CommandOk(id, Version.initial, const []);
+  }
+
+  @override
   Future<CommandResult> save(String id, {required String title, required DocumentBody body}) async {
     final d = docs[id]!;
     if (title.trim() == d.title && body.encode() == d.body.encode()) return CommandOk(id, Version(d.version), const []);
@@ -188,7 +198,8 @@ class FakeDocuments implements DocumentService, DocumentQueries, SearchQueries, 
 
   // --- DocumentQueries ---------------------------------------------------------
 
-  DocumentNodeView _node(FakeDoc d) => DocumentNodeView(id: d.id, title: d.title, parentId: d.parentId, orderKey: '${d.order}');
+  DocumentNodeView _node(FakeDoc d) =>
+      DocumentNodeView(id: d.id, title: d.title, parentId: d.parentId, orderKey: '${d.order}', kind: d.body.kind);
 
   List<DocumentNodeView> _tree() {
     final live = [for (final d in docs.values) if (!d.trashed) d]..sort((a, b) => a.order.compareTo(b.order));

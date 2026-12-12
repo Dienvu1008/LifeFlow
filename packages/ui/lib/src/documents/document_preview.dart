@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as q;
 
 import '../l10n.dart';
+import 'document_page.dart' show formatBytes;
 import 'quill_adapter.dart';
 
 /// Shows the start of [body] under [title]. True when the person chose to
@@ -82,7 +83,17 @@ class _DocumentPreviewSheetState extends State<DocumentPreviewSheet> {
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: maxHeight),
                 child: SingleChildScrollView(
-                  child: c != null
+                  child: widget.note == null && widget.body.pdfFile != null
+                      // UX19 (ADR-0135): a PDF document: its file.
+                      ? Row(key: const Key('doc-preview-pdf'), children: [
+                          Icon(Icons.picture_as_pdf_outlined, color: theme.colorScheme.primary),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(l.docFileHere(widget.body.pdfFile!.name, formatBytes(widget.body.pdfFile!.size)),
+                                style: theme.textTheme.bodyMedium),
+                          ),
+                        ])
+                      : c != null
                       ? q.QuillEditor.basic(
                           key: const Key('doc-preview-text'),
                           controller: c,

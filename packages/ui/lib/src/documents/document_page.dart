@@ -41,26 +41,31 @@ import '../task_actions.dart' show reportResult, showMessage;
 import '../widgets/marquee_text.dart';
 import '../widgets/options_menu.dart';
 import 'documents_screen.dart' show moveUnderFlow, trashDocumentFlow;
-import 'pdf_page.dart' show openPdfPage;
+import 'pdf_page.dart' show PdfPage, openPdfPage;
+import '../screens/tasks_screen.dart' show showTextDialog;
 import 'document_preview.dart';
 import 'quill_adapter.dart';
 import 'read_aloud.dart';
 import 'reader_bar.dart';
 
 /// WS1 (ADR-0123): a tab of the workspace on a wide window.
-Future<void> openDocumentPage(BuildContext context, String id) => openWorkspaceTab(
-    context,
-    documentPageTab(id,
-        title: _docTitle(ProviderScope.containerOf(context, listen: false).read(documentTreeProvider).valueOrNull, id) ?? ''),
-    fullscreenDialog: false);
+Future<void> openDocumentPage(BuildContext context, String id) {
+  final tree = ProviderScope.containerOf(context, listen: false).read(documentTreeProvider).valueOrNull;
+  return openWorkspaceTab(
+      context,
+      documentPageTab(id,
+          title: _docTitle(tree, id) ?? '', pdf: tree?.where((d) => d.id == id).firstOrNull?.isPdf ?? false),
+      fullscreenDialog: false);
+}
 
 String? _docTitle(List<DocumentNodeView>? docs, String id) => docs?.where((d) => d.id == id).firstOrNull?.title;
 
-/// The document's tab (WS3: made again from its key).
-PageTab documentPageTab(String id, {String title = ''}) => PageTab(
+/// The document's tab (WS3: made again from its key); UX19: a PDF's icon
+/// for a PDF document.
+PageTab documentPageTab(String id, {String title = '', bool pdf = false}) => PageTab(
     key: 'doc:$id',
     title: title,
-    icon: Icons.description_outlined,
+    icon: pdf ? Icons.picture_as_pdf_outlined : Icons.description_outlined,
     liveTitle: (ref) => _docTitle(ref.watch(documentTreeProvider).valueOrNull, id),
     builder: (_) => DocumentPage(documentId: id));
 
@@ -186,7 +191,8 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
       _ids = blockIdsOf(body);
       _baseline = body.encode();
       _state = SaveState.saved;
-      if (!d.isUnreadable) {
+      // UX19: a PDF document has no text to edit (its page is the viewer).
+      if (!d.isUnreadable && d.body.kind == DocumentKind.text) {
         final c = q.QuillController(
           document: quillDocumentOf(body, dark: Theme.of(context).brightness == Brightness.dark),
           selection: const TextSelection.collapsed(offset: 0),
@@ -488,6 +494,8 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     final c = _c;
     if (c != null && c.readOnly != _readOnly) c.readOnly = _readOnly;
     if (_readOnly && _titleOpen) _titleOpen = false;
+    // UX19 (ADR-0135): a PDF document opens on its pages.
+    if (d != null && !d.isUnreadable && d.body.pdfFile != null) return _pdfPage(context, d, d.body.pdfFile!, canEdit);
     return Scaffold(
       appBar: AppBar(
         // P06b W3 (owner UI 2): the title fills the app bar and slides when
@@ -535,20 +543,7 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
                     icon: Icons.record_voice_over_outlined,
                     onSelected: _reader == null ? _openReader : _closeReader,
                   ),
-                MenuOption(
-                  key: const Key('doc-links'),
-                  label: l.docLinksMenu,
-                  icon: Icons.link,
-                  onSelected: () => showLinksSheet(context, d, canEdit: canEdit && !d.isTrashed),
-                ),
-                MenuOption(label: l.docHistory, onSelected: () => _act(_PageAction.history)),
-                if (canEdit && !d.isTrashed) ...[
-                  MenuOption(label: l.docLinkItem, onSelected: () => _act(_PageAction.link)),
-                  MenuOption(label: l.docMoveUnder, onSelected: () => _act(_PageAction.moveUnder)),
-                  if (moveLabel(context, ref) case final m?) MenuOption(label: m, onSelected: () => _act(_PageAction.space)),
-                  MenuOption(label: l.shelfArchive, onSelected: () => _act(_PageAction.archive)),
-                  MenuOption(label: l.moveToTrash, onSelected: () => _act(_PageAction.trash)),
-                ],
+                ..._documentOptions(d, canEdit),
               ],
             ],
           ),
@@ -610,6 +605,62 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
                   ]),
                 ),
     );
+  }
+
+  /// The menu entries of any document: its links, history, place, archive
+  /// and trash.
+  List<MenuOption> _documentOptions(DocumentView d, bool canEdit) {
+    final l = context.l10n;
+    return [
+      MenuOption(
+        key: const Key('doc-links'),
+        label: l.docLinksMenu,
+        icon: Icons.link,
+        onSelected: () => showLinksSheet(context, d, canEdit: canEdit && !d.isTrashed),
+      ),
+      MenuOption(label: l.docHistory, onSelected: () => _act(_PageAction.history)),
+      if (canEdit && !d.isTrashed) ...[
+        MenuOption(label: l.docLinkItem, onSelected: () => _act(_PageAction.link)),
+        MenuOption(key: const Key('doc-move-under'), label: l.docMoveUnder, onSelected: () => _act(_PageAction.moveUnder)),
+        if (moveLabel(context, ref) case final m?) MenuOption(label: m, onSelected: () => _act(_PageAction.space)),
+        MenuOption(label: l.shelfArchive, onSelected: () => _act(_PageAction.archive)),
+        MenuOption(key: const Key('doc-trash'), label: l.moveToTrash, onSelected: () => _act(_PageAction.trash)),
+      ],
+    ];
+  }
+
+  /// UX19 (ADR-0135): a PDF document's page: the viewer, with the
+  /// document's title and menu (a new title is asked for in a dialog).
+  Widget _pdfPage(BuildContext context, DocumentView d, AttachmentRef pdf, bool canEdit) {
+    final l = context.l10n;
+    return PdfPage(
+      key: ValueKey('doc-pdf-${pdf.hash}'),
+      file: pdf,
+      files: _files,
+      title: MarqueeText(d.title, key: const Key('doc-app-title')),
+      banner: d.isTrashed ? _Banner(key: const Key('doc-in-trash'), text: l.docInTrash, action: canEdit ? _restoreAction() : null) : null,
+      actions: [
+        OptionsMenu(
+          key: const Key('doc-page-menu'),
+          tooltip: l.actionsForTitle(d.title),
+          options: [
+            if (canEdit && !d.isTrashed)
+              MenuOption(key: const Key('doc-rename'), label: l.ovRename, icon: Icons.edit_outlined, onSelected: _renamePdf),
+            ..._documentOptions(d, canEdit),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _renamePdf() async {
+    final d = _doc;
+    if (d == null) return;
+    final l = context.l10n;
+    final t = await showTextDialog(context, title: l.ovRename, initial: d.title, confirmLabel: l.ovRename);
+    if (t == null || t == d.title || !mounted) return;
+    final r = await reportResult(context, _service.rename(widget.documentId, t));
+    if (r is CommandOk && mounted) await _load();
   }
 
   Widget _restoreAction() => TextButton(

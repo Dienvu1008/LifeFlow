@@ -32,6 +32,7 @@ DocumentBody sample() => DocumentBody([
 
 void main() {
   _previewTests();
+  _pdfKindTests();
   group('format', () {
     test('a body round-trips exactly, ids, marks, links, ticks, indents and files included', () {
       final s = sample().encode();
@@ -432,4 +433,66 @@ DocumentBody _random(Random rnd) {
     blocks.add(DocBlock('b$i', type, runs: runs, checked: rnd.nextBool(), indent: rnd.nextInt(3)));
   }
   return DocumentBody(blocks);
+}
+
+void _pdfKindTests() {
+  group('UX19 (ADR-0135): a PDF document', () {
+    const pdf = AttachmentRef(hash: hash, name: 'Hóa đơn.PDF', size: 52000, mime: 'application/pdf');
+
+    test('its kind is stored after the format version and read back; a text body is written as before', () {
+      final b = DocumentBody.pdf('b1', pdf);
+      expect(b.kind, DocumentKind.pdf);
+      expect(b.pdfFile, pdf);
+      final s = b.encode();
+      expect(s, startsWith('{"v":1,"kind":"pdf","blocks":['));
+      final back = DocumentBody.decode(s);
+      expect(back.kind, DocumentKind.pdf);
+      expect(back.pdfFile, pdf);
+      expect(back.encode(), s);
+      expect(sample().encode(), isNot(contains('"kind"')), reason: 'byte for byte as before');
+      expect(DocumentBody.decode(sample().encode()).kind, DocumentKind.text);
+      expect(sample().pdfFile, isNull, reason: 'a text document holding a PDF is not a PDF document');
+      expect(DocumentBody([DocBlock('f', BlockType.attachment, attachment: pdf)]).pdfFile, isNull,
+          reason: 'not even when the PDF is all it holds');
+    });
+
+    test('the kind of a stored body without reading it all', () {
+      expect(documentKindOfStored(DocumentBody.pdf('b1', pdf).encode()), DocumentKind.pdf);
+      expect(documentKindOfStored(sample().encode()), DocumentKind.text);
+      expect(documentKindOfStored('{"v":2,"kind":"pdf","blocks":[]}'), DocumentKind.pdf);
+      expect(documentKindOfStored('{"v":1,"kind":"mindmap","blocks":[]}'), DocumentKind.text);
+      expect(documentKindOfStored('{"v":1,"blocks":[{"id":"b","type":"paragraph","runs":[{"t":"\\"kind\\":\\"pdf\\""}]}]}'),
+          DocumentKind.text, reason: 'only right after the version');
+      expect(documentKindOfStored('not json'), DocumentKind.text);
+      expect(documentKindOfStored('{"v":1,"blocks":[],"kind":"pdf"}'), DocumentKind.text,
+          reason: 'read where this app writes it, right after the version');
+    });
+
+    test('a kind this app does not know is a newer app\'s: not read', () {
+      expect(() => DocumentBody.decode('{"v":1,"kind":"mindmap","blocks":[]}'), throwsFormatException);
+      expect(() => DocumentBody.decode('{"v":1,"kind":"text","blocks":[]}'), throwsFormatException,
+          reason: 'a text body is written without a kind');
+    });
+
+    test('it is its PDF file only', () {
+      expect(DocumentBody.pdf('b1', pdf).validate(), isNull);
+      expect(DocumentBody.pdf('b1', const AttachmentRef(hash: hash, name: 'scan.pdf', size: 1, mime: 'application/octet-stream')).validate(),
+          isNull, reason: 'by its name when the type is generic');
+      const png = AttachmentRef(hash: hash, name: 'a.png', size: 1, mime: 'image/png');
+      expect(DocumentBody.pdf('b1', png).validate(), 'a PDF document is its PDF file only');
+      expect(
+          DocumentBody([DocBlock('b1', BlockType.attachment, attachment: pdf), DocBlock('b2', BlockType.paragraph)],
+                  kind: DocumentKind.pdf)
+              .validate(),
+          'a PDF document is its PDF file only');
+      expect(DocumentBody([DocBlock('b1', BlockType.paragraph)], kind: DocumentKind.pdf).validate(), 'a PDF document is its PDF file only');
+    });
+
+    test('link titles keep the kind; the text is the file\'s name, its file a relation', () {
+      final b = DocumentBody.pdf('b1', pdf);
+      expect(withLinkTitles(b, (_) => 'x').kind, DocumentKind.pdf);
+      expect(b.plainText(), 'Hóa đơn.PDF');
+      expect(relationsOf(parentId: null, body: b).attachments, {hash});
+    });
+  });
 }

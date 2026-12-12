@@ -1,7 +1,7 @@
 // P05a T3 (ADR-0068): document commands and reads for the shown workspace
 // (personal or a shared space, P04b), through the gateway.
 import 'package:application/application.dart';
-import 'package:domain/domain.dart' show relationsOf, resolveLink, withLinkTitles;
+import 'package:domain/domain.dart' show documentKindOfStored, relationsOf, resolveLink, withLinkTitles;
 import 'package:drift/drift.dart';
 import 'package:foundation/foundation.dart';
 import 'package:uuid/uuid.dart';
@@ -60,6 +60,19 @@ class DriftDocumentService implements DocumentService {
         'title': title,
         'parentId': parentId,
         if (afterId != null) 'afterId': afterId,
+      });
+
+  @override
+  Future<CommandResult> createPdf(String title, AttachmentRef file, {String? parentId, String? afterId}) =>
+      _run('CreateDocument', {
+        'op': 'create',
+        'id': _uuid.v7(),
+        'revisionId': _uuid.v7(),
+        'firstBlockId': _uuid.v4().substring(0, 8),
+        'title': title,
+        'parentId': parentId,
+        if (afterId != null) 'afterId': afterId,
+        'pdf': file.toJson(),
       });
 
   @override
@@ -140,8 +153,8 @@ class DriftDocumentQueries implements DocumentQueries {
 
   Future<String?> _workspace() async => (await _store.getActiveProfile())?.activeWorkspaceId.value;
 
-  DocumentNodeView _node(DocumentRow d) =>
-      DocumentNodeView(id: d.id, title: d.title, parentId: d.parentId, orderKey: d.orderKey);
+  DocumentNodeView _node(DocumentRow d) => DocumentNodeView(
+      id: d.id, title: d.title, parentId: d.parentId, orderKey: d.orderKey, kind: documentKindOfStored(d.body));
 
   /// Parents before their children; siblings by order key, then id.
   List<DocumentNodeView> _treeOrder(List<DocumentRow> rows) {
