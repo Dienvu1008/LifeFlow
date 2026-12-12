@@ -1776,6 +1776,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tlShowEveryDay => '显示每一天';
 
   @override
+  String get stLinkPreview => '链接的文档';
+
+  @override
+  String get stLinkPreviewHint => '点按链接会显示文档的开头；然后打开它或继续阅读';
+
+  @override
+  String get stLinkPreviewSheet => '在底部';
+
+  @override
+  String get stLinkPreviewPopup => '在弹出窗口中';
+
+  @override
   String get navGoals => '目标';
 
   @override

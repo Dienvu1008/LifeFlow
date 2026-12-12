@@ -1788,6 +1788,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tlShowEveryDay => '모든 날 보기';
 
   @override
+  String get stLinkPreview => '링크된 문서';
+
+  @override
+  String get stLinkPreviewHint => '링크를 누르면 문서의 앞부분이 보입니다. 그다음 열거나 계속 읽습니다';
+
+  @override
+  String get stLinkPreviewSheet => '아래쪽에';
+
+  @override
+  String get stLinkPreviewPopup => '팝업으로';
+
+  @override
   String get navGoals => '목표';
 
   @override

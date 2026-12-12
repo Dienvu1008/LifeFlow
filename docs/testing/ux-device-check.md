@@ -200,3 +200,7 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 166 | Both | Open a document that already held a PDF (made before this version) | Unchanged: its text, and the file in it | **auto + anh** |
 | 167 | Both | Sync to the other device (with this version), open the PDF there | "On another device" (files stay on the device that added them), its menu there | **anh** |
 | 168 | Both | Move it to the trash, open it from the trash, Restore | A banner with Restore over its pages; back in the tree | **auto + anh** |
+| | | **UX20: a linked document's preview as a sheet or a popup (ADR-0136)** | | |
+| 169 | Both | Settings → Documents → A linked document: In a popup; then in a document tap a [[link]] | A popup in the middle with the linked document's title and start; Keep reading closes it; Open opens the document | **auto (link_preview_test) + anh** |
+| 170 | Both | Close and reopen the app; tap a link at once | Still a popup (the choice is kept on this device); the other device keeps its own | **auto + anh** |
+| 171 | Both | Settings → Documents: At the bottom; tap a link | The sheet from the bottom, as before | **auto + anh** |

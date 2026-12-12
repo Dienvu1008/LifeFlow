@@ -205,6 +205,18 @@ class DirectorySettingsService implements SettingsService {
   @override
   Future<void> setTimelineSkipsEmptyDays(bool skip) => directory.writeSetting(_timelineSkipEmpty, '$skip');
 
+  // UX20 (ADR-0136).
+  static const _linkPreview = 'ui.documents.linkPreview';
+
+  @override
+  Future<LinkPreviewStyle> linkPreviewStyle() async {
+    final v = await directory.readSetting(_linkPreview);
+    return LinkPreviewStyle.values.where((s) => s.name == v).firstOrNull ?? LinkPreviewStyle.sheet;
+  }
+
+  @override
+  Future<void> setLinkPreviewStyle(LinkPreviewStyle style) => directory.writeSetting(_linkPreview, style.name);
+
   static const _language = 'ui.language';
   static const languageCodes = {'en', 'fr', 'de', 'zh', 'ja', 'ko', 'vi', 'th', 'es', 'pt', 'nb', 'sv', 'fi', 'ru'};
   @override

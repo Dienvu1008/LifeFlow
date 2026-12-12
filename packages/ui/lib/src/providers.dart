@@ -135,6 +135,12 @@ final timelineLayoutProvider = StateNotifierProvider<DeviceChoice<TimelineLayout
   return DeviceChoice(TimelineLayout.list, s?.timelineLayout, s?.setTimelineLayout);
 });
 
+/// UX20 (ADR-0136): where a linked document's preview shows on this device.
+final linkPreviewStyleProvider = StateNotifierProvider<DeviceChoice<LinkPreviewStyle>, LinkPreviewStyle>((ref) {
+  final s = _settingsOrNull(ref);
+  return DeviceChoice(LinkPreviewStyle.sheet, s?.linkPreviewStyle, s?.setLinkPreviewStyle);
+});
+
 /// UX18: whether the Timeline's time grid leaves out the days without items.
 final timelineSkipEmptyDaysProvider = StateNotifierProvider<DeviceChoice<bool>, bool>((ref) {
   final s = _settingsOrNull(ref);

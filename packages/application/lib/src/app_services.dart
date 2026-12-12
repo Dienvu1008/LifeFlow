@@ -146,6 +146,10 @@ enum DocumentsLayout { list, grid }
 /// (days side by side, the hours down).
 enum TimelineLayout { list, grid }
 
+/// UX20 (ADR-0136): where a linked document's preview shows: a sheet from
+/// the bottom (as before) or a popup in the middle.
+enum LinkPreviewStyle { sheet, popup }
+
 /// Dogfooding O1: when the Overview shows drag handles. [auto] = with a
 /// pointer (Windows, macOS, Linux), not on phones.
 enum DragHandles { auto, always, never }
@@ -401,6 +405,10 @@ abstract interface class SettingsService {
   Future<void> setTimelineLayout(TimelineLayout layout);
   Future<bool> timelineSkipsEmptyDays();
   Future<void> setTimelineSkipsEmptyDays(bool skip);
+
+  /// UX20 (ADR-0136): how a linked document is previewed on this device.
+  Future<LinkPreviewStyle> linkPreviewStyle();
+  Future<void> setLinkPreviewStyle(LinkPreviewStyle style);
 
   /// P06h (ADR-0103): the app's language on this device, an ARB code such as
   /// de, or null for the device's own language.

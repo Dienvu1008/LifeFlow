@@ -1838,6 +1838,19 @@ class AppLocalizationsNb extends AppLocalizations {
   String get tlShowEveryDay => 'Vis alle dager';
 
   @override
+  String get stLinkPreview => 'Et koblet dokument';
+
+  @override
+  String get stLinkPreviewHint =>
+      'Et trykk på en lenke viser starten av dokumentet; åpne det eller les videre';
+
+  @override
+  String get stLinkPreviewSheet => 'Nederst';
+
+  @override
+  String get stLinkPreviewPopup => 'I et vindu';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

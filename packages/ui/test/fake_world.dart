@@ -268,6 +268,16 @@ class FakeWorld
     timelineSkipsEmpty = skip;
   }
 
+  // UX20 (ADR-0136).
+  LinkPreviewStyle linkPreview = LinkPreviewStyle.sheet;
+  @override
+  Future<LinkPreviewStyle> linkPreviewStyle() async => linkPreview;
+  @override
+  Future<void> setLinkPreviewStyle(LinkPreviewStyle style) async {
+    calls.add('settings.linkPreview:${style.name}');
+    linkPreview = style;
+  }
+
   String? appLanguageValue;
   @override
   Future<String?> appLanguage() async => appLanguageValue;

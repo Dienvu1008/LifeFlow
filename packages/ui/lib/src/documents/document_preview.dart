@@ -13,18 +13,39 @@ import 'quill_adapter.dart';
 /// Shows the start of [body] under [title]. True when the person chose to
 /// open the document; false or null when they read on (a swipe down, a tap
 /// outside or "Keep reading").
+/// UX20 (ADR-0136): [style] says where: a sheet from the bottom, or a popup
+/// in the middle (the same content and choices).
 Future<bool?> showDocumentPreview(
   BuildContext context, {
   required String title,
   required DocumentBody body,
   String? note,
+  LinkPreviewStyle style = LinkPreviewStyle.sheet,
 }) =>
-    showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => DocumentPreviewSheet(title: title, body: body, note: note),
-    );
+    switch (style) {
+      LinkPreviewStyle.sheet => showModalBottomSheet<bool>(
+          context: context,
+          isScrollControlled: true,
+          showDragHandle: true,
+          builder: (_) => DocumentPreviewSheet(title: title, body: body, note: note),
+        ),
+      LinkPreviewStyle.popup => showDialog<bool>(
+          context: context,
+          builder: (_) => Dialog(
+            key: const Key('doc-preview-popup'),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: previewPopupWidth),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: DocumentPreviewSheet(title: title, body: body, note: note),
+              ),
+            ),
+          ),
+        ),
+    };
+
+/// UX20: the widest the popup gets.
+const previewPopupWidth = 560.0;
 
 class DocumentPreviewSheet extends StatefulWidget {
   const DocumentPreviewSheet({super.key, required this.title, required this.body, this.note});

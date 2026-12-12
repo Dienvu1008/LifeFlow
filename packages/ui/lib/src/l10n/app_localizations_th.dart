@@ -1818,6 +1818,19 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tlShowEveryDay => 'แสดงทุกวัน';
 
   @override
+  String get stLinkPreview => 'เอกสารที่ลิงก์ไว้';
+
+  @override
+  String get stLinkPreviewHint =>
+      'แตะลิงก์เพื่อดูตอนต้นของเอกสาร แล้วเปิดหรืออ่านต่อ';
+
+  @override
+  String get stLinkPreviewSheet => 'ด้านล่าง';
+
+  @override
+  String get stLinkPreviewPopup => 'ในหน้าต่างป๊อปอัป';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

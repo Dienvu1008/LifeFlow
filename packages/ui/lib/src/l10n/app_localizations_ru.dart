@@ -1844,6 +1844,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tlShowEveryDay => 'Показывать все дни';
 
   @override
+  String get stLinkPreview => 'Связанный документ';
+
+  @override
+  String get stLinkPreviewHint =>
+      'Нажатие на ссылку показывает начало документа; затем откройте его или читайте дальше';
+
+  @override
+  String get stLinkPreviewSheet => 'Внизу';
+
+  @override
+  String get stLinkPreviewPopup => 'Во всплывающем окне';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

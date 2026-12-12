@@ -1841,6 +1841,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tlShowEveryDay => 'Visa alla dagar';
 
   @override
+  String get stLinkPreview => 'Ett länkat dokument';
+
+  @override
+  String get stLinkPreviewHint =>
+      'Ett tryck på en länk visar början av dokumentet; öppna det eller läs vidare';
+
+  @override
+  String get stLinkPreviewSheet => 'Längst ned';
+
+  @override
+  String get stLinkPreviewPopup => 'I ett fönster';
+
+  @override
   String get navGoals => 'Mål';
 
   @override
