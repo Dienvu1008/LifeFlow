@@ -1809,6 +1809,23 @@ class AppLocalizationsNb extends AppLocalizations {
   String get cpHue => 'Fargetone';
 
   @override
+  String get docNewMindmap => 'Nytt tankekart';
+
+  @override
+  String get docNewFlowchart => 'Nytt flytskjema';
+
+  @override
+  String get docNewSketch => 'Ny skisse';
+
+  @override
+  String get docNewFlashcards => 'Nye minnekort';
+
+  @override
+  String docComingSoon(String what) {
+    return '$what: kommer i en senere versjon.';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override

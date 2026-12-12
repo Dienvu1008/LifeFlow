@@ -1821,6 +1821,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cpHue => 'Farbton';
 
   @override
+  String get docNewMindmap => 'Neue Mindmap';
+
+  @override
+  String get docNewFlowchart => 'Neues Flussdiagramm';
+
+  @override
+  String get docNewSketch => 'Neue Skizze';
+
+  @override
+  String get docNewFlashcards => 'Neue Lernkarten';
+
+  @override
+  String docComingSoon(String what) {
+    return '$what: kommt in einer späteren Version.';
+  }
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

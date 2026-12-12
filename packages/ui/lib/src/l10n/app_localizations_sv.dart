@@ -1812,6 +1812,23 @@ class AppLocalizationsSv extends AppLocalizations {
   String get cpHue => 'Färgton';
 
   @override
+  String get docNewMindmap => 'Ny tankekarta';
+
+  @override
+  String get docNewFlowchart => 'Nytt flödesschema';
+
+  @override
+  String get docNewSketch => 'Ny skiss';
+
+  @override
+  String get docNewFlashcards => 'Nya minneskort';
+
+  @override
+  String docComingSoon(String what) {
+    return '$what: kommer i en senare version.';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override

@@ -1747,6 +1747,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cpHue => '色相';
 
   @override
+  String get docNewMindmap => '新建思维导图';
+
+  @override
+  String get docNewFlowchart => '新建流程图';
+
+  @override
+  String get docNewSketch => '新建草图';
+
+  @override
+  String get docNewFlashcards => '新建抽认卡';
+
+  @override
+  String docComingSoon(String what) {
+    return '$what：将在后续版本中推出。';
+  }
+
+  @override
   String get navGoals => '目标';
 
   @override

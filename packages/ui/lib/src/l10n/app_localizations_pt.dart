@@ -1814,6 +1814,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cpHue => 'Matiz';
 
   @override
+  String get docNewMindmap => 'Novo mapa mental';
+
+  @override
+  String get docNewFlowchart => 'Novo fluxograma';
+
+  @override
+  String get docNewSketch => 'Novo esboço';
+
+  @override
+  String get docNewFlashcards => 'Novos cartões';
+
+  @override
+  String docComingSoon(String what) {
+    return '$what: chega numa versão futura.';
+  }
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

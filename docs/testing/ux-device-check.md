@@ -172,3 +172,7 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | | | **UX15: the Calendar's dots in their items' colours (ADR-0131)** | | |
 | 143 | Android | The Calendar's month on the phone: a day with a red task, its subtask and a blue event | Three dots: red, red, blue; four or more items: three dots and a + | **auto (calendar_dots_test) + anh** |
 | 144 | Both | The Calendar's year view on the same day | A red and a blue dot (each colour once) | **auto + anh** |
+| | | **UX16: quieter Timeline items, its calendar in a card, the Documents' speed dial (ADR-0132)** | | |
+| 145 | Both | The Timeline with a repeating task, a moved time and an extra time; tap one | No "Repeats", "Moved" or "Another time" on the rows; the sheet says them | **auto (ux16_test) + anh** |
+| 146 | Both | Open the Timeline's month calendar | It is a rounded card under the bar | **auto + anh** |
+| 147 | Both | Documents: tap +; tap New mind map; tap + and the X | Buttons above the + (New document nearest it); a message that the mind map comes later; the X closes them | **auto + anh** |

@@ -1761,6 +1761,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cpHue => '色相';
 
   @override
+  String get docNewMindmap => '新しいマインドマップ';
+
+  @override
+  String get docNewFlowchart => '新しいフローチャート';
+
+  @override
+  String get docNewSketch => '新しいスケッチ';
+
+  @override
+  String get docNewFlashcards => '新しい単語カード';
+
+  @override
+  String docComingSoon(String what) {
+    return '$what：今後のバージョンで追加予定です。';
+  }
+
+  @override
   String get navGoals => '目標';
 
   @override

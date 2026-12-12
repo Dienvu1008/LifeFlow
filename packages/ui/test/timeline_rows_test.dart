@@ -45,6 +45,8 @@ AgendaItem kitchen(LocalDate day) => AgendaItem(
       deviceStart: SchedulePointInput.at(day.addDays(1), TimeOfDayValue(0, 0), testZone),
       isRepeating: true,
       isDone: false,
+      // UX16: its lowest line (no "Repeats" on the Timeline any more).
+      deadline: SchedulePointInput.date(day.addDays(3)),
     );
 
 Future<void> pumpTimeline(WidgetTester tester, {double width = 360}) async {
@@ -69,7 +71,7 @@ void main() {
       for (final d in [testToday, testToday.addDays(1)]) {
         final row = find.byKey(ValueKey('agenda-c@$d'));
         final sub = find.byKey(ValueKey('agenda-k@$d'));
-        final repeats = find.descendant(of: sub, matching: find.textContaining('Repeats'));
+        final repeats = find.descendant(of: sub, matching: find.textContaining('Due'));
         expect(tester.getRect(repeats).bottom, lessThanOrEqualTo(tester.getRect(sub).bottom + 0.5), reason: 'the subtask inside its row on $d');
         expect(tester.getRect(sub).bottom, lessThanOrEqualTo(tester.getRect(find.byKey(ValueKey('day-${d.addDays(1)}'))).top + 0.5));
         final next = find.byKey(ValueKey('day-${d.addDays(1)}'));

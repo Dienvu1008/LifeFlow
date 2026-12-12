@@ -20,6 +20,7 @@ import '../task_tree.dart' show isLockedRow, isLockedUnder, shownColorIndexOf;
 import '../theme/lifeflow_theme.dart';
 import '../widgets/item_card.dart';
 import '../widgets/row_drag.dart';
+import '../widgets/speed_dial.dart';
 import 'event_editor.dart';
 import 'focus_page.dart';
 import 'goals_screen.dart';
@@ -155,44 +156,20 @@ class OverviewAddButton extends StatefulWidget {
 }
 
 class _OverviewAddButtonState extends State<OverviewAddButton> {
-  bool _open = false;
-
-  void _pick(VoidCallback f) {
-    setState(() => _open = false);
-    f();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    Widget mini(String key, String label, IconData icon, VoidCallback f) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: FloatingActionButton.extended(
-            key: Key(key),
-            heroTag: key,
-            tooltip: label,
-            onPressed: () => _pick(f),
-            icon: Icon(icon),
-            label: Text(label),
-          ),
-        );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        if (_open) ...[
-          mini('add-search', l.search, Icons.search, widget.onSearch),
-          mini('add-list', l.ovNewList, Icons.folder_outlined, widget.onList),
-          mini('add-event', l.ovNewEvent, Icons.event_outlined, widget.onEvent),
-          mini('add-task', l.ovAddTask, Icons.check_box_outlined, widget.onTask),
-        ],
-        FloatingActionButton(
-          key: const Key('add-menu'),
-          heroTag: 'fab-tasks',
-          tooltip: _open ? l.ovCloseAddMenu : l.ovAddMenu,
-          onPressed: () => setState(() => _open = !_open),
-          child: Icon(_open ? Icons.close : Icons.add),
-        ),
+    // UX16 (ADR-0132): the shared speed dial.
+    return SpeedDial(
+      mainKey: 'add-menu',
+      heroTag: 'fab-tasks',
+      openTooltip: l.ovAddMenu,
+      closeTooltip: l.ovCloseAddMenu,
+      entries: [
+        SpeedDialEntry(key: 'add-search', label: l.search, icon: Icons.search, onPressed: widget.onSearch),
+        SpeedDialEntry(key: 'add-list', label: l.ovNewList, icon: Icons.folder_outlined, onPressed: widget.onList),
+        SpeedDialEntry(key: 'add-event', label: l.ovNewEvent, icon: Icons.event_outlined, onPressed: widget.onEvent),
+        SpeedDialEntry(key: 'add-task', label: l.ovAddTask, icon: Icons.check_box_outlined, onPressed: widget.onTask),
       ],
     );
   }
