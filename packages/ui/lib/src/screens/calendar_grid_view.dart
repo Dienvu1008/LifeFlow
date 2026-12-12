@@ -607,6 +607,7 @@ class YearView extends StatelessWidget {
     super.key,
     required this.year,
     required this.counts,
+    this.colours = const {},
     required this.first,
     required this.today,
     required this.onDay,
@@ -616,6 +617,9 @@ class YearView extends StatelessWidget {
 
   /// Items per day (for the marks).
   final Map<LocalDate, int> counts;
+
+  /// UX15 (ADR-0131): the colours of each day's items, in order.
+  final Map<LocalDate, List<Color>> colours;
   final Weekday first;
   final LocalDate today;
   final ValueChanged<LocalDate> onDay;
@@ -706,14 +710,13 @@ class YearView extends StatelessWidget {
                                                                   .onPrimary
                                                               : weekdayColourOf(context, d.weekday))),
                                             ),
+                                            // UX15 (ADR-0131): its items' colours.
                                             if ((counts[d] ?? 0) > 0)
-                                              Container(
-                                                width: 4,
-                                                height: 4,
-                                                decoration: BoxDecoration(
-                                                    color: theme
-                                                        .colorScheme.primary,
-                                                    shape: BoxShape.circle),
+                                              DayDots(
+                                                key: ValueKey('year-dots-$d'),
+                                                colours: distinctColours(colours[d] ?? const []),
+                                                size: 4,
+                                                max: 3,
                                               ),
                                           ]),
                                       ),
@@ -728,6 +731,41 @@ class YearView extends StatelessWidget {
         ],
       );
     });
+  }
+}
+
+/// UX15 (ADR-0131): [colours] once each, in order (a day of three red
+/// tasks and a blue event: red, blue).
+List<Color> distinctColours(List<Color> colours) {
+  final seen = <int>{};
+  return [for (final c in colours) if (seen.add(c.toARGB32())) c];
+}
+
+/// UX15 (ADR-0131): a day's items as dots of their colours: at most [max],
+/// then a "+" when there are more.
+class DayDots extends StatelessWidget {
+  const DayDots({super.key, required this.colours, this.size = 6, this.max = 3, this.more = false});
+  final List<Color> colours;
+  final double size;
+  final int max;
+
+  /// More items than dots (a "+" after them).
+  final bool more;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = colours.take(max).toList();
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      for (final c in shown)
+        Container(
+          width: size,
+          height: size,
+          margin: EdgeInsets.symmetric(horizontal: size / 6),
+          decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+        ),
+      if (more || colours.length > max)
+        Icon(Icons.add, key: const ValueKey('day-dots-more'), size: size * 2, color: Theme.of(context).colorScheme.onSurfaceVariant),
+    ]);
   }
 }
 

@@ -169,3 +169,6 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 140 | Both | Sunday another colour (drag in the square and the hue bar, or type a hex code) | Sunday in its own colour; the sample in the picker showed it before | **auto + anh** |
 | 141 | Both | Day headers on the Timeline: a colour | The Timeline's day headers in it; Saturday and Sunday in theirs; today as the theme's | **auto + anh** |
 | 142 | Both | Each colour back to "No colour"; light and dark themes | The calendars as before | **auto + anh** |
+| | | **UX15: the Calendar's dots in their items' colours (ADR-0131)** | | |
+| 143 | Android | The Calendar's month on the phone: a day with a red task, its subtask and a blue event | Three dots: red, red, blue; four or more items: three dots and a + | **auto (calendar_dots_test) + anh** |
+| 144 | Both | The Calendar's year view on the same day | A red and a blue dot (each colour once) | **auto + anh** |
