@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/src/documents/document_page.dart';
 import 'package:ui/src/documents/document_preview.dart' show showDocumentPreview;
 import 'package:ui/src/documents/pdf_import.dart' show looksLikePdf, pdfTitleOf;
+import 'package:ui/src/documents/pdf_page.dart' show PdfPage;
 import 'package:ui/src/documents/quill_adapter.dart' show highlightHex, textColorHex;
 
 import 'fake_documents.dart';
@@ -193,7 +194,8 @@ void main() {
       expect(w.calls.where((c) => c.startsWith('doc.')), isEmpty, reason: 'nothing is made by opening the menu');
     });
 
-    testWidgets('a PDF: the file is kept, a document is made with its name, the file and a line under it, and opened', (tester) async {
+    testWidgets('UX19: a PDF: the file is kept, a PDF document is made of it in one step, named after it, and opens on its pages',
+        (tester) async {
       final w = world();
       final bytes = pdf(100);
       w.pickFileResult = PickedFile(name: 'Hóa đơn điện.PDF', mime: 'application/octet-stream', bytes: bytes);
@@ -205,16 +207,15 @@ void main() {
       expect(w.calls.where((c) => c == 'pickFile' || c.startsWith('file.') || c.startsWith('doc.')).toList(), [
         'pickFile',
         'file.add:Hóa đơn điện.PDF',
-        'doc.create:Hóa đơn điện:null',
-        startsWith('doc.save:d0:Hóa đơn điện:Hóa đơn điện.PDF'),
+        'doc.createPdf:Hóa đơn điện:Hóa đơn điện.PDF:null',
       ]);
       final body = w.documents.docs['d0']!.body;
-      expect([for (final b in body.blocks) b.type], [BlockType.attachment, BlockType.paragraph]);
-      expect(body.blocks.first.attachment!.mime, 'application/pdf', reason: 'by what the file is, not what the picker said');
-      expect(body.blocks.first.attachment!.size, bytes.length);
+      expect(body.kind, DocumentKind.pdf);
+      expect(body.pdfFile!.mime, 'application/pdf', reason: 'by what the file is, not what the picker said');
+      expect(body.pdfFile!.size, bytes.length);
       expect(find.byType(DocumentPage), findsOneWidget, reason: 'opened');
-      expect(find.byKey(const Key('doc-gone')), findsNothing);
-      expect(docStatus(tester), 'Saved');
+      expect(find.byType(PdfPage), findsOneWidget, reason: 'on its pages, not a text with the file in it');
+      expect(find.byType(q.QuillEditor), findsNothing);
     });
 
     testWidgets('a file that is not a PDF, however it is named, makes nothing', (tester) async {
@@ -258,7 +259,7 @@ void main() {
       expect(w.calls.where((c) => c.startsWith('doc.')), isEmpty);
     });
 
-    testWidgets('a refused create says why; a refused save still opens the document and says the PDF is not in it', (tester) async {
+    testWidgets('a refused create says why and makes nothing', (tester) async {
       final w = world();
       w.pickFileResult = PickedFile(name: 'a.pdf', mime: 'application/pdf', bytes: pdf());
       await pumpApp(tester, w);
@@ -269,15 +270,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('No room'), findsOneWidget);
       expect(find.byType(DocumentPage), findsNothing);
-      await tester.pump(const Duration(seconds: 8)); // the message goes
-      await tester.pumpAndSettle();
-
-      w.documents.failSaveNext = const CommandFailure(CommandFailureKind.validationFailed, reason: 'full');
-      await menu(tester);
-      await tester.tap(find.byKey(const Key('fab-add-pdf')));
-      await tester.pumpAndSettle();
-      expect(find.byType(DocumentPage), findsOneWidget);
-      expect(find.textContaining('could not be put in it'), findsOneWidget);
+      expect(w.documents.docs, isEmpty);
     });
 
     test('the title is the file name without .pdf, trimmed and kept within the limit', () {

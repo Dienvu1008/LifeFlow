@@ -150,18 +150,49 @@ List<TextRun> normalizeRuns(List<TextRun> runs) {
   return out;
 }
 
+/// UX19 (ADR-0135): what a document is. [text]: blocks of text (and files);
+/// [pdf]: a PDF itself, its one block the file, shown in the PDF viewer.
+/// Stored in the body (`"kind"`, after `"v"`), only when not [text]: an
+/// older app reads a PDF document as a document holding the PDF.
+enum DocumentKind { text, pdf }
+
+/// Whether [f] is a PDF (by its type, or its name when the type is generic).
+bool isPdfFile(AttachmentRef f) => f.mime == 'application/pdf' || f.name.toLowerCase().endsWith('.pdf');
+
+/// The kind of a stored body without reading all of it (the tree reads
+/// every document): [DocumentBody.encode] writes the kind right after the
+/// format version. Text for anything else.
+DocumentKind documentKindOfStored(String stored) {
+  final m = _storedKind.matchAsPrefix(stored);
+  return m == null ? DocumentKind.text : DocumentKind.values.where((k) => k.name == m.group(1)).firstOrNull ?? DocumentKind.text;
+}
+
+final _storedKind = RegExp(r'\{"v":\d+,"kind":"(\w+)"');
+
 /// A document's body: its blocks in order.
 class DocumentBody {
-  DocumentBody(List<DocBlock> blocks) : blocks = List.unmodifiable(blocks);
+  DocumentBody(List<DocBlock> blocks, {this.kind = DocumentKind.text}) : blocks = List.unmodifiable(blocks);
 
   /// A new document: one empty paragraph.
   factory DocumentBody.empty(String firstBlockId) => DocumentBody([DocBlock(firstBlockId, BlockType.paragraph)]);
 
+  /// UX19: a PDF document: the file, and nothing else.
+  factory DocumentBody.pdf(String blockId, AttachmentRef file) =>
+      DocumentBody([DocBlock(blockId, BlockType.attachment, attachment: file)], kind: DocumentKind.pdf);
+
   final List<DocBlock> blocks;
+  final DocumentKind kind;
+
+  /// A PDF document's file; null for a text document.
+  AttachmentRef? get pdfFile => kind == DocumentKind.pdf ? blocks.firstOrNull?.attachment : null;
 
   /// The stored form: one JSON text with a fixed key order, marks in a fixed
   /// order and runs merged, so the same content always gives the same bytes.
-  String encode() => jsonEncode({'v': usesColours ? 2 : 1, 'blocks': [for (final b in blocks) b.toJson()]});
+  String encode() => jsonEncode({
+        'v': usesColours ? 2 : 1,
+        if (kind != DocumentKind.text) 'kind': kind.name,
+        'blocks': [for (final b in blocks) b.toJson()],
+      });
 
   /// Whether a run has a text colour or a highlight: only such a body needs
   /// format version 2.
@@ -177,7 +208,12 @@ class DocumentBody {
     }
     if (j is! Map || j['v'] is! int || j['blocks'] is! List) throw const FormatException('not a document body');
     if ((j['v'] as int) > documentFormatVersion) throw const FormatException('a newer document format');
-    return DocumentBody([for (final b in j['blocks'] as List) _block(b)]);
+    // UX19: a kind this app does not know is a newer app's: not read here
+    // (and so never written over).
+    final k = j['kind'];
+    final kind = k == null ? DocumentKind.text : DocumentKind.values.where((x) => x.name == k && x != DocumentKind.text).firstOrNull;
+    if (kind == null) throw const FormatException('a newer document kind');
+    return DocumentBody([for (final b in j['blocks'] as List) _block(b)], kind: kind);
   }
 
   /// All the text, block by block (what search indexes, with [title]).
@@ -190,6 +226,10 @@ class DocumentBody {
   /// Why this body cannot be saved, or null.
   String? validate() {
     if (blocks.isEmpty) return 'a document has at least one block';
+    if (kind == DocumentKind.pdf) {
+      final f = blocks.length == 1 ? blocks.first.attachment : null;
+      if (f == null || !isPdfFile(f)) return 'a PDF document is its PDF file only';
+    }
     if (blocks.length > maxDocumentBlocks) return 'a document has at most $maxDocumentBlocks blocks';
     if (textLength > maxDocumentTextLength) return 'a document holds at most $maxDocumentTextLength characters';
     final ids = <String>{};
@@ -327,7 +367,7 @@ DocumentBody withLinkTitles(DocumentBody body, String? Function(String id) title
         for (final r in b.runs) current(r),
       ]),
   ];
-  final out = DocumentBody(blocks);
+  final out = DocumentBody(blocks, kind: body.kind);
   if (out.encode() == body.encode()) return body;
   return out.validate() == null ? out : body;
 }

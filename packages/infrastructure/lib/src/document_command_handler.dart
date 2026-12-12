@@ -3,7 +3,8 @@
 // are written in the same gateway transaction, each with its own outbox row
 // (LF-INV-OUTBOX-001), and the document's version moves.
 //
-//   create           id, title, revisionId, firstBlockId, parentId?, afterId?
+//   create           id, title, revisionId, firstBlockId, parentId?, afterId?,
+//                    pdf? (UX19: a file: a PDF document of it)
 //   save             id, revisionId, title, body (an encoded body), deviceId?
 //   move             id, parentId?, afterId?
 //   trash / restore  id (a document goes with its subdocuments, and comes back
@@ -46,6 +47,22 @@ String _body(Object? raw) {
   } on FormatException catch (e) {
     throw DomainRejection('the body cannot be read: ${e.message}');
   }
+  final why = body.validate();
+  if (why != null) throw DomainRejection(why);
+  return body.encode();
+}
+
+/// UX19 (ADR-0135): a new document's body: empty, or a PDF document of the
+/// file named by `pdf`.
+String _newBody(Command cmd) {
+  final blockId = _id(cmd, 'firstBlockId');
+  final f = cmd.payload['pdf'];
+  if (f == null) return DocumentBody.empty(blockId).encode();
+  if (f is! Map || f['hash'] is! String || f['name'] is! String || f['size'] is! int || f['mime'] is! String) {
+    throw DomainRejection('a PDF document names its file');
+  }
+  final body = DocumentBody.pdf(
+      blockId, AttachmentRef(hash: f['hash'] as String, name: f['name'] as String, size: f['size'] as int, mime: f['mime'] as String));
   final why = body.validate();
   if (why != null) throw DomainRejection(why);
   return body.encode();
@@ -178,7 +195,7 @@ class DocumentCommandHandler implements CommandHandler {
       await _checkParent(db, ws, null, parentId);
       final siblings = await _siblings(db, ws, parentId);
       final key = cmd.payload.containsKey('afterId') ? keyAfter(siblings, cmd.payload['afterId']) : keyAtEnd(siblings);
-      final body = DocumentBody.empty(_id(cmd, 'firstBlockId')).encode();
+      final body = _newBody(cmd);
       await db.into(db.documents).insert(DocumentsCompanion.insert(
             id: id,
             workspaceId: ws,
@@ -221,13 +238,16 @@ class DocumentCommandHandler implements CommandHandler {
       case 'save':
         // P05a T4 (ADR-0069): a body this app cannot read is never written
         // over; restoring a readable revision is the way back.
+        final DocumentKind kind;
         try {
-          DocumentBody.decode(doc.body);
+          kind = DocumentBody.decode(doc.body).kind;
         } on FormatException {
           throw DomainRejection('the document cannot be read here');
         }
         final title = _title(cmd);
         final body = _body(cmd.payload['body']);
+        // UX19 (ADR-0135): a document stays what it was made as.
+        if (documentKindOfStored(body) != kind) throw DomainRejection('a document keeps its kind');
         if (title == doc.title && body == doc.body) throw DomainRejection('nothing changed');
         final saved = await write(DocumentsCompanion(title: Value(title), body: Value(body)));
         final r = await _revision(db, cmd, saved, 'save', now);
@@ -237,6 +257,8 @@ class DocumentCommandHandler implements CommandHandler {
         final from = _id(cmd, 'fromRevisionId');
         final old = await (db.select(db.documentRevisions)..where((r) => r.id.equals(from))).getSingleOrNull();
         if (old == null || old.documentId != id || old.deletedAt != null) throw DomainRejection('revision not found');
+        // UX19: an earlier version brings back what the document was then
+        // (a PDF an older app had turned into text is a PDF again).
         if (old.title == doc.title && old.body == doc.body) throw DomainRejection('the document is already like this');
         final saved = await write(DocumentsCompanion(title: Value(old.title), body: Value(old.body)));
         final r = await _revision(db, cmd, saved, 'restore', now);

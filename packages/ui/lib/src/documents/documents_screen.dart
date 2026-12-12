@@ -318,9 +318,19 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                             onPressed: () => setState(() =>
                                 _collapsed.contains(r.node.id) ? _collapsed.remove(r.node.id) : _collapsed.add(r.node.id)),
                           )
-                        : const SizedBox(width: 48, child: Icon(Icons.description_outlined)),
+                        : SizedBox(width: 48, child: Icon(r.node.isPdf ? Icons.picture_as_pdf_outlined : Icons.description_outlined)),
                   ]),
-                  title: Text(r.node.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  // UX19 (ADR-0135): a PDF with subdocuments keeps its toggle;
+                  // its PDF mark goes before its title.
+                  title: r.node.isPdf && r.hasChildren
+                      ? Row(children: [
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 6),
+                            child: Icon(Icons.picture_as_pdf_outlined, key: ValueKey('doc-pdf-mark-${r.node.id}'), size: 18),
+                          ),
+                          Expanded(child: Text(r.node.title, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                        ])
+                      : Text(r.node.title, maxLines: 2, overflow: TextOverflow.ellipsis),
                   onTap: () => openDocumentPage(context, r.node.id),
                   trailing: canEdit ? _DocMenu(node: r.node) : null,
                 );
