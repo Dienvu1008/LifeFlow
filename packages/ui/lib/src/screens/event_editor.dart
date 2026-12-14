@@ -19,6 +19,8 @@ import '../widgets/schedule_fields.dart';
 import 'extra_time_editor.dart';
 import 'schedule_editor.dart';
 import '../l10n.dart';
+import '../span_drafts.dart';
+import 'span_picker.dart' show GridItem, ItemTimesSection, SpanPicker;
 
 /// Opens the editor: a new event on [date] (in the list [listId], P03 UX U3),
 /// or the event [eventId].
@@ -151,6 +153,45 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
       RepeatDraft(monthEnd: widget.defaults.defaultMonthEnd, weekStart: widget.defaults.firstDayOfWeek)
         ..load(_in?.repeat);
   late final _reminders = List<ReminderInput>.of(widget.initialReminders);
+
+  /// UX24 (ADR-0140): its times on the time grid (its own and, for an event
+  /// that exists, its other times), instead of the start and end fields.
+  bool _onGrid = false;
+  final _grid = WhenGrid();
+  bool _gridAsked = false;
+
+  void _loadExtras() {
+    final id = widget.existing?.id;
+    if (_gridAsked || id == null) return;
+    _gridAsked = true;
+    ref.read(extraTimesProvider).of(ExtraTimeSubject.event, id).then((x) {
+      if (!mounted) return;
+      setState(() {
+        _grid.extras = x;
+        if (_onGrid) _grid.enter(_start.input(_zone), _end.input(_zone));
+      });
+    }, onError: (Object _) {});
+  }
+
+  void _toggleGrid() => setState(() {
+        if (_onGrid) {
+          _syncFromGrid();
+        } else {
+          _loadExtras();
+          _grid.enter(_start.input(_zone), _end.input(_zone));
+        }
+        _onGrid = !_onGrid;
+      });
+
+  void _syncFromGrid() {
+    final own = _grid.own(_zone);
+    _start
+      ..date = own.start?.date
+      ..time = own.start?.time;
+    _end
+      ..date = own.end?.date
+      ..time = own.end?.time;
+  }
   String? _reminderNote;
   String? _error;
   bool _busy = false;
@@ -195,6 +236,7 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
   Future<void> _save() async {
     final title = _title.text.trim();
     if (title.isEmpty) return setState(() => _error = 'Enter a title.');
+    if (_onGrid) _syncFromGrid();
     final start = _start.input(_zone);
     if (start == null) return setState(() => _error = 'Choose when it starts.');
     final r = _repeat.build();
@@ -219,6 +261,12 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
     final messenger = ScaffoldMessenger.of(context);
     await _run(() async {
       final saved = existing == null ? await events.create(input) : await events.update(existing.id, input);
+      // UX24: the other times chosen on the grid.
+      if (saved is CommandOk && existing != null) {
+        final extras = await applyExtraTimes(
+            ref.read(extraTimesProvider), ExtraTimeSubject.event, existing.id, _grid.plan(ref.read(deviceZoneProvider)));
+        if (extras != null) return extras;
+      }
       if (saved is! CommandOk || sameReminders(_reminders, widget.initialReminders)) return saved;
       // The reminders are a second command on the (now existing) event.
       final r = await ref.read(reminderServiceProvider).setReminders(ReminderSubject.event, saved.entityId, _reminders);
@@ -309,9 +357,18 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
               decoration: InputDecoration(labelText: context.l10n.title),
             ),
           ),
-          const EditorSection('When'),
-          point('Start', 'event-start', _start, removable: false),
-          point('End', 'event-end', _end),
+          EditorSection('When', trailing: WhenGridToggle(onGrid: _onGrid, enabled: _zone == device, onPressed: _toggleGrid)),
+          if (_onGrid)
+            SpanPicker(
+              item: GridItem.event(widget.existing?.id ?? ''),
+              spans: _grid.spans,
+              ownDate: _in?.start.date,
+              onChanged: (s) => setState(() => _grid.spans = s),
+            )
+          else ...[
+            point('Start', 'event-start', _start, removable: false),
+            point('End', 'event-end', _end),
+          ],
           if (!_start.hasTime && !_end.hasTime && _start.date != null)
             Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
@@ -389,7 +446,8 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
           RepeatFields(
               draft: _repeat, firstDayOfWeek: widget.defaults.firstDayOfWeek, today: today, anchor: _start.date),
           // P06c: times outside its own repeat (an existing event only).
-          if (widget.existing case final e?)
+          // On the grid its other times are spans there.
+          if (widget.existing case final e? when !_onGrid)
             ExtraTimesSection(subject: ExtraTimeSubject.event, subjectId: e.id, title: e.input.title),
           const EditorSection('Reminders'),
           ReminderFields(
@@ -406,6 +464,8 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
               }
             },
           ),
+          // UX24 (ADR-0140): its times, as a grid (first) or a list.
+          if (widget.existing case final e?) ItemTimesSection(item: GridItem.event(e.id)),
           if (editing) ...[
             const Divider(height: 32),
             Padding(

@@ -1859,6 +1859,40 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => 'タイムグリッドで選ぶ';
+
+  @override
+  String get whenOnFields => '項目で選ぶ';
+
+  @override
+  String get gridSpansHint => '空いている時間をタップして追加します。最初がその時間、ほかは別の時間です。';
+
+  @override
+  String get gridZoneFirst => 'グリッドはこの端末の時計を使います。先にタイムゾーンをこの端末のものにしてください。';
+
+  @override
+  String spanRemove(String when) {
+    return '$when を外す';
+  }
+
+  @override
+  String get itemTimes => '予定の時間';
+
+  @override
+  String get itemTimesGrid => 'グリッド';
+
+  @override
+  String get itemTimesList => 'リスト';
+
+  @override
+  String get itemTimesNone => 'まだ予定はありません。';
+
+  @override
   String get navGoals => '目標';
 
   @override

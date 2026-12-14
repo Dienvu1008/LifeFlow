@@ -1905,6 +1905,42 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => 'Chọn trên lưới thời gian';
+
+  @override
+  String get whenOnFields => 'Chọn bằng các ô';
+
+  @override
+  String get gridSpansHint =>
+      'Chạm vào một khoảng trống để thêm. Khoảng đầu là thời gian chính; các khoảng sau là các lần khác.';
+
+  @override
+  String get gridZoneFirst =>
+      'Lưới dùng giờ của máy này: hãy đặt múi giờ về múi giờ của máy trước.';
+
+  @override
+  String spanRemove(String when) {
+    return 'Bỏ $when';
+  }
+
+  @override
+  String get itemTimes => 'Các khoảng thời gian';
+
+  @override
+  String get itemTimesGrid => 'Lưới';
+
+  @override
+  String get itemTimesList => 'Danh sách';
+
+  @override
+  String get itemTimesNone => 'Chưa có thời gian nào được lên kế hoạch.';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

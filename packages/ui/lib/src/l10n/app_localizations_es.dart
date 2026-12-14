@@ -1917,6 +1917,42 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => 'Elegir en la cuadrícula de horas';
+
+  @override
+  String get whenOnFields => 'Elegir con los campos';
+
+  @override
+  String get gridSpansHint =>
+      'Toca un hueco libre para añadirlo. El primero es su hora; los demás, otras veces.';
+
+  @override
+  String get gridZoneFirst =>
+      'La cuadrícula usa la hora de este dispositivo: pon antes su zona horaria.';
+
+  @override
+  String spanRemove(String when) {
+    return 'Quitar $when';
+  }
+
+  @override
+  String get itemTimes => 'Sus horas';
+
+  @override
+  String get itemTimesGrid => 'Cuadrícula';
+
+  @override
+  String get itemTimesList => 'Lista';
+
+  @override
+  String get itemTimesNone => 'Aún no hay nada planificado.';
+
+  @override
   String get navGoals => 'Metas';
 
   @override

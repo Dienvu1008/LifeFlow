@@ -1888,6 +1888,42 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => 'เลือกบนตารางเวลา';
+
+  @override
+  String get whenOnFields => 'เลือกด้วยช่องกรอก';
+
+  @override
+  String get gridSpansHint =>
+      'แตะเวลาว่างเพื่อเพิ่ม ช่วงแรกคือเวลาหลัก ช่วงอื่นคือเวลาอื่น';
+
+  @override
+  String get gridZoneFirst =>
+      'ตารางใช้เวลาของเครื่องนี้ ให้ตั้งเขตเวลาเป็นของเครื่องนี้ก่อน';
+
+  @override
+  String spanRemove(String when) {
+    return 'เอา $when ออก';
+  }
+
+  @override
+  String get itemTimes => 'ช่วงเวลา';
+
+  @override
+  String get itemTimesGrid => 'ตาราง';
+
+  @override
+  String get itemTimesList => 'รายการ';
+
+  @override
+  String get itemTimesNone => 'ยังไม่มีเวลาที่วางแผนไว้';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

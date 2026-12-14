@@ -222,3 +222,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 184 | Both | Fill it in, tap Add | Added; the sheet goes; it shows where it belongs (its list, its time) | **auto + anh** |
 | 185 | Both | Type a title, tap Open the full page | It is added, and its own page opens for the rest (files, checklist, reminders, calendar) | **auto + anh** |
 | 186 | Android | On the phone, the sheet with the keyboard up | Nothing cut off; the fields scroll above the keyboard; Add reachable | **auto + anh** |
+| | | **UX24: times on the time grid, and an item's times on its page (ADR-0140)** | | |
+| 187 | Both | A task's Schedule… (or an event's editor): the button on the right of When | The time grid instead of Start and End; other planned items faded; the deadline still a field | **auto (schedule_on_grid_test) + anh** |
+| 188 | Both | On the grid tap a free time, then another; drag the dots of one | Chips 1. and 2. above; the first is its own time, the second an extra time; Save keeps both | **auto + anh** |
+| 189 | Both | Remove a chip with its x; tap the button again | The span goes; back on the fields Start and End are the first span | **auto + anh** |
+| 190 | Both | A repeating task on the grid: drag one of its times | Only that time moves; the others stay | **auto + anh** |
+| 191 | Both | Set the editor's time zone to another one | The grid button is off; its tooltip says to set this device's zone first | **auto + anh** |
+| 192 | Both | A task's page (and an event's editor), at the end: Its times | A grid of its times first; List shows them from today; a tap opens that time | **auto + anh** |

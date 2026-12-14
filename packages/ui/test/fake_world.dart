@@ -1800,11 +1800,16 @@ class FakeChecklists implements TaskChecklists {
 class FakeExtraTimes implements ExtraTimes {
   FakeExtraTimes(this.calls);
   final List<String> calls;
+  CommandFailure? failNext;
   CommandResult _ok(String id) => CommandOk(id, Version.initial, const []);
 
   @override
   Future<CommandResult> add(ExtraTimeSubject subject, String subjectId, ExtraTimeInput time) async {
     calls.add('extra.add:${subject.name}:$subjectId:${describeInput(TaskScheduleInput(start: time.start, end: time.end))}');
+    if (failNext case final f?) {
+      failNext = null;
+      return f;
+    }
     return _ok(subjectId);
   }
 

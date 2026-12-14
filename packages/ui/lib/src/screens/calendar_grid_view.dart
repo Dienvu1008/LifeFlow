@@ -18,6 +18,7 @@ import 'package:intl/intl.dart';
 import '../calendar_grid.dart';
 import '../calendar_layout.dart';
 import '../calendar_reschedule.dart' show Shift, shiftOf;
+import '../span_drafts.dart' show TimeSpan;
 import '../l10n.dart';
 import '../providers.dart';
 import '../schedule_text.dart';
@@ -116,6 +117,17 @@ class EndlessDays {
   LocalDate? dayAt(int i) => i >= 0 ? (i < after.length ? after[i] : null) : (-i - 1 < before.length ? before[-i - 1] : null);
 }
 
+/// UX24 (ADR-0140): spans being chosen on the grid (an editor's).
+class GridDrafts {
+  const GridDrafts({required this.spans, this.active, required this.onTap, required this.onResize});
+  final List<TimeSpan> spans;
+  final int? active;
+  final ValueChanged<int> onTap;
+
+  /// Span [index] now [start] to [end] minutes of its day.
+  final void Function(int index, int start, int end) onResize;
+}
+
 /// The height of the Timeline grid's day bar.
 const endlessHeaderHeight = 52.0;
 
@@ -130,6 +142,12 @@ String _hhmm(int minute) =>
 
 /// "14:30–15:30" (numbers only, as the other time spans).
 String _span(int from, int to) => '${_hhmm(from)}–${_hhmm(to)}';
+
+/// UX24: "2. 14:30–15:30" ([n] is the span's number).
+String l10nSpanLabel(BuildContext context, int n, String when) => context.l10n.spanLabel(n, when);
+
+/// UX24: a span's times as the grid shows them.
+String spanTimes(TimeSpan s) => _span(s.start, s.end);
 
 const _gutter = 52.0;
 const _bottomClearance = 80.0;
@@ -172,6 +190,7 @@ class TimeGridView extends ConsumerStatefulWidget {
     this.onRetime,
     this.selection,
     this.endless,
+    this.drafts,
   });
 
   /// The days in order. With [endless], all of them (its before, then its
@@ -200,6 +219,10 @@ class TimeGridView extends ConsumerStatefulWidget {
 
   /// Where the chosen span is kept; the Calendar's by default.
   final StateProvider<GridSelection?>? selection;
+
+  /// UX24 (ADR-0140): the spans an editor is choosing, numbered; the active
+  /// one has the dots that change its start and end.
+  final GridDrafts? drafts;
 
   /// UX18 (ADR-0134): the Timeline's endless grid instead of [days] across
   /// the width.
@@ -489,6 +512,80 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
           ),
         ),
         if (handles) ...[handle(true), handle(false)],
+      ]),
+    );
+  }
+
+  /// UX24 (ADR-0140): span [i] of the drafts on its day's column: a frame
+  /// with its number and times (a tap makes it the active one); the active
+  /// one has a dot at its top and bottom that change its start and end, in
+  /// [slotMinutes] steps, never under [slotMinutes] long.
+  Widget _draftFrame(BuildContext context, GridDrafts drafts, int i, GridScale scale, double width) {
+    final theme = Theme.of(context);
+    final s = drafts.spans[i];
+    final active = drafts.active == i;
+    final colour = theme.colorScheme.primary;
+    final top = scale.yOf(s.start);
+    final bottom = scale.yOf(s.end.clamp(0, minutesPerDay));
+    void drag(bool start, Offset global) {
+      final m = _minuteAt(s.day, global);
+      final cur = widget.drafts?.spans.elementAtOrNull(i);
+      if (m == null || cur == null) return;
+      final (a, b) = start
+          ? (m.clamp(0, cur.end - slotMinutes), cur.end)
+          : (cur.start, m.clamp(cur.start + slotMinutes, minutesPerDay));
+      if (a != cur.start || b != cur.end) widget.drafts?.onResize(i, a, b);
+    }
+
+    Widget handle(bool start) => Positioned(
+          key: ValueKey(start ? 'span-top-$i' : 'span-bottom-$i'),
+          left: start ? 1 - selectionHandleSize / 2 + 10 : width - 1 - selectionHandleSize / 2 - 10,
+          top: (start ? top : bottom) - selectionHandleSize / 2,
+          width: selectionHandleSize,
+          height: selectionHandleSize,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onVerticalDragUpdate: (u) => drag(start, u.globalPosition),
+            child: Center(
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                    color: theme.colorScheme.surface, shape: BoxShape.circle, border: Border.all(color: colour, width: 2.5)),
+              ),
+            ),
+          ),
+        );
+
+    return Positioned.fill(
+      child: Stack(clipBehavior: Clip.none, children: [
+        Positioned(
+          key: ValueKey('span-$i'),
+          top: top,
+          height: (bottom - top).clamp(8.0, double.infinity),
+          left: 1,
+          width: width - 2,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => drafts.onTap(i),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colour.withValues(alpha: active ? 0.28 : 0.16),
+                border: Border.all(color: colour, width: active ? 2.5 : 1.5),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: Text(l10nSpanLabel(context, i + 1, _span(s.start, s.end)),
+                    key: ValueKey('span-time-$i'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(color: colour, fontWeight: FontWeight.w600)),
+              ),
+            ),
+          ),
+        ),
+        if (active) ...[handle(true), handle(false)],
       ]),
     );
   }
@@ -1029,6 +1126,10 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                     child: block,
                   );
                 }(),
+              // UX24 (ADR-0140): the spans an editor is choosing.
+              if (widget.drafts case final dr?)
+                for (var i = 0; i < dr.spans.length; i++)
+                  if (dr.spans[i].day == d) _draftFrame(context, dr, i, scale, w),
               // UX17 (ADR-0133): the chosen span, with its handles.
               if (ref.watch(_selection) case final sel? when sel.day == d)
                 () {

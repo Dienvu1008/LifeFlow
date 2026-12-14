@@ -1904,6 +1904,42 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => 'Choose on the time grid';
+
+  @override
+  String get whenOnFields => 'Choose with the fields';
+
+  @override
+  String get gridSpansHint =>
+      'Tap a free time to add it. The first is its own time; the others are other times.';
+
+  @override
+  String get gridZoneFirst =>
+      'The grid uses this device\'s clock: set the time zone to this device\'s first.';
+
+  @override
+  String spanRemove(String when) {
+    return 'Remove $when';
+  }
+
+  @override
+  String get itemTimes => 'Its times';
+
+  @override
+  String get itemTimesGrid => 'Grid';
+
+  @override
+  String get itemTimesList => 'List';
+
+  @override
+  String get itemTimesNone => 'Nothing is planned for it yet.';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

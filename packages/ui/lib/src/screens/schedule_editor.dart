@@ -10,6 +10,8 @@ import '../messages.dart';
 import '../providers.dart';
 import '../widgets/schedule_fields.dart';
 import '../l10n.dart';
+import '../span_drafts.dart';
+import 'span_picker.dart' show GridItem, SpanPicker;
 
 /// The device's calendar settings, or the built-in defaults.
 Future<PlanningSettings> readPlanningDefaults(WidgetRef ref) async {
@@ -110,6 +112,46 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
   late final _start = PointDraft(widget.initial?.start);
   late final _end = PointDraft(widget.initial?.end);
   late final _due = PointDraft(widget.initial?.deadline);
+
+  /// UX24 (ADR-0140): its times on the time grid (its own and its other
+  /// times), instead of the start and end fields.
+  bool _onGrid = false;
+  final _grid = WhenGrid();
+  bool _gridAsked = false;
+
+  /// Its other times, for the grid (read once, when first needed).
+  void _loadExtras() {
+    if (_gridAsked) return;
+    _gridAsked = true;
+    ref.read(extraTimesProvider).of(ExtraTimeSubject.task, widget.taskId).then((x) {
+      if (!mounted) return;
+      setState(() {
+        _grid.extras = x;
+        if (_onGrid) _grid.enter(_start.input(_zone), _end.input(_zone));
+      });
+    }, onError: (Object _) {});
+  }
+
+  /// The fields to the grid and back; the item's own time goes with it.
+  void _toggleGrid() => setState(() {
+        if (_onGrid) {
+          _syncFromGrid();
+        } else {
+          _loadExtras();
+          _grid.enter(_start.input(_zone), _end.input(_zone));
+        }
+        _onGrid = !_onGrid;
+      });
+
+  void _syncFromGrid() {
+    final own = _grid.own(_zone);
+    _start
+      ..date = own.start?.date
+      ..time = own.start?.time;
+    _end
+      ..date = own.end?.date
+      ..time = own.end?.time;
+  }
   late String _zone;
   late final _repeat = RepeatDraft(
       monthEnd: widget.defaults.defaultMonthEnd, weekStart: widget.defaults.firstDayOfWeek)
@@ -136,6 +178,7 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
   }
 
   Future<void> _save() async {
+    if (_onGrid) _syncFromGrid();
     final r = _repeat.build();
     if (r.error != null) {
       setState(() => _error = r.error);
@@ -152,6 +195,10 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
         final saved = await scheduling.setSchedule(widget.taskId, empty ? null : input);
         if (saved is CommandFailure) return saved;
       }
+      // UX24: the other times chosen on the grid.
+      final extras = await applyExtraTimes(
+          ref.read(extraTimesProvider), ExtraTimeSubject.task, widget.taskId, _grid.plan(ref.read(deviceZoneProvider)));
+      if (extras != null) return extras;
       // Reminders counting from a date need one.
       return _saveReminders(empty ? [for (final r in _reminders) if (r is RemindAtInstant) r] : _reminders);
     });
@@ -222,9 +269,19 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           if (_error != null) EditorError(_error!),
-          const EditorSection('When'),
-          point('Start', 'start', _start),
-          point('End', 'end', _end),
+          EditorSection('When',
+              trailing: WhenGridToggle(onGrid: _onGrid, enabled: _zone == device, onPressed: _toggleGrid)),
+          if (_onGrid)
+            SpanPicker(
+              item: GridItem.task(widget.taskId),
+              spans: _grid.spans,
+              ownDate: widget.initial?.start?.date,
+              onChanged: (s) => setState(() => _grid.spans = s),
+            )
+          else ...[
+            point('Start', 'start', _start),
+            point('End', 'end', _end),
+          ],
           point('Deadline', 'due', _due),
           if (_start.hasTime || _end.hasTime || _due.hasTime)
             ZoneField(
@@ -285,11 +342,40 @@ class EditorError extends StatelessWidget {
 }
 
 class EditorSection extends StatelessWidget {
-  const EditorSection(this.title, {super.key});
+  const EditorSection(this.title, {super.key, this.trailing});
   final String title;
+
+  /// UX24: a button on the right of the title (When: the grid's switch).
+  final Widget? trailing;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-        child: Text(title, style: Theme.of(context).textTheme.titleSmall),
+        padding: EdgeInsets.fromLTRB(16, trailing == null ? 20 : 8, trailing == null ? 16 : 4, trailing == null ? 4 : 0),
+        child: Row(children: [
+          Expanded(child: Text(title, style: Theme.of(context).textTheme.titleSmall)),
+          if (trailing != null) trailing!,
+        ]),
       );
+}
+
+/// UX24 (ADR-0140): the switch on the right of When between the fields and
+/// the time grid; the grid follows this device's clock, so with the times
+/// in another zone it says to set the zone first.
+class WhenGridToggle extends StatelessWidget {
+  const WhenGridToggle({super.key, required this.onGrid, required this.enabled, required this.onPressed});
+  final bool onGrid;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return IconButton(
+      key: const Key('when-grid'),
+      tooltip: !enabled ? l.gridZoneFirst : (onGrid ? l.whenOnFields : l.whenOnGrid),
+      isSelected: onGrid,
+      icon: const Icon(Icons.calendar_view_week_outlined),
+      selectedIcon: const Icon(Icons.edit_calendar_outlined),
+      onPressed: enabled ? onPressed : null,
+    );
+  }
 }

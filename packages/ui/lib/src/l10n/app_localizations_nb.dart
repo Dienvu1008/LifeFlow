@@ -1909,6 +1909,42 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => 'Velg i tidsrutenettet';
+
+  @override
+  String get whenOnFields => 'Velg med feltene';
+
+  @override
+  String get gridSpansHint =>
+      'Trykk på en ledig tid for å legge den til. Den første er dens egen tid; de andre er andre tider.';
+
+  @override
+  String get gridZoneFirst =>
+      'Rutenettet bruker klokken på denne enheten: still tidssonen til enhetens først.';
+
+  @override
+  String spanRemove(String when) {
+    return 'Fjern $when';
+  }
+
+  @override
+  String get itemTimes => 'Tidene';
+
+  @override
+  String get itemTimesGrid => 'Rutenett';
+
+  @override
+  String get itemTimesList => 'Liste';
+
+  @override
+  String get itemTimesNone => 'Ingenting er planlagt ennå.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

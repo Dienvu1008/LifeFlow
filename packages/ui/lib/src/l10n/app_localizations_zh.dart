@@ -1845,6 +1845,40 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => '在时间网格上选择';
+
+  @override
+  String get whenOnFields => '用字段选择';
+
+  @override
+  String get gridSpansHint => '点按空闲时间以添加。第一个是它本身的时间；其余是其他时间。';
+
+  @override
+  String get gridZoneFirst => '网格使用本设备的时钟：请先把时区设为本设备的时区。';
+
+  @override
+  String spanRemove(String when) {
+    return '移除 $when';
+  }
+
+  @override
+  String get itemTimes => '它的时间';
+
+  @override
+  String get itemTimesGrid => '网格';
+
+  @override
+  String get itemTimesList => '列表';
+
+  @override
+  String get itemTimesNone => '还没有安排时间。';
+
+  @override
   String get navGoals => '目标';
 
   @override
