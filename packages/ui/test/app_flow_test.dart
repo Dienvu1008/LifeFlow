@@ -302,6 +302,8 @@ void main() {
       await pumpApp(tester, w);
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Moving a task with subtasks to the trash'), 200,
+          scrollable: find.byType(Scrollable).last);
       expect(find.text('Moving a task with subtasks to the trash'), findsOneWidget);
       await tester.ensureVisible(find.byKey(const Key('trash-policy-with')));
       await tester.pumpAndSettle();

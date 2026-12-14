@@ -1970,6 +1970,33 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pinOpen => 'Abrir o documento';
 
   @override
+  String get navArrange => 'Organizar o menu';
+
+  @override
+  String get navArrangeSetting => 'A ordem e o que mostra, neste dispositivo';
+
+  @override
+  String get navArrangeTitle => 'Organizar o menu';
+
+  @override
+  String get navArrangeHint =>
+      'Arraste pela alça para mudar a ordem; desmarque para ocultar. Só neste dispositivo.';
+
+  @override
+  String navArrangeDrag(String name) {
+    return 'Arrastar $name';
+  }
+
+  @override
+  String get navArrangeAlways => 'Sempre visível';
+
+  @override
+  String get navArrangeReset => 'Como no início';
+
+  @override
+  String get navArrangeDone => 'Concluído';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

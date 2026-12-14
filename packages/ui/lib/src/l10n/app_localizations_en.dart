@@ -1960,6 +1960,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinOpen => 'Open the document';
 
   @override
+  String get navArrange => 'Arrange the menu';
+
+  @override
+  String get navArrangeSetting => 'Its order and what it shows, on this device';
+
+  @override
+  String get navArrangeTitle => 'Arrange the menu';
+
+  @override
+  String get navArrangeHint =>
+      'Drag by the handle to change the order; untick to hide. Only on this device.';
+
+  @override
+  String navArrangeDrag(String name) {
+    return 'Drag $name';
+  }
+
+  @override
+  String get navArrangeAlways => 'Always shown';
+
+  @override
+  String get navArrangeReset => 'As at first';
+
+  @override
+  String get navArrangeDone => 'Done';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

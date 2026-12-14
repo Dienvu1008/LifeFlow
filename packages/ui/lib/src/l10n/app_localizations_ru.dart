@@ -1973,6 +1973,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pinOpen => 'Открыть документ';
 
   @override
+  String get navArrange => 'Упорядочить меню';
+
+  @override
+  String get navArrangeSetting => 'Порядок и видимые пункты на этом устройстве';
+
+  @override
+  String get navArrangeTitle => 'Упорядочить меню';
+
+  @override
+  String get navArrangeHint =>
+      'Перетащите за маркер, чтобы изменить порядок; снимите отметку, чтобы скрыть. Только на этом устройстве.';
+
+  @override
+  String navArrangeDrag(String name) {
+    return 'Перетащить «$name»';
+  }
+
+  @override
+  String get navArrangeAlways => 'Всегда виден';
+
+  @override
+  String get navArrangeReset => 'Как сначала';
+
+  @override
+  String get navArrangeDone => 'Готово';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

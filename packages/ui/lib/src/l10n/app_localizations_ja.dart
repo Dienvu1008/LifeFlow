@@ -1913,6 +1913,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pinOpen => 'ドキュメントを開く';
 
   @override
+  String get navArrange => 'メニューを並べ替え';
+
+  @override
+  String get navArrangeSetting => 'この端末での順番と表示する項目';
+
+  @override
+  String get navArrangeTitle => 'メニューを並べ替え';
+
+  @override
+  String get navArrangeHint => 'ハンドルをドラッグして順番を変更し、チェックを外すと非表示にします。この端末のみ。';
+
+  @override
+  String navArrangeDrag(String name) {
+    return '$nameをドラッグ';
+  }
+
+  @override
+  String get navArrangeAlways => '常に表示';
+
+  @override
+  String get navArrangeReset => '最初の状態に戻す';
+
+  @override
+  String get navArrangeDone => '完了';
+
+  @override
   String get navGoals => '目標';
 
   @override

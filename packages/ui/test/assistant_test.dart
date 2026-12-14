@@ -394,6 +394,8 @@ void main() {
 
       await goToTab(tester, 'Settings');
       await tester.scrollUntilVisible(find.byKey(const Key('assistant-settings')), 300, scrollable: find.byType(Scrollable).last);
+      await tester.ensureVisible(find.byKey(const Key('assistant-settings')));
+      await tester.pumpAndSettle();
       await tap(tester, const Key('assistant-settings'));
       expect(find.byType(AssistantSettingsScreen), findsOneWidget);
 

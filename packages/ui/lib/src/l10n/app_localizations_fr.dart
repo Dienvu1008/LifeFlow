@@ -1977,6 +1977,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pinOpen => 'Ouvrir le document';
 
   @override
+  String get navArrange => 'Organiser le menu';
+
+  @override
+  String get navArrangeSetting =>
+      'Son ordre et ce qu’il affiche, sur cet appareil';
+
+  @override
+  String get navArrangeTitle => 'Organiser le menu';
+
+  @override
+  String get navArrangeHint =>
+      'Faites glisser la poignée pour changer l’ordre ; décochez pour masquer. Sur cet appareil seulement.';
+
+  @override
+  String navArrangeDrag(String name) {
+    return 'Déplacer $name';
+  }
+
+  @override
+  String get navArrangeAlways => 'Toujours affiché';
+
+  @override
+  String get navArrangeReset => 'Comme au début';
+
+  @override
+  String get navArrangeDone => 'Terminé';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

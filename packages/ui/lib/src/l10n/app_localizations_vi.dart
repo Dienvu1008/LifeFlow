@@ -1961,6 +1961,33 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pinOpen => 'Mở tài liệu';
 
   @override
+  String get navArrange => 'Sắp xếp menu';
+
+  @override
+  String get navArrangeSetting => 'Thứ tự và các mục hiển thị, trên máy này';
+
+  @override
+  String get navArrangeTitle => 'Sắp xếp menu';
+
+  @override
+  String get navArrangeHint =>
+      'Kéo tay nắm để đổi thứ tự; bỏ chọn để ẩn. Chỉ trên máy này.';
+
+  @override
+  String navArrangeDrag(String name) {
+    return 'Kéo $name';
+  }
+
+  @override
+  String get navArrangeAlways => 'Luôn hiển thị';
+
+  @override
+  String get navArrangeReset => 'Như ban đầu';
+
+  @override
+  String get navArrangeDone => 'Xong';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

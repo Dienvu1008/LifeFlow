@@ -236,3 +236,8 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 196 | Both | Pin the same document at another time | Two blocks; nothing repeats | **auto + anh** |
 | 197 | Both | Timeline list on that day | A row with a pin: To read, its time; a tap opens the document; its X removes the pin | **auto + anh** |
 | 198 | Both | Put the document in the trash, then restore it | Its pins go with it and come back | **auto + anh** |
+| | | **UX26: arranging the navigation (ADR-0142)** | | |
+| 199 | Android | Open the drawer, tap Arrange the menu at the end | A list of every destination with a handle and a tick; Settings cannot be unticked | **auto (nav_arrange_test) + anh** |
+| 200 | Both | Drag Calendar to the top by its handle; untick Habits; Done | The drawer (and on Windows the rail) shows Calendar first and no Habits | **auto + anh** |
+| 201 | Both | Restart the app | The same order and the same hidden ones on this device; another device keeps its own | **auto + anh** |
+| 202 | Windows | Settings → Appearance → Arrange the menu → As at first | The app's own order again, everything shown | **auto + anh** |

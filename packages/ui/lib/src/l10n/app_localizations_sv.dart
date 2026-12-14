@@ -1968,6 +1968,34 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pinOpen => 'Öppna dokumentet';
 
   @override
+  String get navArrange => 'Ordna menyn';
+
+  @override
+  String get navArrangeSetting =>
+      'Ordningen och det den visar, på den här enheten';
+
+  @override
+  String get navArrangeTitle => 'Ordna menyn';
+
+  @override
+  String get navArrangeHint =>
+      'Dra i handtaget för att ändra ordningen; avmarkera för att dölja. Bara på den här enheten.';
+
+  @override
+  String navArrangeDrag(String name) {
+    return 'Dra $name';
+  }
+
+  @override
+  String get navArrangeAlways => 'Visas alltid';
+
+  @override
+  String get navArrangeReset => 'Som från början';
+
+  @override
+  String get navArrangeDone => 'Klar';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

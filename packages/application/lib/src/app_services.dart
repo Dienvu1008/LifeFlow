@@ -150,6 +150,33 @@ enum TimelineLayout { list, grid }
 /// the bottom (as before) or a popup in the middle.
 enum LinkPreviewStyle { sheet, popup }
 
+/// UX26 (ADR-0142): the navigation's destinations as arranged on this
+/// device: their [order] and the [hidden] ones, by their keys (overview,
+/// timeline, calendar, ...). Empty: as the app has them. A key this build
+/// does not know is left out; one not in [order] comes after, in the app's
+/// order.
+class NavLayout {
+  const NavLayout({this.order = const [], this.hidden = const {}});
+  final List<String> order;
+  final Set<String> hidden;
+
+  bool get isDefault => order.isEmpty && hidden.isEmpty;
+
+  @override
+  bool operator ==(Object o) =>
+      o is NavLayout &&
+      o.order.length == order.length &&
+      [for (var i = 0; i < order.length; i++) o.order[i] == order[i]].every((x) => x) &&
+      o.hidden.length == hidden.length &&
+      o.hidden.containsAll(hidden);
+
+  @override
+  int get hashCode => Object.hash(Object.hashAll(order), Object.hashAllUnordered(hidden));
+
+  @override
+  String toString() => 'NavLayout($order, hidden: $hidden)';
+}
+
 /// Dogfooding O1: when the Overview shows drag handles. [auto] = with a
 /// pointer (Windows, macOS, Linux), not on phones.
 enum DragHandles { auto, always, never }
@@ -414,6 +441,10 @@ abstract interface class SettingsService {
   /// UX20 (ADR-0136): how a linked document is previewed on this device.
   Future<LinkPreviewStyle> linkPreviewStyle();
   Future<void> setLinkPreviewStyle(LinkPreviewStyle style);
+
+  /// UX26 (ADR-0142): how the navigation is arranged on this device.
+  Future<NavLayout> navLayout();
+  Future<void> setNavLayout(NavLayout layout);
 
   /// P06h (ADR-0103): the app's language on this device, an ARB code such as
   /// de, or null for the device's own language.

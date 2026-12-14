@@ -1911,6 +1911,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pinOpen => '문서 열기';
 
   @override
+  String get navArrange => '메뉴 정렬';
+
+  @override
+  String get navArrangeSetting => '이 기기에서의 순서와 표시 항목';
+
+  @override
+  String get navArrangeTitle => '메뉴 정렬';
+
+  @override
+  String get navArrangeHint => '핸들을 끌어 순서를 바꾸고, 선택을 해제하면 숨깁니다. 이 기기에서만.';
+
+  @override
+  String navArrangeDrag(String name) {
+    return '$name 끌기';
+  }
+
+  @override
+  String get navArrangeAlways => '항상 표시';
+
+  @override
+  String get navArrangeReset => '처음처럼';
+
+  @override
+  String get navArrangeDone => '완료';
+
+  @override
   String get navGoals => '목표';
 
   @override

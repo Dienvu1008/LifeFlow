@@ -1965,6 +1965,34 @@ class AppLocalizationsNb extends AppLocalizations {
   String get pinOpen => 'Åpne dokumentet';
 
   @override
+  String get navArrange => 'Ordne menyen';
+
+  @override
+  String get navArrangeSetting =>
+      'Rekkefølgen og det den viser, på denne enheten';
+
+  @override
+  String get navArrangeTitle => 'Ordne menyen';
+
+  @override
+  String get navArrangeHint =>
+      'Dra i håndtaket for å endre rekkefølgen; fjern haken for å skjule. Bare på denne enheten.';
+
+  @override
+  String navArrangeDrag(String name) {
+    return 'Dra $name';
+  }
+
+  @override
+  String get navArrangeAlways => 'Alltid synlig';
+
+  @override
+  String get navArrangeReset => 'Som i starten';
+
+  @override
+  String get navArrangeDone => 'Ferdig';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

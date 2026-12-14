@@ -1899,6 +1899,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pinOpen => '打开文档';
 
   @override
+  String get navArrange => '整理菜单';
+
+  @override
+  String get navArrangeSetting => '本设备上的顺序和显示的项目';
+
+  @override
+  String get navArrangeTitle => '整理菜单';
+
+  @override
+  String get navArrangeHint => '拖动手柄改变顺序；取消勾选即可隐藏。仅限本设备。';
+
+  @override
+  String navArrangeDrag(String name) {
+    return '拖动$name';
+  }
+
+  @override
+  String get navArrangeAlways => '始终显示';
+
+  @override
+  String get navArrangeReset => '恢复初始';
+
+  @override
+  String get navArrangeDone => '完成';
+
+  @override
   String get navGoals => '目标';
 
   @override
