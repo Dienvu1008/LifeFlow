@@ -1924,6 +1924,26 @@ class AppLocalizationsTh extends AppLocalizations {
   String get itemTimesNone => 'ยังไม่มีเวลาที่วางแผนไว้';
 
   @override
+  String get calPinDocument => 'ปักหมุดเอกสารที่นี่';
+
+  @override
+  String get calPickDocument => 'ปักหมุดเอกสารใด';
+
+  @override
+  String get calNoDocuments => 'ยังไม่มีเอกสาร';
+
+  @override
+  String pinToRead(String time) {
+    return 'เวลาอ่าน $time';
+  }
+
+  @override
+  String get pinRemove => 'เลิกปักหมุด';
+
+  @override
+  String get pinOpen => 'เปิดเอกสาร';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

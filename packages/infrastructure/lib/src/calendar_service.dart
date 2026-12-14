@@ -248,7 +248,8 @@ class DriftCalendarQueries implements CalendarQueries {
     yield* db
         .tableUpdates(TableUpdateQuery.onAllTables([
           db.tasks, db.events, db.calendars, db.schedules, db.occurrenceExceptions, db.occurrenceCompletions,
-          db.extraTimes, db.timeChecklists, db.seriesVariations // UX8
+          db.extraTimes, db.timeChecklists, db.seriesVariations, // UX8
+          db.documents, db.documentPins, // UX25
         ]))
         .asyncMap((_) => range(from, to));
   }
@@ -383,6 +384,50 @@ class DriftCalendarQueries implements CalendarQueries {
       truncated = true;
       items.removeRange(limits.maxOccurrences, items.length);
     }
-    return CalendarRange(events: items, tasks: taskAgenda.items, conflicts: conflicts, truncated: truncated);
+    return CalendarRange(
+        events: items, tasks: taskAgenda.items, conflicts: conflicts, pins: await _pins(ws, f, t), truncated: truncated);
+  }
+
+  /// UX25 (ADR-0141): the pins of live documents on the days [f]..[t] (their
+  /// own days, as an event's), by day and start.
+  Future<List<DocumentPinItem>> _pins(String ws, String f, String t) async {
+    final pins = await (db.select(db.documentPins)
+          ..where((p) => p.workspaceId.equals(ws) & p.deletedAt.isNull() & p.day.isBetweenValues(f, t)))
+        .get();
+    if (pins.isEmpty) return const [];
+    final docs = {
+      for (final d in await (db.select(db.documents)
+            ..where((d) =>
+                d.id.isIn({for (final p in pins) p.documentId}) &
+                d.deletedAt.isNull() &
+                (agenda.showArchived() ? const Constant(true) : d.archivedAt.isNull())))
+          .get())
+        d.id: d,
+    };
+    final zone = agenda.time.zone();
+    final out = <DocumentPinItem>[];
+    for (final p in pins) {
+      final doc = docs[p.documentId];
+      if (doc == null) continue; // in the trash, or archived and hidden
+      final day = LocalDate.parse(p.day);
+      final start = SchedulePointInput.at(day, TimeOfDayValue.parse(p.startTime), p.zone);
+      final end = SchedulePointInput.at(day, TimeOfDayValue.parse(p.endTime), p.zone);
+      out.add(DocumentPinItem(
+        pinId: p.id,
+        documentId: doc.id,
+        title: doc.title,
+        start: start,
+        end: end,
+        deviceStart: devicePointOf(pointOf(start), zone),
+        deviceEnd: devicePointOf(pointOf(end), zone),
+      ));
+    }
+    return out
+      ..sort((a, b) {
+        final c = a.date.compareTo(b.date);
+        if (c != 0) return c;
+        final m = a.start.time!.minuteOfDay.compareTo(b.start.time!.minuteOfDay);
+        return m != 0 ? m : a.title.compareTo(b.title);
+      });
   }
 }

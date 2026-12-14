@@ -66,6 +66,7 @@ String periodTitle(CalendarMode mode, LocalDate anchor, Weekday first, {required
 class CalendarEntry {
   CalendarEntry.event(EventItem this.event)
       : task = null,
+        pin = null,
         key = eventOccurrenceKey(event.eventId, event.originalDate, extraId: event.extraId),
         title = event.title,
         start = event.start,
@@ -73,13 +74,24 @@ class CalendarEntry {
 
   CalendarEntry.task(AgendaItem this.task)
       : event = null,
+        pin = null,
         key = taskOccurrenceKey(task.taskId, task.originalDate, extraId: task.extraId),
         title = task.title,
         start = task.start ?? task.end ?? task.deadline!,
         end = task.start == null ? null : task.end;
 
+  /// UX25 (ADR-0141): a document pinned to a time.
+  CalendarEntry.pin(DocumentPinItem this.pin)
+      : event = null,
+        task = null,
+        key = pinKeyOf(pin.pinId),
+        title = pin.title,
+        start = pin.start,
+        end = pin.end;
+
   final EventItem? event;
   final AgendaItem? task;
+  final DocumentPinItem? pin;
 
   /// The same key as in [ConflictView].
   final String key;
@@ -92,9 +104,10 @@ class CalendarEntry {
 
   /// The start and end on the DEVICE's wall clock (resolved by the Time
   /// Kernel); without them (a fake, or an old row), the item's own.
-  SchedulePointInput get deviceStart => event?.deviceStart ?? task?.deviceStart ?? start;
-  SchedulePointInput? get deviceEnd =>
-      (event?.deviceStart ?? task?.deviceStart) != null ? (event?.deviceEnd ?? task?.deviceEnd) : end;
+  SchedulePointInput get deviceStart => event?.deviceStart ?? task?.deviceStart ?? pin?.deviceStart ?? start;
+  SchedulePointInput? get deviceEnd => (event?.deviceStart ?? task?.deviceStart ?? pin?.deviceStart) != null
+      ? (event?.deviceEnd ?? task?.deviceEnd ?? pin?.deviceEnd)
+      : end;
 
   /// The last day it is on: an end at midnight belongs to the day before.
   LocalDate get lastDay {
@@ -124,6 +137,9 @@ Map<LocalDate, List<CalendarEntry>> entriesByDay(CalendarRange range, LocalDate 
     if (t.start == null && t.end == null && t.deadline == null) continue;
     add(CalendarEntry.task(t));
   }
+  for (final p in range.pins) {
+    add(CalendarEntry.pin(p));
+  }
   for (final list in out.values) {
     list.sort((a, b) {
       if (a.isAllDay != b.isAllDay) return a.isAllDay ? -1 : 1;
@@ -135,6 +151,9 @@ Map<LocalDate, List<CalendarEntry>> entriesByDay(CalendarRange range, LocalDate 
   }
   return out;
 }
+
+/// UX25 (ADR-0141): the key of a pin's entry.
+String pinKeyOf(String pinId) => 'pin:$pinId';
 
 /// For each entry key, the titles of the entries it overlaps (D7).
 Map<String, List<String>> conflictTitles(CalendarRange range) {

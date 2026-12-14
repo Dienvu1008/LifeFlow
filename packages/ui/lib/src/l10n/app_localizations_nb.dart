@@ -1945,6 +1945,26 @@ class AppLocalizationsNb extends AppLocalizations {
   String get itemTimesNone => 'Ingenting er planlagt ennå.';
 
   @override
+  String get calPinDocument => 'Fest et dokument her';
+
+  @override
+  String get calPickDocument => 'Hvilket dokument skal festes?';
+
+  @override
+  String get calNoDocuments => 'Ingen dokumenter ennå.';
+
+  @override
+  String pinToRead(String time) {
+    return 'Til lesing, $time';
+  }
+
+  @override
+  String get pinRemove => 'Løsne';
+
+  @override
+  String get pinOpen => 'Åpne dokumentet';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

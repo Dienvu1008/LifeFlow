@@ -1879,6 +1879,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get itemTimesNone => '还没有安排时间。';
 
   @override
+  String get calPinDocument => '在此固定文档';
+
+  @override
+  String get calPickDocument => '固定哪个文档？';
+
+  @override
+  String get calNoDocuments => '还没有文档。';
+
+  @override
+  String pinToRead(String time) {
+    return '阅读时间，$time';
+  }
+
+  @override
+  String get pinRemove => '取消固定';
+
+  @override
+  String get pinOpen => '打开文档';
+
+  @override
   String get navGoals => '目标';
 
   @override

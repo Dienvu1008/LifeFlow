@@ -79,6 +79,7 @@ class RecordKind {
     'document': DocumentRow.fromJson,
     'documentRevision': DocumentRevisionRow.fromJson,
     'documentLink': DocumentLinkRow.fromJson,
+    'documentPin': DocumentPinRow.fromJson,
     'aiSession': AiSessionRow.fromJson,
     'aiMessage': AiMessageRow.fromJson,
     'aiProposal': AiProposalRow.fromJson,
@@ -159,6 +160,9 @@ final List<RecordKind> recordKinds = [
       (d) => d.toCompanion(false)),
   _kind('documentLink', 'documentLinks', (db) => db.documentLinks, DocumentLinkRow.fromJson,
       (d) => d.toCompanion(false)),
+  // UX25 (schema v28, ADR-0141): after its document.
+  _kind('documentPin', 'documentPins', (db) => db.documentPins, DocumentPinRow.fromJson,
+      (d) => d.toCompanion(false)),
   // P06 T3 (schema v18, ADR-0082; the owner's D7): the assistant's history,
   // a session before its messages, a message before the proposal it holds.
   _kind('aiSession', 'aiSessions', (db) => db.aiSessions, AiSessionRow.fromJson, (d) => d.toCompanion(false)),
@@ -185,6 +189,7 @@ const sharedSpaceKinds = {
   'workspaceSettings', 'memberCard',
   // P05a T5 (ADR-0070, owner's C2): documents, their history and their links.
   'document', 'documentRevision', 'documentLink',
+  'documentPin', // UX25 (ADR-0141): a document's times, with it
 };
 
 /// Kinds whose rows belong to another record (a task or an event).
@@ -202,7 +207,7 @@ const referableKinds = {
       'schedule' || 'extraTime' || 'exception' || 'reminder' => (r['subjectType'] as String, r['subjectId'] as String),
       'completion' || 'timeChecklist' || 'seriesVariation' || 'measurement' || 'periodResult' => ('task', r['taskId'] as String),
       'milestone' => ('goal', r['goalId'] as String),
-      'documentRevision' => ('document', r['documentId'] as String),
+      'documentRevision' || 'documentPin' => ('document', r['documentId'] as String),
       'aiMessage' || 'aiProposal' => ('aiSession', r['sessionId'] as String),
       _ => null,
     };
@@ -265,6 +270,8 @@ const kindClasses = <String, DataClassification>{
   'document': DataClassification.confidential,
   'documentRevision': DataClassification.confidential,
   'documentLink': DataClassification.personal,
+  // UX25 (ADR-0141): when a document is to be read, as an extra time.
+  'documentPin': DataClassification.personal,
   // P06 T3 (ADR-0082; D7): what a person asked, what the assistant said and
   // proposed hold their notes and documents: Confidential, as notes.
   'aiSession': DataClassification.confidential,

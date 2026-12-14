@@ -390,6 +390,12 @@ class ShelfCommandHandler implements CommandHandler {
           (l.id, l.version)
       ], (rid, v) => (db.update(db.documentLinks)..where((x) => x.id.equals(rid)))
           .write(DocumentLinksCompanion(deletedAt: Value(now), deletedBy: Value(by), version: Value(v), updatedAt: Value(now))));
+      // UX25 (ADR-0141): its pins.
+      await tomb('documentPin', [
+        for (final p in await (db.select(db.documentPins)..where((p) => p.documentId.equals(item.id) & p.deletedAt.isNull())).get())
+          (p.id, p.version)
+      ], (rid, v) => (db.update(db.documentPins)..where((x) => x.id.equals(rid)))
+          .write(DocumentPinsCompanion(deletedAt: Value(now), deletedBy: Value(by), version: Value(v), updatedAt: Value(now))));
     }
   }
 }

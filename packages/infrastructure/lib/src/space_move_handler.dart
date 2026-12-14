@@ -4,8 +4,8 @@
 //   what moves  a list (with its tasks, their subtasks and its events), a
 //               top-level task (with its subtasks), an event, a calendar
 //               (with its events), a goal (with its milestones), or (P05a
-//               T5) a document (with its live subdocuments and every
-//               revision of each); with each task and event its schedule,
+//               T5) a document (with its live subdocuments, every
+//               revision of each and, UX25, its live pins); with each task and event its schedule,
 //               its occurrence changes and its done ticks. Reminders, focus
 //               sessions, measurements and results stay personal (B2, B3);
 //               goal links and document links stay where they are.
@@ -242,6 +242,12 @@ Future<MoveSet> moveSetOf(AppDatabase db, String kind, String id) async {
             'SELECT id FROM document_revisions WHERE document_id = ? AND workspace_id = ? ORDER BY document_version, id',
             [d, ws])) {
           await add('documentRevision', r);
+        }
+        // UX25 (ADR-0141): its pins go with it.
+        for (final p in await ids(
+            'SELECT id FROM document_pins WHERE document_id = ? AND workspace_id = ? AND deleted_at IS NULL ORDER BY rowid',
+            [d, ws])) {
+          await add('documentPin', p);
         }
       }
     case 'goal':

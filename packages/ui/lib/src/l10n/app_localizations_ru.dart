@@ -1953,6 +1953,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get itemTimesNone => 'Пока ничего не запланировано.';
 
   @override
+  String get calPinDocument => 'Закрепить здесь документ';
+
+  @override
+  String get calPickDocument => 'Какой документ закрепить?';
+
+  @override
+  String get calNoDocuments => 'Документов пока нет.';
+
+  @override
+  String pinToRead(String time) {
+    return 'Прочитать, $time';
+  }
+
+  @override
+  String get pinRemove => 'Открепить';
+
+  @override
+  String get pinOpen => 'Открыть документ';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

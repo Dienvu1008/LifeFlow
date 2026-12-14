@@ -1945,6 +1945,26 @@ class AppLocalizationsFi extends AppLocalizations {
   String get itemTimesNone => 'Mitään ei ole vielä suunniteltu.';
 
   @override
+  String get calPinDocument => 'Kiinnitä asiakirja tähän';
+
+  @override
+  String get calPickDocument => 'Mikä asiakirja kiinnitetään?';
+
+  @override
+  String get calNoDocuments => 'Ei vielä asiakirjoja.';
+
+  @override
+  String pinToRead(String time) {
+    return 'Luettavaksi, $time';
+  }
+
+  @override
+  String get pinRemove => 'Poista kiinnitys';
+
+  @override
+  String get pinOpen => 'Avaa asiakirja';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

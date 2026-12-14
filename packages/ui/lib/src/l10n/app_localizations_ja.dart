@@ -1893,6 +1893,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get itemTimesNone => 'まだ予定はありません。';
 
   @override
+  String get calPinDocument => 'ここにドキュメントをピン留め';
+
+  @override
+  String get calPickDocument => 'どのドキュメントをピン留めしますか？';
+
+  @override
+  String get calNoDocuments => 'まだドキュメントがありません。';
+
+  @override
+  String pinToRead(String time) {
+    return '読む予定、$time';
+  }
+
+  @override
+  String get pinRemove => 'ピン留めを外す';
+
+  @override
+  String get pinOpen => 'ドキュメントを開く';
+
+  @override
   String get navGoals => '目標';
 
   @override

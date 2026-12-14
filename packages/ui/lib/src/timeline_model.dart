@@ -55,6 +55,20 @@ class EventEntry extends TimelineEntry {
   String get title => item.title;
 }
 
+/// UX25 (ADR-0141): a document pinned to a time.
+class PinEntry extends TimelineEntry {
+  const PinEntry(this.item);
+  final DocumentPinItem item;
+  @override
+  LocalDate get date => item.date;
+  @override
+  SchedulePointInput? get start => item.start;
+  @override
+  String get key => 'pin:${item.pinId}';
+  @override
+  String get title => item.title;
+}
+
 /// All-day (no time) first, then by time, then by title.
 int compareEntries(TimelineEntry a, TimelineEntry b) {
   final ta = a.start?.time, tb = b.start?.time;
@@ -133,6 +147,9 @@ TimelineData buildTimeline({
     for (final t in range.tasks) {
       if (inside(t.date)) add(TaskEntry(t));
     }
+    for (final p in range.pins) {
+      if (inside(p.date)) add(PinEntry(p));
+    }
     pairs.addAll(range.conflicts);
   }
   final overdue = <AgendaItem>[];
@@ -170,8 +187,12 @@ CalendarRange mergeRanges(Iterable<CalendarRange> ranges) {
   final events = <String, EventItem>{};
   final tasks = <String, AgendaItem>{};
   final conflicts = <String, ConflictView>{};
+  final pins = <String, DocumentPinItem>{};
   var truncated = false;
   for (final r in ranges) {
+    for (final p in r.pins) {
+      pins.putIfAbsent(p.pinId, () => p);
+    }
     for (final e in r.events) {
       events.putIfAbsent(eventOccurrenceKey(e.eventId, e.originalDate, extraId: e.extraId), () => e);
     }
@@ -187,6 +208,7 @@ CalendarRange mergeRanges(Iterable<CalendarRange> ranges) {
     events: [...events.values],
     tasks: [...tasks.values],
     conflicts: [...conflicts.values],
+    pins: [...pins.values],
     truncated: truncated,
   );
 }

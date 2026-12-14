@@ -32,6 +32,7 @@ import '../timeline_model.dart';
 import '../widgets/bar_actions.dart';
 import '../widgets/marquee_text.dart';
 import '../widgets/options_menu.dart';
+import 'document_pins_ui.dart' show PinRow;
 import 'time_page.dart';
 import 'timeline_grid.dart';
 
@@ -366,6 +367,8 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
                   colour: eventColours[item.eventId],
                   child: _EventRow(item: item, conflictWith: data.conflicts[e.key] ?? const []),
                 ),
+              // UX25 (ADR-0141): a document pinned to this time.
+              PinEntry(:final item) => _TimeRow(time: item.deviceStart ?? item.start, colour: null, child: PinRow(pin: item)),
             },
         ]),
       );
@@ -446,6 +449,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
                           switch (e) {
                             TaskEntry(:final item) => shownColorIndexOf(byId, item.taskId),
                             EventEntry(:final item) => eventColours[item.eventId],
+                            PinEntry() => null,
                           },
                       ]),
               ),
