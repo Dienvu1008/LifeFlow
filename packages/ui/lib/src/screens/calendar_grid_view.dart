@@ -24,8 +24,28 @@ import '../schedule_text.dart';
 import '../theme/lifeflow_theme.dart' show isPointerPlatform;
 
 /// The height of one hour in the grid (zoom); kept while the app runs.
-final calendarHourHeightProvider =
-    StateProvider<double>((ref) => defaultHourHeight);
+/// UX22: null: the hours shown fill the height down to the bottom (as the
+/// day or week view opens), until zoomed.
+final calendarHourHeightProvider = StateProvider<double?>((ref) => ref.read(calendarOpeningHourHeightProvider));
+
+/// UX22: the hour height a day or week view opens with; null: fitting the
+/// height (the app's; a test of the zoomed grid gives one).
+final calendarOpeningHourHeightProvider = Provider<double?>((ref) => null);
+
+/// UX22: the hour height that fits the day and week grid's height, as last
+/// laid out (the zoom never goes below it).
+final calendarFitHourHeightProvider = StateProvider<double>((ref) => defaultHourHeight);
+
+/// The hour height of the day and week grid now.
+double calendarHourHeightOf(WidgetRef ref) =>
+    ref.read(calendarHourHeightProvider) ?? ref.read(calendarFitHourHeightProvider);
+
+/// UX22: the hours at [h]; at or below the fit, they fit again.
+void setCalendarHourHeight(WidgetRef ref, double h) {
+  final fit = ref.read(calendarFitHourHeightProvider);
+  ref.read(calendarHourHeightProvider.notifier).state =
+      h <= fit + 0.5 ? null : math.min(h, math.max(fit, maxHourHeight));
+}
 
 /// Whether the night hours are shown (hidden by default, U-D5).
 final calendarShowNightProvider = StateProvider<bool>((ref) => false);
@@ -103,10 +123,7 @@ const endlessHeaderHeight = 52.0;
 const endlessAllDayHeight = 56.0;
 
 /// Zooms by [factor], within the limits.
-void zoomCalendar(WidgetRef ref, double factor) {
-  final n = ref.read(calendarHourHeightProvider.notifier);
-  n.state = (n.state * factor).clamp(minHourHeight, maxHourHeight);
-}
+void zoomCalendar(WidgetRef ref, double factor) => setCalendarHourHeight(ref, calendarHourHeightOf(ref) * factor);
 
 String _hhmm(int minute) =>
     '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
@@ -215,6 +232,9 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
   final _hAllDay = ScrollController();
   double _columnWidth = 120;
   double _fitHourHeight = defaultHourHeight;
+
+  /// UX22: the hour height that fits the day and week grid's height.
+  double _calendarFit = defaultHourHeight;
   bool _pinchHours = false;
   double? _pinchColumns;
   LocalDate? _shownFirst;
@@ -312,7 +332,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
     final s = ref.read(planningSettingsProvider).valueOrNull;
     final show = ref.read(calendarShowNightProvider);
     return GridScale(
-      hourHeight: ref.read(calendarHourHeightProvider),
+      hourHeight: ref.read(calendarHourHeightProvider) ?? _calendarFit,
       hidden: show || s == null
           ? const []
           : hiddenSegments(s.hiddenFrom, s.hiddenTo),
@@ -545,7 +565,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
         setState(() {}); // no sideways scrolling while pinching
       }
       _pinchStart = _spread(p[0], p[1]);
-      _pinchHeight = widget.endless != null ? _scale().hourHeight : ref.read(calendarHourHeightProvider);
+      _pinchHeight = _scale().hourHeight;
     }
   }
 
@@ -557,7 +577,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
       final p = _pointers.values.toList();
       final ratio = _spread(p[0], p[1]) / start;
       if (widget.endless == null) {
-        ref.read(calendarHourHeightProvider.notifier).state = (h * ratio).clamp(minHourHeight, maxHourHeight);
+        setCalendarHourHeight(ref, h * ratio);
       } else if (_pinchHours) {
         _setHourHeight(h * ratio);
       } else if (_pinchColumns case final c? when ratio > 0) {
@@ -1089,24 +1109,45 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
           onPointerUp: _onPointerUp,
           onPointerCancel: _onPointerUp,
           onPointerSignal: _onSignal,
-          child: SingleChildScrollView(
-            key: const Key('calendar-grid'),
-
-            controller: _scroll,
-            padding: const EdgeInsets.only(bottom: _bottomClearance),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              gutterOf(scale),
-              for (var i = 0; i < days.length; i++)
-                Expanded(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                        border: Border(
-                            left: BorderSide(color: theme.dividerColor))),
-                    child: column(days[i], i),
-                  ),
-                ),
-            ]),
-          ),
+          // UX22: as it opens, the hours shown fill the height down to the
+          // bottom (behind the view switcher); zoomed, they scroll, with
+          // room under the last one.
+          child: LayoutBuilder(builder: (context, box) {
+            final fitted = ref.watch(calendarHourHeightProvider) == null;
+            final room = box.maxHeight;
+            if (room.isFinite) {
+              final folded = scale.hidden.fold(0, (n, f) => n + f.$2 - f.$1);
+              final shown = (minutesPerDay - folded) / 60;
+              final fit = math.max(8.0, (room - scale.hidden.length * scale.foldedHeight) / math.max(1.0, shown));
+              _calendarFit = fit;
+              if (ref.read(calendarFitHourHeightProvider) != fit) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) ref.read(calendarFitHourHeightProvider.notifier).state = fit;
+                });
+              }
+              scale = _scale();
+            }
+            return SingleChildScrollView(
+              key: const Key('calendar-grid'),
+              controller: _scroll,
+              padding: EdgeInsets.only(bottom: fitted ? 0 : _bottomClearance),
+              child: SizedBox(
+                // Fitted: exactly the room (the sum of the hours can run a
+                // fraction of a pixel over it, and would then scroll).
+                height: fitted && room.isFinite ? room : scale.height,
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  gutterOf(scale),
+                  for (var i = 0; i < days.length; i++)
+                    Expanded(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(border: Border(left: BorderSide(color: theme.dividerColor))),
+                        child: column(days[i], i),
+                      ),
+                    ),
+                ]),
+              ),
+            );
+          }),
         ),
       ),
     ]);

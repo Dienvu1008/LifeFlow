@@ -843,7 +843,10 @@ void main() {
     await tester.drag(find.byKey(const Key('calendar-grid')), const Offset(0, 3000));
     await tester.pumpAndSettle();
     final column = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('grid-'));
-    await tester.tapAt(tester.getTopLeft(column.first) + const Offset(30, 28 + 3 * 48 + 4));
+    // UX22: the hours fit the height; one is the column's height (after the
+    // night folded into 28 px) over the 18 hours shown.
+    final hour = (tester.getSize(column.first).height - 28) / 18;
+    await tester.tapAt(tester.getTopLeft(column.first) + Offset(30, 28 + 3 * hour + 4));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('slot-event')));
     await settle(tester);
@@ -1568,7 +1571,7 @@ Future<void> tapAddTask(WidgetTester tester) async {
     await tester.tap(menu);
     await tester.pumpAndSettle();
   }
-  await tester.tap(find.byTooltip('Add task').last);
+  await tester.tap(find.byTooltip('New task').last);
 }
 
 /// P04b T13 (ADR-0065): two people, each signed in to their own account on

@@ -98,6 +98,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   void _go(({CalendarMode mode, LocalDate anchor}) p) {
     clearGridSelection(ref);
+    // UX22: a day or week view newly shown opens with the hours fitting the
+    // height (the person zooms from there).
+    final was = ref.read(calendarPositionProvider)?.mode ?? _mode;
+    if (p.mode != was && (p.mode == CalendarMode.day || p.mode == CalendarMode.week)) {
+      ref.read(calendarHourHeightProvider.notifier).state = ref.read(calendarOpeningHourHeightProvider);
+    }
     ref.read(calendarPositionProvider.notifier).state = p;
   }
 
@@ -504,9 +510,7 @@ Future<void> _scheduleTaskIn(BuildContext context, WidgetRef ref, TaskScheduleIn
   // P06c E4 (ADR-0098): every task; a task with a schedule gets another time.
   final zone = ref.read(deviceZoneProvider);
   final tasks = ref.read(tasksProvider).valueOrNull ?? const <TaskView>[];
-  final picked = await showDialog<TaskView>(
-    context: context,
-    builder: (context) => _PickItem<TaskView>(
+  final picked = await _showPicker<TaskView>(context, _PickItem<TaskView>(
       title: l.calPickTask,
       empty: l.calNoTasks,
       items: [
@@ -542,9 +546,7 @@ Future<void> _scheduleEventIn(BuildContext context, WidgetRef ref, ExtraTimeInpu
   final l = context.l10n;
   final zone = ref.read(deviceZoneProvider);
   final events = ref.read(overviewEventsProvider).valueOrNull ?? const <OverviewEventView>[];
-  final picked = await showDialog<OverviewEventView>(
-    context: context,
-    builder: (context) => _PickItem<OverviewEventView>(
+  final picked = await _showPicker<OverviewEventView>(context, _PickItem<OverviewEventView>(
       title: l.calPickEvent,
       empty: l.calNoEvents,
       items: [
@@ -595,56 +597,87 @@ class _PickItem<T> extends StatefulWidget {
   State<_PickItem<T>> createState() => _PickItemState<T>();
 }
 
+/// UX22: the list to pick from as a sheet from the bottom, most of the
+/// height for the list; the search starts only when its button is tapped.
+Future<T?> _showPicker<T>(BuildContext context, _PickItem<T> picker) => showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => picker,
+    );
+
 class _PickItemState<T> extends State<_PickItem<T>> {
   var _query = '';
+  var _searching = false;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final theme = Theme.of(context);
     final q = _query.trim().toLowerCase();
     final shown = [for (final i in widget.items) if (q.isEmpty || i.title.toLowerCase().contains(q)) i];
-    return AlertDialog(
-      title: Text(widget.title),
-      content: SizedBox(
-        width: 420,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (widget.items.isNotEmpty)
-              TextField(
+    final media = MediaQuery.of(context);
+    return Padding(
+      key: const Key('pick-sheet'),
+      // Above the keyboard once the search is typed in.
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      child: SizedBox(
+        height: (media.size.height - media.viewInsets.bottom) * 0.75,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 8, 4),
+            child: Row(children: [
+              Expanded(child: Semantics(header: true, child: Text(widget.title, style: theme.textTheme.titleLarge))),
+              if (widget.items.isNotEmpty)
+                IconButton(
+                  key: const Key('pick-search'),
+                  tooltip: _searching ? l.cancel : l.calFilterTitle,
+                  isSelected: _searching,
+                  icon: Icon(_searching ? Icons.search_off : Icons.search),
+                  onPressed: () => setState(() {
+                    _searching = !_searching;
+                    if (!_searching) _query = '';
+                  }),
+                ),
+            ]),
+          ),
+          if (_searching)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: TextField(
                 key: const Key('pick-filter'),
+                // Asked for by the tap on the search button.
                 autofocus: true,
                 decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.calFilterTitle),
                 onChanged: (v) => setState(() => _query = v),
               ),
-            Flexible(
-              child: widget.items.isEmpty || shown.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(widget.items.isEmpty ? widget.empty : l.calNoMatch),
-                    )
-                  : ListView(
-                      shrinkWrap: true,
-                      children: [
-                        for (final i in shown)
-                          ListTile(
-                            key: ValueKey(i.key),
-                            enabled: i.enabled,
-                            title: Text(i.title,
-                                style: i.struck ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
-                            subtitle: i.subtitle.isEmpty ? null : Text(i.subtitle),
-                            onTap: i.enabled ? () => Navigator.pop(context, i.value) : null,
-                          ),
-                      ],
-                    ),
             ),
-          ],
-        ),
+          Expanded(
+            child: widget.items.isEmpty || shown.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(widget.items.isEmpty ? widget.empty : l.calNoMatch),
+                  )
+                : ListView(
+                    key: const Key('pick-list'),
+                    children: [
+                      for (final i in shown)
+                        ListTile(
+                          key: ValueKey(i.key),
+                          enabled: i.enabled,
+                          title: Text(i.title, style: i.struck ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
+                          subtitle: i.subtitle.isEmpty ? null : Text(i.subtitle),
+                          onTap: i.enabled ? () => Navigator.pop(context, i.value) : null,
+                        ),
+                    ],
+                  ),
+          ),
+        ]),
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel))],
     );
   }
 }
+
 /// A timed item's block in the grid; opens the full row in a sheet.
 class _GridBlock extends ConsumerWidget {
   const _GridBlock(this.e, this.v, {required this.height});

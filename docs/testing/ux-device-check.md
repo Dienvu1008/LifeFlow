@@ -211,3 +211,8 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 175 | Both | Close a toggle, leave the document and open it again; then open it on the other device | Closed again here; open on the other device (the state is this device's) | **auto + anh** |
 | 176 | Both | Close a toggle, search for a word inside it | The document is found (the text is all there) | **anh** |
 | 177 | Both | Open the document in an older build (before UX21), if one is at hand | All lines shown, open; nothing lost | **anh** |
+| | | **UX22: New task on the +, a tap on a link, the picker as a sheet, day and week fitting the height (ADR-0138)** | | |
+| 178 | Both | Overview: tap + | "New task" beside "New list" and "New event" | **auto (ux22_test) + anh** |
+| 179 | Both | In a document, tap a [[link]] once (Windows: a plain click; Android: a tap) | The preview (sheet or popup); no caret, no keyboard, also after closing it | **auto (link_preview_test) + anh** |
+| 180 | Both | Calendar or Time grid: tap a slot, then Schedule a task here | A sheet from the bottom with a long list; no keyboard; the search button beside the title opens the search | **auto + anh** |
+| 181 | Both | Calendar: Month, then Week (and Day) | The hours reach the bottom of the screen; zoom in to scroll; zoom out stops there; back to Month and Week fits again | **auto + anh** |

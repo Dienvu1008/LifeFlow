@@ -5,6 +5,8 @@ import 'dart:async';
 
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemChannels;
+import 'package:flutter_quill/flutter_quill.dart' as q;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/src/documents/document_page.dart';
 
@@ -74,6 +76,60 @@ void main() {
     expect(w.calls, contains('settings.linkPreview:popup'));
     expect(w.linkPreview, LinkPreviewStyle.popup);
     expect(tester.widget<SegmentedButton<LinkPreviewStyle>>(choice).selected, {LinkPreviewStyle.popup});
+  });
+
+  // UX22: the owner tapped a link and only got a caret (and the keyboard on
+  // Android): Quill opens links while editing only on Ctrl+click or a long
+  // press. A plain tap on the link itself now shows the preview.
+  {
+    testWidgets('a plain tap on a [[link]] shows its preview, no caret left in the text', (tester) async {
+      final w = world();
+      final other = w.documents.put('Sách', body: DocumentBody([DocBlock('s', BlockType.paragraph, runs: [TextRun('Chương một')])]));
+      final id = w.documents.put('Nhật ký', body: DocumentBody([
+        DocBlock('b1', BlockType.paragraph, runs: [TextRun('Sách', doc: other)]),
+      ]));
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      await tester.tap(find.byKey(ValueKey('doc-$id')));
+      await tester.pumpAndSettle();
+      final line = find.descendant(
+          of: find.byType(DocumentPage),
+          matching: find.byWidgetPredicate((x) => x is RichText && x.text.toPlainText().contains('Sách')));
+      final editor = tester.widget<q.QuillEditor>(find.byType(q.QuillEditor)).focusNode;
+      editor.requestFocus(); // as when the person was typing
+      await tester.pumpAndSettle();
+      expect(editor.hasFocus, isTrue);
+      await tester.tapAt(tester.getTopLeft(line.first) + const Offset(12, 8));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('doc-preview')), findsOneWidget);
+      expect(find.byKey(const Key('doc-preview-title')), findsOneWidget);
+      expect(editor.hasFocus, isFalse, reason: 'no caret and no keyboard for the text');
+      await tester.tap(find.byKey(const Key('doc-preview-keep')));
+      await tester.pumpAndSettle();
+      expect(editor.hasFocus, isFalse, reason: 'and not given back when the preview closes');
+    }, variant: const TargetPlatformVariant({TargetPlatform.windows, TargetPlatform.android}));
+  }
+
+  testWidgets('a plain tap on a web link only puts the caret there (as before)', (tester) async {
+    // A copy of the address would finish (and say so) if it were made.
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async => null);
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    final w = world();
+    final id = w.documents.put('Nhật ký', body: DocumentBody([
+      DocBlock('b1', BlockType.paragraph, runs: [TextRun('Trang web', url: 'https://example.com/')]),
+    ]));
+    await pumpApp(tester, w);
+    await openDocuments(tester);
+    await tester.tap(find.byKey(ValueKey('doc-$id')));
+    await tester.pumpAndSettle();
+    final line = find.descendant(
+        of: find.byType(DocumentPage),
+        matching: find.byWidgetPredicate((x) => x is RichText && x.text.toPlainText().contains('Trang web')));
+    await tester.tapAt(tester.getTopLeft(line.first) + const Offset(12, 8));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('doc-preview')), findsNothing);
+    expect(find.textContaining('Copied the address'), findsNothing);
+    expect(tester.widget<q.QuillEditor>(find.byType(q.QuillEditor)).focusNode.hasFocus, isTrue, reason: 'the caret is put there');
   });
 
   testWidgets('a popup chosen before is how a link shows the next time', (tester) async {

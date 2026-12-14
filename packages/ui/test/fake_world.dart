@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foundation/foundation.dart';
 import 'package:ui/ui.dart';
+import 'package:ui/src/screens/calendar_grid_view.dart' show calendarOpeningHourHeightProvider;
 
 import 'fake_documents.dart';
 import 'fake_pdf.dart';
@@ -267,6 +268,9 @@ class FakeWorld
     calls.add('settings.timelineSkipEmpty:$skip');
     timelineSkipsEmpty = skip;
   }
+
+  /// UX22: the hour height the day and week views open with (null: fit).
+  double? calendarOpeningHourHeight = 48;
 
   // UX20 (ADR-0136).
   LinkPreviewStyle linkPreview = LinkPreviewStyle.sheet;
@@ -1618,6 +1622,9 @@ Widget appWith(FakeWorld world,
         taskSchedulingProvider.overrideWithValue(world),
         agendaQueriesProvider.overrideWithValue(world),
         zoneCatalogProvider.overrideWithValue(world),
+        // UX22: the app opens day and week fitting the height; most tests
+        // here were written for the zoomed grid (48 px an hour).
+        calendarOpeningHourHeightProvider.overrideWithValue(world.calendarOpeningHourHeight),
         deviceZoneProvider.overrideWithValue(testZone),
         todayProvider.overrideWithValue(() => testToday),
         nowProvider.overrideWithValue(() => DateTime(testToday.year, testToday.month, testToday.day, 10)),
@@ -2120,7 +2127,7 @@ Future<void> tapAddTask(WidgetTester tester) async {
     await tester.tap(menu);
     await tester.pumpAndSettle();
   }
-  await tester.tap(find.byTooltip('Add task').last);
+  await tester.tap(find.byTooltip('New task').last);
 }
 /// Dogfooding C1: a new event (or all-day event) from a time slot of the
 /// Calendar's day grid (there is no + button). Switches to the day view if
