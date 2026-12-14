@@ -1851,6 +1851,26 @@ class AppLocalizationsNb extends AppLocalizations {
   String get stLinkPreviewPopup => 'I et vindu';
 
   @override
+  String get docToolToggle => 'Sammenleggbar (veksle)';
+
+  @override
+  String get docToggleOpen => 'Vis innholdet';
+
+  @override
+  String get docToggleClose => 'Skjul innholdet';
+
+  @override
+  String docFoldedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linjer til',
+      one: '1 linje til',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override

@@ -1848,6 +1848,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get stLinkPreviewPopup => 'Trong cửa sổ nổi';
 
   @override
+  String get docToolToggle => 'Thu gọn được (toggle)';
+
+  @override
+  String get docToggleOpen => 'Hiện nội dung bên trong';
+
+  @override
+  String get docToggleClose => 'Ẩn nội dung bên trong';
+
+  @override
+  String docFoldedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'thêm $count dòng',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

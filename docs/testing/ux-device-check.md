@@ -204,3 +204,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 169 | Both | Settings → Documents → A linked document: In a popup; then in a document tap a [[link]] | A popup in the middle with the linked document's title and start; Keep reading closes it; Open opens the document | **auto (link_preview_test) + anh** |
 | 170 | Both | Close and reopen the app; tap a link at once | Still a popup (the choice is kept on this device); the other device keeps its own | **auto + anh** |
 | 171 | Both | Settings → Documents: At the bottom; tap a link | The sheet from the bottom, as before | **auto + anh** |
+| | | **UX21: toggles: collapsing part of a document (ADR-0137)** | | |
+| 172 | Both | In a document, choose three lines and tap the toggle button (the circled arrow) | The first line gets an arrow; the other two move in under its text | **auto (toggle_flow_test) + anh** |
+| 173 | Both | Tap the arrow; then the "2 more lines" bar | The two lines hide behind the bar; they come back | **auto + anh** |
+| 174 | Both | Close a toggle, Ctrl+Z (Windows) | The lines come back | **auto + anh** |
+| 175 | Both | Close a toggle, leave the document and open it again; then open it on the other device | Closed again here; open on the other device (the state is this device's) | **auto + anh** |
+| 176 | Both | Close a toggle, search for a word inside it | The document is found (the text is all there) | **anh** |
+| 177 | Both | Open the document in an older build (before UX21), if one is at hand | All lines shown, open; nothing lost | **anh** |

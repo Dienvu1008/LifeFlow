@@ -153,7 +153,7 @@ void main() {
     final body = bodyOf(d);
     expect(body.validate(), isNull);
     expect([for (final b in body.blocks) (b.type, b.text, b.indent)], [
-      (BlockType.paragraph, 'lạ', 0),
+      (BlockType.paragraph, 'lạ', 3), // UX21: a paragraph keeps its indent (under a toggle)
       (BlockType.bullet, 'x', maxBlockIndent),
     ]);
     expect([for (final r in body.blocks.first.runs) (r.doc, r.url, r.marks.length)], [(null, null, 0)]);
@@ -182,5 +182,61 @@ void main() {
     expect([for (final s in [0.5, 1.0, 2.0]) platformRateOf(s, TargetPlatform.android)], [0.25, 0.5, 1.0]);
     expect([for (final s in [0.5, 1.0, 2.0]) platformRateOf(s, TargetPlatform.windows)], [0.0, 0.5, 1.5]);
     expect(platformRateOf(9, TargetPlatform.windows), 1.5, reason: 'kept within 0.5-2');
+  });
+
+  group('UX21 (ADR-0137): toggles', () {
+    DocBlock p(String id, String text, {int indent = 0, bool toggle = false}) =>
+        DocBlock(id, BlockType.paragraph, runs: [TextRun(text)], indent: indent, toggle: toggle);
+    DocumentBody trip() => DocumentBody([
+          p('t', 'Chuyến đi', toggle: true),
+          p('a', 'Vé', indent: 1),
+          p('h', 'KS', indent: 1, toggle: true),
+          p('h1', 'Phòng', indent: 2),
+          DocBlock('f', BlockType.attachment, attachment: file, indent: 2),
+          p('z', 'Sau'),
+        ]);
+
+    test('a toggle is a line of its kind; every line keeps its indent; the round trip is exact', () {
+      final d = deltaOf(trip());
+      final ops = d.toList();
+      expect(ops[1].attributes, {'list': toggleListValue});
+      expect(ops[3].attributes, {'indent': 1});
+      expect(ops[5].attributes, {'list': toggleListValue, 'indent': 1});
+      expect(bodyOf(d, ids: lineIdsOf(trip())).encode(), trip().encode());
+    });
+
+    test('a closed toggle: one fold line in its place, its blocks given back whole, ids and all', () {
+      for (final closed in [<String>{'t'}, <String>{'h'}, <String>{'t', 'h'}]) {
+        final d = deltaOf(trip(), closed: closed);
+        final ids = lineIdsOf(trip(), closed: closed);
+        final lines = q.Document.fromDelta(d).toPlainText().split('\n')..removeLast();
+        expect(lines, hasLength(ids.length), reason: 'one id per line, $closed');
+        expect(ids, contains(''), reason: 'the fold line has none');
+        expect(bodyOf(d, ids: ids).encode(), trip().encode(), reason: '$closed');
+        expect(editorLineIdsOf(d, ids: ids), ids);
+      }
+      final folded = q.Document.fromDelta(deltaOf(trip(), closed: {'t'})).toPlainText();
+      expect(folded, isNot(contains('Vé')));
+      expect(folded, contains('Sau'));
+    });
+
+    test('a toggle closed with nothing in it stays a line; an unknown fold is dropped', () {
+      final b = DocumentBody([p('t', 'Trống', toggle: true), p('z', 'Sau')]);
+      expect(lineIdsOf(b, closed: {'t'}), ['t', 'z']);
+      expect(deltaOf(b, closed: {'t'}).toList().where((o) => o.data is Map), isEmpty);
+      final d = Delta()
+        ..insert({foldEmbedType: 'not a body'})
+        ..insert('\n')
+        ..insert('x\n');
+      expect([for (final b in bodyOf(d).blocks) b.text], ['x']);
+    });
+
+    test('a toggle on a heading is not one (a toggle is a paragraph)', () {
+      final d = Delta()
+        ..insert('Tiêu đề')
+        ..insert('\n', {'header': 1, 'list': toggleListValue});
+      final b = bodyOf(d).blocks.single;
+      expect((b.type, b.toggle), (BlockType.heading1, false));
+    });
   });
 }

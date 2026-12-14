@@ -1788,6 +1788,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stLinkPreviewPopup => '在弹出窗口中';
 
   @override
+  String get docToolToggle => '可折叠（切换块）';
+
+  @override
+  String get docToggleOpen => '显示其中内容';
+
+  @override
+  String get docToggleClose => '隐藏其中内容';
+
+  @override
+  String docFoldedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navGoals => '目标';
 
   @override

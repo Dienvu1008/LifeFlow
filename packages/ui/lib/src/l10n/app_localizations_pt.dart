@@ -1856,6 +1856,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stLinkPreviewPopup => 'Numa janela pop-up';
 
   @override
+  String get docToolToggle => 'Recolhível (alternância)';
+
+  @override
+  String get docToggleOpen => 'Mostrar o conteúdo';
+
+  @override
+  String get docToggleClose => 'Ocultar o conteúdo';
+
+  @override
+  String docFoldedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'mais $count linhas',
+      one: 'mais 1 linha',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

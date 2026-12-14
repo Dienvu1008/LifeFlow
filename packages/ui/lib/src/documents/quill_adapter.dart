@@ -27,6 +27,27 @@ const docLinkScheme = 'lifeflow-doc:';
 /// The embed type of an attachment block.
 const attachmentEmbedType = 'lifeflow-file';
 
+/// UX21 (ADR-0137): a toggle's line in Quill: a list of this kind (Quill
+/// keeps any list value, and drops attributes of its own).
+const toggleListValue = 'toggle';
+
+/// UX21: the embed that stands in a closed toggle's place for the blocks it
+/// holds (as JSON, ids included); [bodyOf] puts them back.
+const foldEmbedType = 'lifeflow-fold';
+
+/// The blocks held in a fold embed's [data], or null when it is not one.
+List<DocBlock>? foldedBlocksOf(Object? data) {
+  if (data is! String) return null;
+  try {
+    return DocumentBody.decode(data).blocks;
+  } on FormatException {
+    return null;
+  }
+}
+
+/// The fold embed's data for [blocks].
+String foldDataOf(List<DocBlock> blocks) => DocumentBody(blocks).encode();
+
 final _random = Random.secure();
 
 /// A new block id (16 hex digits).
@@ -99,16 +120,59 @@ bool _webAddress(String u) {
 
 /// The blocks of an editor's [delta]. [ids] are the block ids of the last
 /// load, by line.
+/// UX21 (ADR-0137): [ids] go by line, as [lineIdsOf] gives them; a closed
+/// toggle's fold embed gives back the blocks it holds, with their own ids.
 DocumentBody bodyOf(Delta delta, {List<String> ids = const []}) {
-  final out = <DocBlock>[];
+  final lines = editorLinesOf(delta, ids: ids);
+  final out = [for (final l in lines) ...l.blocks];
+  if (out.isEmpty) out.add(DocBlock(ids.isNotEmpty && ids.first.isNotEmpty ? ids.first : newBlockId(), BlockType.paragraph));
+  return DocumentBody(out);
+}
+
+/// UX21: the ids of the editor's lines now ('' for a fold embed's), from
+/// what [bodyOf] reads of them: what a later [bodyOf] needs, whatever undo
+/// or a fold changed.
+List<String> editorLineIdsOf(Delta delta, {List<String> ids = const []}) => lineIdsOfLines(editorLinesOf(delta, ids: ids));
+
+/// The ids of [lines] (as read by [editorLinesOf]), for the next reading.
+List<String> lineIdsOfLines(List<EditorLine> lines) => [
+      for (final l in lines) l.fold || l.blocks.isEmpty ? '' : l.blocks.first.id,
+    ];
+
+/// The body of [lines] (as read by [editorLinesOf]).
+DocumentBody bodyOfLines(List<EditorLine> lines) {
+  final out = [for (final l in lines) ...l.blocks];
+  if (out.isEmpty) out.add(DocBlock(newBlockId(), BlockType.paragraph));
+  return DocumentBody(out);
+}
+
+/// One line of the editor as blocks: one block, none (a file not ours), or
+/// the blocks a fold embed holds ([fold]).
+typedef EditorLine = ({List<DocBlock> blocks, bool fold});
+
+/// The editor's lines, in order, as blocks.
+List<EditorLine> editorLinesOf(Delta delta, {List<String> ids = const []}) {
+  final out = <EditorLine>[];
   var runs = <TextRun>[];
   AttachmentRef? file;
+  List<DocBlock>? folded;
   var embedded = false;
+  var line = 0;
+
+  int indentOf(Map<String, dynamic>? a) {
+    final i = a?['indent'];
+    return i is int ? i.clamp(0, maxBlockIndent) : 0;
+  }
 
   void endLine(Map<String, dynamic>? a) {
-    final id = out.length < ids.length ? ids[out.length] : newBlockId();
+    final id = line < ids.length && ids[line].isNotEmpty ? ids[line] : newBlockId();
+    line++;
     if (embedded) {
-      if (file != null) out.add(DocBlock(id, BlockType.attachment, attachment: file));
+      if (folded != null) {
+        out.add((blocks: folded!, fold: true));
+      } else {
+        out.add((blocks: [if (file != null) DocBlock(id, BlockType.attachment, attachment: file, indent: indentOf(a))], fold: false));
+      }
     } else {
       final list = a?['list'];
       final type = switch ((a?['header'], list)) {
@@ -122,15 +186,22 @@ DocumentBody bodyOf(Delta delta, {List<String> ids = const []}) {
         _ when a?['blockquote'] == true => BlockType.quote,
         _ => BlockType.paragraph,
       };
-      final indented = type == BlockType.bullet || type == BlockType.numbered || type == BlockType.todo;
-      final indent = a?['indent'];
-      out.add(DocBlock(id, type,
-          runs: runs,
-          checked: list == 'checked',
-          indent: indented && indent is int ? indent.clamp(0, maxBlockIndent) : 0));
+      // UX21: any line may be indented (under a toggle); a toggle is a
+      // paragraph.
+      out.add((
+        blocks: [
+          DocBlock(id, type,
+              runs: runs,
+              checked: list == 'checked',
+              indent: indentOf(a),
+              toggle: list == toggleListValue && type == BlockType.paragraph),
+        ],
+        fold: false,
+      ));
     }
     runs = [];
     file = null;
+    folded = null;
     embedded = false;
   }
 
@@ -144,6 +215,7 @@ DocumentBody bodyOf(Delta delta, {List<String> ids = const []}) {
       embedded = true;
       final raw = data[attachmentEmbedType];
       file = raw is String ? _fileOf(raw) : null;
+      folded = foldedBlocksOf(data[foldEmbedType]);
       continue;
     }
     final parts = (data as String).split('\n');
@@ -157,8 +229,7 @@ DocumentBody bodyOf(Delta delta, {List<String> ids = const []}) {
     }
   }
   if (runs.isNotEmpty || embedded) endLine(null);
-  if (out.isEmpty) out.add(DocBlock(ids.isNotEmpty ? ids.first : newBlockId(), BlockType.paragraph));
-  return DocumentBody(out);
+  return out;
 }
 
 AttachmentRef? _fileOf(String raw) {
@@ -193,56 +264,109 @@ TextRun _run(String text, Map<String, dynamic>? a) {
 }
 
 /// The editor's Delta for [body]; [dark] picks the shades of the colours.
-Delta deltaOf(DocumentBody body, {bool dark = false}) {
+/// UX21 (ADR-0137): a toggle in [closed] (by block id) that holds blocks is
+/// followed by one fold embed with them, one step under it.
+Delta deltaOf(DocumentBody body, {bool dark = false, Set<String> closed = const {}}) =>
+    _deltaOf(body.blocks, dark: dark, closed: closed);
+
+/// The fold embed of [held] under a toggle of [indent] (its line one step in).
+Delta foldDeltaOf(List<DocBlock> held, int indent) => Delta()
+  ..insert(q.BlockEmbed(foldEmbedType, foldDataOf(held)).toJson())
+  ..insert('\n', {'indent': (indent + 1).clamp(1, maxBlockIndent)});
+
+/// The lines of [blocks] (a part of a body).
+Delta blocksDeltaOf(List<DocBlock> blocks, {bool dark = false, Set<String> closed = const {}}) =>
+    _deltaOf(blocks, dark: dark, closed: closed, emptyLine: false);
+
+Delta _deltaOf(List<DocBlock> blocks, {bool dark = false, Set<String> closed = const {}, bool emptyLine = true}) {
   final d = Delta();
-  for (final b in body.blocks) {
+  for (var i = 0; i < blocks.length; i++) {
+    final b = blocks[i];
+    final indent = b.indent > 0 ? {'indent': b.indent} : null;
     if (b.type == BlockType.attachment) {
       final a = b.attachment;
       if (a != null) {
         d.insert(q.BlockEmbed(attachmentEmbedType, jsonEncode(a.toJson())).toJson());
-        d.insert('\n');
+        d.insert('\n', indent);
       }
       continue;
     }
-    for (final r in b.runs) {
-      final attrs = <String, dynamic>{
-        for (final e in _marks.entries) if (r.marks.contains(e.value)) e.key: true,
-        if (r.color != null) 'color': textColorHex(r.color!, dark: dark),
-        if (r.highlight != null) 'background': highlightHex(r.highlight!, dark: dark),
-        if (r.doc != null) 'link': '$docLinkScheme${r.doc}',
-        if (r.url != null) 'link': r.url,
-      };
-      d.insert(r.text, attrs.isEmpty ? null : attrs);
+    _line(d, b, dark: dark);
+    if (b.toggle && closed.contains(b.id)) {
+      final end = toggleEnd(blocks, i);
+      if (end > i + 1) {
+        for (final op in foldDeltaOf(blocks.sublist(i + 1, end), b.indent).toList()) {
+          d.push(op);
+        }
+        i = end - 1;
+      }
     }
-    final line = <String, dynamic>{
-      ...switch (b.type) {
-        BlockType.heading1 => {'header': 1},
-        BlockType.heading2 => {'header': 2},
-        BlockType.heading3 => {'header': 3},
-        BlockType.bullet => {'list': 'bullet'},
-        BlockType.numbered => {'list': 'ordered'},
-        BlockType.todo => {'list': b.checked ? 'checked' : 'unchecked'},
-        BlockType.quote => {'blockquote': true},
-        BlockType.code => {'code-block': true},
-        _ => const <String, dynamic>{},
-      },
-      if (b.indent > 0 && (b.type == BlockType.bullet || b.type == BlockType.numbered || b.type == BlockType.todo))
-        'indent': b.indent,
-    };
-    d.insert('\n', line.isEmpty ? null : line);
   }
-  if (d.isEmpty) d.insert('\n');
+  if (d.isEmpty && emptyLine) d.insert('\n');
   return d;
 }
 
-/// A Quill document for [body].
-q.Document quillDocumentOf(DocumentBody body, {bool dark = false}) => q.Document.fromDelta(deltaOf(body, dark: dark));
+/// One text block's line.
+void _line(Delta d, DocBlock b, {required bool dark}) {
+  for (final r in b.runs) {
+    final attrs = <String, dynamic>{
+      for (final e in _marks.entries) if (r.marks.contains(e.value)) e.key: true,
+      if (r.color != null) 'color': textColorHex(r.color!, dark: dark),
+      if (r.highlight != null) 'background': highlightHex(r.highlight!, dark: dark),
+      if (r.doc != null) 'link': '$docLinkScheme${r.doc}',
+      if (r.url != null) 'link': r.url,
+    };
+    d.insert(r.text, attrs.isEmpty ? null : attrs);
+  }
+  final line = <String, dynamic>{
+    ...switch (b.type) {
+      BlockType.heading1 => {'header': 1},
+      BlockType.heading2 => {'header': 2},
+      BlockType.heading3 => {'header': 3},
+      BlockType.bullet => {'list': 'bullet'},
+      BlockType.numbered => {'list': 'ordered'},
+      BlockType.todo => {'list': b.checked ? 'checked' : 'unchecked'},
+      BlockType.quote => {'blockquote': true},
+      BlockType.code => {'code-block': true},
+      _ when b.toggle => {'list': toggleListValue},
+      _ => const <String, dynamic>{},
+    },
+    // UX21: any block may be indented (under a toggle).
+    if (b.indent > 0) 'indent': b.indent,
+  };
+  d.insert('\n', line.isEmpty ? null : line);
+}
+
+/// A Quill document for [body]; UX21: the toggles in [closed] closed.
+q.Document quillDocumentOf(DocumentBody body, {bool dark = false, Set<String> closed = const {}}) =>
+    q.Document.fromDelta(deltaOf(body, dark: dark, closed: closed));
 
 /// The block ids of [body], by line, for [bodyOf].
-List<String> blockIdsOf(DocumentBody body) => [
-      for (final b in body.blocks)
-        if (b.type != BlockType.attachment || b.attachment != null) b.id
-    ];
+List<String> blockIdsOf(DocumentBody body) => lineIdsOf(body);
+
+/// UX21 (ADR-0137): the ids of the lines [deltaOf] makes of [body] with the
+/// toggles in [closed] closed; a fold embed's line has none ('').
+List<String> lineIdsOf(DocumentBody body, {Set<String> closed = const {}}) => _lineIdsOf(body.blocks, closed);
+
+List<String> _lineIdsOf(List<DocBlock> blocks, Set<String> closed) {
+  final out = <String>[];
+  for (var i = 0; i < blocks.length; i++) {
+    final b = blocks[i];
+    if (b.type == BlockType.attachment && b.attachment == null) continue;
+    out.add(b.id);
+    if (b.toggle && closed.contains(b.id)) {
+      final end = toggleEnd(blocks, i);
+      if (end > i + 1) {
+        out.add('');
+        i = end - 1;
+      }
+    }
+  }
+  return out;
+}
+
+/// UX21: the line ids of [blocks] (a part of a body), as [lineIdsOf].
+List<String> blocksLineIdsOf(List<DocBlock> blocks, {Set<String> closed = const {}}) => _lineIdsOf(blocks, closed);
 
 /// The attachment of an embed's data, or null.
 AttachmentRef? attachmentOfEmbed(Object? data) => data is String ? _fileOf(data) : null;

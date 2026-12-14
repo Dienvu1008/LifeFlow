@@ -1854,6 +1854,26 @@ class AppLocalizationsSv extends AppLocalizations {
   String get stLinkPreviewPopup => 'I ett fönster';
 
   @override
+  String get docToolToggle => 'Hopfällbar (växla)';
+
+  @override
+  String get docToggleOpen => 'Visa innehållet';
+
+  @override
+  String get docToggleClose => 'Dölj innehållet';
+
+  @override
+  String docFoldedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rader till',
+      one: '1 rad till',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override

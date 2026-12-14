@@ -1802,6 +1802,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get stLinkPreviewPopup => 'ポップアップで';
 
   @override
+  String get docToolToggle => '折りたたみ（トグル）';
+
+  @override
+  String get docToggleOpen => '中身を表示';
+
+  @override
+  String get docToggleClose => '中身を隠す';
+
+  @override
+  String docFoldedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'あと $count 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navGoals => '目標';
 
   @override

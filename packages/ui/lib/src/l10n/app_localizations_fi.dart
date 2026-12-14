@@ -1851,6 +1851,26 @@ class AppLocalizationsFi extends AppLocalizations {
   String get stLinkPreviewPopup => 'Ponnahdusikkunassa';
 
   @override
+  String get docToolToggle => 'Taitettava (kytkin)';
+
+  @override
+  String get docToggleOpen => 'Näytä sisältö';
+
+  @override
+  String get docToggleClose => 'Piilota sisältö';
+
+  @override
+  String docFoldedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count riviä lisää',
+      one: '1 rivi lisää',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

@@ -320,6 +320,16 @@ class FakeWorld
     if (page >= 1) pdfPages[hash] = page;
   }
 
+  /// UX21: the toggles closed on this device, by document.
+  final closedToggleIds = <String, Set<String>>{};
+  @override
+  Future<Set<String>> closedToggles(String documentId) async => {...?closedToggleIds[documentId]};
+  @override
+  Future<void> setClosedToggles(String documentId, Set<String> blockIds) async {
+    calls.add('settings.closedToggles:$documentId:${(blockIds.toList()..sort()).join(',')}');
+    closedToggleIds[documentId] = {...blockIds};
+  }
+
   /// P05b D7: reading aloud on this device.
   double speed = 1.0;
   final voiceFor = <String, String>{};

@@ -1800,6 +1800,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get stLinkPreviewPopup => '팝업으로';
 
   @override
+  String get docToolToggle => '접을 수 있게 (토글)';
+
+  @override
+  String get docToggleOpen => '안의 내용 보기';
+
+  @override
+  String get docToggleClose => '안의 내용 숨기기';
+
+  @override
+  String docFoldedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count줄 더',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navGoals => '목표';
 
   @override

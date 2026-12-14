@@ -374,6 +374,11 @@ abstract interface class SettingsService {
   /// Remembers [page] for the PDF of [hash]; below 1 is ignored.
   Future<void> setLastPdfPage(String hash, int page);
 
+  /// UX21 (ADR-0137): the toggles of document [documentId] closed on this
+  /// device, by block id (never synced); empty when none.
+  Future<Set<String>> closedToggles(String documentId);
+  Future<void> setClosedToggles(String documentId, Set<String> blockIds);
+
   /// P05b D7: the reading-aloud speed of this device (1 by default, kept
   /// between 0.5 and 2).
   Future<double> readingSpeed();

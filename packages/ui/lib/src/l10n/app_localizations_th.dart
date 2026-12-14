@@ -1831,6 +1831,25 @@ class AppLocalizationsTh extends AppLocalizations {
   String get stLinkPreviewPopup => 'ในหน้าต่างป๊อปอัป';
 
   @override
+  String get docToolToggle => 'พับได้ (สลับ)';
+
+  @override
+  String get docToggleOpen => 'แสดงเนื้อหาข้างใน';
+
+  @override
+  String get docToggleClose => 'ซ่อนเนื้อหาข้างใน';
+
+  @override
+  String docFoldedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'อีก $count บรรทัด',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

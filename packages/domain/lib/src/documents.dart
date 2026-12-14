@@ -108,8 +108,14 @@ class AttachmentRef {
 /// One block of a document. Text blocks have [runs]; an attachment block has
 /// [attachment] and no runs.
 class DocBlock {
-  DocBlock(this.id, this.type, {List<TextRun> runs = const [], this.checked = false, this.indent = 0, this.attachment})
+  DocBlock(this.id, this.type,
+      {List<TextRun> runs = const [], this.checked = false, this.indent = 0, this.attachment, this.toggle = false})
       : runs = List.unmodifiable(normalizeRuns(runs));
+
+  /// UX21 (ADR-0137): a toggle: a paragraph that holds the blocks after it
+  /// with a greater [indent] (shown or hidden under it; which ones are
+  /// hidden is this device's, never in the body).
+  final bool toggle;
   final String id;
   final BlockType type;
   final List<TextRun> runs;
@@ -123,15 +129,27 @@ class DocBlock {
 
   String get text => runs.map((r) => r.text).join();
 
-  bool get _indented => type == BlockType.bullet || type == BlockType.numbered || type == BlockType.todo;
-
+  /// UX21: every block may be indented (under a toggle); before, only lists
+  /// and to-dos were, and a body without either is written as before.
   Map<String, Object?> toJson() => {
         'id': id,
         'type': type.name,
         if (type == BlockType.attachment) 'file': attachment?.toJson() else 'runs': [for (final r in runs) r.toJson()],
         if (type == BlockType.todo) 'checked': checked,
-        if (_indented && indent > 0) 'indent': indent,
+        if (indent > 0) 'indent': indent,
+        if (toggle) 'toggle': true,
       };
+}
+
+/// UX21 (ADR-0137): where the blocks held by the toggle at [i] end: the
+/// blocks after it with a greater indent than its own, up to the first that
+/// is not (the index after the last one held; `i + 1` when it holds none).
+int toggleEnd(List<DocBlock> blocks, int i) {
+  var j = i + 1;
+  while (j < blocks.length && blocks[j].indent > blocks[i].indent) {
+    j++;
+  }
+  return j;
 }
 
 /// Adjacent runs with the same style become one; empty runs go. Two bodies
@@ -237,6 +255,7 @@ class DocumentBody {
       if (b.id.isEmpty || b.id.length > 64) return 'a block id is 1 to 64 characters';
       if (!ids.add(b.id)) return 'two blocks have the same id';
       if (b.indent < 0 || b.indent > maxBlockIndent) return 'an indent is 0 to $maxBlockIndent';
+      if (b.toggle && b.type != BlockType.paragraph) return 'a toggle is a paragraph';
       if (b.type == BlockType.attachment) {
         final a = b.attachment;
         if (a == null) return 'an attachment block names its file';
@@ -280,7 +299,8 @@ DocBlock _block(Object? b) {
   }
   final runs = b['runs'];
   if (runs is! List) throw const FormatException('a text block has runs');
-  return DocBlock(id, type, runs: [for (final r in runs) _run(r)], checked: b['checked'] == true, indent: indent);
+  return DocBlock(id, type,
+      runs: [for (final r in runs) _run(r)], checked: b['checked'] == true, indent: indent, toggle: b['toggle'] == true);
 }
 
 TextRun _run(Object? r) {
@@ -363,7 +383,7 @@ DocumentBody withLinkTitles(DocumentBody body, String? Function(String id) title
 
   final blocks = [
     for (final b in body.blocks)
-      DocBlock(b.id, b.type, checked: b.checked, indent: b.indent, attachment: b.attachment, runs: [
+      DocBlock(b.id, b.type, checked: b.checked, indent: b.indent, attachment: b.attachment, toggle: b.toggle, runs: [
         for (final r in b.runs) current(r),
       ]),
   ];
