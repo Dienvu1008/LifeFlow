@@ -1871,6 +1871,44 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get addKindTask => 'Tehtävä';
+
+  @override
+  String get addKindEvent => 'Tapahtuma';
+
+  @override
+  String get addNewSubtask => 'Uusi alitehtävä';
+
+  @override
+  String get addWhen => 'Milloin';
+
+  @override
+  String get addStart => 'Alku';
+
+  @override
+  String get addEnd => 'Loppu';
+
+  @override
+  String get addDue => 'Määräaika';
+
+  @override
+  String get addRepeat => 'Toista';
+
+  @override
+  String get addFullPage => 'Avaa koko sivu';
+
+  @override
+  String get addTitleNeeded => 'Kirjoita otsikko.';
+
+  @override
+  String get addStartNeeded => 'Valitse, milloin se alkaa.';
+
+  @override
+  String addSavedNotAll(String why) {
+    return 'Lisätty, mutta ei kaikkea: $why';
+  }
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

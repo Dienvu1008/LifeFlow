@@ -1879,6 +1879,44 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get addKindTask => 'Tarea';
+
+  @override
+  String get addKindEvent => 'Evento';
+
+  @override
+  String get addNewSubtask => 'Nueva subtarea';
+
+  @override
+  String get addWhen => 'Cuándo';
+
+  @override
+  String get addStart => 'Inicio';
+
+  @override
+  String get addEnd => 'Fin';
+
+  @override
+  String get addDue => 'Vence';
+
+  @override
+  String get addRepeat => 'Repetir';
+
+  @override
+  String get addFullPage => 'Abrir la página completa';
+
+  @override
+  String get addTitleNeeded => 'Escribe un título.';
+
+  @override
+  String get addStartNeeded => 'Elige cuándo empieza.';
+
+  @override
+  String addSavedNotAll(String why) {
+    return 'Se añadió, pero no todo: $why';
+  }
+
+  @override
   String get navGoals => 'Metas';
 
   @override

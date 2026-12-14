@@ -216,3 +216,9 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 179 | Both | In a document, tap a [[link]] once (Windows: a plain click; Android: a tap) | The preview (sheet or popup); no caret, no keyboard, also after closing it | **auto (link_preview_test) + anh** |
 | 180 | Both | Calendar or Time grid: tap a slot, then Schedule a task here | A sheet from the bottom with a long list; no keyboard; the search button beside the title opens the search | **auto + anh** |
 | 181 | Both | Calendar: Month, then Week (and Day) | The hours reach the bottom of the screen; zoom in to scroll; zoom out stops there; back to Month and Week fits again | **auto + anh** |
+| | | **UX23: one sheet to add a task or an event (ADR-0139)** | | |
+| 182 | Both | Overview: + then New task; also a list's Add task, a task's Add subtask, the Calendar's and the Time grid's slot then New task | The same sheet from the bottom: title (keyboard up), start, end, due, repeat, place, notes; a subtask has no Task/Event switch | **auto (add_sheet_test) + anh** |
+| 183 | Both | In the sheet type a title and notes, then tap Event | Same title and notes; a start at 09:00 today (or the slot's); no due date | **auto + anh** |
+| 184 | Both | Fill it in, tap Add | Added; the sheet goes; it shows where it belongs (its list, its time) | **auto + anh** |
+| 185 | Both | Type a title, tap Open the full page | It is added, and its own page opens for the rest (files, checklist, reminders, calendar) | **auto + anh** |
+| 186 | Android | On the phone, the sheet with the keyboard up | Nothing cut off; the fields scroll above the keyboard; Add reachable | **auto + anh** |

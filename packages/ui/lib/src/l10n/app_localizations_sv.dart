@@ -1874,6 +1874,44 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get addKindTask => 'Uppgift';
+
+  @override
+  String get addKindEvent => 'Händelse';
+
+  @override
+  String get addNewSubtask => 'Ny deluppgift';
+
+  @override
+  String get addWhen => 'När';
+
+  @override
+  String get addStart => 'Start';
+
+  @override
+  String get addEnd => 'Slut';
+
+  @override
+  String get addDue => 'Förfaller';
+
+  @override
+  String get addRepeat => 'Upprepa';
+
+  @override
+  String get addFullPage => 'Öppna hela sidan';
+
+  @override
+  String get addTitleNeeded => 'Skriv en titel.';
+
+  @override
+  String get addStartNeeded => 'Välj när det börjar.';
+
+  @override
+  String addSavedNotAll(String why) {
+    return 'Tillagd, men inte allt: $why';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override

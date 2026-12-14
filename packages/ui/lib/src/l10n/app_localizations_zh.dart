@@ -1807,6 +1807,44 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get addKindTask => '任务';
+
+  @override
+  String get addKindEvent => '活动';
+
+  @override
+  String get addNewSubtask => '新建子任务';
+
+  @override
+  String get addWhen => '时间';
+
+  @override
+  String get addStart => '开始';
+
+  @override
+  String get addEnd => '结束';
+
+  @override
+  String get addDue => '截止';
+
+  @override
+  String get addRepeat => '重复';
+
+  @override
+  String get addFullPage => '打开完整页面';
+
+  @override
+  String get addTitleNeeded => '请输入标题。';
+
+  @override
+  String get addStartNeeded => '请选择开始时间。';
+
+  @override
+  String addSavedNotAll(String why) {
+    return '已添加，但未全部保存：$why';
+  }
+
+  @override
   String get navGoals => '目标';
 
   @override

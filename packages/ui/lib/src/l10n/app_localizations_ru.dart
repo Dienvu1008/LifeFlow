@@ -1879,6 +1879,44 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get addKindTask => 'Задача';
+
+  @override
+  String get addKindEvent => 'Событие';
+
+  @override
+  String get addNewSubtask => 'Новая подзадача';
+
+  @override
+  String get addWhen => 'Когда';
+
+  @override
+  String get addStart => 'Начало';
+
+  @override
+  String get addEnd => 'Конец';
+
+  @override
+  String get addDue => 'Срок';
+
+  @override
+  String get addRepeat => 'Повтор';
+
+  @override
+  String get addFullPage => 'Открыть всю страницу';
+
+  @override
+  String get addTitleNeeded => 'Введите название.';
+
+  @override
+  String get addStartNeeded => 'Выберите, когда начало.';
+
+  @override
+  String addSavedNotAll(String why) {
+    return 'Добавлено, но не полностью: $why';
+  }
+
+  @override
   String get navGoals => 'Цели';
 
   @override

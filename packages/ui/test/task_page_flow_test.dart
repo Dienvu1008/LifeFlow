@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('task-page-add-subtask')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'Pay the fee');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Pay the fee');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pumpAndSettle();
     expect(w.calls.last, 'create:Pay the fee:p');

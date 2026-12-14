@@ -222,7 +222,7 @@ void main() {
     await tapSlot(tester, thu, 9 * 60);
     await tester.tap(find.byKey(const Key('slot-task')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Call');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Call');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pumpAndSettle();
     expect(w.calls.sublist(w.calls.length - 2), [

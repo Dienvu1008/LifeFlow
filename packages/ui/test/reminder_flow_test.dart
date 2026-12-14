@@ -192,11 +192,13 @@ void main() {
     await tester.tap(find.byIcon(Icons.calendar_month_outlined));
     await tester.pumpAndSettle();
     await newEventFromSlot(tester);
+    // UX23: added from the sheet, its reminders on its full page.
     await tester.enterText(find.byKey(const Key('event-title')), 'Standup');
+    await tapKey(tester, 'add-full-page');
+    expect(w.calls.last, startsWith('event.create:Standup|'));
     await addReminder(tester, '15 minutes before');
     await tapKey(tester, 'event-save');
     expect(w.calls.last, 'reminders:event:ev0:15m');
-    expect(w.calls[w.calls.length - 2], startsWith('event.create:Standup|'));
   });
 
   group('Settings → Reminders', () {

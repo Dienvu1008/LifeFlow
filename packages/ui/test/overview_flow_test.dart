@@ -116,7 +116,7 @@ void main() {
     expect(find.text('Groceries'), findsOneWidget);
     await tapAddTask(tester);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Milk');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Milk');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pumpAndSettle();
     expect(w.calls.last, 'create:Milk:null');
@@ -126,7 +126,7 @@ void main() {
     final w = world();
     await pumpApp(tester, w);
     await menu(tester, 'Home', 'Add task');
-    await tester.enterText(find.byType(TextField), 'Fix the door');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Fix the door');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pumpAndSettle();
     expect(w.calls.last, 'create:Fix the door:null:Home');

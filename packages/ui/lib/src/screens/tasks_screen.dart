@@ -11,9 +11,9 @@ import '../task_actions.dart';
 import '../search/search_page.dart' show openSearch;
 import '../task_tree.dart';
 import '../widgets/options_menu.dart';
-import 'event_editor.dart';
 import 'focus_page.dart';
 import 'overview_view.dart';
+import 'add_sheet.dart';
 import 'timeline_view.dart';
 import 'calendar_grid_view.dart' show timelineSelectionProvider;
 import 'calendar_screen.dart' show gridAddDial;
@@ -48,7 +48,9 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
   String? _revealId;
 
   Future<void> _addTask(String? parentId) async {
-    final id = await addTaskWithDialog(context, ref, parentId);
+    // UX23 (ADR-0139): the add sheet (a subtask: a task only).
+    final added = await showAddSheet(context, ref, parentId: parentId);
+    final id = added?.kind == AddKind.task ? added!.id : null;
     if (id == null || !mounted) return;
     setState(() => _revealId = id);
   }
@@ -79,7 +81,7 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
                 onSearch: () => openSearch(context),
                 onTask: () => _addTask(null),
                 onList: () => addList(context, ref),
-                onEvent: () => openEventEditor(context, ref),
+                onEvent: () => showAddSheet(context, ref, kind: AddKind.event),
               )
             : null,
         body: ReadableWidth(child: OverviewView(

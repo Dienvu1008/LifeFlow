@@ -28,7 +28,8 @@ import 'overview_view.dart' show colourName, pickColour, pickList, runMove;
 import 'shelf_screens.dart' show archiveFlow;
 import 'extra_time_editor.dart';
 import 'schedule_editor.dart';
-import 'tasks_screen.dart' show addTaskWithDialog, showTextDialog, trashTask;
+import 'tasks_screen.dart' show showTextDialog, trashTask;
+import 'add_sheet.dart';
 import '../workspace/workspace.dart';
 
 /// The task's own page: what it is for every time. UX10 (ADR-0121): one time
@@ -268,8 +269,9 @@ class _TaskPageState extends ConsumerState<TaskPage> {
                 child: TextButton.icon(
                   key: const Key('task-page-add-subtask'),
                   onPressed: () async {
-                    final id = await addTaskWithDialog(context, ref, t.id);
-                    if (id != null) ref.read(collapsedItemsProvider.notifier).expand(t.id);
+                    // UX23 (ADR-0139): the add sheet, a task only.
+                    final added = await showAddSheet(context, ref, parentId: t.id);
+                    if (added != null) ref.read(collapsedItemsProvider.notifier).expand(t.id);
                   },
                   icon: const Icon(Icons.add),
                   label: Text(l.ovAddSubtask),

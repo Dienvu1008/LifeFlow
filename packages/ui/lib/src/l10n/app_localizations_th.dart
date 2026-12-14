@@ -1850,6 +1850,44 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get addKindTask => 'งาน';
+
+  @override
+  String get addKindEvent => 'กิจกรรม';
+
+  @override
+  String get addNewSubtask => 'งานย่อยใหม่';
+
+  @override
+  String get addWhen => 'เมื่อไร';
+
+  @override
+  String get addStart => 'เริ่ม';
+
+  @override
+  String get addEnd => 'สิ้นสุด';
+
+  @override
+  String get addDue => 'กำหนดส่ง';
+
+  @override
+  String get addRepeat => 'ทำซ้ำ';
+
+  @override
+  String get addFullPage => 'เปิดหน้าเต็ม';
+
+  @override
+  String get addTitleNeeded => 'ใส่ชื่อ';
+
+  @override
+  String get addStartNeeded => 'เลือกเวลาเริ่ม';
+
+  @override
+  String addSavedNotAll(String why) {
+    return 'เพิ่มแล้ว แต่ยังบันทึกไม่ครบ: $why';
+  }
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

@@ -1871,6 +1871,44 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
+  String get addKindTask => 'Oppgave';
+
+  @override
+  String get addKindEvent => 'Hendelse';
+
+  @override
+  String get addNewSubtask => 'Ny deloppgave';
+
+  @override
+  String get addWhen => 'Når';
+
+  @override
+  String get addStart => 'Start';
+
+  @override
+  String get addEnd => 'Slutt';
+
+  @override
+  String get addDue => 'Frist';
+
+  @override
+  String get addRepeat => 'Gjenta';
+
+  @override
+  String get addFullPage => 'Åpne hele siden';
+
+  @override
+  String get addTitleNeeded => 'Skriv en tittel.';
+
+  @override
+  String get addStartNeeded => 'Velg når det starter.';
+
+  @override
+  String addSavedNotAll(String why) {
+    return 'Lagt til, men ikke alt: $why';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override

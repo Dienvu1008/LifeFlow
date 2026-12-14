@@ -152,7 +152,9 @@ void main() {
     await pumpApp(tester, w);
     await goToTab(tester, 'Calendar');
     await newEventFromSlot(tester);
+    // UX23: added from the sheet, its files on its full page.
     await tester.enterText(find.byKey(const Key('event-title')), 'Lecture');
+    await tapKey(tester, 'add-full-page');
     await tapKey(tester, 'file-add');
     expect(w.calls.last, 'file.add:slides.pdf', reason: 'kept now, saved with the event');
     await tapKey(tester, 'event-save');
