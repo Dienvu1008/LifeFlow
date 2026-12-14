@@ -196,6 +196,24 @@ class FakeDocuments implements DocumentService, DocumentQueries, SearchQueries, 
     return CommandOk(id, Version(docs[id]!.version), const []);
   }
 
+  // UX25 (ADR-0141): pins are recorded; the Calendar's range is the test's.
+  CommandResult _pinned(String id, String call) {
+    calls.add(call);
+    if (_failure() case final f?) return f;
+    return CommandOk(id, Version(docs[id]?.version ?? 1), const []);
+  }
+
+  @override
+  Future<CommandResult> pin(String id, SchedulePointInput start, SchedulePointInput end) async =>
+      _pinned(id, 'doc.pin:$id:$start-$end');
+
+  @override
+  Future<CommandResult> movePin(String id, String pinId, SchedulePointInput start, SchedulePointInput end) async =>
+      _pinned(id, 'doc.movePin:$id:$pinId:$start-$end');
+
+  @override
+  Future<CommandResult> unpin(String id, String pinId) async => _pinned(id, 'doc.unpin:$id:$pinId');
+
   // --- DocumentQueries ---------------------------------------------------------
 
   DocumentNodeView _node(FakeDoc d) =>

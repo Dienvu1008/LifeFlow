@@ -687,6 +687,20 @@ class DocumentLinks extends Table with SyncableColumns {
   Set<Column> get primaryKey => {id};
 }
 
+/// UX25 (schema v28, ADR-0141): a document pinned to a span of one day, to
+/// plan reading it. No repeat: pinning it again is another pin. [day],
+/// [startTime] and [endTime] are on the clock of [zone].
+@DataClassName('DocumentPinRow')
+class DocumentPins extends Table with SyncableColumns {
+  TextColumn get documentId => text()();
+  TextColumn get day => text()();
+  TextColumn get startTime => text()();
+  TextColumn get endTime => text()();
+  TextColumn get zone => text()();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Rows whose search text or `[[…]]` links changed since the index last
 /// caught up (written by SQL triggers, read by `catchUpSearch`). Device
 /// bookkeeping: not exported, not synced.

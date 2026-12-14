@@ -1953,6 +1953,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get itemTimesNone => 'Aún no hay nada planificado.';
 
   @override
+  String get calPinDocument => 'Fijar un documento aquí';
+
+  @override
+  String get calPickDocument => '¿Qué documento fijar?';
+
+  @override
+  String get calNoDocuments => 'Aún no hay documentos.';
+
+  @override
+  String pinToRead(String time) {
+    return 'Para leer, $time';
+  }
+
+  @override
+  String get pinRemove => 'Quitar la fijación';
+
+  @override
+  String get pinOpen => 'Abrir el documento';
+
+  @override
   String get navGoals => 'Metas';
 
   @override

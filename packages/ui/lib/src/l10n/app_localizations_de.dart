@@ -1957,6 +1957,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get itemTimesNone => 'Noch nichts geplant.';
 
   @override
+  String get calPinDocument => 'Hier ein Dokument anheften';
+
+  @override
+  String get calPickDocument => 'Welches Dokument anheften?';
+
+  @override
+  String get calNoDocuments => 'Noch keine Dokumente.';
+
+  @override
+  String pinToRead(String time) {
+    return 'Zum Lesen, $time';
+  }
+
+  @override
+  String get pinRemove => 'Nicht mehr anheften';
+
+  @override
+  String get pinOpen => 'Dokument öffnen';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

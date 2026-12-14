@@ -49,7 +49,7 @@ part 'app_database.g.dart';
     Milestones, GoalLinks,
     WorkspaceSettings, SyncBase, SyncState, SyncReviews,
     SpaceMembers, SyncParked, MemberCards,
-    Documents, DocumentRevisions, DocumentLinks, SearchPending, DocumentLinkIndex,
+    Documents, DocumentRevisions, DocumentLinks, DocumentPins, SearchPending, DocumentLinkIndex,
     DocumentFileIndex, PdfTextState,
     AiSessions, AiMessages, AiProposals,
   ],
@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// The schema this build writes (and the newest export it accepts).
-  static const currentSchemaVersion = 27;
+  static const currentSchemaVersion = 28;
 
   /// The last schema that changed a synced record's shape: what a sealed
   /// record says it is (ADR-0056). v12 changed only the local outbox. v13
@@ -78,7 +78,8 @@ class AppDatabase extends _$AppDatabase {
   /// differs per time: notes, place and subtasks of one time, and the
   /// variations of one repeat. v26 (ADR-0120) adds a task's subtask lock and
   /// the subtasks ticked for one time. v27 (ADR-0122) adds an event's notes.
-  static const recordSchemaVersion = 27;
+  /// v28 (ADR-0141) adds the pins of documents to a time.
+  static const recordSchemaVersion = 28;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -97,8 +98,14 @@ class AppDatabase extends _$AppDatabase {
           await _createExtraTimeIndexes();
           await _createChecklistIndexes();
           await customStatement('CREATE INDEX series_variations_task ON series_variations (task_id)');
+          await _createPinIndexes();
         },
         onUpgrade: (m, from, to) async {
+          if (from < 28) {
+            // UX25 (ADR-0141): documents pinned to a time.
+            await m.createTable(documentPins);
+            await _createPinIndexes();
+          }
           if (from < 27) {
             // UX11 (ADR-0122): an event's notes.
             if (from >= 4) await m.addColumn(events, events.notes);
@@ -379,6 +386,11 @@ class AppDatabase extends _$AppDatabase {
   }
 
   /// UX6: the checklists of a task's times.
+  Future<void> _createPinIndexes() async {
+    await customStatement('CREATE INDEX document_pins_day ON document_pins (workspace_id, day)');
+    await customStatement('CREATE INDEX document_pins_document ON document_pins (document_id)');
+  }
+
   Future<void> _createChecklistIndexes() async {
     await customStatement('CREATE INDEX time_checklists_task ON time_checklists (task_id)');
   }

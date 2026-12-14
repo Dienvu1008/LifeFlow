@@ -1891,6 +1891,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get itemTimesNone => '아직 계획된 시간이 없습니다.';
 
   @override
+  String get calPinDocument => '여기에 문서 고정';
+
+  @override
+  String get calPickDocument => '어떤 문서를 고정할까요?';
+
+  @override
+  String get calNoDocuments => '아직 문서가 없습니다.';
+
+  @override
+  String pinToRead(String time) {
+    return '읽을 시간, $time';
+  }
+
+  @override
+  String get pinRemove => '고정 해제';
+
+  @override
+  String get pinOpen => '문서 열기';
+
+  @override
   String get navGoals => '목표';
 
   @override

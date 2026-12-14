@@ -30,6 +30,7 @@ import '../widgets/options_menu.dart';
 import '../widgets/schedule_fields.dart';
 import '../widgets/speed_dial.dart';
 import 'calendars_dialog.dart';
+import 'document_pins_ui.dart' show PinSheetBody;
 import 'calendar_grid_view.dart';
 import 'event_editor.dart';
 import 'extra_time_editor.dart';
@@ -313,6 +314,8 @@ Widget? gridAddDial(BuildContext context, WidgetRef ref, StateProvider<GridSelec
           SpeedDialEntry(key: 'slot-schedule', label: l.calScheduleTask, icon: Icons.schedule, onPressed: () => pick('schedule')),
           SpeedDialEntry(key: 'slot-task', label: l.calNewTask, icon: Icons.check_box_outlined, onPressed: () => pick('task')),
           SpeedDialEntry(key: 'slot-event', label: l.calNewEvent, icon: Icons.event_outlined, onPressed: () => pick('event')),
+          // UX25 (ADR-0141): a document to read in that span.
+          SpeedDialEntry(key: 'slot-pin', label: l.calPinDocument, icon: Icons.push_pin_outlined, onPressed: () => pick('pin')),
         ],
       ),
   );
@@ -369,7 +372,7 @@ void openEntryOnGrid(BuildContext context, WidgetRef ref, CalendarEntry e, _View
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.only(bottom: 16),
-          child: TimeSheetBody(tile: _EntryTile(e, v, inSheet: true), task: e.task, event: e.event),
+          child: _sheetOf(e, v),
         ),
       ),
     ),
@@ -500,7 +503,35 @@ Future<void> _slotAction(BuildContext context, WidgetRef ref, String choice, Gri
       await _scheduleTaskIn(context, ref, start, span, today: today);
     case 'schedule-event':
       await _scheduleEventIn(context, ref, span, today: today);
+    case 'pin':
+      await _pinDocumentIn(context, ref, span.start, span.end!);
   }
+}
+
+/// UX25 (ADR-0141): a document pinned to [start]..[end]; pinned again
+/// elsewhere it is another pin.
+Future<void> _pinDocumentIn(BuildContext context, WidgetRef ref, SchedulePointInput start, SchedulePointInput end) async {
+  final l = context.l10n;
+  final docs = await ref.read(documentQueriesProvider).watchTree().first;
+  if (!context.mounted) return;
+  final byId = {for (final d in docs) d.id: d};
+  String pathOf(DocumentNodeView d) {
+    final up = <String>[];
+    for (var p = d.parentId == null ? null : byId[d.parentId]; p != null && up.length < 8; p = p.parentId == null ? null : byId[p.parentId]) {
+      up.insert(0, p.title);
+    }
+    return up.join(' / ');
+  }
+
+  final picked = await _showPicker<DocumentNodeView>(context, _PickItem<DocumentNodeView>(
+    title: l.calPickDocument,
+    empty: l.calNoDocuments,
+    items: [
+      for (final d in docs) _Pickable(value: d, key: 'pick-doc-${d.id}', title: d.title, subtitle: pathOf(d)),
+    ],
+  ));
+  if (picked == null || !context.mounted) return;
+  await reportResult(context, ref.read(documentServiceProvider).pin(picked.id, start, end));
 }
 
 /// An existing task in [start] (another time of it, if it has a schedule).
@@ -726,6 +757,7 @@ class _GridBlock extends ConsumerWidget {
                             style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                       Row(children: [
                         if (e.task != null) Icon(done ? Icons.check_box : Icons.check_box_outline_blank, size: 12),
+                        if (e.pin != null) const Icon(Icons.push_pin_outlined, size: 12, key: Key('pin-mark')),
                         if (conflicted) Icon(Icons.warning_amber_rounded, size: 12, color: theme.colorScheme.error),
                         Expanded(
                           child: Text(e.title,
@@ -904,6 +936,10 @@ class _MonthCell extends ConsumerWidget {
   }
 }
 
+/// An item's sheet: its time's (a task's or an event's), or a pin's (UX25).
+Widget _sheetOf(CalendarEntry e, _ViewData v) =>
+    e.pin != null ? PinSheetBody(pin: e.pin!) : TimeSheetBody(tile: _EntryTile(e, v, inSheet: true), task: e.task, event: e.event);
+
 /// A full row: an event row, or the task's own row (D6).
 class _EntryTile extends ConsumerWidget {
   const _EntryTile(this.e, this.v, {this.inSheet = false});
@@ -941,7 +977,7 @@ class _EntryChip extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: Semantics(
         button: true,
-        label: '${e.task != null ? 'Task' : 'Event'} ${[...path, e.title].join(' / ')}, $time'
+        label: '${e.task != null ? 'Task' : e.pin != null ? 'Document' : 'Event'} ${[...path, e.title].join(' / ')}, $time'
             '${e.isCancelled ? ', cancelled' : ''}${done ? ', done' : ''}${conflicted ? ', overlaps' : ''}',
         excludeSemantics: true,
         child: InkWell(
@@ -952,7 +988,7 @@ class _EntryChip extends ConsumerWidget {
             builder: (_) => SafeArea(
                 child: Padding(
                     padding: const EdgeInsets.only(bottom: 16),
-                    child: TimeSheetBody(tile: _EntryTile(e, v, inSheet: true), task: e.task, event: e.event))),
+                    child: _sheetOf(e, v))),
           ),
           child: Container(
             padding: const EdgeInsets.fromLTRB(6, 4, 4, 4),
@@ -966,6 +1002,7 @@ class _EntryChip extends ConsumerWidget {
               children: [
                 Row(children: [
                   if (e.task != null) Icon(done ? Icons.check_box : Icons.check_box_outline_blank, size: 12),
+                  if (e.pin != null) const Icon(Icons.push_pin_outlined, size: 12),
                   if (conflicted) Icon(Icons.warning_amber_rounded, size: 12, color: theme.colorScheme.error),
                   Expanded(
                     child: Text(time, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelSmall),
@@ -1007,6 +1044,8 @@ Color _colorOf(WidgetRef ref, CalendarEntry e, ThemeData theme) {
     final c = shownColorIndexOf(ref.watch(tasksByIdProvider), task.taskId);
     return c != null && c >= 0 && c < itemPalette.length ? itemPalette[c].on(theme.brightness) : theme.colorScheme.tertiary;
   }
+  // UX25 (ADR-0141): a pinned document, in one colour of its own.
+  if (e.pin != null) return theme.colorScheme.secondary;
   final own = (ref.watch(overviewEventsProvider).valueOrNull ?? const <OverviewEventView>[])
       .where((x) => x.id == e.event!.eventId)
       .firstOrNull

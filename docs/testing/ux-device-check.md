@@ -229,3 +229,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 190 | Both | A repeating task on the grid: drag one of its times | Only that time moves; the others stay | **auto + anh** |
 | 191 | Both | Set the editor's time zone to another one | The grid button is off; its tooltip says to set this device's zone first | **auto + anh** |
 | 192 | Both | A task's page (and an event's editor), at the end: Its times | A grid of its times first; List shows them from today; a tap opens that time | **auto + anh** |
+| | | **UX25: documents pinned to a time (ADR-0141)** | | |
+| 193 | Both | Calendar Day or Week (or the Time grid): tap a free time, then + and Pin a document here | A sheet with every document (its parents under its title); the one tapped shows as a block with a pin in that span | **auto (document_pins_flow_test) + anh** |
+| 194 | Both | Tap the pinned block | Its sheet: To read, its time; Open the document opens it; Remove the pin takes it away | **auto + anh** |
+| 195 | Both | Drag the pinned block, or tap it and drag its bottom dot | It moves (or ends later); the same on another device after a sync | **auto + anh** |
+| 196 | Both | Pin the same document at another time | Two blocks; nothing repeats | **auto + anh** |
+| 197 | Both | Timeline list on that day | A row with a pin: To read, its time; a tap opens the document; its X removes the pin | **auto + anh** |
+| 198 | Both | Put the document in the trash, then restore it | Its pins go with it and come back | **auto + anh** |

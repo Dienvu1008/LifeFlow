@@ -11,6 +11,9 @@
 //                    with the ones that went with it)
 //   restoreRevision  id, revisionId (the new one), fromRevisionId
 //   link / unlink    id, itemType (task|event|goal), itemId
+//   pin / movePin    id, pinId, day, startTime, endTime, zone (UX25: a span of
+//                    one day; pin makes a new pin, movePin moves one)
+//   unpin            id, pinId
 //
 // Every save writes exactly one revision with the whole title and body; a
 // revision is written once and never changed (DOC-002, DOC-006).
@@ -23,6 +26,7 @@ import 'package:foundation/foundation.dart';
 
 import 'app_database.dart';
 import 'command_gateway.dart';
+import 'document_pin_rows.dart';
 import 'organize_ops.dart' show Keyed, keyAfter, keyAtEnd;
 
 /// The id of a document's link to a task, an event or a goal.
@@ -337,6 +341,60 @@ class DocumentCommandHandler implements CommandHandler {
         await write(const DocumentsCompanion());
         return outcome('update', {'link': lid, 'change': op}, op == 'link' ? 'DocumentLinked' : 'DocumentUnlinked',
             {'itemType': type, 'itemId': itemId});
+
+      case 'pin':
+      case 'movePin':
+      case 'unpin':
+        // UX25 (ADR-0141): a span to read it in; the document's version moves
+        // with it, as with a link.
+        final pinId = cmd.payload['pinId'];
+        if (pinId is! String || pinId.isEmpty || pinId.length > maxPinIdLength) throw DomainRejection('a pin needs an id');
+        final existing = await (db.select(db.documentPins)..where((p) => p.id.equals(pinId))).getSingleOrNull();
+        final DocumentPinRow next;
+        if (op == 'pin') {
+          if (existing != null) throw DomainRejection('the pin already exists');
+        } else if (existing == null || existing.deletedAt != null || existing.documentId != id || existing.workspaceId != ws) {
+          throw DomainRejection('pin not found');
+        }
+        if (op == 'unpin') {
+          next = existing!.copyWith(
+              deletedAt: Value(now), deletedBy: Value(cmd.actor.toString()), version: existing.version + 1, updatedAt: now);
+        } else {
+          final p = cmd.payload;
+          final why = pinSpanError(p['day'], p['startTime'], p['endTime'], p['zone']);
+          if (why != null) throw DomainRejection(why);
+          final (day, start, end, zone) = (p['day'] as String, p['startTime'] as String, p['endTime'] as String, p['zone'] as String);
+          if (existing != null &&
+              existing.day == day &&
+              existing.startTime == start &&
+              existing.endTime == end &&
+              existing.zone == zone) {
+            throw DomainRejection('nothing changed');
+          }
+          next = existing == null
+              ? DocumentPinRow(
+                  id: pinId,
+                  workspaceId: ws,
+                  ownerId: doc.ownerId,
+                  version: 1,
+                  createdAt: now,
+                  updatedAt: now,
+                  documentId: id,
+                  day: day,
+                  startTime: start,
+                  endTime: end,
+                  zone: zone)
+              : existing.copyWith(day: day, startTime: start, endTime: end, zone: zone, version: existing.version + 1, updatedAt: now);
+        }
+        await db.into(db.documentPins).insertOnConflictUpdate(next.toCompanion(false));
+        await _outbox(db, cmd, 'documentPin', pinId, switch (op) { 'pin' => 'create', 'unpin' => 'delete', _ => 'update' },
+            existing?.version, next.toJson(), now);
+        await write(const DocumentsCompanion());
+        return outcome('update', {'pin': pinId, 'change': op}, switch (op) {
+          'pin' => 'DocumentPinned',
+          'unpin' => 'DocumentUnpinned',
+          _ => 'DocumentPinMoved',
+        });
     }
     throw DomainRejection('unknown op: $op');
   }

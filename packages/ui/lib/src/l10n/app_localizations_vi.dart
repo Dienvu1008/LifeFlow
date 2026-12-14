@@ -1941,6 +1941,26 @@ class AppLocalizationsVi extends AppLocalizations {
   String get itemTimesNone => 'Chưa có thời gian nào được lên kế hoạch.';
 
   @override
+  String get calPinDocument => 'Ghim tài liệu vào đây';
+
+  @override
+  String get calPickDocument => 'Ghim tài liệu nào?';
+
+  @override
+  String get calNoDocuments => 'Chưa có tài liệu nào.';
+
+  @override
+  String pinToRead(String time) {
+    return 'Để đọc, $time';
+  }
+
+  @override
+  String get pinRemove => 'Bỏ ghim';
+
+  @override
+  String get pinOpen => 'Mở tài liệu';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

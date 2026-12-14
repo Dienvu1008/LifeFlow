@@ -1948,6 +1948,26 @@ class AppLocalizationsSv extends AppLocalizations {
   String get itemTimesNone => 'Inget är planerat än.';
 
   @override
+  String get calPinDocument => 'Fäst ett dokument här';
+
+  @override
+  String get calPickDocument => 'Vilket dokument ska fästas?';
+
+  @override
+  String get calNoDocuments => 'Inga dokument än.';
+
+  @override
+  String pinToRead(String time) {
+    return 'Att läsa, $time';
+  }
+
+  @override
+  String get pinRemove => 'Lossa';
+
+  @override
+  String get pinOpen => 'Öppna dokumentet';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

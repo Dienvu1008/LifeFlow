@@ -3434,6 +3434,42 @@ abstract class AppLocalizations {
   /// **'Nothing is planned for it yet.'**
   String get itemTimesNone;
 
+  /// UX25: the grid's + on a chosen span: a document to read then.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin a document here'**
+  String get calPinDocument;
+
+  /// No description provided for @calPickDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin which document?'**
+  String get calPickDocument;
+
+  /// No description provided for @calNoDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents yet.'**
+  String get calNoDocuments;
+
+  /// UX25: a pinned document's time.
+  ///
+  /// In en, this message translates to:
+  /// **'To read, {time}'**
+  String pinToRead(String time);
+
+  /// No description provided for @pinRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the pin'**
+  String get pinRemove;
+
+  /// No description provided for @pinOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the document'**
+  String get pinOpen;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

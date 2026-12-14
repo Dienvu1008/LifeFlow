@@ -7,6 +7,7 @@ import 'package:foundation/foundation.dart';
 
 import 'command.dart';
 import 'goals.dart' show LinkedItemState;
+import 'planning.dart' show SchedulePointInput;
 
 export 'package:domain/domain.dart'
     show
@@ -171,6 +172,17 @@ abstract interface class DocumentService {
   /// The item must be live and in the document's workspace (DOC-004).
   Future<CommandResult> link(String id, DocumentItemType type, String itemId);
   Future<CommandResult> unlink(String id, DocumentItemType type, String itemId);
+
+  /// UX25 (ADR-0141): pins [id] to [start]..[end]: timed, on one day, the
+  /// end after the start. Pinning it again is another pin. The command's
+  /// entity is the document.
+  Future<CommandResult> pin(String id, SchedulePointInput start, SchedulePointInput end);
+
+  /// Moves the pin [pinId] of [id] to another span.
+  Future<CommandResult> movePin(String id, String pinId, SchedulePointInput start, SchedulePointInput end);
+
+  /// Removes the pin [pinId] of [id].
+  Future<CommandResult> unpin(String id, String pinId);
 }
 
 abstract interface class DocumentQueries {

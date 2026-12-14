@@ -17,6 +17,7 @@ import 'package:foundation/foundation.dart' show LocalDate;
 import 'app_database.dart';
 import 'execution_rows.dart';
 import 'ai_rows.dart';
+import 'document_pin_rows.dart' show pinRowsError;
 import 'document_rows.dart';
 import 'order_backfill.dart';
 import 'organize_rows.dart';
@@ -657,7 +658,7 @@ class ProfileExport {
             'goalLink' => type == 'goal' || type == 'task' || type == 'event',
             // P05a T3: a revision needs its document; a document link its
             // document and a task, an event or a goal.
-            'documentRevision' => type == 'document',
+            'documentRevision' || 'documentPin' => type == 'document', // UX25: a pin, its document
             'documentLink' => type == 'document' || type == 'task' || type == 'event' || type == 'goal',
             // P06 T3: a message and a proposal need their session.
             'aiMessage' || 'aiProposal' => type == 'aiSession',
@@ -685,6 +686,9 @@ class ProfileExport {
     // P05a T3: documents as a command would have written them.
     final p05 = documentRowsError(records);
     if (p05 != null) bad(p05);
+    // UX25 (ADR-0141): pins as a command would have written them.
+    final pinned = pinRowsError(records['documentPin']!);
+    if (pinned != null) bad(pinned);
     // P06 T3: the assistant's history as a command would have written it.
     final p06 = aiRowsError(records);
     if (p06 != null) bad(p06);

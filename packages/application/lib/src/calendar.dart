@@ -215,12 +215,46 @@ class CalendarRange {
     required this.events,
     required this.tasks,
     required this.conflicts,
+    this.pins = const [],
     this.truncated = false,
   });
   final List<EventItem> events;
   final List<AgendaItem> tasks;
   final List<ConflictView> conflicts;
+
+  /// UX25 (ADR-0141): the documents pinned to a time in the range. They
+  /// never overlap anything (they are a plan to read, not a commitment).
+  final List<DocumentPinItem> pins;
   final bool truncated;
+}
+
+/// UX25 (ADR-0141): a document pinned to a span of one day, to plan reading
+/// it. No repeat: pinning it again is another pin.
+class DocumentPinItem {
+  const DocumentPinItem({
+    required this.pinId,
+    required this.documentId,
+    required this.title,
+    required this.start,
+    required this.end,
+    this.deviceStart,
+    this.deviceEnd,
+  });
+  final String pinId;
+  final String documentId;
+
+  /// The document's title.
+  final String title;
+
+  /// On the pin's own clock (timed, the same day).
+  final SchedulePointInput start;
+  final SchedulePointInput end;
+
+  /// The same instants on the device's wall clock (null in a fake).
+  final SchedulePointInput? deviceStart;
+  final SchedulePointInput? deviceEnd;
+
+  LocalDate get date => start.date;
 }
 
 abstract interface class CalendarQueries {

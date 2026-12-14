@@ -144,6 +144,32 @@ class DriftDocumentService implements DocumentService {
   @override
   Future<CommandResult> unlink(String id, DocumentItemType type, String itemId) =>
       _update('UnlinkDocument', id, {'op': 'unlink', 'itemType': type.name, 'itemId': itemId});
+
+  /// UX25 (ADR-0141): a span as a pin's columns; null when it is not timed
+  /// on one day of one zone.
+  static Map<String, Object?>? _span(SchedulePointInput start, SchedulePointInput end) {
+    if (!start.isTimed || !end.isTimed || start.date != end.date || start.zone != end.zone) return null;
+    return {'day': '${start.date}', 'startTime': '${start.time}', 'endTime': '${end.time}', 'zone': start.zone};
+  }
+
+  static const _notOneDay = CommandFailure(CommandFailureKind.validationFailed, reason: 'a pin is a span of one day');
+
+  @override
+  Future<CommandResult> pin(String id, SchedulePointInput start, SchedulePointInput end) async {
+    final span = _span(start, end);
+    if (span == null) return _notOneDay;
+    return _update('PinDocument', id, {'op': 'pin', 'pinId': _uuid.v7(), ...span});
+  }
+
+  @override
+  Future<CommandResult> movePin(String id, String pinId, SchedulePointInput start, SchedulePointInput end) async {
+    final span = _span(start, end);
+    if (span == null) return _notOneDay;
+    return _update('MoveDocumentPin', id, {'op': 'movePin', 'pinId': pinId, ...span});
+  }
+
+  @override
+  Future<CommandResult> unpin(String id, String pinId) => _update('UnpinDocument', id, {'op': 'unpin', 'pinId': pinId});
 }
 
 class DriftDocumentQueries implements DocumentQueries {

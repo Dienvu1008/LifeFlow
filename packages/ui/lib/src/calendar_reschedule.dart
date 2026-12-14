@@ -95,6 +95,10 @@ bool canDragEntry(CalendarEntry e) {
 /// Moves [e] by [shift] and reports the result. [shift] is not zero.
 Future<void> rescheduleEntry(BuildContext context, WidgetRef ref, CalendarEntry e, Shift shift) async {
   if (shift.isNone) return;
+  // UX25 (ADR-0141): a pinned document moves its pin.
+  if (e.pin case final p?) {
+    return _report(context, ref.read(documentServiceProvider).movePin(p.documentId, p.pinId, shiftPoint(p.start, shift), shiftPoint(p.end, shift)));
+  }
   final t = e.task;
   final ev = e.event;
   final extras = ref.read(extraTimesProvider);
@@ -156,6 +160,10 @@ Future<void> retimeEntry(BuildContext context, WidgetRef ref, CalendarEntry e, {
   final minutes = to - from;
   SchedulePointInput endOf(SchedulePointInput start, SchedulePointInput? end) =>
       end == null || !end.isTimed ? shiftPoint(start, Shift(days: 0, minutes: minutes)) : shiftPoint(end, endShift);
+  if (e.pin case final p?) {
+    final s = shiftPoint(p.start, startShift);
+    return _report(context, ref.read(documentServiceProvider).movePin(p.documentId, p.pinId, s, endOf(s, p.end)));
+  }
   final t = e.task;
   final ev = e.event;
   final extras = ref.read(extraTimesProvider);

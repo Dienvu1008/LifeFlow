@@ -1957,6 +1957,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get itemTimesNone => 'Rien n’est encore prévu.';
 
   @override
+  String get calPinDocument => 'Épingler un document ici';
+
+  @override
+  String get calPickDocument => 'Quel document épingler ?';
+
+  @override
+  String get calNoDocuments => 'Aucun document pour l’instant.';
+
+  @override
+  String pinToRead(String time) {
+    return 'À lire, $time';
+  }
+
+  @override
+  String get pinRemove => 'Retirer l’épingle';
+
+  @override
+  String get pinOpen => 'Ouvrir le document';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override
