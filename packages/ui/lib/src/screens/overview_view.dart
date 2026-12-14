@@ -169,7 +169,8 @@ class _OverviewAddButtonState extends State<OverviewAddButton> {
         SpeedDialEntry(key: 'add-search', label: l.search, icon: Icons.search, onPressed: widget.onSearch),
         SpeedDialEntry(key: 'add-list', label: l.ovNewList, icon: Icons.folder_outlined, onPressed: widget.onList),
         SpeedDialEntry(key: 'add-event', label: l.ovNewEvent, icon: Icons.event_outlined, onPressed: widget.onEvent),
-        SpeedDialEntry(key: 'add-task', label: l.ovAddTask, icon: Icons.check_box_outlined, onPressed: widget.onTask),
+        // UX22: "New task", as New list and New event beside it.
+        SpeedDialEntry(key: 'add-task', label: l.calNewTask, icon: Icons.check_box_outlined, onPressed: widget.onTask),
       ],
     );
   }

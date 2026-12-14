@@ -132,7 +132,10 @@ void main() {
     expect(h1, greaterThan(h0 * 1.2));
     await tester.tap(find.byKey(const Key('zoom-out')));
     await tester.pumpAndSettle();
-    expect(blockHeight(tester, 'event:d@$thu'), closeTo(h0, 1));
+    // UX22: back down, never below the height that fits the day.
+    final hz = blockHeight(tester, 'event:d@$thu');
+    expect(hz, lessThan(h1));
+    expect(hz, greaterThanOrEqualTo(h0 - 1));
 
     // Ctrl + wheel up zooms in; the wheel alone does not.
     final center = tester.getCenter(find.byKey(const Key('calendar-grid')));
@@ -140,12 +143,12 @@ void main() {
     await tester.sendEventToBinding(mouse.hover(center));
     await tester.sendEventToBinding(mouse.scroll(const Offset(0, -50)));
     await tester.pumpAndSettle();
-    expect(blockHeight(tester, 'event:d@$thu'), closeTo(h0, 1));
+    expect(blockHeight(tester, 'event:d@$thu'), closeTo(hz, 1));
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendEventToBinding(mouse.scroll(const Offset(0, -50)));
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pumpAndSettle();
-    expect(blockHeight(tester, 'event:d@$thu'), greaterThan(h0 * 1.1));
+    expect(blockHeight(tester, 'event:d@$thu'), greaterThan(hz * 1.1));
 
     // Two fingers apart zoom in.
     final before = blockHeight(tester, 'event:d@$thu');
@@ -250,6 +253,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.descendant(of: find.byKey(const ValueKey('pick-task-t')), matching: find.textContaining('Not scheduled')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('pick-task-s')), matching: find.textContaining('Today')), findsOneWidget);
+    // UX22: a sheet from the bottom; the search is a button beside the
+    // title, the field (and the keyboard) only once it is tapped.
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byKey(const Key('pick-filter')), findsNothing);
+    final title = tester.getRect(find.text('Schedule which task?'));
+    final search = tester.getRect(find.byKey(const Key('pick-search')));
+    expect(search.left, greaterThanOrEqualTo(title.right - 1), reason: 'to the right of the title');
+    expect((search.center.dy - title.center.dy).abs(), lessThan(12), reason: 'on its line');
+    expect(tester.getSize(find.byKey(const Key('pick-list'))).height, greaterThan(500), reason: 'most of the height for the list');
+    await tester.tap(find.byKey(const Key('pick-search')));
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<TextField>()?.key, const Key('pick-filter'));
     await tester.enterText(find.byKey(const Key('pick-filter')), 'plan');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('pick-task-t')), findsNothing);
@@ -338,7 +354,7 @@ void main() {
     await tester.tap(find.byKey(const Key('slot-schedule-event')));
     await tester.pumpAndSettle();
     expect(find.textContaining('There is no event to schedule'), findsOneWidget);
-    expect(find.byKey(const Key('pick-filter')), findsNothing);
+    expect(find.byKey(const Key('pick-search')), findsNothing);
   });
   testWidgets('phone: four separate view buttons fit, with a large font', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;

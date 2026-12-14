@@ -23,6 +23,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/gestures.dart' show GestureRecognizer, TapGestureRecognizer;
 import 'package:flutter_quill/quill_delta.dart' show Delta;
 import '../widgets/readable_width.dart';
 
@@ -604,6 +605,22 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     c.formatText(at, title.length, q.LinkAttribute('$docLinkScheme${picked.id}'));
   }
 
+  /// UX22: a tap on a `[[…]]` link (not a web link) is the preview's.
+  GestureRecognizer? _docLinkTap(q.Attribute attribute, q.Leaf leaf) {
+    final v = attribute.value;
+    if (attribute.key != q.Attribute.link.key || v is! String || !v.startsWith(docLinkScheme)) return null;
+    return TapGestureRecognizer()..onTap = () => unawaited(_openLinkFromTap(v));
+  }
+
+  /// No caret and no keyboard: the person is reading the link. The editor's
+  /// own tap (on Android, after this one) takes the focus back, and the
+  /// preview closing would give it back too: it is let go once more then.
+  Future<void> _openLinkFromTap(String url) async {
+    _focus.unfocus();
+    await _openLink(url);
+    if (mounted) _focus.unfocus();
+  }
+
   /// What a tap on a link does (tests call it; Quill calls [_openLink]).
   @visibleForTesting
   Future<void> openLinkForTest(String url) => _openLink(url);
@@ -820,6 +837,10 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
                                 maxContentWidth: readingWidth,
                                 placeholder: l.docPlaceholder,
                                 onLaunchUrl: _openLink,
+                                // UX22: a plain tap on a [[link]] opens its
+                                // preview (Quill only opens links while
+                                // editing on Ctrl+click or a long press).
+                                customRecognizerBuilder: _docLinkTap,
                                 embedBuilders: [AttachmentEmbedBuilder(_files), FoldEmbedBuilder(onOpen: _openFold)],
                                 // UX21 (ADR-0137): a toggle's arrow; what it
                                 // holds starts under its text.
