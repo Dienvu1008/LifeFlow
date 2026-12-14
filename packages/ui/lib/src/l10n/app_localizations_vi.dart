@@ -1867,6 +1867,44 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get addKindTask => 'Công việc';
+
+  @override
+  String get addKindEvent => 'Sự kiện';
+
+  @override
+  String get addNewSubtask => 'Công việc con mới';
+
+  @override
+  String get addWhen => 'Thời gian';
+
+  @override
+  String get addStart => 'Bắt đầu';
+
+  @override
+  String get addEnd => 'Kết thúc';
+
+  @override
+  String get addDue => 'Hạn chót';
+
+  @override
+  String get addRepeat => 'Lặp lại';
+
+  @override
+  String get addFullPage => 'Mở trang đầy đủ';
+
+  @override
+  String get addTitleNeeded => 'Hãy nhập tên.';
+
+  @override
+  String get addStartNeeded => 'Hãy chọn lúc bắt đầu.';
+
+  @override
+  String addSavedNotAll(String why) {
+    return 'Đã thêm, nhưng chưa lưu được hết: $why';
+  }
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

@@ -1821,6 +1821,44 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get addKindTask => 'タスク';
+
+  @override
+  String get addKindEvent => '予定';
+
+  @override
+  String get addNewSubtask => '新しいサブタスク';
+
+  @override
+  String get addWhen => '日時';
+
+  @override
+  String get addStart => '開始';
+
+  @override
+  String get addEnd => '終了';
+
+  @override
+  String get addDue => '期限';
+
+  @override
+  String get addRepeat => '繰り返し';
+
+  @override
+  String get addFullPage => 'ページ全体を開く';
+
+  @override
+  String get addTitleNeeded => 'タイトルを入力してください。';
+
+  @override
+  String get addStartNeeded => '開始日時を選んでください。';
+
+  @override
+  String addSavedNotAll(String why) {
+    return '追加しましたが、一部は保存できませんでした: $why';
+  }
+
+  @override
   String get navGoals => '目標';
 
   @override

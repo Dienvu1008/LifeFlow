@@ -33,7 +33,8 @@ import 'calendars_dialog.dart';
 import 'calendar_grid_view.dart';
 import 'event_editor.dart';
 import 'extra_time_editor.dart';
-import 'tasks_screen.dart' show addTaskWithDialog, showTextDialog;
+import 'tasks_screen.dart' show showTextDialog;
+import 'add_sheet.dart';
 import 'time_page.dart';
 import 'timeline_view.dart' show jumpTimelineTo;
 
@@ -491,11 +492,10 @@ Future<void> _slotAction(BuildContext context, WidgetRef ref, String choice, Gri
   final start = TaskScheduleInput(start: span.start, end: span.end);
   switch (choice) {
     case 'event':
-      await openEventEditor(context, ref, date: day, time: time, endTime: endTime);
+      // UX23 (ADR-0139): the add sheet, with the span's start and end.
+      await showAddSheet(context, ref, kind: AddKind.event, date: day, time: time, endTime: endTime);
     case 'task':
-      final id = await addTaskWithDialog(context, ref, null);
-      if (id == null || !context.mounted) return;
-      await reportResult(context, ref.read(taskSchedulingProvider).setSchedule(id, start));
+      await showAddSheet(context, ref, date: day, time: time, endTime: endTime);
     case 'schedule':
       await _scheduleTaskIn(context, ref, start, span, today: today);
     case 'schedule-event':

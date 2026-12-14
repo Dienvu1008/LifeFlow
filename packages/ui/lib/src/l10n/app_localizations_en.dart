@@ -1866,6 +1866,44 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get addKindTask => 'Task';
+
+  @override
+  String get addKindEvent => 'Event';
+
+  @override
+  String get addNewSubtask => 'New subtask';
+
+  @override
+  String get addWhen => 'When';
+
+  @override
+  String get addStart => 'Start';
+
+  @override
+  String get addEnd => 'End';
+
+  @override
+  String get addDue => 'Due';
+
+  @override
+  String get addRepeat => 'Repeat';
+
+  @override
+  String get addFullPage => 'Open the full page';
+
+  @override
+  String get addTitleNeeded => 'Enter a title.';
+
+  @override
+  String get addStartNeeded => 'Choose when it starts.';
+
+  @override
+  String addSavedNotAll(String why) {
+    return 'It was added, but not all of it: $why';
+  }
+
+  @override
   String get navGoals => 'Goals';
 
   @override

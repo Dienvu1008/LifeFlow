@@ -1876,6 +1876,44 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get addKindTask => 'Tarefa';
+
+  @override
+  String get addKindEvent => 'Evento';
+
+  @override
+  String get addNewSubtask => 'Nova subtarefa';
+
+  @override
+  String get addWhen => 'Quando';
+
+  @override
+  String get addStart => 'Início';
+
+  @override
+  String get addEnd => 'Fim';
+
+  @override
+  String get addDue => 'Prazo';
+
+  @override
+  String get addRepeat => 'Repetir';
+
+  @override
+  String get addFullPage => 'Abrir a página completa';
+
+  @override
+  String get addTitleNeeded => 'Digite um título.';
+
+  @override
+  String get addStartNeeded => 'Escolha quando começa.';
+
+  @override
+  String addSavedNotAll(String why) {
+    return 'Foi adicionado, mas não tudo: $why';
+  }
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

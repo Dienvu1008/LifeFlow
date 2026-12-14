@@ -64,7 +64,7 @@ void main() {
       await pumpApp(tester, w);
       await tapAddTask(tester);
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'Buy milk');
+      await tester.enterText(find.byKey(const Key('add-title')), 'Buy milk');
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
       expect(w.calls, ['create:Buy milk:null']);
@@ -76,7 +76,7 @@ void main() {
       await pumpApp(tester, w);
       await tapAddTask(tester);
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), '   ');
+      await tester.enterText(find.byKey(const Key('add-title')), '   ');
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
       expect(w.calls, isEmpty);
@@ -89,7 +89,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Add subtask'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'Sub');
+      await tester.enterText(find.byKey(const Key('add-title')), 'Sub');
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
       expect(w.calls, ['create:Sub:p']);
@@ -103,7 +103,7 @@ void main() {
       await pumpApp(tester, w);
       await tapAddTask(tester);
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'Too deep');
+      await tester.enterText(find.byKey(const Key('add-title')), 'Too deep');
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
       expect(find.text('Subtasks may be at most 4 levels deep.'), findsOneWidget);
@@ -325,7 +325,7 @@ void main() {
       expect(find.text('Task 39'), findsNothing); // off screen
       await tapAddTask(tester);
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'Brand new');
+      await tester.enterText(find.byKey(const Key('add-title')), 'Brand new');
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
       final row = find.text('Brand new');

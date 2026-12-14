@@ -28,7 +28,7 @@ void main() {
     await settle(tester);
     await tapAddTask(tester);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Viết báo cáo');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Viết báo cáo');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await settle(tester);
 

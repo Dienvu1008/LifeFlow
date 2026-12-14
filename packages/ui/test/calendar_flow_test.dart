@@ -288,19 +288,13 @@ void main() {
       await tester.tap(find.byTooltip('Next'));
       await tester.pumpAndSettle();
       await newEventFromSlot(tester);
-      expect(find.text('$testZone (this device)'), findsOneWidget);
+      // UX23: the add sheet: the device's clock (its zone and its calendar
+      // are on the full page).
       await tester.enterText(find.byKey(const Key('event-title')), 'Review');
       await tester.enterText(find.byKey(const Key('event-location')), 'Room 2');
-      await tester.ensureVisible(find.byKey(const Key('event-calendar')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('event-calendar')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Work').last);
-      await tester.pumpAndSettle();
       await tapKey(tester, 'event-save');
-      expect(w.calls.last,
-          'event.create:Review|2026-11-10T09:00[$testZone]|2026-11-10T10:00[$testZone]|Room 2|cal-work|-');
-      expect(find.byKey(const Key('event-save')), findsNothing); // closed
+      expect(w.calls.last, 'event.create:Review|2026-11-10T09:00[$testZone]|2026-11-10T10:00[$testZone]|Room 2|-|-');
+      expect(find.byKey(const Key('add-sheet')), findsNothing); // closed
     });
 
     testWidgets('all day, repeating weekly; the start cannot be removed', (tester) async {

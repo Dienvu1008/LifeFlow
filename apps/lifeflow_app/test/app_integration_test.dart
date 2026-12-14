@@ -271,7 +271,7 @@ void main() {
     final w = await pumpApp(tester, StoragePlatform.android);
     await tapAddTask(tester);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Write the report');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Write the report');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pump();
     await settle(tester);
@@ -297,7 +297,7 @@ void main() {
     expect(find.byKey(const Key('ws-tabs-0')), findsOneWidget);
     await tapAddTask(tester);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Write the report');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Write the report');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pump();
     await settle(tester);
@@ -330,7 +330,7 @@ void main() {
     final w = await pumpApp(tester, StoragePlatform.windows, width: 1300, workspace: true);
     await tapAddTask(tester);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Write the report');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Write the report');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pump();
     await settle(tester);
@@ -363,7 +363,9 @@ void main() {
       (tester) async {
     final w = await pumpApp(tester, StoragePlatform.android);
     Future<void> add(String title) async {
-      await tester.enterText(find.byType(TextField), title);
+      // UX23: a task in the add sheet (its title), a list in a dialog.
+      final sheet = find.byKey(const Key('add-title'));
+      await tester.enterText(sheet.evaluate().isNotEmpty ? sheet : find.byType(TextField), title);
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pump();
       await settle(tester);
@@ -418,7 +420,7 @@ void main() {
     final w = await pumpApp(tester, StoragePlatform.android);
     await tapAddTask(tester);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Water the plants');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Water the plants');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pump();
     await settle(tester);
@@ -552,7 +554,7 @@ void main() {
     final w = await pumpApp(tester, StoragePlatform.android);
     await tapAddTask(tester);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Write the report');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Write the report');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pump();
     await settle(tester);
@@ -605,7 +607,7 @@ void main() {
     final w = await pumpApp(tester, StoragePlatform.android);
     await tapAddTask(tester);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Buy shoes');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Buy shoes');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pump();
     await settle(tester);
@@ -825,7 +827,7 @@ void main() {
     final w = await pumpApp(tester, StoragePlatform.android, width: 1200);
     await tapAddTask(tester);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Gym');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Gym');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pump();
     await settle(tester);
@@ -934,7 +936,7 @@ void main() {
 
     await tapAddTask(tester);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Pay the bill');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Pay the bill');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pump();
     await settle(tester);
@@ -994,7 +996,7 @@ void main() {
     // A has a task.
     await tapAddTask(tester);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'A-task');
+    await tester.enterText(find.byKey(const Key('add-title')), 'A-task');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pump();
     await settle(tester);
@@ -1078,7 +1080,7 @@ void main() {
     await tapAndSettle(find.byIcon(Icons.checklist_outlined));
     await tapAddTask(tester);
         await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'My account task');
+    await tester.enterText(find.byKey(const Key('add-title')), 'My account task');
     await tapAndSettle(find.widgetWithText(FilledButton, 'Add'));
     expect(find.text('My account task'), findsOneWidget);
 
@@ -1128,7 +1130,7 @@ void main() {
         await tapAndSettle(find.byTooltip('Actions for $under'));
         await tapAndSettle(find.text('Add subtask'));
       }
-      await tester.enterText(find.byType(TextField), title);
+      await tester.enterText(find.byKey(const Key('add-title')), title);
       await tapAndSettle(find.widgetWithText(FilledButton, 'Add'));
     }
 
@@ -1431,7 +1433,7 @@ void syncThroughTheUi() {
       await tapAndSettle(find.byIcon(Icons.checklist_outlined));
       await tapAddTask(tester);
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), title);
+      await tester.enterText(find.byKey(const Key('add-title')), title);
       await tapAndSettle(find.widgetWithText(FilledButton, 'Add'));
       expect(find.text(title), findsOneWidget);
     }
@@ -1667,7 +1669,7 @@ void shareThroughTheUi() {
     await settle(tester, 2);
     await tapAddTask(tester);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Family dinner');
+    await tester.enterText(find.byKey(const Key('add-title')), 'Family dinner');
     await tapAndSettle(find.widgetWithText(FilledButton, 'Add'));
     await tapAndSettle(find.byKey(const Key('space-bar')));
     await tapAndSettle(find.byKey(const Key('invite-make')), 12);

@@ -117,7 +117,7 @@ void main() {
       await dragHandle(tester, 'bottom', 24);
       await tester.tap(find.byKey(const Key('slot-task')));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'Call');
+      await tester.enterText(find.byKey(const Key('add-title')), 'Call');
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
       expect(w.calls.last, 'setSchedule:new0:start=${at(thu, 9)};end=${at(thu, 10, 30)};due=-;repeat=-');

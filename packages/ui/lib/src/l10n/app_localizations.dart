@@ -3302,6 +3302,78 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 more line} other{{count} more lines}}'**
   String docFoldedLines(int count);
 
+  /// No description provided for @addKindTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get addKindTask;
+
+  /// No description provided for @addKindEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get addKindEvent;
+
+  /// No description provided for @addNewSubtask.
+  ///
+  /// In en, this message translates to:
+  /// **'New subtask'**
+  String get addNewSubtask;
+
+  /// No description provided for @addWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get addWhen;
+
+  /// No description provided for @addStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get addStart;
+
+  /// No description provided for @addEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get addEnd;
+
+  /// No description provided for @addDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get addDue;
+
+  /// No description provided for @addRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get addRepeat;
+
+  /// No description provided for @addFullPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the full page'**
+  String get addFullPage;
+
+  /// No description provided for @addTitleNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title.'**
+  String get addTitleNeeded;
+
+  /// No description provided for @addStartNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose when it starts.'**
+  String get addStartNeeded;
+
+  /// No description provided for @addSavedNotAll.
+  ///
+  /// In en, this message translates to:
+  /// **'It was added, but not all of it: {why}'**
+  String addSavedNotAll(String why);
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

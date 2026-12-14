@@ -1819,6 +1819,44 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get addKindTask => '할 일';
+
+  @override
+  String get addKindEvent => '일정';
+
+  @override
+  String get addNewSubtask => '새 하위 할 일';
+
+  @override
+  String get addWhen => '언제';
+
+  @override
+  String get addStart => '시작';
+
+  @override
+  String get addEnd => '종료';
+
+  @override
+  String get addDue => '마감';
+
+  @override
+  String get addRepeat => '반복';
+
+  @override
+  String get addFullPage => '전체 페이지 열기';
+
+  @override
+  String get addTitleNeeded => '제목을 입력하세요.';
+
+  @override
+  String get addStartNeeded => '시작 시간을 고르세요.';
+
+  @override
+  String addSavedNotAll(String why) {
+    return '추가했지만 일부는 저장되지 않았습니다: $why';
+  }
+
+  @override
   String get navGoals => '목표';
 
   @override

@@ -29,7 +29,8 @@ import 'schedule_editor.dart';
 import 'shelf_screens.dart' show archiveFlow;
 import 'spaces_ui.dart' show assignedTo, moveItemFlow, moveLabel;
 import 'task_page.dart';
-import 'tasks_screen.dart' show addTaskWithDialog, showTextDialog, trashTask;
+import 'add_sheet.dart';
+import 'tasks_screen.dart' show showTextDialog, trashTask;
 
 /// Width of one indentation step.
 const _indentStep = 24.0;
@@ -699,11 +700,12 @@ class _ListHeader extends ConsumerWidget {
       case 'space':
         await moveItemFlow(context, ref, kind: 'taskList', id: list.id);
       case 'task':
-        final id = await addTaskWithDialog(context, ref, null, listId: list.id);
-        if (id != null) ref.read(collapsedItemsProvider.notifier).expand(list.id);
+        // UX23 (ADR-0139): the add sheet, in this list.
+        final added = await showAddSheet(context, ref, listId: list.id);
+        if (added != null) ref.read(collapsedItemsProvider.notifier).expand(list.id);
       case 'event':
         ref.read(collapsedItemsProvider.notifier).expand(list.id);
-        await openEventEditor(context, ref, listId: list.id);
+        await showAddSheet(context, ref, kind: AddKind.event, listId: list.id);
       case 'rename':
         final title = await showTextDialog(context, title: l.ovRenameList, initial: list.title, confirmLabel: l.save);
         if (title == null || !context.mounted) return;

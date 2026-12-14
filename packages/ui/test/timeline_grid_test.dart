@@ -278,7 +278,7 @@ void main() {
       expect(tester.widget<Text>(find.byKey(const Key('selection-time'))).data, '10:00–11:00');
       await tester.tap(find.byKey(const Key('slot-task')));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'Call');
+      await tester.enterText(find.byKey(const Key('add-title')), 'Call');
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
       final d = today.addDays(1);

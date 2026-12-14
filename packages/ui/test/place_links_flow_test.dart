@@ -213,7 +213,9 @@ void main() {
       final w = world();
       final opened = await pumpApp(tester, w);
       await newEvent(tester);
+      // UX23: added from the sheet, the rest on its full page.
       await type(tester, 'event-title', 'Lecture');
+      await tapKey(tester, 'add-full-page');
       await type(tester, 'event-location', 'Building E');
       await type(tester, 'place-detail', 'room 404');
       await type(tester, 'place-point', '21.03, 105.85');
