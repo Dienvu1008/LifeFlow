@@ -1914,6 +1914,42 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => 'Escolher na grade de horários';
+
+  @override
+  String get whenOnFields => 'Escolher com os campos';
+
+  @override
+  String get gridSpansHint =>
+      'Toque num horário livre para adicioná-lo. O primeiro é o horário dele; os outros são outras vezes.';
+
+  @override
+  String get gridZoneFirst =>
+      'A grade usa o relógio deste aparelho: defina antes o fuso deste aparelho.';
+
+  @override
+  String spanRemove(String when) {
+    return 'Remover $when';
+  }
+
+  @override
+  String get itemTimes => 'Seus horários';
+
+  @override
+  String get itemTimesGrid => 'Grade';
+
+  @override
+  String get itemTimesList => 'Lista';
+
+  @override
+  String get itemTimesNone => 'Ainda não há nada planejado.';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

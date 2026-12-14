@@ -1917,6 +1917,42 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => 'Выбрать в сетке времени';
+
+  @override
+  String get whenOnFields => 'Выбрать полями';
+
+  @override
+  String get gridSpansHint =>
+      'Нажмите на свободное время, чтобы добавить его. Первое — его время; остальные — другие разы.';
+
+  @override
+  String get gridZoneFirst =>
+      'Сетка использует часы этого устройства: сначала выберите часовой пояс устройства.';
+
+  @override
+  String spanRemove(String when) {
+    return 'Убрать $when';
+  }
+
+  @override
+  String get itemTimes => 'Его время';
+
+  @override
+  String get itemTimesGrid => 'Сетка';
+
+  @override
+  String get itemTimesList => 'Список';
+
+  @override
+  String get itemTimesNone => 'Пока ничего не запланировано.';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

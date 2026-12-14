@@ -1921,6 +1921,42 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => 'Choisir sur la grille horaire';
+
+  @override
+  String get whenOnFields => 'Choisir avec les champs';
+
+  @override
+  String get gridSpansHint =>
+      'Touchez un créneau libre pour l’ajouter. Le premier est son heure ; les autres sont d’autres moments.';
+
+  @override
+  String get gridZoneFirst =>
+      'La grille suit l’heure de cet appareil : mettez d’abord le fuseau de cet appareil.';
+
+  @override
+  String spanRemove(String when) {
+    return 'Retirer $when';
+  }
+
+  @override
+  String get itemTimes => 'Ses moments';
+
+  @override
+  String get itemTimesGrid => 'Grille';
+
+  @override
+  String get itemTimesList => 'Liste';
+
+  @override
+  String get itemTimesNone => 'Rien n’est encore prévu.';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

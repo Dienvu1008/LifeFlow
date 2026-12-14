@@ -1909,6 +1909,42 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => 'Valitse aikaruudukosta';
+
+  @override
+  String get whenOnFields => 'Valitse kentillä';
+
+  @override
+  String get gridSpansHint =>
+      'Napauta vapaata aikaa lisätäksesi sen. Ensimmäinen on sen oma aika; muut ovat muita aikoja.';
+
+  @override
+  String get gridZoneFirst =>
+      'Ruudukko käyttää tämän laitteen kelloa: aseta ensin aikavyöhykkeeksi laitteen.';
+
+  @override
+  String spanRemove(String when) {
+    return 'Poista $when';
+  }
+
+  @override
+  String get itemTimes => 'Sen ajat';
+
+  @override
+  String get itemTimesGrid => 'Ruudukko';
+
+  @override
+  String get itemTimesList => 'Luettelo';
+
+  @override
+  String get itemTimesNone => 'Mitään ei ole vielä suunniteltu.';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

@@ -3374,6 +3374,66 @@ abstract class AppLocalizations {
   /// **'It was added, but not all of it: {why}'**
   String addSavedNotAll(String why);
 
+  /// No description provided for @spanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}. {when}'**
+  String spanLabel(int n, String when);
+
+  /// No description provided for @whenOnGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose on the time grid'**
+  String get whenOnGrid;
+
+  /// No description provided for @whenOnFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose with the fields'**
+  String get whenOnFields;
+
+  /// No description provided for @gridSpansHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a free time to add it. The first is its own time; the others are other times.'**
+  String get gridSpansHint;
+
+  /// No description provided for @gridZoneFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'The grid uses this device\'s clock: set the time zone to this device\'s first.'**
+  String get gridZoneFirst;
+
+  /// No description provided for @spanRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {when}'**
+  String spanRemove(String when);
+
+  /// No description provided for @itemTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Its times'**
+  String get itemTimes;
+
+  /// No description provided for @itemTimesGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get itemTimesGrid;
+
+  /// No description provided for @itemTimesList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get itemTimesList;
+
+  /// No description provided for @itemTimesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is planned for it yet.'**
+  String get itemTimesNone;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

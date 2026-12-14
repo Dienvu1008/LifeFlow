@@ -1857,6 +1857,40 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => '시간 격자에서 고르기';
+
+  @override
+  String get whenOnFields => '입력란으로 고르기';
+
+  @override
+  String get gridSpansHint => '빈 시간을 눌러 추가하세요. 첫 번째가 그 시간이고, 나머지는 다른 시간입니다.';
+
+  @override
+  String get gridZoneFirst => '격자는 이 기기의 시계를 씁니다. 먼저 시간대를 이 기기의 시간대로 맞추세요.';
+
+  @override
+  String spanRemove(String when) {
+    return '$when 빼기';
+  }
+
+  @override
+  String get itemTimes => '시간들';
+
+  @override
+  String get itemTimesGrid => '격자';
+
+  @override
+  String get itemTimesList => '목록';
+
+  @override
+  String get itemTimesNone => '아직 계획된 시간이 없습니다.';
+
+  @override
   String get navGoals => '목표';
 
   @override

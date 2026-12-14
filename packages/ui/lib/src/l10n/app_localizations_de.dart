@@ -1921,6 +1921,42 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => 'Im Zeitraster wählen';
+
+  @override
+  String get whenOnFields => 'Mit den Feldern wählen';
+
+  @override
+  String get gridSpansHint =>
+      'Tippe auf eine freie Zeit, um sie hinzuzufügen. Die erste ist seine Zeit; die anderen sind weitere Zeiten.';
+
+  @override
+  String get gridZoneFirst =>
+      'Das Raster nutzt die Uhr dieses Geräts: stelle zuerst die Zeitzone dieses Geräts ein.';
+
+  @override
+  String spanRemove(String when) {
+    return '$when entfernen';
+  }
+
+  @override
+  String get itemTimes => 'Seine Zeiten';
+
+  @override
+  String get itemTimesGrid => 'Raster';
+
+  @override
+  String get itemTimesList => 'Liste';
+
+  @override
+  String get itemTimesNone => 'Noch nichts geplant.';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

@@ -20,6 +20,7 @@ import '../widgets/checklist.dart';
 import '../widgets/item_files.dart';
 import '../widgets/place_links.dart';
 import '../documents/document_page.dart' show ItemDocumentsSection;
+import 'span_picker.dart' show GridItem, ItemTimesSection;
 import 'focus_page.dart';
 import 'focus_stats.dart' show TaskFocusSection;
 import 'goals_screen.dart';
@@ -423,6 +424,9 @@ class _TaskPageState extends ConsumerState<TaskPage> {
             onChanged: (files) => reportResult(context, ref.read(taskServiceProvider).setFiles(t.id, files)),
           ),
           ItemDocumentsSection(type: DocumentItemType.task, itemId: t.id, editable: true),
+          // UX24 (ADR-0140): its times, as a grid (first) or a list; last,
+          // so the rows above stay together.
+          ItemTimesSection(item: GridItem.task(t.id)),
         ],
       ),
     );

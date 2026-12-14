@@ -1912,6 +1912,42 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String spanLabel(int n, String when) {
+    return '$n. $when';
+  }
+
+  @override
+  String get whenOnGrid => 'Välj i tidsrutnätet';
+
+  @override
+  String get whenOnFields => 'Välj med fälten';
+
+  @override
+  String get gridSpansHint =>
+      'Tryck på en ledig tid för att lägga till den. Den första är dess egen tid; de andra är andra tider.';
+
+  @override
+  String get gridZoneFirst =>
+      'Rutnätet använder den här enhetens klocka: ställ först tidszonen till enhetens.';
+
+  @override
+  String spanRemove(String when) {
+    return 'Ta bort $when';
+  }
+
+  @override
+  String get itemTimes => 'Tiderna';
+
+  @override
+  String get itemTimesGrid => 'Rutnät';
+
+  @override
+  String get itemTimesList => 'Lista';
+
+  @override
+  String get itemTimesNone => 'Inget är planerat än.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override
