@@ -3,6 +3,7 @@
 // shown, never resolved (D7); weeks start on the device setting (D3). The
 // views only read CalendarQueries; every change is a command.
 // Dogfooding C2 (ADR-0051): every view turns like pages, with a slide.
+import 'dart:math' as math;
 import '../assistant/assistant_page.dart';
 import 'package:application/application.dart';
 import 'package:flutter/gestures.dart';
@@ -633,6 +634,8 @@ class _PickItem<T> extends StatefulWidget {
 Future<T?> _showPicker<T>(BuildContext context, _PickItem<T> picker) => showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
+      // UX27: over the whole app, so the keyboard is made room for once.
+      useRootNavigator: true,
       showDragHandle: true,
       builder: (_) => picker,
     );
@@ -653,7 +656,7 @@ class _PickItemState<T> extends State<_PickItem<T>> {
       // Above the keyboard once the search is typed in.
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
       child: SizedBox(
-        height: (media.size.height - media.viewInsets.bottom) * 0.75,
+        height: math.min((media.size.height - media.viewInsets.bottom) * 0.75, sheetMaxHeight(media)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 8, 4),

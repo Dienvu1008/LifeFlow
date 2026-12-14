@@ -241,3 +241,6 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 200 | Both | Drag Calendar to the top by its handle; untick Habits; Done | The drawer (and on Windows the rail) shows Calendar first and no Habits | **auto + anh** |
 | 201 | Both | Restart the app | The same order and the same hidden ones on this device; another device keeps its own | **auto + anh** |
 | 202 | Windows | Settings → Appearance → Arrange the menu → As at first | The app's own order again, everything shown | **auto + anh** |
+| | | **UX27: the add sheet above the keyboard (ADR-0143)** | | |
+| 203 | Android | Overview: + then New task (and New event; and a slot's New task on the Calendar) | The keyboard comes up; the title field shows above "Open the full page" and "Add"; typing goes into the title | **auto (add_sheet_keyboard_test) + anh** |
+| 204 | Android | Calendar slot → Schedule a task here → the search button, type | The search field and the list stay above the keyboard | **anh** |
