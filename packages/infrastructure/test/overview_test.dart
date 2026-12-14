@@ -443,6 +443,22 @@ void main() {
     await dir.writeSetting('ui.documents.closed.d1', '{not json');
     expect(await s.closedToggles('d1'), isEmpty);
   });
+  test('UX26: the navigation\'s arrangement is a device setting; unreadable or odd values fall back', () async {
+    final s = DirectorySettingsService(dir);
+    expect(await s.navLayout(), const NavLayout());
+    await s.setNavLayout(const NavLayout(order: ['calendar', 'overview'], hidden: {'goals', 'habits'}));
+    expect(await DirectorySettingsService(dir).navLayout(), const NavLayout(order: ['calendar', 'overview'], hidden: {'habits', 'goals'}));
+    await s.setNavLayout(const NavLayout());
+    expect(await dir.readSetting('ui.nav.layout'), '', reason: 'the app\'s own: nothing kept');
+    expect(await s.navLayout(), const NavLayout());
+    await dir.writeSetting('ui.nav.layout', '{not json');
+    expect(await s.navLayout(), const NavLayout());
+    await dir.writeSetting('ui.nav.layout', '[1, 2]');
+    expect(await s.navLayout(), const NavLayout());
+    await dir.writeSetting('ui.nav.layout', '{"order": ["timeline", 3, "", "timeline", "${'x' * 40}"], "hidden": "goals"}');
+    expect(await s.navLayout(), const NavLayout(order: ['timeline']), reason: 'only names, once each; no hidden list');
+  });
+
   test('UX20: where a linked document is previewed is a device setting; the sheet by default and for a bad value', () async {
     final s = DirectorySettingsService(dir);
     expect(await s.linkPreviewStyle(), LinkPreviewStyle.sheet);

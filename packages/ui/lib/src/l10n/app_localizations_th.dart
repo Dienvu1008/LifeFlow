@@ -1944,6 +1944,33 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pinOpen => 'เปิดเอกสาร';
 
   @override
+  String get navArrange => 'จัดเรียงเมนู';
+
+  @override
+  String get navArrangeSetting => 'ลำดับและรายการที่แสดงบนอุปกรณ์นี้';
+
+  @override
+  String get navArrangeTitle => 'จัดเรียงเมนู';
+
+  @override
+  String get navArrangeHint =>
+      'ลากที่จับเพื่อเปลี่ยนลำดับ เอาเครื่องหมายออกเพื่อซ่อน เฉพาะอุปกรณ์นี้';
+
+  @override
+  String navArrangeDrag(String name) {
+    return 'ลาก $name';
+  }
+
+  @override
+  String get navArrangeAlways => 'แสดงเสมอ';
+
+  @override
+  String get navArrangeReset => 'เหมือนตอนแรก';
+
+  @override
+  String get navArrangeDone => 'เสร็จ';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

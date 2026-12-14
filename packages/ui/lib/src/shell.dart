@@ -96,7 +96,17 @@ class AdaptiveScaffold extends StatefulWidget {
     this.railSpaces,
     this.spaceBar,
     this.painting,
+    this.branches,
+    this.onArrange,
   });
+
+  /// UX26 (ADR-0142): the destinations shown, by branch, in their order on
+  /// this device (null: all, in the app's order). The drawer and the rail
+  /// follow it.
+  final List<int>? branches;
+
+  /// UX26: arranges the navigation (the drawer's last entry); null: none.
+  final VoidCallback? onArrange;
 
   /// AUTH4 (ADR-0114): the painting behind the drawer's header, and at the
   /// top of the rail when it is wide enough to show its labels. Null: none.
@@ -146,6 +156,15 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
     widget.onSelected(index);
   }
 
+  /// The branches shown, in order.
+  List<int> get _shown => widget.branches ?? [for (var i = 0; i < profilesIndex; i++) i];
+
+  /// The place of the selected branch among [_shown], or null.
+  int? _place(int branch) {
+    final i = _shown.indexOf(branch);
+    return i < 0 ? null : i;
+  }
+
   @override
   Widget build(BuildContext context) {
     final notice = widget.notice;
@@ -193,14 +212,16 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
       );
 
       if (compact) {
-        final destinations = _destinationsOf(context);
+        final all = _destinationsOf(context);
+        final shown = _shown;
+        final destinations = [for (final b in shown) all[b]];
         return Scaffold(
           key: _scaffold,
           body: content,
           drawer: NavigationDrawer(
             key: const Key('nav-drawer'),
-            selectedIndex: selectedIndex < destinations.length ? selectedIndex : null,
-            onDestinationSelected: _go,
+            selectedIndex: _place(selectedIndex),
+            onDestinationSelected: (i) => _go(shown[i]),
             children: [
               DrawerProfileHeader(
                 profile: widget.profile,
@@ -217,12 +238,30 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                   selectedIcon: Icon(d.selectedIcon),
                   label: Text(d.label),
                 ),
+              if (widget.onArrange != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      key: const Key('nav-arrange'),
+                      icon: const Icon(Icons.swap_vert),
+                      label: Text(context.l10n.navArrange),
+                      onPressed: () {
+                        _scaffold.currentState?.closeDrawer();
+                        widget.onArrange!();
+                      },
+                    ),
+                  ),
+                ),
             ],
           ),
         );
       }
 
-      final destinations = _destinationsOf(context);
+      final all = _destinationsOf(context);
+      final shown = _shown;
+      final destinations = [for (final b in shown) all[b]];
       return Consumer(builder: (context, ref, _) {
       // WS1: the sidebar can be folded to icons, and its width changed.
       final folded = ws && ref.watch(sidebarFoldedProvider);
@@ -235,8 +274,8 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
               child: NavigationRail(
                 key: const Key('nav-rail'),
                 minExtendedWidth: width,
-                selectedIndex: selectedIndex < destinations.length ? selectedIndex : null,
-                onDestinationSelected: select,
+                selectedIndex: _place(selectedIndex),
+                onDestinationSelected: (i) => select(shown[i]),
                 // The profile on top, as in the drawer (opens Profiles).
                 leading: Column(mainAxisSize: MainAxisSize.min, children: [
                   // AUTH4 (ADR-0114): the wide rail (labels shown) gets the

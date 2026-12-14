@@ -1,3 +1,4 @@
+import '../nav_arrange.dart' show showNavArrange;
 import '../assistant/assistant_settings.dart';
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
@@ -47,6 +48,14 @@ class _AppearanceSettings extends ConsumerWidget {
         ),
       ),
       const _LanguageTile(),
+      // UX26 (ADR-0142): the navigation's order and what it shows, here.
+      ListTile(
+        key: const Key('settings-nav-arrange'),
+        leading: const Icon(Icons.swap_vert),
+        title: Text(context.l10n.navArrange),
+        subtitle: Text(context.l10n.navArrangeSetting),
+        onTap: () => showNavArrange(context),
+      ),
       const _LookSettings(),
     ]);
   }

@@ -3470,6 +3470,54 @@ abstract class AppLocalizations {
   /// **'Open the document'**
   String get pinOpen;
 
+  /// UX26: the drawer's last entry and a Settings row: the navigation's order and what it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange the menu'**
+  String get navArrange;
+
+  /// No description provided for @navArrangeSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Its order and what it shows, on this device'**
+  String get navArrangeSetting;
+
+  /// No description provided for @navArrangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange the menu'**
+  String get navArrangeTitle;
+
+  /// No description provided for @navArrangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag by the handle to change the order; untick to hide. Only on this device.'**
+  String get navArrangeHint;
+
+  /// No description provided for @navArrangeDrag.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag {name}'**
+  String navArrangeDrag(String name);
+
+  /// No description provided for @navArrangeAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always shown'**
+  String get navArrangeAlways;
+
+  /// No description provided for @navArrangeReset.
+  ///
+  /// In en, this message translates to:
+  /// **'As at first'**
+  String get navArrangeReset;
+
+  /// No description provided for @navArrangeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get navArrangeDone;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

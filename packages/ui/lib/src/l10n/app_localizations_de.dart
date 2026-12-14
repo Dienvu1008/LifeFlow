@@ -1977,6 +1977,33 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pinOpen => 'Dokument öffnen';
 
   @override
+  String get navArrange => 'Menü anordnen';
+
+  @override
+  String get navArrangeSetting => 'Reihenfolge und Einträge, auf diesem Gerät';
+
+  @override
+  String get navArrangeTitle => 'Menü anordnen';
+
+  @override
+  String get navArrangeHint =>
+      'Am Griff ziehen, um die Reihenfolge zu ändern; abwählen zum Ausblenden. Nur auf diesem Gerät.';
+
+  @override
+  String navArrangeDrag(String name) {
+    return '$name ziehen';
+  }
+
+  @override
+  String get navArrangeAlways => 'Immer sichtbar';
+
+  @override
+  String get navArrangeReset => 'Wie am Anfang';
+
+  @override
+  String get navArrangeDone => 'Fertig';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

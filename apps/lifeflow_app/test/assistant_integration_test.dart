@@ -50,6 +50,8 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(NavigationRail), matching: find.text('Settings')));
     await settle(tester);
     await tester.scrollUntilVisible(find.byKey(const Key('assistant-settings')), 300, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.byKey(const Key('assistant-settings')));
+    await settle(tester);
     await tester.tap(find.byKey(const Key('assistant-settings')));
     await settle(tester);
     for (final m in localModelCatalog.where((m) => m.platforms.contains(LocalPlatform.windows))) {

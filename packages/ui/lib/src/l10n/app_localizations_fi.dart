@@ -1965,6 +1965,34 @@ class AppLocalizationsFi extends AppLocalizations {
   String get pinOpen => 'Avaa asiakirja';
 
   @override
+  String get navArrange => 'Järjestä valikko';
+
+  @override
+  String get navArrangeSetting =>
+      'Järjestys ja näkyvät kohdat tällä laitteella';
+
+  @override
+  String get navArrangeTitle => 'Järjestä valikko';
+
+  @override
+  String get navArrangeHint =>
+      'Vedä kahvasta muuttaaksesi järjestystä; poista valinta piilottaaksesi. Vain tällä laitteella.';
+
+  @override
+  String navArrangeDrag(String name) {
+    return 'Vedä $name';
+  }
+
+  @override
+  String get navArrangeAlways => 'Näkyy aina';
+
+  @override
+  String get navArrangeReset => 'Kuten alussa';
+
+  @override
+  String get navArrangeDone => 'Valmis';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

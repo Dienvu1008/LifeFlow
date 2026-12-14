@@ -235,6 +235,35 @@ class DirectorySettingsService implements SettingsService {
   @override
   Future<void> setLinkPreviewStyle(LinkPreviewStyle style) => directory.writeSetting(_linkPreview, style.name);
 
+  // UX26 (ADR-0142): JSON {"order": [keys], "hidden": [keys]}; anything
+  // unreadable is the app's own arrangement.
+  static const _navLayout = 'ui.nav.layout';
+  static const _maxNavKeys = 32;
+
+  @override
+  Future<NavLayout> navLayout() async {
+    final raw = await directory.readSetting(_navLayout);
+    if (raw == null || raw.isEmpty) return const NavLayout();
+    try {
+      final v = jsonDecode(raw);
+      if (v is! Map) return const NavLayout();
+      List<String> keys(Object? x) => x is List
+          ? [for (final k in x.take(_maxNavKeys)) if (k is String && k.isNotEmpty && k.length <= 32) k]
+          : const [];
+      final order = <String>[];
+      for (final k in keys(v['order'])) {
+        if (!order.contains(k)) order.add(k);
+      }
+      return NavLayout(order: order, hidden: keys(v['hidden']).toSet());
+    } on FormatException {
+      return const NavLayout();
+    }
+  }
+
+  @override
+  Future<void> setNavLayout(NavLayout layout) => directory.writeSetting(
+      _navLayout, layout.isDefault ? '' : jsonEncode({'order': layout.order, 'hidden': [...layout.hidden]..sort()}));
+
   static const _language = 'ui.language';
   static const languageCodes = {'en', 'fr', 'de', 'zh', 'ja', 'ko', 'vi', 'th', 'es', 'pt', 'nb', 'sv', 'fi', 'ru'};
   @override

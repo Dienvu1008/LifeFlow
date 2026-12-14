@@ -140,6 +140,8 @@ void main() {
       final ctx = tester.element(find.byKey(const Key('app-font')));
       expect(Theme.of(ctx).textTheme.bodyMedium!.fontFamily, 'packages/ui/BeVietnamPro');
       // The slider saves in 5 % steps.
+      await tester.ensureVisible(find.byKey(const Key('text-size')));
+      await tester.pumpAndSettle();
       await tester.drag(find.byKey(const Key('text-size')), const Offset(60, 0));
       await tester.pumpAndSettle();
       expect(w.calls.last, matches(RegExp(r'^setAppearance:auto:beVietnamPro:1\.\d+$')));

@@ -282,6 +282,15 @@ class FakeWorld
     linkPreview = style;
   }
 
+  // UX26 (ADR-0142).
+  NavLayout navLayoutValue = const NavLayout();
+  @override
+  Future<NavLayout> navLayout() async => navLayoutValue;
+  @override
+  Future<void> setNavLayout(NavLayout layout) async {
+    calls.add('settings.nav:${layout.order.join(',')}|${(layout.hidden.toList()..sort()).join(',')}');
+    navLayoutValue = layout;
+  }
   String? appLanguageValue;
   @override
   Future<String?> appLanguage() async => appLanguageValue;

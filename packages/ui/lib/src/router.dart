@@ -28,6 +28,8 @@ import 'screens/spaces_ui.dart';
 import 'screens/sync_screen.dart';
 import 'screens/tasks_screen.dart';
 import 'paintings.dart';
+import 'nav_arrange.dart' show showNavArrange;
+import 'nav_layout.dart' show navBranchesOf, navLayoutProvider;
 import 'shell.dart';
 import 'workspace/workspace_session.dart';
 
@@ -75,6 +77,9 @@ GoRouter createRouter({String initialLocation = '/overview'}) => GoRouter(
               screenLabel: screenLabelOf,
               child: AdaptiveScaffold(
               selectedIndex: shell.currentIndex,
+              // UX26 (ADR-0142): the navigation as arranged on this device.
+              branches: navBranchesOf(ref.watch(navLayoutProvider)),
+              onArrange: () => showNavArrange(context),
               onSelected: (i) =>
                   shell.goBranch(i, initialLocation: i == shell.currentIndex),
               notice: ref.watch(storageNoticeProvider),
