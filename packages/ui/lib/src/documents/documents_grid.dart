@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n.dart';
 import '../providers.dart';
 import '../theme/lifeflow_theme.dart' show itemColorOf;
+import 'data_thumbnails.dart' show DocDrawing, docThumbnail, drawingOf;
 import 'quill_adapter.dart' show highlightHex, textColorHex;
 
 /// What a card shows of a document's body.
@@ -39,17 +40,26 @@ DocExcerpt excerptOf(DocumentBody body, {int maxBlocks = 6, int maxChars = 180})
 /// A card's content: its excerpt and when the document last changed; null
 /// until it is read. Read again when any document changes.
 class DocCardData {
-  const DocCardData({required this.excerpt, required this.updatedAt, this.unreadable = false});
+  const DocCardData({required this.excerpt, required this.updatedAt, this.unreadable = false, this.drawing});
   final DocExcerpt excerpt;
   final DateTime updatedAt;
   final bool unreadable;
+
+  /// UX31 (ADR-0147): a mind map's or a flowchart's map, drawn instead of
+  /// its text.
+  final DocDrawing? drawing;
 }
 
 final documentCardProvider = FutureProvider.autoDispose.family<DocCardData?, String>((ref, id) async {
   ref.watch(documentTreeProvider); // a save elsewhere changes the card
   final d = await ref.watch(documentQueriesProvider).document(id);
   if (d == null) return null;
-  return DocCardData(excerpt: excerptOf(d.body), updatedAt: d.updatedAt.utc.toLocal(), unreadable: d.isUnreadable);
+  return DocCardData(
+    excerpt: excerptOf(d.body),
+    updatedAt: d.updatedAt.utc.toLocal(),
+    unreadable: d.isUnreadable,
+    drawing: d.isUnreadable ? null : drawingOf(d.body),
+  );
 });
 
 /// The documents directly under [folder] (null: the top), in tree order. One
@@ -346,6 +356,8 @@ class _Excerpt extends StatelessWidget {
     if (data.unreadable) {
       return Text(l.docUnreadable, key: const Key('doc-card-note'), style: quiet, maxLines: 4, overflow: TextOverflow.ellipsis);
     }
+    // UX31: a mind map or a flowchart shows its map, not its text.
+    if (data.drawing case final d?) return docThumbnail(d);
     if (e.blocks.isEmpty) {
       if (e.firstFile != null) {
         final pdf = e.firstFile!.toLowerCase().endsWith('.pdf');
