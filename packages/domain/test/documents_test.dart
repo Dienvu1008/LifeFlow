@@ -461,7 +461,7 @@ void _pdfKindTests() {
       expect(documentKindOfStored(DocumentBody.pdf('b1', pdf).encode()), DocumentKind.pdf);
       expect(documentKindOfStored(sample().encode()), DocumentKind.text);
       expect(documentKindOfStored('{"v":2,"kind":"pdf","blocks":[]}'), DocumentKind.pdf);
-      expect(documentKindOfStored('{"v":1,"kind":"mindmap","blocks":[]}'), DocumentKind.text);
+      expect(documentKindOfStored('{"v":1,"kind":"flashcards","blocks":[]}'), DocumentKind.text, reason: 'a kind not known here');
       expect(documentKindOfStored('{"v":1,"blocks":[{"id":"b","type":"paragraph","runs":[{"t":"\\"kind\\":\\"pdf\\""}]}]}'),
           DocumentKind.text, reason: 'only right after the version');
       expect(documentKindOfStored('not json'), DocumentKind.text);
@@ -548,6 +548,38 @@ void toggleTests() {
       ]);
       final out = withLinkTitles(b, (_) => 'Mới');
       expect([for (final x in out.blocks) (x.indent, x.toggle)], [(0, true), (1, false)]);
+    });
+  });
+  // UX29 (ADR-0145): a mind map document.
+  group('a mind map document', () {
+    test('its kind, its map and its text are stored and read back; the kind is read without the rest', () {
+      final b = DocumentBody.mindMap('b1', '{"format":"x"}', 'Ideas\nOne');
+      final s = b.encode();
+      expect(s, startsWith('{"v":1,"kind":"mindmap","blocks":['));
+      expect(s, endsWith(',"map":"{\\"format\\":\\"x\\"}"}'));
+      expect(documentKindOfStored(s), DocumentKind.mindmap);
+      final back = DocumentBody.decode(s);
+      expect((back.kind, back.mapData, back.plainText()), (DocumentKind.mindmap, '{"format":"x"}', 'Ideas\nOne'));
+      expect(back.encode(), s);
+      expect(b.validate(), isNull);
+      expect(DocumentBody.mindMap('b1', '{}', '').validate(), isNull, reason: 'no text yet');
+    });
+
+    test('refused: no map, a map too long, more than its one paragraph, a map on another kind', () {
+      expect(() => DocumentBody.decode('{"v":1,"kind":"mindmap","blocks":[]}'), throwsFormatException);
+      expect(DocumentBody.mindMap('b1', '', 'x').validate(), isNotNull);
+      expect(DocumentBody.mindMap('b1', 'x' * (maxMindMapDataLength + 1), 'x').validate(), isNotNull);
+      expect(
+          DocumentBody([DocBlock('a', BlockType.paragraph), DocBlock('b', BlockType.paragraph)], kind: DocumentKind.mindmap, mapData: '{}')
+              .validate(),
+          isNotNull);
+      expect(DocumentBody([DocBlock('a', BlockType.paragraph)], mapData: '{}').validate(), isNotNull);
+      expect(DocumentBody.decode('{"v":1,"blocks":[],"map":"{}"}').mapData, isNull, reason: 'a text body reads no map');
+    });
+
+    test('a link title update keeps the map', () {
+      final b = DocumentBody.mindMap('b1', '{}', 'x');
+      expect(withLinkTitles(b, (_) => 'T').mapData, '{}');
     });
   });
 }

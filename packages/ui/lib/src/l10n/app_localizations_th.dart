@@ -2008,6 +2008,258 @@ class AppLocalizationsTh extends AppLocalizations {
   String get docFolderEmpty => 'ยังไม่มีเอกสารในโฟลเดอร์นี้';
 
   @override
+  String get mmUndo => 'เลิกทำ';
+
+  @override
+  String get mmRedo => 'ทำซ้ำ';
+
+  @override
+  String get mmAddChild => 'เพิ่มรายการย่อย';
+
+  @override
+  String get mmAddSibling => 'เพิ่มระดับเดียวกัน';
+
+  @override
+  String get mmEdit => 'แก้ไขข้อความ';
+
+  @override
+  String get mmDelete => 'ลบ';
+
+  @override
+  String get mmDeleteNodeOnly => 'ลบโหนด เก็บรายการย่อย';
+
+  @override
+  String get mmDuplicate => 'ทำซ้ำกิ่ง';
+
+  @override
+  String get mmPromote => 'เลื่อนขึ้นหนึ่งระดับ';
+
+  @override
+  String get mmDemote => 'เลื่อนลงหนึ่งระดับ';
+
+  @override
+  String get mmMoveUp => 'เลื่อนขึ้น';
+
+  @override
+  String get mmMoveDown => 'เลื่อนลง';
+
+  @override
+  String get mmCollapse => 'ยุบ';
+
+  @override
+  String get mmExpand => 'ขยาย';
+
+  @override
+  String get mmExpandAll => 'ขยายทั้งหมด';
+
+  @override
+  String get mmCollapseAll => 'ยุบทั้งหมด';
+
+  @override
+  String get mmFocusBranch => 'โฟกัสที่กิ่ง';
+
+  @override
+  String get mmShowWholeMap => 'แสดงแผนที่ทั้งหมด';
+
+  @override
+  String get mmFitToScreen => 'พอดีหน้าจอ';
+
+  @override
+  String get mmCenterRoot => 'จัดรากไว้กลาง';
+
+  @override
+  String get mmCenterSelected => 'จัดที่เลือกไว้กลาง';
+
+  @override
+  String get mmZoomIn => 'ซูมเข้า';
+
+  @override
+  String get mmZoomOut => 'ซูมออก';
+
+  @override
+  String get mmLink => 'ลิงก์ไปยังโหนดอื่น';
+
+  @override
+  String get mmLinkHint => 'แตะโหนดที่ต้องการลิงก์';
+
+  @override
+  String get mmCancel => 'ยกเลิก';
+
+  @override
+  String get mmDone => 'เสร็จ';
+
+  @override
+  String get mmSearch => 'ค้นหา';
+
+  @override
+  String get mmSearchHint => 'ค้นหาข้อความและบันทึก';
+
+  @override
+  String get mmNoResults => 'ไม่พบผลลัพธ์';
+
+  @override
+  String get mmLayout => 'เค้าโครง';
+
+  @override
+  String get mmTheme => 'ธีม';
+
+  @override
+  String get mmExportTitle => 'ส่งออก';
+
+  @override
+  String get mmImportTitle => 'นำเข้า';
+
+  @override
+  String get mmProperties => 'คุณสมบัติ';
+
+  @override
+  String get mmOutline => 'เค้าร่าง';
+
+  @override
+  String get mmText => 'ข้อความ';
+
+  @override
+  String get mmNotes => 'บันทึก';
+
+  @override
+  String get mmTags => 'แท็ก';
+
+  @override
+  String get mmAddTag => 'เพิ่มแท็ก';
+
+  @override
+  String get mmReferences => 'ลิงก์ไปยังรายการ';
+
+  @override
+  String get mmAddReference => 'ลิงก์รายการ';
+
+  @override
+  String get mmRelationships => 'ลิงก์ระหว่างโหนด';
+
+  @override
+  String get mmRelationshipLabel => 'ป้ายกำกับ';
+
+  @override
+  String get mmRemoveRelationship => 'ลบลิงก์';
+
+  @override
+  String get mmReverseRelationship => 'กลับทิศทาง';
+
+  @override
+  String get mmBackground => 'สีพื้น';
+
+  @override
+  String get mmTextColor => 'สีข้อความ';
+
+  @override
+  String get mmShape => 'รูปร่าง';
+
+  @override
+  String get mmBorder => 'เส้นขอบ';
+
+  @override
+  String get mmIcon => 'ไอคอน';
+
+  @override
+  String get mmBold => 'ตัวหนา';
+
+  @override
+  String get mmItalic => 'ตัวเอียง';
+
+  @override
+  String get mmAlignment => 'การจัดแนว';
+
+  @override
+  String get mmClear => 'ล้าง';
+
+  @override
+  String get mmNoSelection => 'เลือกโหนดเพื่อดูคุณสมบัติ';
+
+  @override
+  String get mmMore => 'เพิ่มเติม';
+
+  @override
+  String get mmHiddenNodes => 'ซ่อนอยู่';
+
+  @override
+  String get mmMissingReference => 'ไม่พร้อมใช้งาน';
+
+  @override
+  String get mmMinimap => 'แผนที่ย่อ';
+
+  @override
+  String get mmLayoutLeftToRight => 'ซ้ายไปขวา';
+
+  @override
+  String get mmLayoutRightToLeft => 'ขวาไปซ้าย';
+
+  @override
+  String get mmLayoutTopToBottom => 'บนลงล่าง';
+
+  @override
+  String get mmLayoutBalanced => 'ทั้งสองด้าน';
+
+  @override
+  String get mmLayoutRadial => 'แบบรัศมี';
+
+  @override
+  String get mmShapeRounded => 'มุมมน';
+
+  @override
+  String get mmShapeRectangle => 'สี่เหลี่ยม';
+
+  @override
+  String get mmShapeEllipse => 'วงรี';
+
+  @override
+  String get mmShapePill => 'แคปซูล';
+
+  @override
+  String get mmShapeUnderline => 'ขีดเส้นใต้';
+
+  @override
+  String get mmShapeNone => 'ไม่มีรูปร่าง';
+
+  @override
+  String get mmBorderSolid => 'เส้นทึบ';
+
+  @override
+  String get mmBorderDashed => 'เส้นประ';
+
+  @override
+  String get mmBorderDotted => 'เส้นจุด';
+
+  @override
+  String get mmBorderNone => 'ไม่มี';
+
+  @override
+  String get mmAlignStart => 'ต้น';
+
+  @override
+  String get mmAlignCenter => 'กลาง';
+
+  @override
+  String get mmAlignEnd => 'ท้าย';
+
+  @override
+  String get mmExportPng => 'ส่งออกเป็นรูปภาพ (PNG)';
+
+  @override
+  String get mmExportPdf => 'ส่งออกเป็น PDF';
+
+  @override
+  String get mmExportSvg => 'ส่งออกเป็น SVG';
+
+  @override
+  String get mmExportOpml => 'ส่งออกเป็นเค้าร่าง (OPML)';
+
+  @override
+  String get mmExportMarkdown => 'ส่งออกเป็น Markdown';
+
+  @override
+  String get mmExportFailed => 'ส่งออกแผนผังความคิดไม่ได้';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

@@ -4,6 +4,7 @@
 import 'package:domain/domain.dart';
 
 import 'document_command_handler.dart' show documentItemTypes, documentLinkIdOf;
+import 'mind_map_bodies.dart' show storedMindMapBody;
 import 'record_kinds.dart' show Row;
 
 /// Why the documents, revisions and links of [records] cannot be restored,
@@ -13,7 +14,13 @@ String? documentRowsError(Map<String, List<Row>> records) {
   String? body(Object? raw) {
     if (raw is! String) return 'a document has no body';
     try {
-      return DocumentBody.decode(raw).validate();
+      final b = DocumentBody.decode(raw);
+      final why = b.validate();
+      if (why != null) return why;
+      // UX29 (ADR-0145): a mind map as its engine writes it (its map and
+      // the text taken from it), as a command would have stored it.
+      if (b.kind == DocumentKind.mindmap && storedMindMapBody(b).encode() != raw) return 'a mind map is not as stored';
+      return null;
     } on FormatException {
       return 'a document body cannot be read';
     }

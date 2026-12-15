@@ -165,6 +165,10 @@ abstract interface class DocumentService {
   /// attachment store), in one command, placed as [create] places one.
   Future<CommandResult> createPdf(String title, AttachmentRef file, {String? parentId, String? folderId, String? afterId});
 
+  /// UX29 (ADR-0145): a mind map document: only its root, titled as it;
+  /// placed as [create] places one.
+  Future<CommandResult> createMindMap(String title, {String? parentId, String? folderId, String? afterId});
+
   /// Stores the title and the body as one revision (C5, C7). When nothing
   /// changed since the stored version, nothing is written and the result is
   /// a success with the current version.

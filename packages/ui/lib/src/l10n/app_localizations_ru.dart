@@ -2040,6 +2040,258 @@ class AppLocalizationsRu extends AppLocalizations {
   String get docFolderEmpty => 'В этой папке пока нет документов.';
 
   @override
+  String get mmUndo => 'Отменить';
+
+  @override
+  String get mmRedo => 'Повторить';
+
+  @override
+  String get mmAddChild => 'Добавить дочерний';
+
+  @override
+  String get mmAddSibling => 'Добавить соседний';
+
+  @override
+  String get mmEdit => 'Изменить текст';
+
+  @override
+  String get mmDelete => 'Удалить';
+
+  @override
+  String get mmDeleteNodeOnly => 'Удалить узел, оставить дочерние';
+
+  @override
+  String get mmDuplicate => 'Дублировать ветку';
+
+  @override
+  String get mmPromote => 'На уровень выше';
+
+  @override
+  String get mmDemote => 'На уровень ниже';
+
+  @override
+  String get mmMoveUp => 'Вверх';
+
+  @override
+  String get mmMoveDown => 'Вниз';
+
+  @override
+  String get mmCollapse => 'Свернуть';
+
+  @override
+  String get mmExpand => 'Развернуть';
+
+  @override
+  String get mmExpandAll => 'Развернуть все';
+
+  @override
+  String get mmCollapseAll => 'Свернуть все';
+
+  @override
+  String get mmFocusBranch => 'Только эта ветка';
+
+  @override
+  String get mmShowWholeMap => 'Показать всю карту';
+
+  @override
+  String get mmFitToScreen => 'По размеру экрана';
+
+  @override
+  String get mmCenterRoot => 'Корень в центр';
+
+  @override
+  String get mmCenterSelected => 'Выбранное в центр';
+
+  @override
+  String get mmZoomIn => 'Увеличить';
+
+  @override
+  String get mmZoomOut => 'Уменьшить';
+
+  @override
+  String get mmLink => 'Связать с другим узлом';
+
+  @override
+  String get mmLinkHint => 'Коснитесь узла для связи';
+
+  @override
+  String get mmCancel => 'Отмена';
+
+  @override
+  String get mmDone => 'Готово';
+
+  @override
+  String get mmSearch => 'Поиск';
+
+  @override
+  String get mmSearchHint => 'Искать в тексте и заметках';
+
+  @override
+  String get mmNoResults => 'Ничего не найдено';
+
+  @override
+  String get mmLayout => 'Расположение';
+
+  @override
+  String get mmTheme => 'Тема';
+
+  @override
+  String get mmExportTitle => 'Экспорт';
+
+  @override
+  String get mmImportTitle => 'Импорт';
+
+  @override
+  String get mmProperties => 'Свойства';
+
+  @override
+  String get mmOutline => 'Структура';
+
+  @override
+  String get mmText => 'Текст';
+
+  @override
+  String get mmNotes => 'Заметки';
+
+  @override
+  String get mmTags => 'Теги';
+
+  @override
+  String get mmAddTag => 'Добавить тег';
+
+  @override
+  String get mmReferences => 'Ссылки на элементы';
+
+  @override
+  String get mmAddReference => 'Связать элемент';
+
+  @override
+  String get mmRelationships => 'Связи между узлами';
+
+  @override
+  String get mmRelationshipLabel => 'Подпись';
+
+  @override
+  String get mmRemoveRelationship => 'Удалить связь';
+
+  @override
+  String get mmReverseRelationship => 'Обратить направление';
+
+  @override
+  String get mmBackground => 'Заливка';
+
+  @override
+  String get mmTextColor => 'Цвет текста';
+
+  @override
+  String get mmShape => 'Форма';
+
+  @override
+  String get mmBorder => 'Граница';
+
+  @override
+  String get mmIcon => 'Значок';
+
+  @override
+  String get mmBold => 'Жирный';
+
+  @override
+  String get mmItalic => 'Курсив';
+
+  @override
+  String get mmAlignment => 'Выравнивание';
+
+  @override
+  String get mmClear => 'Очистить';
+
+  @override
+  String get mmNoSelection => 'Выберите узел, чтобы увидеть свойства';
+
+  @override
+  String get mmMore => 'Ещё';
+
+  @override
+  String get mmHiddenNodes => 'скрыто';
+
+  @override
+  String get mmMissingReference => 'Недоступно';
+
+  @override
+  String get mmMinimap => 'Миникарта';
+
+  @override
+  String get mmLayoutLeftToRight => 'Слева направо';
+
+  @override
+  String get mmLayoutRightToLeft => 'Справа налево';
+
+  @override
+  String get mmLayoutTopToBottom => 'Сверху вниз';
+
+  @override
+  String get mmLayoutBalanced => 'С двух сторон';
+
+  @override
+  String get mmLayoutRadial => 'Радиально';
+
+  @override
+  String get mmShapeRounded => 'Скруглённый';
+
+  @override
+  String get mmShapeRectangle => 'Прямоугольник';
+
+  @override
+  String get mmShapeEllipse => 'Эллипс';
+
+  @override
+  String get mmShapePill => 'Капсула';
+
+  @override
+  String get mmShapeUnderline => 'Подчёркивание';
+
+  @override
+  String get mmShapeNone => 'Без формы';
+
+  @override
+  String get mmBorderSolid => 'Сплошная';
+
+  @override
+  String get mmBorderDashed => 'Штриховая';
+
+  @override
+  String get mmBorderDotted => 'Пунктирная';
+
+  @override
+  String get mmBorderNone => 'Нет';
+
+  @override
+  String get mmAlignStart => 'Начало';
+
+  @override
+  String get mmAlignCenter => 'Центр';
+
+  @override
+  String get mmAlignEnd => 'Конец';
+
+  @override
+  String get mmExportPng => 'Экспорт в изображение (PNG)';
+
+  @override
+  String get mmExportPdf => 'Экспорт в PDF';
+
+  @override
+  String get mmExportSvg => 'Экспорт в SVG';
+
+  @override
+  String get mmExportOpml => 'Экспорт в структуру (OPML)';
+
+  @override
+  String get mmExportMarkdown => 'Экспорт в Markdown';
+
+  @override
+  String get mmExportFailed => 'Не удалось экспортировать интеллект-карту.';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

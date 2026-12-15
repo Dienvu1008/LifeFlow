@@ -1976,6 +1976,258 @@ class AppLocalizationsJa extends AppLocalizations {
   String get docFolderEmpty => 'このフォルダにはまだドキュメントがありません。';
 
   @override
+  String get mmUndo => '元に戻す';
+
+  @override
+  String get mmRedo => 'やり直す';
+
+  @override
+  String get mmAddChild => '子を追加';
+
+  @override
+  String get mmAddSibling => '兄弟を追加';
+
+  @override
+  String get mmEdit => 'テキストを編集';
+
+  @override
+  String get mmDelete => '削除';
+
+  @override
+  String get mmDeleteNodeOnly => 'ノードを削除し子は残す';
+
+  @override
+  String get mmDuplicate => 'ブランチを複製';
+
+  @override
+  String get mmPromote => '1 レベル上げる';
+
+  @override
+  String get mmDemote => '1 レベル下げる';
+
+  @override
+  String get mmMoveUp => '上へ移動';
+
+  @override
+  String get mmMoveDown => '下へ移動';
+
+  @override
+  String get mmCollapse => '折りたたむ';
+
+  @override
+  String get mmExpand => '展開';
+
+  @override
+  String get mmExpandAll => 'すべて展開';
+
+  @override
+  String get mmCollapseAll => 'すべて折りたたむ';
+
+  @override
+  String get mmFocusBranch => 'ブランチに集中';
+
+  @override
+  String get mmShowWholeMap => 'マップ全体を表示';
+
+  @override
+  String get mmFitToScreen => '画面に合わせる';
+
+  @override
+  String get mmCenterRoot => 'ルートを中央に';
+
+  @override
+  String get mmCenterSelected => '選択を中央に';
+
+  @override
+  String get mmZoomIn => '拡大';
+
+  @override
+  String get mmZoomOut => '縮小';
+
+  @override
+  String get mmLink => '別のノードにリンク';
+
+  @override
+  String get mmLinkHint => 'リンク先のノードをタップ';
+
+  @override
+  String get mmCancel => 'キャンセル';
+
+  @override
+  String get mmDone => '完了';
+
+  @override
+  String get mmSearch => '検索';
+
+  @override
+  String get mmSearchHint => 'テキストとメモを検索';
+
+  @override
+  String get mmNoResults => '結果なし';
+
+  @override
+  String get mmLayout => 'レイアウト';
+
+  @override
+  String get mmTheme => 'テーマ';
+
+  @override
+  String get mmExportTitle => '書き出し';
+
+  @override
+  String get mmImportTitle => '読み込み';
+
+  @override
+  String get mmProperties => 'プロパティ';
+
+  @override
+  String get mmOutline => 'アウトライン';
+
+  @override
+  String get mmText => 'テキスト';
+
+  @override
+  String get mmNotes => 'メモ';
+
+  @override
+  String get mmTags => 'タグ';
+
+  @override
+  String get mmAddTag => 'タグを追加';
+
+  @override
+  String get mmReferences => '項目へのリンク';
+
+  @override
+  String get mmAddReference => '項目をリンク';
+
+  @override
+  String get mmRelationships => 'ノード間のリンク';
+
+  @override
+  String get mmRelationshipLabel => 'ラベル';
+
+  @override
+  String get mmRemoveRelationship => 'リンクを削除';
+
+  @override
+  String get mmReverseRelationship => '向きを反転';
+
+  @override
+  String get mmBackground => '塗りつぶし';
+
+  @override
+  String get mmTextColor => '文字の色';
+
+  @override
+  String get mmShape => '形';
+
+  @override
+  String get mmBorder => '枠線';
+
+  @override
+  String get mmIcon => 'アイコン';
+
+  @override
+  String get mmBold => '太字';
+
+  @override
+  String get mmItalic => '斜体';
+
+  @override
+  String get mmAlignment => '配置';
+
+  @override
+  String get mmClear => 'クリア';
+
+  @override
+  String get mmNoSelection => 'ノードを選ぶとプロパティが表示されます';
+
+  @override
+  String get mmMore => 'その他';
+
+  @override
+  String get mmHiddenNodes => '非表示';
+
+  @override
+  String get mmMissingReference => '利用できません';
+
+  @override
+  String get mmMinimap => 'ミニマップ';
+
+  @override
+  String get mmLayoutLeftToRight => '左から右';
+
+  @override
+  String get mmLayoutRightToLeft => '右から左';
+
+  @override
+  String get mmLayoutTopToBottom => '上から下';
+
+  @override
+  String get mmLayoutBalanced => '両側';
+
+  @override
+  String get mmLayoutRadial => '放射状';
+
+  @override
+  String get mmShapeRounded => '角丸';
+
+  @override
+  String get mmShapeRectangle => '長方形';
+
+  @override
+  String get mmShapeEllipse => '楕円';
+
+  @override
+  String get mmShapePill => 'カプセル';
+
+  @override
+  String get mmShapeUnderline => '下線';
+
+  @override
+  String get mmShapeNone => '形なし';
+
+  @override
+  String get mmBorderSolid => '実線';
+
+  @override
+  String get mmBorderDashed => '破線';
+
+  @override
+  String get mmBorderDotted => '点線';
+
+  @override
+  String get mmBorderNone => 'なし';
+
+  @override
+  String get mmAlignStart => '先頭';
+
+  @override
+  String get mmAlignCenter => '中央';
+
+  @override
+  String get mmAlignEnd => '末尾';
+
+  @override
+  String get mmExportPng => '画像として書き出す (PNG)';
+
+  @override
+  String get mmExportPdf => 'PDF として書き出す';
+
+  @override
+  String get mmExportSvg => 'SVG として書き出す';
+
+  @override
+  String get mmExportOpml => 'アウトラインとして書き出す (OPML)';
+
+  @override
+  String get mmExportMarkdown => 'Markdown として書き出す';
+
+  @override
+  String get mmExportFailed => 'マインドマップを書き出せませんでした。';
+
+  @override
   String get navGoals => '目標';
 
   @override

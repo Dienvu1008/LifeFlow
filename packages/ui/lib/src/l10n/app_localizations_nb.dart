@@ -2031,6 +2031,258 @@ class AppLocalizationsNb extends AppLocalizations {
   String get docFolderEmpty => 'Det er ingen dokumenter i denne mappen ennå.';
 
   @override
+  String get mmUndo => 'Angre';
+
+  @override
+  String get mmRedo => 'Gjør om';
+
+  @override
+  String get mmAddChild => 'Legg til under';
+
+  @override
+  String get mmAddSibling => 'Legg til på samme nivå';
+
+  @override
+  String get mmEdit => 'Rediger tekst';
+
+  @override
+  String get mmDelete => 'Slett';
+
+  @override
+  String get mmDeleteNodeOnly => 'Slett noden, behold undernodene';
+
+  @override
+  String get mmDuplicate => 'Dupliser grenen';
+
+  @override
+  String get mmPromote => 'Flytt ett nivå opp';
+
+  @override
+  String get mmDemote => 'Flytt ett nivå ned';
+
+  @override
+  String get mmMoveUp => 'Flytt opp';
+
+  @override
+  String get mmMoveDown => 'Flytt ned';
+
+  @override
+  String get mmCollapse => 'Skjul';
+
+  @override
+  String get mmExpand => 'Utvid';
+
+  @override
+  String get mmExpandAll => 'Utvid alle';
+
+  @override
+  String get mmCollapseAll => 'Skjul alle';
+
+  @override
+  String get mmFocusBranch => 'Fokuser på grenen';
+
+  @override
+  String get mmShowWholeMap => 'Vis hele kartet';
+
+  @override
+  String get mmFitToScreen => 'Tilpass skjermen';
+
+  @override
+  String get mmCenterRoot => 'Midtstill roten';
+
+  @override
+  String get mmCenterSelected => 'Midtstill valgt';
+
+  @override
+  String get mmZoomIn => 'Zoom inn';
+
+  @override
+  String get mmZoomOut => 'Zoom ut';
+
+  @override
+  String get mmLink => 'Koble til en annen node';
+
+  @override
+  String get mmLinkHint => 'Trykk på noden du vil koble til';
+
+  @override
+  String get mmCancel => 'Avbryt';
+
+  @override
+  String get mmDone => 'Ferdig';
+
+  @override
+  String get mmSearch => 'Søk';
+
+  @override
+  String get mmSearchHint => 'Søk i tekst og notater';
+
+  @override
+  String get mmNoResults => 'Ingen treff';
+
+  @override
+  String get mmLayout => 'Oppsett';
+
+  @override
+  String get mmTheme => 'Tema';
+
+  @override
+  String get mmExportTitle => 'Eksporter';
+
+  @override
+  String get mmImportTitle => 'Importer';
+
+  @override
+  String get mmProperties => 'Egenskaper';
+
+  @override
+  String get mmOutline => 'Disposisjon';
+
+  @override
+  String get mmText => 'Tekst';
+
+  @override
+  String get mmNotes => 'Notater';
+
+  @override
+  String get mmTags => 'Merker';
+
+  @override
+  String get mmAddTag => 'Legg til merke';
+
+  @override
+  String get mmReferences => 'Lenker til elementer';
+
+  @override
+  String get mmAddReference => 'Koble til et element';
+
+  @override
+  String get mmRelationships => 'Koblinger mellom noder';
+
+  @override
+  String get mmRelationshipLabel => 'Etikett';
+
+  @override
+  String get mmRemoveRelationship => 'Fjern koblingen';
+
+  @override
+  String get mmReverseRelationship => 'Snu retningen';
+
+  @override
+  String get mmBackground => 'Fyll';
+
+  @override
+  String get mmTextColor => 'Tekstfarge';
+
+  @override
+  String get mmShape => 'Form';
+
+  @override
+  String get mmBorder => 'Kantlinje';
+
+  @override
+  String get mmIcon => 'Ikon';
+
+  @override
+  String get mmBold => 'Fet';
+
+  @override
+  String get mmItalic => 'Kursiv';
+
+  @override
+  String get mmAlignment => 'Justering';
+
+  @override
+  String get mmClear => 'Fjern';
+
+  @override
+  String get mmNoSelection => 'Velg en node for å se egenskapene';
+
+  @override
+  String get mmMore => 'Mer';
+
+  @override
+  String get mmHiddenNodes => 'skjult';
+
+  @override
+  String get mmMissingReference => 'Ikke tilgjengelig';
+
+  @override
+  String get mmMinimap => 'Minikart';
+
+  @override
+  String get mmLayoutLeftToRight => 'Venstre til høyre';
+
+  @override
+  String get mmLayoutRightToLeft => 'Høyre til venstre';
+
+  @override
+  String get mmLayoutTopToBottom => 'Topp til bunn';
+
+  @override
+  String get mmLayoutBalanced => 'Begge sider';
+
+  @override
+  String get mmLayoutRadial => 'Radiell';
+
+  @override
+  String get mmShapeRounded => 'Avrundet';
+
+  @override
+  String get mmShapeRectangle => 'Rektangel';
+
+  @override
+  String get mmShapeEllipse => 'Ellipse';
+
+  @override
+  String get mmShapePill => 'Pille';
+
+  @override
+  String get mmShapeUnderline => 'Understreking';
+
+  @override
+  String get mmShapeNone => 'Ingen form';
+
+  @override
+  String get mmBorderSolid => 'Heltrukket';
+
+  @override
+  String get mmBorderDashed => 'Stiplet';
+
+  @override
+  String get mmBorderDotted => 'Prikket';
+
+  @override
+  String get mmBorderNone => 'Ingen';
+
+  @override
+  String get mmAlignStart => 'Start';
+
+  @override
+  String get mmAlignCenter => 'Midten';
+
+  @override
+  String get mmAlignEnd => 'Slutt';
+
+  @override
+  String get mmExportPng => 'Eksporter som bilde (PNG)';
+
+  @override
+  String get mmExportPdf => 'Eksporter som PDF';
+
+  @override
+  String get mmExportSvg => 'Eksporter som SVG';
+
+  @override
+  String get mmExportOpml => 'Eksporter som disposisjon (OPML)';
+
+  @override
+  String get mmExportMarkdown => 'Eksporter som Markdown';
+
+  @override
+  String get mmExportFailed => 'Tankekartet kunne ikke eksporteres.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

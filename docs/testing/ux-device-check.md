@@ -252,3 +252,9 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 209 | Both | A folder's menu: Rename, Colour, To the trash, then Undo | Renamed and coloured; gone with its documents, then back with them | **auto + anh** |
 | 210 | Both | Grid view | Folders as cards first; a tap opens one; + New document goes in it; Back leaves it | **auto + anh** |
 | 211 | Both | The other device after a sync | The same folders, with the same documents in them | **anh** |
+| | | **UX29: mind maps in Documents (ADR-0145)** | | |
+| 212 | Both | Documents: + then New mind map; give it a title | The mind map editor opens with its root; its words in the app's language | **auto (mind_map_documents_test) + anh** |
+| 213 | Both | Add children and siblings, drag nodes, undo and redo; the toolbar on the phone and on Windows | Works by touch, mouse and keyboard; nothing cut off on the phone | **anh** |
+| 214 | Both | Wait 10 s, or go back; open it again | Everything is there; History has the saves | **auto + anh** |
+| 215 | Both | The menu: Export as an image, PDF, SVG, OPML, Markdown | A save dialog for each; the files open elsewhere | **auto (OPML, SVG) + anh** |
+| 216 | Both | Search for a word in a node; the other device after a sync | The mind map is found; the other device shows the same map | **anh** |

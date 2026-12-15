@@ -17,6 +17,7 @@
 #   Native SQLite3MultipleCiphers (via the sqlite3 build hook) is not a pub package, so this scan does not see it.
 # Android (Gradle)
 # Dart / Flutter packages
+#   mindmap_engine 0.1.0 and mindmap_flutter 0.1.0: MIT, the owner's own Mindmap packages (github.com/Dienvu1008/Mindmap, tag v0.1.0, LICENSE added 2026-12-14); mind maps in Documents (UX29, ADR-0145).
 gradle:com.android.tools:desugar_jdk_libs 2.1.4 GPL-2.0-only WITH Classpath-exception-2.0
 pub:android_file_picker 2.1.3 MIT
 pub:app_links 7.2.2 Apache-2.0
@@ -109,6 +110,8 @@ pub:material_color_utilities 0.13.0 Apache-2.0
 pub:material_ui 1.11.1 BSD-3-Clause
 pub:meta 1.19.0 BSD-3-Clause
 pub:mime 2.1.0 BSD-3-Clause
+pub:mindmap_engine 0.1.0 MIT
+pub:mindmap_flutter 0.1.0 MIT
 pub:native_toolchain_c 0.19.6 BSD-3-Clause
 pub:objective_c 9.6.4 BSD-3-Clause
 pub:package_config 3.0.0 BSD-3-Clause

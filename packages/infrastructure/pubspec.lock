@@ -382,6 +382,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.0"
+  mindmap_engine:
+    dependency: "direct main"
+    description:
+      path: "packages/mindmap_engine"
+      ref: bdaaa8201d6e8e4a7fe2e429f203fda7ae0a8168
+      resolved-ref: bdaaa8201d6e8e4a7fe2e429f203fda7ae0a8168
+      url: "https://github.com/Dienvu1008/Mindmap.git"
+    source: git
+    version: "0.1.0"
   native_toolchain_c:
     dependency: transitive
     description:

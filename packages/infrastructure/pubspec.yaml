@@ -35,6 +35,9 @@ dependencies:
   # P05b T2 (ADR-0077): the text of PDFs for search, with PDFium (MIT, VS-49;
   # the same engine and pin as ui's pdfrx 3.0.0, ADR-0075).
   pdfrx_engine: 0.9.3
+  # UX29 (ADR-0145): the mind map engine (MIT, the owner's), pinned to the commit of its tag v0.1.0 (the editor's own path to the engine resolves to it).
+  mindmap_engine:
+    git: {url: https://github.com/Dienvu1008/Mindmap.git, path: packages/mindmap_engine, ref: bdaaa8201d6e8e4a7fe2e429f203fda7ae0a8168} # tag v0.1.0
 
 dev_dependencies:
   test: ^1.25.0

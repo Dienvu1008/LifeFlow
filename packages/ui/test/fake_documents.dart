@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:application/application.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:foundation/foundation.dart';
+import 'package:mindmap_flutter/mindmap_flutter.dart' show MindMap, MindMapCodec, SequentialIdGenerator;
 
 class FakeDoc {
   FakeDoc(this.id, this.title, this.body, {this.parentId, required this.order});
@@ -107,6 +108,18 @@ class FakeDocuments implements DocumentService, DocumentQueries, SearchQueries, 
     if (f != null) return f;
     final id = put(title, parentId: parentId, folderId: folderId, body: DocumentBody.pdf('b1', file));
     _revisionBodies['$id-r1'] = docs[id]!.body;
+    return CommandOk(id, Version.initial, const []);
+  }
+
+  /// UX29: a mind map document: only its root (as the store makes it).
+  @override
+  Future<CommandResult> createMindMap(String title, {String? parentId, String? folderId, String? afterId}) async {
+    calls.add('doc.createMindMap:$title:$parentId${folderId == null ? '' : ':in=$folderId'}');
+    final f = _failure();
+    if (f != null) return f;
+    final t = title.trim();
+    final map = MindMap.create(title: t, ids: SequentialIdGenerator(prefix: 'n'));
+    final id = put(t, parentId: parentId, folderId: folderId, body: DocumentBody.mindMap('m', const MindMapCodec().encode(map), t));
     return CommandOk(id, Version.initial, const []);
   }
 
