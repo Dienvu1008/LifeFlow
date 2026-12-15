@@ -4076,6 +4076,588 @@ abstract class AppLocalizations {
   /// **'The mind map could not be exported.'**
   String get mmExportFailed;
 
+  /// UX30: the flowchart editor (the Flowchart packages); its words.
+  ///
+  /// In en, this message translates to:
+  /// **'Flowchart canvas'**
+  String get fcCanvasLabel;
+
+  /// No description provided for @fcUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get fcUndo;
+
+  /// No description provided for @fcRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get fcRedo;
+
+  /// No description provided for @fcDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get fcDelete;
+
+  /// No description provided for @fcDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get fcDuplicate;
+
+  /// No description provided for @fcCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get fcCopy;
+
+  /// No description provided for @fcCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get fcCut;
+
+  /// No description provided for @fcPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get fcPaste;
+
+  /// No description provided for @fcSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get fcSelectAll;
+
+  /// No description provided for @fcGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get fcGroup;
+
+  /// No description provided for @fcUngroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Ungroup'**
+  String get fcUngroup;
+
+  /// No description provided for @fcEditText.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text'**
+  String get fcEditText;
+
+  /// No description provided for @fcZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get fcZoomIn;
+
+  /// No description provided for @fcZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get fcZoomOut;
+
+  /// No description provided for @fcFitToScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to screen'**
+  String get fcFitToScreen;
+
+  /// No description provided for @fcActualSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual size'**
+  String get fcActualSize;
+
+  /// No description provided for @fcCenterOnSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Center on selection'**
+  String get fcCenterOnSelection;
+
+  /// No description provided for @fcSnapToGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap to grid'**
+  String get fcSnapToGrid;
+
+  /// No description provided for @fcShowGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show grid'**
+  String get fcShowGrid;
+
+  /// No description provided for @fcPanTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Pan tool'**
+  String get fcPanTool;
+
+  /// No description provided for @fcSelectTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Select tool'**
+  String get fcSelectTool;
+
+  /// No description provided for @fcAddStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Add step here'**
+  String get fcAddStep;
+
+  /// No description provided for @fcPalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Shapes'**
+  String get fcPalette;
+
+  /// No description provided for @fcProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Properties'**
+  String get fcProperties;
+
+  /// No description provided for @fcText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get fcText;
+
+  /// No description provided for @fcNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get fcNote;
+
+  /// No description provided for @fcType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get fcType;
+
+  /// No description provided for @fcShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get fcShape;
+
+  /// No description provided for @fcFillColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill color'**
+  String get fcFillColor;
+
+  /// No description provided for @fcLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get fcLabel;
+
+  /// No description provided for @fcCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get fcCondition;
+
+  /// No description provided for @fcRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Connector'**
+  String get fcRoute;
+
+  /// No description provided for @fcDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrows'**
+  String get fcDirection;
+
+  /// No description provided for @fcLineStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get fcLineStyle;
+
+  /// No description provided for @fcTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get fcTitle;
+
+  /// No description provided for @fcNothingSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing selected'**
+  String get fcNothingSelected;
+
+  /// No description provided for @fcManySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Several items selected'**
+  String get fcManySelected;
+
+  /// No description provided for @fcDefaultColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get fcDefaultColor;
+
+  /// No description provided for @fcTextColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Text color'**
+  String get fcTextColor;
+
+  /// No description provided for @fcLineColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Line color'**
+  String get fcLineColor;
+
+  /// No description provided for @fcBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get fcBold;
+
+  /// No description provided for @fcItalic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get fcItalic;
+
+  /// No description provided for @fcFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get fcFontSize;
+
+  /// No description provided for @fcTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags (comma separated)'**
+  String get fcTags;
+
+  /// No description provided for @fcIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get fcIcon;
+
+  /// No description provided for @fcLineWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Line width'**
+  String get fcLineWidth;
+
+  /// No description provided for @fcResetRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset route'**
+  String get fcResetRoute;
+
+  /// No description provided for @fcWaypoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend points'**
+  String get fcWaypoints;
+
+  /// No description provided for @fcLanes.
+  ///
+  /// In en, this message translates to:
+  /// **'Swimlanes'**
+  String get fcLanes;
+
+  /// No description provided for @fcAddLane.
+  ///
+  /// In en, this message translates to:
+  /// **'Add lane'**
+  String get fcAddLane;
+
+  /// No description provided for @fcLaneSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Lane width'**
+  String get fcLaneSize;
+
+  /// No description provided for @fcMoveEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get fcMoveEarlier;
+
+  /// No description provided for @fcMoveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get fcMoveLater;
+
+  /// No description provided for @fcDeleteLane.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete lane'**
+  String get fcDeleteLane;
+
+  /// No description provided for @fcLaneOrientation.
+  ///
+  /// In en, this message translates to:
+  /// **'Lane direction'**
+  String get fcLaneOrientation;
+
+  /// No description provided for @fcLaneRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows'**
+  String get fcLaneRows;
+
+  /// No description provided for @fcLaneColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns'**
+  String get fcLaneColumns;
+
+  /// No description provided for @fcProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks'**
+  String get fcProfile;
+
+  /// No description provided for @fcProfileBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic'**
+  String get fcProfileBasic;
+
+  /// No description provided for @fcProfileProcess.
+  ///
+  /// In en, this message translates to:
+  /// **'Process'**
+  String get fcProfileProcess;
+
+  /// No description provided for @fcProfileStrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict'**
+  String get fcProfileStrict;
+
+  /// No description provided for @fcOpenSubprocess.
+  ///
+  /// In en, this message translates to:
+  /// **'Open subprocess'**
+  String get fcOpenSubprocess;
+
+  /// No description provided for @fcCreateSubprocess.
+  ///
+  /// In en, this message translates to:
+  /// **'Create subprocess'**
+  String get fcCreateSubprocess;
+
+  /// No description provided for @fcAutoLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto layout'**
+  String get fcAutoLayout;
+
+  /// No description provided for @fcLayoutTb.
+  ///
+  /// In en, this message translates to:
+  /// **'Top to bottom'**
+  String get fcLayoutTb;
+
+  /// No description provided for @fcLayoutBt.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom to top'**
+  String get fcLayoutBt;
+
+  /// No description provided for @fcLayoutLr.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to right'**
+  String get fcLayoutLr;
+
+  /// No description provided for @fcLayoutRl.
+  ///
+  /// In en, this message translates to:
+  /// **'Right to left'**
+  String get fcLayoutRl;
+
+  /// No description provided for @fcApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get fcApply;
+
+  /// No description provided for @fcCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get fcCancel;
+
+  /// No description provided for @fcSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get fcSearch;
+
+  /// No description provided for @fcAllTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get fcAllTypes;
+
+  /// No description provided for @fcNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get fcNoMatches;
+
+  /// No description provided for @fcPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get fcPrevious;
+
+  /// No description provided for @fcNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get fcNext;
+
+  /// No description provided for @fcSelectUpstream.
+  ///
+  /// In en, this message translates to:
+  /// **'Select incoming path'**
+  String get fcSelectUpstream;
+
+  /// No description provided for @fcSelectDownstream.
+  ///
+  /// In en, this message translates to:
+  /// **'Select outgoing path'**
+  String get fcSelectDownstream;
+
+  /// No description provided for @fcSelectConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select connected'**
+  String get fcSelectConnected;
+
+  /// No description provided for @fcEditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit label'**
+  String get fcEditLabel;
+
+  /// No description provided for @fcDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagram check'**
+  String get fcDiagnostics;
+
+  /// No description provided for @fcNoProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'No problems found.'**
+  String get fcNoProblems;
+
+  /// No description provided for @fcMiniMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview map'**
+  String get fcMiniMap;
+
+  /// No description provided for @fcTypeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get fcTypeStart;
+
+  /// No description provided for @fcTypeEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get fcTypeEnd;
+
+  /// No description provided for @fcTypeProcess.
+  ///
+  /// In en, this message translates to:
+  /// **'Process'**
+  String get fcTypeProcess;
+
+  /// No description provided for @fcTypeDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision'**
+  String get fcTypeDecision;
+
+  /// No description provided for @fcTypeInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get fcTypeInput;
+
+  /// No description provided for @fcTypeOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get fcTypeOutput;
+
+  /// No description provided for @fcTypeDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get fcTypeDocument;
+
+  /// No description provided for @fcTypeDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Database'**
+  String get fcTypeDatabase;
+
+  /// No description provided for @fcTypeSubprocess.
+  ///
+  /// In en, this message translates to:
+  /// **'Subprocess'**
+  String get fcTypeSubprocess;
+
+  /// No description provided for @fcTypeConnector.
+  ///
+  /// In en, this message translates to:
+  /// **'Connector'**
+  String get fcTypeConnector;
+
+  /// No description provided for @fcTypeManualOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual operation'**
+  String get fcTypeManualOperation;
+
+  /// No description provided for @fcTypeAnnotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Annotation'**
+  String get fcTypeAnnotation;
+
+  /// No description provided for @fcExportPng.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as an image (PNG)'**
+  String get fcExportPng;
+
+  /// No description provided for @fcExportJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as a flowchart file (JSON)'**
+  String get fcExportJson;
+
+  /// No description provided for @fcExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The flowchart could not be exported.'**
+  String get fcExportFailed;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

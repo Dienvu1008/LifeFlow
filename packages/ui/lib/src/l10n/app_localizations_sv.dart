@@ -2286,6 +2286,297 @@ class AppLocalizationsSv extends AppLocalizations {
   String get mmExportFailed => 'Tankekartan kunde inte exporteras.';
 
   @override
+  String get fcCanvasLabel => 'Flödesschemats yta';
+
+  @override
+  String get fcUndo => 'Ångra';
+
+  @override
+  String get fcRedo => 'Gör om';
+
+  @override
+  String get fcDelete => 'Ta bort';
+
+  @override
+  String get fcDuplicate => 'Duplicera';
+
+  @override
+  String get fcCopy => 'Kopiera';
+
+  @override
+  String get fcCut => 'Klipp ut';
+
+  @override
+  String get fcPaste => 'Klistra in';
+
+  @override
+  String get fcSelectAll => 'Markera allt';
+
+  @override
+  String get fcGroup => 'Gruppera';
+
+  @override
+  String get fcUngroup => 'Dela upp grupp';
+
+  @override
+  String get fcEditText => 'Redigera text';
+
+  @override
+  String get fcZoomIn => 'Zooma in';
+
+  @override
+  String get fcZoomOut => 'Zooma ut';
+
+  @override
+  String get fcFitToScreen => 'Anpassa till skärmen';
+
+  @override
+  String get fcActualSize => 'Verklig storlek';
+
+  @override
+  String get fcCenterOnSelection => 'Centrera markeringen';
+
+  @override
+  String get fcSnapToGrid => 'Fäst mot rutnät';
+
+  @override
+  String get fcShowGrid => 'Visa rutnät';
+
+  @override
+  String get fcPanTool => 'Panoreringsverktyg';
+
+  @override
+  String get fcSelectTool => 'Markeringsverktyg';
+
+  @override
+  String get fcAddStep => 'Lägg till steg här';
+
+  @override
+  String get fcPalette => 'Former';
+
+  @override
+  String get fcProperties => 'Egenskaper';
+
+  @override
+  String get fcText => 'Text';
+
+  @override
+  String get fcNote => 'Anteckning';
+
+  @override
+  String get fcType => 'Typ';
+
+  @override
+  String get fcShape => 'Form';
+
+  @override
+  String get fcFillColor => 'Fyllnadsfärg';
+
+  @override
+  String get fcLabel => 'Etikett';
+
+  @override
+  String get fcCondition => 'Villkor';
+
+  @override
+  String get fcRoute => 'Koppling';
+
+  @override
+  String get fcDirection => 'Pilar';
+
+  @override
+  String get fcLineStyle => 'Linje';
+
+  @override
+  String get fcTitle => 'Rubrik';
+
+  @override
+  String get fcNothingSelected => 'Inget markerat';
+
+  @override
+  String get fcManySelected => 'Flera objekt markerade';
+
+  @override
+  String get fcDefaultColor => 'Standard';
+
+  @override
+  String get fcTextColor => 'Textfärg';
+
+  @override
+  String get fcLineColor => 'Linjefärg';
+
+  @override
+  String get fcBold => 'Fet';
+
+  @override
+  String get fcItalic => 'Kursiv';
+
+  @override
+  String get fcFontSize => 'Textstorlek';
+
+  @override
+  String get fcTags => 'Taggar (kommaseparerade)';
+
+  @override
+  String get fcIcon => 'Ikon';
+
+  @override
+  String get fcLineWidth => 'Linjebredd';
+
+  @override
+  String get fcResetRoute => 'Återställ dragning';
+
+  @override
+  String get fcWaypoints => 'Brytpunkter';
+
+  @override
+  String get fcLanes => 'Simbanor';
+
+  @override
+  String get fcAddLane => 'Lägg till bana';
+
+  @override
+  String get fcLaneSize => 'Banbredd';
+
+  @override
+  String get fcMoveEarlier => 'Flytta upp';
+
+  @override
+  String get fcMoveLater => 'Flytta ned';
+
+  @override
+  String get fcDeleteLane => 'Ta bort bana';
+
+  @override
+  String get fcLaneOrientation => 'Banriktning';
+
+  @override
+  String get fcLaneRows => 'Rader';
+
+  @override
+  String get fcLaneColumns => 'Kolumner';
+
+  @override
+  String get fcProfile => 'Kontroller';
+
+  @override
+  String get fcProfileBasic => 'Grundläggande';
+
+  @override
+  String get fcProfileProcess => 'Process';
+
+  @override
+  String get fcProfileStrict => 'Strikt';
+
+  @override
+  String get fcOpenSubprocess => 'Öppna delprocess';
+
+  @override
+  String get fcCreateSubprocess => 'Skapa delprocess';
+
+  @override
+  String get fcAutoLayout => 'Automatisk layout';
+
+  @override
+  String get fcLayoutTb => 'Uppifrån och ned';
+
+  @override
+  String get fcLayoutBt => 'Nedifrån och upp';
+
+  @override
+  String get fcLayoutLr => 'Vänster till höger';
+
+  @override
+  String get fcLayoutRl => 'Höger till vänster';
+
+  @override
+  String get fcApply => 'Verkställ';
+
+  @override
+  String get fcCancel => 'Avbryt';
+
+  @override
+  String get fcSearch => 'Sök';
+
+  @override
+  String get fcAllTypes => 'Alla typer';
+
+  @override
+  String get fcNoMatches => 'Inga träffar';
+
+  @override
+  String get fcPrevious => 'Föregående';
+
+  @override
+  String get fcNext => 'Nästa';
+
+  @override
+  String get fcSelectUpstream => 'Markera inkommande väg';
+
+  @override
+  String get fcSelectDownstream => 'Markera utgående väg';
+
+  @override
+  String get fcSelectConnected => 'Markera anslutna';
+
+  @override
+  String get fcEditLabel => 'Redigera etikett';
+
+  @override
+  String get fcDiagnostics => 'Kontroll av diagrammet';
+
+  @override
+  String get fcNoProblems => 'Inga problem hittades.';
+
+  @override
+  String get fcMiniMap => 'Översiktskarta';
+
+  @override
+  String get fcTypeStart => 'Start';
+
+  @override
+  String get fcTypeEnd => 'Slut';
+
+  @override
+  String get fcTypeProcess => 'Process';
+
+  @override
+  String get fcTypeDecision => 'Beslut';
+
+  @override
+  String get fcTypeInput => 'Indata';
+
+  @override
+  String get fcTypeOutput => 'Utdata';
+
+  @override
+  String get fcTypeDocument => 'Dokument';
+
+  @override
+  String get fcTypeDatabase => 'Databas';
+
+  @override
+  String get fcTypeSubprocess => 'Delprocess';
+
+  @override
+  String get fcTypeConnector => 'Anslutning';
+
+  @override
+  String get fcTypeManualOperation => 'Manuell åtgärd';
+
+  @override
+  String get fcTypeAnnotation => 'Kommentar';
+
+  @override
+  String get fcExportPng => 'Exportera som bild (PNG)';
+
+  @override
+  String get fcExportJson => 'Exportera som flödesschemafil (JSON)';
+
+  @override
+  String get fcExportFailed => 'Flödesschemat kunde inte exporteras.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

@@ -2226,6 +2226,297 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mmExportFailed => '마인드맵을 내보낼 수 없습니다.';
 
   @override
+  String get fcCanvasLabel => '순서도 캔버스';
+
+  @override
+  String get fcUndo => '실행 취소';
+
+  @override
+  String get fcRedo => '다시 실행';
+
+  @override
+  String get fcDelete => '삭제';
+
+  @override
+  String get fcDuplicate => '복제';
+
+  @override
+  String get fcCopy => '복사';
+
+  @override
+  String get fcCut => '잘라내기';
+
+  @override
+  String get fcPaste => '붙여넣기';
+
+  @override
+  String get fcSelectAll => '모두 선택';
+
+  @override
+  String get fcGroup => '그룹화';
+
+  @override
+  String get fcUngroup => '그룹 해제';
+
+  @override
+  String get fcEditText => '텍스트 편집';
+
+  @override
+  String get fcZoomIn => '확대';
+
+  @override
+  String get fcZoomOut => '축소';
+
+  @override
+  String get fcFitToScreen => '화면에 맞추기';
+
+  @override
+  String get fcActualSize => '실제 크기';
+
+  @override
+  String get fcCenterOnSelection => '선택 항목을 가운데로';
+
+  @override
+  String get fcSnapToGrid => '격자에 맞추기';
+
+  @override
+  String get fcShowGrid => '격자 표시';
+
+  @override
+  String get fcPanTool => '이동 도구';
+
+  @override
+  String get fcSelectTool => '선택 도구';
+
+  @override
+  String get fcAddStep => '여기에 단계 추가';
+
+  @override
+  String get fcPalette => '도형';
+
+  @override
+  String get fcProperties => '속성';
+
+  @override
+  String get fcText => '텍스트';
+
+  @override
+  String get fcNote => '메모';
+
+  @override
+  String get fcType => '유형';
+
+  @override
+  String get fcShape => '모양';
+
+  @override
+  String get fcFillColor => '채우기 색';
+
+  @override
+  String get fcLabel => '레이블';
+
+  @override
+  String get fcCondition => '조건';
+
+  @override
+  String get fcRoute => '연결선';
+
+  @override
+  String get fcDirection => '화살표';
+
+  @override
+  String get fcLineStyle => '선';
+
+  @override
+  String get fcTitle => '제목';
+
+  @override
+  String get fcNothingSelected => '선택된 항목 없음';
+
+  @override
+  String get fcManySelected => '여러 항목 선택됨';
+
+  @override
+  String get fcDefaultColor => '기본값';
+
+  @override
+  String get fcTextColor => '글자 색';
+
+  @override
+  String get fcLineColor => '선 색';
+
+  @override
+  String get fcBold => '굵게';
+
+  @override
+  String get fcItalic => '기울임꼴';
+
+  @override
+  String get fcFontSize => '글자 크기';
+
+  @override
+  String get fcTags => '태그(쉼표로 구분)';
+
+  @override
+  String get fcIcon => '아이콘';
+
+  @override
+  String get fcLineWidth => '선 두께';
+
+  @override
+  String get fcResetRoute => '경로 초기화';
+
+  @override
+  String get fcWaypoints => '꺾임점';
+
+  @override
+  String get fcLanes => '스윔레인';
+
+  @override
+  String get fcAddLane => '레인 추가';
+
+  @override
+  String get fcLaneSize => '레인 너비';
+
+  @override
+  String get fcMoveEarlier => '위로 이동';
+
+  @override
+  String get fcMoveLater => '아래로 이동';
+
+  @override
+  String get fcDeleteLane => '레인 삭제';
+
+  @override
+  String get fcLaneOrientation => '레인 방향';
+
+  @override
+  String get fcLaneRows => '행';
+
+  @override
+  String get fcLaneColumns => '열';
+
+  @override
+  String get fcProfile => '검사';
+
+  @override
+  String get fcProfileBasic => '기본';
+
+  @override
+  String get fcProfileProcess => '프로세스';
+
+  @override
+  String get fcProfileStrict => '엄격';
+
+  @override
+  String get fcOpenSubprocess => '하위 프로세스 열기';
+
+  @override
+  String get fcCreateSubprocess => '하위 프로세스 만들기';
+
+  @override
+  String get fcAutoLayout => '자동 배치';
+
+  @override
+  String get fcLayoutTb => '위에서 아래로';
+
+  @override
+  String get fcLayoutBt => '아래에서 위로';
+
+  @override
+  String get fcLayoutLr => '왼쪽에서 오른쪽으로';
+
+  @override
+  String get fcLayoutRl => '오른쪽에서 왼쪽으로';
+
+  @override
+  String get fcApply => '적용';
+
+  @override
+  String get fcCancel => '취소';
+
+  @override
+  String get fcSearch => '검색';
+
+  @override
+  String get fcAllTypes => '모든 유형';
+
+  @override
+  String get fcNoMatches => '일치 항목 없음';
+
+  @override
+  String get fcPrevious => '이전';
+
+  @override
+  String get fcNext => '다음';
+
+  @override
+  String get fcSelectUpstream => '들어오는 경로 선택';
+
+  @override
+  String get fcSelectDownstream => '나가는 경로 선택';
+
+  @override
+  String get fcSelectConnected => '연결된 항목 선택';
+
+  @override
+  String get fcEditLabel => '레이블 편집';
+
+  @override
+  String get fcDiagnostics => '다이어그램 검사';
+
+  @override
+  String get fcNoProblems => '문제가 없습니다.';
+
+  @override
+  String get fcMiniMap => '전체 보기 지도';
+
+  @override
+  String get fcTypeStart => '시작';
+
+  @override
+  String get fcTypeEnd => '끝';
+
+  @override
+  String get fcTypeProcess => '처리';
+
+  @override
+  String get fcTypeDecision => '판단';
+
+  @override
+  String get fcTypeInput => '입력';
+
+  @override
+  String get fcTypeOutput => '출력';
+
+  @override
+  String get fcTypeDocument => '문서';
+
+  @override
+  String get fcTypeDatabase => '데이터베이스';
+
+  @override
+  String get fcTypeSubprocess => '하위 프로세스';
+
+  @override
+  String get fcTypeConnector => '연결자';
+
+  @override
+  String get fcTypeManualOperation => '수작업';
+
+  @override
+  String get fcTypeAnnotation => '주석';
+
+  @override
+  String get fcExportPng => '이미지로 내보내기(PNG)';
+
+  @override
+  String get fcExportJson => '순서도 파일로 내보내기(JSON)';
+
+  @override
+  String get fcExportFailed => '순서도를 내보낼 수 없습니다.';
+
+  @override
   String get navGoals => '목표';
 
   @override

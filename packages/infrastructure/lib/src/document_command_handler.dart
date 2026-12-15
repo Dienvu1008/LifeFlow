@@ -58,9 +58,10 @@ String _body(Object? raw) {
   if (why != null) throw DomainRejection(why);
   // UX29 (ADR-0145): a mind map's map is read and written again by its
   // engine, and its text taken from the map.
-  if (body.kind == DocumentKind.mindmap) {
+  // UX30 (ADR-0146): a flowchart's too.
+  if (body.kind.holdsData) {
     try {
-      return storedMindMapBody(body).encode();
+      return storedDataBody(body).encode();
     } on FormatException catch (e) {
       throw DomainRejection(e.message);
     }
@@ -76,6 +77,13 @@ String _newBody(Command cmd) {
   if (m != null) {
     final stored = _body(m);
     if (documentKindOfStored(stored) != DocumentKind.mindmap) throw DomainRejection('a mind map document holds its map');
+    return stored;
+  }
+  // UX30 (ADR-0146): or a flowchart, its body given (`flowchart`).
+  final fc = cmd.payload['flowchart'];
+  if (fc != null) {
+    final stored = _body(fc);
+    if (documentKindOfStored(stored) != DocumentKind.flowchart) throw DomainRejection('a flowchart document holds its flowchart');
     return stored;
   }
   final f = cmd.payload['pdf'];

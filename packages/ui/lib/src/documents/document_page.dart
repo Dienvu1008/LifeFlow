@@ -48,6 +48,7 @@ import 'documents_screen.dart' show moveUnderFlow, trashDocumentFlow;
 import 'pdf_page.dart' show PdfPage, openPdfPage;
 import '../screens/tasks_screen.dart' show showTextDialog;
 import 'mind_map_page.dart' show MindMapDocumentEditor, MindMapExportFormat, MindMapPageHandle, exportMindMap;
+import 'flowchart_page.dart' show FlowchartDocumentEditor, FlowchartExportFormat, FlowchartPageHandle, exportFlowchart;
 import 'document_preview.dart';
 import 'quill_adapter.dart';
 import 'read_aloud.dart';
@@ -121,6 +122,9 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
 
   /// UX29 (ADR-0145): a mind map document's editor (saves itself).
   final _mindMap = MindMapPageHandle();
+
+  /// UX30 (ADR-0146): a flowchart document's editor (saves itself).
+  final _flowchart = FlowchartPageHandle();
   SaveState _state = SaveState.saved;
   Future<void>? _inFlight;
   bool _picking = false;
@@ -506,8 +510,8 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     }
     final c = _c;
     if (c == null) {
-      // UX29: a mind map saves what it shows.
-      await _mindMap.flush?.call();
+      // UX29: a mind map (UX30: a flowchart) saves what it shows.
+      await _flushEditors();
       return;
     }
     // UX21: what is closed now (undo may have opened one) is kept first.
@@ -747,6 +751,8 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     if (d != null && !d.isUnreadable && d.body.pdfFile != null) return _pdfPage(context, d, d.body.pdfFile!, canEdit);
     // UX29 (ADR-0145): a mind map document opens in the mind map editor.
     if (d != null && !d.isUnreadable && d.body.kind == DocumentKind.mindmap) return _mindMapPage(context, d, canEdit);
+    // UX30 (ADR-0146): a flowchart document opens in the flowchart editor.
+    if (d != null && !d.isUnreadable && d.body.kind == DocumentKind.flowchart) return _flowchartPage(context, d, canEdit);
     return Scaffold(
       appBar: AppBar(
         // P06b W3 (owner UI 2): the title fills the app bar and slides when
@@ -922,7 +928,62 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
   /// document's title, its menu and the exports.
   Widget _mindMapPage(BuildContext context, DocumentView d, bool canEdit) {
     final l = context.l10n;
-    final c = _mindMap.controller;
+    return _editorPage(
+      context,
+      d,
+      canEdit,
+      exports: [
+        for (final (f, label, icon) in [
+          (MindMapExportFormat.png, l.mmExportPng, Icons.image_outlined),
+          (MindMapExportFormat.pdf, l.mmExportPdf, Icons.picture_as_pdf_outlined),
+          (MindMapExportFormat.svg, l.mmExportSvg, Icons.polyline_outlined),
+          (MindMapExportFormat.opml, l.mmExportOpml, Icons.account_tree_outlined),
+          (MindMapExportFormat.markdown, l.mmExportMarkdown, Icons.notes),
+        ])
+          MenuOption(
+            key: ValueKey('mm-export-${f.name}'),
+            label: label,
+            icon: icon,
+            onSelected: () {
+              final now = _mindMap.controller;
+              if (now != null) exportMindMap(context, ref, now, f, d.title);
+            },
+          ),
+      ],
+      editor: MindMapDocumentEditor(key: ValueKey('mindmap-${d.id}'), doc: d, readOnly: _viewOnly, handle: _mindMap),
+    );
+  }
+
+  /// UX30 (ADR-0146): a flowchart document's page, as a mind map's.
+  Widget _flowchartPage(BuildContext context, DocumentView d, bool canEdit) {
+    final l = context.l10n;
+    return _editorPage(
+      context,
+      d,
+      canEdit,
+      exports: [
+        for (final (f, label, icon) in [
+          (FlowchartExportFormat.png, l.fcExportPng, Icons.image_outlined),
+          (FlowchartExportFormat.json, l.fcExportJson, Icons.data_object),
+        ])
+          MenuOption(
+            key: ValueKey('fc-export-${f.name}'),
+            label: label,
+            icon: icon,
+            onSelected: () {
+              final now = _flowchart.controller;
+              if (now != null) exportFlowchart(context, ref, now, f, d.title);
+            },
+          ),
+      ],
+      editor: FlowchartDocumentEditor(key: ValueKey('flowchart-${d.id}'), doc: d, readOnly: _viewOnly, handle: _flowchart),
+    );
+  }
+
+  /// The page of a document shown in an engine's editor (UX29, UX30): the
+  /// editor, with the document's title, its menu and the [exports].
+  Widget _editorPage(BuildContext context, DocumentView d, bool canEdit, {required List<MenuOption> exports, required Widget editor}) {
+    final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
@@ -934,22 +995,7 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
             options: [
               if (canEdit && !d.isTrashed)
                 MenuOption(key: const Key('doc-rename'), label: l.ovRename, icon: Icons.edit_outlined, onSelected: _renamePdf),
-              for (final (f, label, icon) in [
-                (MindMapExportFormat.png, l.mmExportPng, Icons.image_outlined),
-                (MindMapExportFormat.pdf, l.mmExportPdf, Icons.picture_as_pdf_outlined),
-                (MindMapExportFormat.svg, l.mmExportSvg, Icons.polyline_outlined),
-                (MindMapExportFormat.opml, l.mmExportOpml, Icons.account_tree_outlined),
-                (MindMapExportFormat.markdown, l.mmExportMarkdown, Icons.notes),
-              ])
-                MenuOption(
-                  key: ValueKey('mm-export-${f.name}'),
-                  label: label,
-                  icon: icon,
-                  onSelected: () {
-                    final now = _mindMap.controller ?? c;
-                    if (now != null) exportMindMap(context, ref, now, f, d.title);
-                  },
-                ),
+              ...exports,
               ..._documentOptions(d, canEdit),
             ],
           ),
@@ -959,12 +1005,16 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
         onPopInvokedWithResult: (_, __) => _saveSoon(),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (d.isTrashed) _Banner(key: const Key('doc-in-trash'), text: l.docInTrash, action: canEdit ? _restoreAction() : null),
-          Expanded(
-            child: MindMapDocumentEditor(key: ValueKey('mindmap-${d.id}'), doc: d, readOnly: _viewOnly, handle: _mindMap),
-          ),
+          Expanded(child: editor),
         ]),
       ),
     );
+  }
+
+  /// Saves what an engine's editor shows (UX29, UX30); only one is open.
+  Future<void> _flushEditors() async {
+    await _mindMap.flush?.call();
+    await _flowchart.flush?.call();
   }
 
   Future<void> _renamePdf() async {
@@ -973,8 +1023,9 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     final l = context.l10n;
     final t = await showTextDialog(context, title: l.ovRename, initial: d.title, confirmLabel: l.ovRename);
     if (t == null || t == d.title || !mounted) return;
-    // UX29: a mind map's changes first, so the new title keeps them.
-    await _mindMap.flush?.call();
+    // UX29: a mind map's (UX30: a flowchart's) changes first, so the new
+    // title keeps them.
+    await _flushEditors();
     if (!mounted) return;
     final r = await reportResult(context, _service.rename(widget.documentId, t));
     if (r is CommandOk && mounted) await _load();

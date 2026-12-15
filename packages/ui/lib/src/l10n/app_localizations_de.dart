@@ -2295,6 +2295,298 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mmExportFailed => 'Die Mindmap konnte nicht exportiert werden.';
 
   @override
+  String get fcCanvasLabel => 'Flussdiagramm-Zeichenfläche';
+
+  @override
+  String get fcUndo => 'Rückgängig';
+
+  @override
+  String get fcRedo => 'Wiederholen';
+
+  @override
+  String get fcDelete => 'Löschen';
+
+  @override
+  String get fcDuplicate => 'Duplizieren';
+
+  @override
+  String get fcCopy => 'Kopieren';
+
+  @override
+  String get fcCut => 'Ausschneiden';
+
+  @override
+  String get fcPaste => 'Einfügen';
+
+  @override
+  String get fcSelectAll => 'Alles auswählen';
+
+  @override
+  String get fcGroup => 'Gruppieren';
+
+  @override
+  String get fcUngroup => 'Gruppierung aufheben';
+
+  @override
+  String get fcEditText => 'Text bearbeiten';
+
+  @override
+  String get fcZoomIn => 'Vergrößern';
+
+  @override
+  String get fcZoomOut => 'Verkleinern';
+
+  @override
+  String get fcFitToScreen => 'An Bildschirm anpassen';
+
+  @override
+  String get fcActualSize => 'Originalgröße';
+
+  @override
+  String get fcCenterOnSelection => 'Auswahl zentrieren';
+
+  @override
+  String get fcSnapToGrid => 'Am Raster ausrichten';
+
+  @override
+  String get fcShowGrid => 'Raster anzeigen';
+
+  @override
+  String get fcPanTool => 'Verschieben';
+
+  @override
+  String get fcSelectTool => 'Auswählen';
+
+  @override
+  String get fcAddStep => 'Schritt hier hinzufügen';
+
+  @override
+  String get fcPalette => 'Formen';
+
+  @override
+  String get fcProperties => 'Eigenschaften';
+
+  @override
+  String get fcText => 'Text';
+
+  @override
+  String get fcNote => 'Notiz';
+
+  @override
+  String get fcType => 'Typ';
+
+  @override
+  String get fcShape => 'Form';
+
+  @override
+  String get fcFillColor => 'Füllfarbe';
+
+  @override
+  String get fcLabel => 'Beschriftung';
+
+  @override
+  String get fcCondition => 'Bedingung';
+
+  @override
+  String get fcRoute => 'Verbindung';
+
+  @override
+  String get fcDirection => 'Pfeile';
+
+  @override
+  String get fcLineStyle => 'Linie';
+
+  @override
+  String get fcTitle => 'Titel';
+
+  @override
+  String get fcNothingSelected => 'Nichts ausgewählt';
+
+  @override
+  String get fcManySelected => 'Mehrere Elemente ausgewählt';
+
+  @override
+  String get fcDefaultColor => 'Standard';
+
+  @override
+  String get fcTextColor => 'Textfarbe';
+
+  @override
+  String get fcLineColor => 'Linienfarbe';
+
+  @override
+  String get fcBold => 'Fett';
+
+  @override
+  String get fcItalic => 'Kursiv';
+
+  @override
+  String get fcFontSize => 'Textgröße';
+
+  @override
+  String get fcTags => 'Schlagwörter (durch Kommas getrennt)';
+
+  @override
+  String get fcIcon => 'Symbol';
+
+  @override
+  String get fcLineWidth => 'Linienstärke';
+
+  @override
+  String get fcResetRoute => 'Verlauf zurücksetzen';
+
+  @override
+  String get fcWaypoints => 'Knickpunkte';
+
+  @override
+  String get fcLanes => 'Swimlanes';
+
+  @override
+  String get fcAddLane => 'Bahn hinzufügen';
+
+  @override
+  String get fcLaneSize => 'Bahnbreite';
+
+  @override
+  String get fcMoveEarlier => 'Nach oben';
+
+  @override
+  String get fcMoveLater => 'Nach unten';
+
+  @override
+  String get fcDeleteLane => 'Bahn löschen';
+
+  @override
+  String get fcLaneOrientation => 'Bahnrichtung';
+
+  @override
+  String get fcLaneRows => 'Zeilen';
+
+  @override
+  String get fcLaneColumns => 'Spalten';
+
+  @override
+  String get fcProfile => 'Prüfungen';
+
+  @override
+  String get fcProfileBasic => 'Einfach';
+
+  @override
+  String get fcProfileProcess => 'Prozess';
+
+  @override
+  String get fcProfileStrict => 'Streng';
+
+  @override
+  String get fcOpenSubprocess => 'Teilprozess öffnen';
+
+  @override
+  String get fcCreateSubprocess => 'Teilprozess erstellen';
+
+  @override
+  String get fcAutoLayout => 'Automatisch anordnen';
+
+  @override
+  String get fcLayoutTb => 'Von oben nach unten';
+
+  @override
+  String get fcLayoutBt => 'Von unten nach oben';
+
+  @override
+  String get fcLayoutLr => 'Von links nach rechts';
+
+  @override
+  String get fcLayoutRl => 'Von rechts nach links';
+
+  @override
+  String get fcApply => 'Anwenden';
+
+  @override
+  String get fcCancel => 'Abbrechen';
+
+  @override
+  String get fcSearch => 'Suchen';
+
+  @override
+  String get fcAllTypes => 'Alle Typen';
+
+  @override
+  String get fcNoMatches => 'Keine Treffer';
+
+  @override
+  String get fcPrevious => 'Zurück';
+
+  @override
+  String get fcNext => 'Weiter';
+
+  @override
+  String get fcSelectUpstream => 'Eingehenden Pfad auswählen';
+
+  @override
+  String get fcSelectDownstream => 'Ausgehenden Pfad auswählen';
+
+  @override
+  String get fcSelectConnected => 'Verbundene auswählen';
+
+  @override
+  String get fcEditLabel => 'Beschriftung bearbeiten';
+
+  @override
+  String get fcDiagnostics => 'Diagrammprüfung';
+
+  @override
+  String get fcNoProblems => 'Keine Probleme gefunden.';
+
+  @override
+  String get fcMiniMap => 'Übersichtskarte';
+
+  @override
+  String get fcTypeStart => 'Start';
+
+  @override
+  String get fcTypeEnd => 'Ende';
+
+  @override
+  String get fcTypeProcess => 'Prozess';
+
+  @override
+  String get fcTypeDecision => 'Entscheidung';
+
+  @override
+  String get fcTypeInput => 'Eingabe';
+
+  @override
+  String get fcTypeOutput => 'Ausgabe';
+
+  @override
+  String get fcTypeDocument => 'Dokument';
+
+  @override
+  String get fcTypeDatabase => 'Datenbank';
+
+  @override
+  String get fcTypeSubprocess => 'Teilprozess';
+
+  @override
+  String get fcTypeConnector => 'Verbinder';
+
+  @override
+  String get fcTypeManualOperation => 'Manueller Vorgang';
+
+  @override
+  String get fcTypeAnnotation => 'Anmerkung';
+
+  @override
+  String get fcExportPng => 'Als Bild exportieren (PNG)';
+
+  @override
+  String get fcExportJson => 'Als Flussdiagramm-Datei exportieren (JSON)';
+
+  @override
+  String get fcExportFailed =>
+      'Das Flussdiagramm konnte nicht exportiert werden.';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

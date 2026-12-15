@@ -258,3 +258,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 214 | Both | Wait 10 s, or go back; open it again | Everything is there; History has the saves | **auto + anh** |
 | 215 | Both | The menu: Export as an image, PDF, SVG, OPML, Markdown | A save dialog for each; the files open elsewhere | **auto (OPML, SVG) + anh** |
 | 216 | Both | Search for a word in a node; the other device after a sync | The mind map is found; the other device shows the same map | **anh** |
+| | | **UX30: flowcharts in Documents (ADR-0146)** | | |
+| 217 | Both | Documents: + then New flowchart; give it a title | The flowchart editor opens with Start joined to End; its words in the app's language | **auto (flowchart_documents_test) + anh** |
+| 218 | Both | Add steps from Shapes (a sheet on the phone, beside on Windows), connect them by dragging from a port, edit text by double tap, undo and redo | Works by touch, mouse and keyboard; nothing cut off on the phone | **anh** |
+| 219 | Both | Properties: change a step's type and colour, a connector's label; Auto layout; Check | The changes show; the layout preview applies; the check lists the problems | **anh** |
+| 220 | Both | Wait 10 s, or go back; open it again; History → an earlier save → Restore | Everything is there; the restored flowchart shows in the editor | **auto + anh** |
+| 221 | Both | The menu: Export as an image (PNG), as a flowchart file (JSON) | A save dialog for each; the image opens elsewhere; the JSON opens in the Flowchart demo | **auto (JSON) + anh** |
+| 222 | Both | Search (the editor's and Documents' search) for a step's text; the other device after a sync | Found in both; the other device shows the same flowchart | **anh** |

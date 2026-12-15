@@ -2228,6 +2228,297 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mmExportFailed => 'マインドマップを書き出せませんでした。';
 
   @override
+  String get fcCanvasLabel => 'フローチャートのキャンバス';
+
+  @override
+  String get fcUndo => '元に戻す';
+
+  @override
+  String get fcRedo => 'やり直す';
+
+  @override
+  String get fcDelete => '削除';
+
+  @override
+  String get fcDuplicate => '複製';
+
+  @override
+  String get fcCopy => 'コピー';
+
+  @override
+  String get fcCut => '切り取り';
+
+  @override
+  String get fcPaste => '貼り付け';
+
+  @override
+  String get fcSelectAll => 'すべて選択';
+
+  @override
+  String get fcGroup => 'グループ化';
+
+  @override
+  String get fcUngroup => 'グループ解除';
+
+  @override
+  String get fcEditText => 'テキストを編集';
+
+  @override
+  String get fcZoomIn => '拡大';
+
+  @override
+  String get fcZoomOut => '縮小';
+
+  @override
+  String get fcFitToScreen => '画面に合わせる';
+
+  @override
+  String get fcActualSize => '実際のサイズ';
+
+  @override
+  String get fcCenterOnSelection => '選択範囲を中央に';
+
+  @override
+  String get fcSnapToGrid => 'グリッドに吸着';
+
+  @override
+  String get fcShowGrid => 'グリッドを表示';
+
+  @override
+  String get fcPanTool => '移動ツール';
+
+  @override
+  String get fcSelectTool => '選択ツール';
+
+  @override
+  String get fcAddStep => 'ここにステップを追加';
+
+  @override
+  String get fcPalette => '図形';
+
+  @override
+  String get fcProperties => 'プロパティ';
+
+  @override
+  String get fcText => 'テキスト';
+
+  @override
+  String get fcNote => 'メモ';
+
+  @override
+  String get fcType => '種類';
+
+  @override
+  String get fcShape => '形状';
+
+  @override
+  String get fcFillColor => '塗りつぶしの色';
+
+  @override
+  String get fcLabel => 'ラベル';
+
+  @override
+  String get fcCondition => '条件';
+
+  @override
+  String get fcRoute => 'コネクタ';
+
+  @override
+  String get fcDirection => '矢印';
+
+  @override
+  String get fcLineStyle => '線';
+
+  @override
+  String get fcTitle => 'タイトル';
+
+  @override
+  String get fcNothingSelected => '何も選択されていません';
+
+  @override
+  String get fcManySelected => '複数の項目を選択中';
+
+  @override
+  String get fcDefaultColor => '既定';
+
+  @override
+  String get fcTextColor => '文字の色';
+
+  @override
+  String get fcLineColor => '線の色';
+
+  @override
+  String get fcBold => '太字';
+
+  @override
+  String get fcItalic => '斜体';
+
+  @override
+  String get fcFontSize => '文字サイズ';
+
+  @override
+  String get fcTags => 'タグ（カンマ区切り）';
+
+  @override
+  String get fcIcon => 'アイコン';
+
+  @override
+  String get fcLineWidth => '線の太さ';
+
+  @override
+  String get fcResetRoute => '経路をリセット';
+
+  @override
+  String get fcWaypoints => '折れ点';
+
+  @override
+  String get fcLanes => 'スイムレーン';
+
+  @override
+  String get fcAddLane => 'レーンを追加';
+
+  @override
+  String get fcLaneSize => 'レーンの幅';
+
+  @override
+  String get fcMoveEarlier => '上へ移動';
+
+  @override
+  String get fcMoveLater => '下へ移動';
+
+  @override
+  String get fcDeleteLane => 'レーンを削除';
+
+  @override
+  String get fcLaneOrientation => 'レーンの向き';
+
+  @override
+  String get fcLaneRows => '行';
+
+  @override
+  String get fcLaneColumns => '列';
+
+  @override
+  String get fcProfile => 'チェック';
+
+  @override
+  String get fcProfileBasic => '基本';
+
+  @override
+  String get fcProfileProcess => 'プロセス';
+
+  @override
+  String get fcProfileStrict => '厳格';
+
+  @override
+  String get fcOpenSubprocess => 'サブプロセスを開く';
+
+  @override
+  String get fcCreateSubprocess => 'サブプロセスを作成';
+
+  @override
+  String get fcAutoLayout => '自動レイアウト';
+
+  @override
+  String get fcLayoutTb => '上から下';
+
+  @override
+  String get fcLayoutBt => '下から上';
+
+  @override
+  String get fcLayoutLr => '左から右';
+
+  @override
+  String get fcLayoutRl => '右から左';
+
+  @override
+  String get fcApply => '適用';
+
+  @override
+  String get fcCancel => 'キャンセル';
+
+  @override
+  String get fcSearch => '検索';
+
+  @override
+  String get fcAllTypes => 'すべての種類';
+
+  @override
+  String get fcNoMatches => '一致なし';
+
+  @override
+  String get fcPrevious => '前へ';
+
+  @override
+  String get fcNext => '次へ';
+
+  @override
+  String get fcSelectUpstream => '入ってくる経路を選択';
+
+  @override
+  String get fcSelectDownstream => '出ていく経路を選択';
+
+  @override
+  String get fcSelectConnected => '接続先を選択';
+
+  @override
+  String get fcEditLabel => 'ラベルを編集';
+
+  @override
+  String get fcDiagnostics => '図のチェック';
+
+  @override
+  String get fcNoProblems => '問題は見つかりませんでした。';
+
+  @override
+  String get fcMiniMap => '全体マップ';
+
+  @override
+  String get fcTypeStart => '開始';
+
+  @override
+  String get fcTypeEnd => '終了';
+
+  @override
+  String get fcTypeProcess => '処理';
+
+  @override
+  String get fcTypeDecision => '判断';
+
+  @override
+  String get fcTypeInput => '入力';
+
+  @override
+  String get fcTypeOutput => '出力';
+
+  @override
+  String get fcTypeDocument => '書類';
+
+  @override
+  String get fcTypeDatabase => 'データベース';
+
+  @override
+  String get fcTypeSubprocess => 'サブプロセス';
+
+  @override
+  String get fcTypeConnector => '結合子';
+
+  @override
+  String get fcTypeManualOperation => '手作業';
+
+  @override
+  String get fcTypeAnnotation => '注釈';
+
+  @override
+  String get fcExportPng => '画像として書き出す（PNG）';
+
+  @override
+  String get fcExportJson => 'フローチャートファイルとして書き出す（JSON）';
+
+  @override
+  String get fcExportFailed => 'フローチャートを書き出せませんでした。';
+
+  @override
   String get navGoals => '目標';
 
   @override

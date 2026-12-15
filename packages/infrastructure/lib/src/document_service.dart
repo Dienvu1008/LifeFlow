@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import 'app_database.dart';
 import 'document_command_handler.dart';
 import 'document_folder_handler.dart';
+import 'flowchart_bodies.dart';
 import 'mind_map_bodies.dart';
 import 'profile_store.dart';
 import 'search_index.dart';
@@ -97,14 +98,33 @@ class DriftDocumentService implements DocumentService {
     });
   }
 
+  /// UX30 (ADR-0146): a flowchart document: a Start step joined to an End.
+  @override
+  Future<CommandResult> createFlowchart(String title, {String? parentId, String? folderId, String? afterId}) async {
+    if (documentTitleError(title) case final why?) return CommandFailure(CommandFailureKind.validationFailed, reason: why);
+    final blockId = _uuid.v4().substring(0, 8);
+    return _run('CreateDocument', {
+      'op': 'create',
+      'id': _uuid.v7(),
+      'revisionId': _uuid.v7(),
+      'firstBlockId': blockId,
+      'title': title,
+      'parentId': parentId,
+      if (folderId != null) 'folderId': folderId,
+      if (afterId != null) 'afterId': afterId,
+      'flowchart': newFlowchartBody(title.trim(), blockId: blockId, id: _uuid.v7(), now: clock.now().utc).encode(),
+    });
+  }
+
   @override
   Future<CommandResult> save(String id, {required String title, required DocumentBody body}) async {
     final d = await _row(id);
     if (d == null) return const CommandFailure(CommandFailureKind.notFound, reason: 'document not found');
-    // UX29: a mind map as it would be stored, so an unchanged one writes nothing.
-    if (body.kind == DocumentKind.mindmap) {
+    // UX29: a mind map (UX30: a flowchart) as it would be stored, so an
+    // unchanged one writes nothing.
+    if (body.kind.holdsData) {
       try {
-        body = storedMindMapBody(body);
+        body = storedDataBody(body);
       } on FormatException catch (e) {
         return CommandFailure(CommandFailureKind.validationFailed, reason: e.message);
       }
