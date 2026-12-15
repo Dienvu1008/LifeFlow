@@ -3572,6 +3572,510 @@ abstract class AppLocalizations {
   /// **'There are no documents in this folder yet.'**
   String get docFolderEmpty;
 
+  /// UX29: the mind map editor (the Mindmap packages); its words.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get mmUndo;
+
+  /// No description provided for @mmRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get mmRedo;
+
+  /// No description provided for @mmAddChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Add child'**
+  String get mmAddChild;
+
+  /// No description provided for @mmAddSibling.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sibling'**
+  String get mmAddSibling;
+
+  /// No description provided for @mmEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text'**
+  String get mmEdit;
+
+  /// No description provided for @mmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get mmDelete;
+
+  /// No description provided for @mmDeleteNodeOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete node, keep children'**
+  String get mmDeleteNodeOnly;
+
+  /// No description provided for @mmDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate branch'**
+  String get mmDuplicate;
+
+  /// No description provided for @mmPromote.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up a level'**
+  String get mmPromote;
+
+  /// No description provided for @mmDemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down a level'**
+  String get mmDemote;
+
+  /// No description provided for @mmMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get mmMoveUp;
+
+  /// No description provided for @mmMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get mmMoveDown;
+
+  /// No description provided for @mmCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get mmCollapse;
+
+  /// No description provided for @mmExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get mmExpand;
+
+  /// No description provided for @mmExpandAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand all'**
+  String get mmExpandAll;
+
+  /// No description provided for @mmCollapseAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse all'**
+  String get mmCollapseAll;
+
+  /// No description provided for @mmFocusBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on branch'**
+  String get mmFocusBranch;
+
+  /// No description provided for @mmShowWholeMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show whole map'**
+  String get mmShowWholeMap;
+
+  /// No description provided for @mmFitToScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to screen'**
+  String get mmFitToScreen;
+
+  /// No description provided for @mmCenterRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Center root'**
+  String get mmCenterRoot;
+
+  /// No description provided for @mmCenterSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Center selected'**
+  String get mmCenterSelected;
+
+  /// No description provided for @mmZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get mmZoomIn;
+
+  /// No description provided for @mmZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get mmZoomOut;
+
+  /// No description provided for @mmLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to another node'**
+  String get mmLink;
+
+  /// No description provided for @mmLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the node to link to'**
+  String get mmLinkHint;
+
+  /// No description provided for @mmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get mmCancel;
+
+  /// No description provided for @mmDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get mmDone;
+
+  /// No description provided for @mmSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get mmSearch;
+
+  /// No description provided for @mmSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search text and notes'**
+  String get mmSearchHint;
+
+  /// No description provided for @mmNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get mmNoResults;
+
+  /// No description provided for @mmLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get mmLayout;
+
+  /// No description provided for @mmTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get mmTheme;
+
+  /// No description provided for @mmExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get mmExportTitle;
+
+  /// No description provided for @mmImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get mmImportTitle;
+
+  /// No description provided for @mmProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Properties'**
+  String get mmProperties;
+
+  /// No description provided for @mmOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline'**
+  String get mmOutline;
+
+  /// No description provided for @mmText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get mmText;
+
+  /// No description provided for @mmNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get mmNotes;
+
+  /// No description provided for @mmTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get mmTags;
+
+  /// No description provided for @mmAddTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag'**
+  String get mmAddTag;
+
+  /// No description provided for @mmReferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Links to items'**
+  String get mmReferences;
+
+  /// No description provided for @mmAddReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Link an item'**
+  String get mmAddReference;
+
+  /// No description provided for @mmRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Links between nodes'**
+  String get mmRelationships;
+
+  /// No description provided for @mmRelationshipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get mmRelationshipLabel;
+
+  /// No description provided for @mmRemoveRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link'**
+  String get mmRemoveRelationship;
+
+  /// No description provided for @mmReverseRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse direction'**
+  String get mmReverseRelationship;
+
+  /// No description provided for @mmBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get mmBackground;
+
+  /// No description provided for @mmTextColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Text colour'**
+  String get mmTextColor;
+
+  /// No description provided for @mmShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get mmShape;
+
+  /// No description provided for @mmBorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Border'**
+  String get mmBorder;
+
+  /// No description provided for @mmIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get mmIcon;
+
+  /// No description provided for @mmBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get mmBold;
+
+  /// No description provided for @mmItalic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get mmItalic;
+
+  /// No description provided for @mmAlignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Alignment'**
+  String get mmAlignment;
+
+  /// No description provided for @mmClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get mmClear;
+
+  /// No description provided for @mmNoSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a node to see its properties'**
+  String get mmNoSelection;
+
+  /// No description provided for @mmMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get mmMore;
+
+  /// No description provided for @mmHiddenNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'hidden'**
+  String get mmHiddenNodes;
+
+  /// No description provided for @mmMissingReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get mmMissingReference;
+
+  /// No description provided for @mmMinimap.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini-map'**
+  String get mmMinimap;
+
+  /// No description provided for @mmLayoutLeftToRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to right'**
+  String get mmLayoutLeftToRight;
+
+  /// No description provided for @mmLayoutRightToLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Right to left'**
+  String get mmLayoutRightToLeft;
+
+  /// No description provided for @mmLayoutTopToBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Top to bottom'**
+  String get mmLayoutTopToBottom;
+
+  /// No description provided for @mmLayoutBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Both sides'**
+  String get mmLayoutBalanced;
+
+  /// No description provided for @mmLayoutRadial.
+  ///
+  /// In en, this message translates to:
+  /// **'Radial'**
+  String get mmLayoutRadial;
+
+  /// No description provided for @mmShapeRounded.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded'**
+  String get mmShapeRounded;
+
+  /// No description provided for @mmShapeRectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle'**
+  String get mmShapeRectangle;
+
+  /// No description provided for @mmShapeEllipse.
+  ///
+  /// In en, this message translates to:
+  /// **'Ellipse'**
+  String get mmShapeEllipse;
+
+  /// No description provided for @mmShapePill.
+  ///
+  /// In en, this message translates to:
+  /// **'Pill'**
+  String get mmShapePill;
+
+  /// No description provided for @mmShapeUnderline.
+  ///
+  /// In en, this message translates to:
+  /// **'Underline'**
+  String get mmShapeUnderline;
+
+  /// No description provided for @mmShapeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No shape'**
+  String get mmShapeNone;
+
+  /// No description provided for @mmBorderSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get mmBorderSolid;
+
+  /// No description provided for @mmBorderDashed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed'**
+  String get mmBorderDashed;
+
+  /// No description provided for @mmBorderDotted.
+  ///
+  /// In en, this message translates to:
+  /// **'Dotted'**
+  String get mmBorderDotted;
+
+  /// No description provided for @mmBorderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get mmBorderNone;
+
+  /// No description provided for @mmAlignStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get mmAlignStart;
+
+  /// No description provided for @mmAlignCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get mmAlignCenter;
+
+  /// No description provided for @mmAlignEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get mmAlignEnd;
+
+  /// No description provided for @mmExportPng.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as an image (PNG)'**
+  String get mmExportPng;
+
+  /// No description provided for @mmExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as PDF'**
+  String get mmExportPdf;
+
+  /// No description provided for @mmExportSvg.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as SVG'**
+  String get mmExportSvg;
+
+  /// No description provided for @mmExportOpml.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as an outline (OPML)'**
+  String get mmExportOpml;
+
+  /// No description provided for @mmExportMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as Markdown'**
+  String get mmExportMarkdown;
+
+  /// No description provided for @mmExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The mind map could not be exported.'**
+  String get mmExportFailed;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

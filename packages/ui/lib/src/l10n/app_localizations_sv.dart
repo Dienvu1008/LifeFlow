@@ -2034,6 +2034,258 @@ class AppLocalizationsSv extends AppLocalizations {
   String get docFolderEmpty => 'Det finns inga dokument i den här mappen än.';
 
   @override
+  String get mmUndo => 'Ångra';
+
+  @override
+  String get mmRedo => 'Gör om';
+
+  @override
+  String get mmAddChild => 'Lägg till under';
+
+  @override
+  String get mmAddSibling => 'Lägg till på samma nivå';
+
+  @override
+  String get mmEdit => 'Redigera text';
+
+  @override
+  String get mmDelete => 'Ta bort';
+
+  @override
+  String get mmDeleteNodeOnly => 'Ta bort noden, behåll undernoderna';
+
+  @override
+  String get mmDuplicate => 'Duplicera grenen';
+
+  @override
+  String get mmPromote => 'Flytta upp en nivå';
+
+  @override
+  String get mmDemote => 'Flytta ned en nivå';
+
+  @override
+  String get mmMoveUp => 'Flytta upp';
+
+  @override
+  String get mmMoveDown => 'Flytta ned';
+
+  @override
+  String get mmCollapse => 'Fäll ihop';
+
+  @override
+  String get mmExpand => 'Fäll ut';
+
+  @override
+  String get mmExpandAll => 'Fäll ut alla';
+
+  @override
+  String get mmCollapseAll => 'Fäll ihop alla';
+
+  @override
+  String get mmFocusBranch => 'Fokusera på grenen';
+
+  @override
+  String get mmShowWholeMap => 'Visa hela kartan';
+
+  @override
+  String get mmFitToScreen => 'Anpassa till skärmen';
+
+  @override
+  String get mmCenterRoot => 'Centrera roten';
+
+  @override
+  String get mmCenterSelected => 'Centrera markerad';
+
+  @override
+  String get mmZoomIn => 'Zooma in';
+
+  @override
+  String get mmZoomOut => 'Zooma ut';
+
+  @override
+  String get mmLink => 'Länka till en annan nod';
+
+  @override
+  String get mmLinkHint => 'Tryck på noden att länka till';
+
+  @override
+  String get mmCancel => 'Avbryt';
+
+  @override
+  String get mmDone => 'Klar';
+
+  @override
+  String get mmSearch => 'Sök';
+
+  @override
+  String get mmSearchHint => 'Sök i text och anteckningar';
+
+  @override
+  String get mmNoResults => 'Inga träffar';
+
+  @override
+  String get mmLayout => 'Layout';
+
+  @override
+  String get mmTheme => 'Tema';
+
+  @override
+  String get mmExportTitle => 'Exportera';
+
+  @override
+  String get mmImportTitle => 'Importera';
+
+  @override
+  String get mmProperties => 'Egenskaper';
+
+  @override
+  String get mmOutline => 'Disposition';
+
+  @override
+  String get mmText => 'Text';
+
+  @override
+  String get mmNotes => 'Anteckningar';
+
+  @override
+  String get mmTags => 'Taggar';
+
+  @override
+  String get mmAddTag => 'Lägg till tagg';
+
+  @override
+  String get mmReferences => 'Länkar till objekt';
+
+  @override
+  String get mmAddReference => 'Länka ett objekt';
+
+  @override
+  String get mmRelationships => 'Länkar mellan noder';
+
+  @override
+  String get mmRelationshipLabel => 'Etikett';
+
+  @override
+  String get mmRemoveRelationship => 'Ta bort länken';
+
+  @override
+  String get mmReverseRelationship => 'Vänd riktning';
+
+  @override
+  String get mmBackground => 'Fyllning';
+
+  @override
+  String get mmTextColor => 'Textfärg';
+
+  @override
+  String get mmShape => 'Form';
+
+  @override
+  String get mmBorder => 'Kantlinje';
+
+  @override
+  String get mmIcon => 'Ikon';
+
+  @override
+  String get mmBold => 'Fet';
+
+  @override
+  String get mmItalic => 'Kursiv';
+
+  @override
+  String get mmAlignment => 'Justering';
+
+  @override
+  String get mmClear => 'Rensa';
+
+  @override
+  String get mmNoSelection => 'Välj en nod för att se dess egenskaper';
+
+  @override
+  String get mmMore => 'Mer';
+
+  @override
+  String get mmHiddenNodes => 'dolda';
+
+  @override
+  String get mmMissingReference => 'Inte tillgänglig';
+
+  @override
+  String get mmMinimap => 'Minikarta';
+
+  @override
+  String get mmLayoutLeftToRight => 'Vänster till höger';
+
+  @override
+  String get mmLayoutRightToLeft => 'Höger till vänster';
+
+  @override
+  String get mmLayoutTopToBottom => 'Uppifrån och ned';
+
+  @override
+  String get mmLayoutBalanced => 'Båda sidor';
+
+  @override
+  String get mmLayoutRadial => 'Radiell';
+
+  @override
+  String get mmShapeRounded => 'Rundad';
+
+  @override
+  String get mmShapeRectangle => 'Rektangel';
+
+  @override
+  String get mmShapeEllipse => 'Ellips';
+
+  @override
+  String get mmShapePill => 'Kapsel';
+
+  @override
+  String get mmShapeUnderline => 'Understrykning';
+
+  @override
+  String get mmShapeNone => 'Ingen form';
+
+  @override
+  String get mmBorderSolid => 'Heldragen';
+
+  @override
+  String get mmBorderDashed => 'Streckad';
+
+  @override
+  String get mmBorderDotted => 'Prickad';
+
+  @override
+  String get mmBorderNone => 'Ingen';
+
+  @override
+  String get mmAlignStart => 'Början';
+
+  @override
+  String get mmAlignCenter => 'Mitten';
+
+  @override
+  String get mmAlignEnd => 'Slut';
+
+  @override
+  String get mmExportPng => 'Exportera som bild (PNG)';
+
+  @override
+  String get mmExportPdf => 'Exportera som PDF';
+
+  @override
+  String get mmExportSvg => 'Exportera som SVG';
+
+  @override
+  String get mmExportOpml => 'Exportera som disposition (OPML)';
+
+  @override
+  String get mmExportMarkdown => 'Exportera som Markdown';
+
+  @override
+  String get mmExportFailed => 'Tankekartan kunde inte exporteras.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

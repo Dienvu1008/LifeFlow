@@ -172,7 +172,15 @@ List<TextRun> normalizeRuns(List<TextRun> runs) {
 /// [pdf]: a PDF itself, its one block the file, shown in the PDF viewer.
 /// Stored in the body (`"kind"`, after `"v"`), only when not [text]: an
 /// older app reads a PDF document as a document holding the PDF.
-enum DocumentKind { text, pdf }
+/// UX29 (ADR-0145): [mindmap]: a mind map, its map in the body's `"map"`
+/// (the mind map engine's canonical text) and its nodes' text as one
+/// paragraph (what search and previews read). An older app does not read it
+/// (a newer kind) and so never writes over it.
+enum DocumentKind { text, pdf, mindmap }
+
+/// UX29: the most a mind map's stored map may hold (a map of about 25 000
+/// nodes; the engine's own limits are lower).
+const maxMindMapDataLength = 2000000;
 
 /// Whether [f] is a PDF (by its type, or its name when the type is generic).
 bool isPdfFile(AttachmentRef f) => f.mime == 'application/pdf' || f.name.toLowerCase().endsWith('.pdf');
@@ -189,7 +197,7 @@ final _storedKind = RegExp(r'\{"v":\d+,"kind":"(\w+)"');
 
 /// A document's body: its blocks in order.
 class DocumentBody {
-  DocumentBody(List<DocBlock> blocks, {this.kind = DocumentKind.text}) : blocks = List.unmodifiable(blocks);
+  DocumentBody(List<DocBlock> blocks, {this.kind = DocumentKind.text, this.mapData}) : blocks = List.unmodifiable(blocks);
 
   /// A new document: one empty paragraph.
   factory DocumentBody.empty(String firstBlockId) => DocumentBody([DocBlock(firstBlockId, BlockType.paragraph)]);
@@ -198,8 +206,18 @@ class DocumentBody {
   factory DocumentBody.pdf(String blockId, AttachmentRef file) =>
       DocumentBody([DocBlock(blockId, BlockType.attachment, attachment: file)], kind: DocumentKind.pdf);
 
+  /// UX29: a mind map: [data] (the engine's canonical text, opaque here)
+  /// and its nodes' text, one line each, in [outline].
+  factory DocumentBody.mindMap(String blockId, String data, String outline) => DocumentBody(
+      [DocBlock(blockId, BlockType.paragraph, runs: [if (outline.isNotEmpty) TextRun(outline)])],
+      kind: DocumentKind.mindmap,
+      mapData: data);
+
   final List<DocBlock> blocks;
   final DocumentKind kind;
+
+  /// UX29: a mind map document's map; null for any other kind.
+  final String? mapData;
 
   /// A PDF document's file; null for a text document.
   AttachmentRef? get pdfFile => kind == DocumentKind.pdf ? blocks.firstOrNull?.attachment : null;
@@ -210,6 +228,7 @@ class DocumentBody {
         'v': usesColours ? 2 : 1,
         if (kind != DocumentKind.text) 'kind': kind.name,
         'blocks': [for (final b in blocks) b.toJson()],
+        if (kind == DocumentKind.mindmap) 'map': mapData,
       });
 
   /// Whether a run has a text colour or a highlight: only such a body needs
@@ -231,7 +250,10 @@ class DocumentBody {
     final k = j['kind'];
     final kind = k == null ? DocumentKind.text : DocumentKind.values.where((x) => x.name == k && x != DocumentKind.text).firstOrNull;
     if (kind == null) throw const FormatException('a newer document kind');
-    return DocumentBody([for (final b in j['blocks'] as List) _block(b)], kind: kind);
+    final map = j['map'];
+    if (kind == DocumentKind.mindmap && map is! String) throw const FormatException('a mind map document holds its map');
+    return DocumentBody([for (final b in j['blocks'] as List) _block(b)],
+        kind: kind, mapData: kind == DocumentKind.mindmap ? map as String : null);
   }
 
   /// All the text, block by block (what search indexes, with [title]).
@@ -247,6 +269,14 @@ class DocumentBody {
     if (kind == DocumentKind.pdf) {
       final f = blocks.length == 1 ? blocks.first.attachment : null;
       if (f == null || !isPdfFile(f)) return 'a PDF document is its PDF file only';
+    }
+    if (kind == DocumentKind.mindmap) {
+      final d = mapData;
+      if (d == null || d.isEmpty) return 'a mind map document holds its map';
+      if (d.length > maxMindMapDataLength) return 'a mind map holds at most $maxMindMapDataLength characters';
+      if (blocks.length != 1 || blocks.first.type != BlockType.paragraph) return 'a mind map document has one paragraph: its text';
+    } else if (mapData != null) {
+      return 'only a mind map document holds a map';
     }
     if (blocks.length > maxDocumentBlocks) return 'a document has at most $maxDocumentBlocks blocks';
     if (textLength > maxDocumentTextLength) return 'a document holds at most $maxDocumentTextLength characters';
@@ -387,7 +417,7 @@ DocumentBody withLinkTitles(DocumentBody body, String? Function(String id) title
         for (final r in b.runs) current(r),
       ]),
   ];
-  final out = DocumentBody(blocks, kind: body.kind);
+  final out = DocumentBody(blocks, kind: body.kind, mapData: body.mapData);
   if (out.encode() == body.encode()) return body;
   return out.validate() == null ? out : body;
 }

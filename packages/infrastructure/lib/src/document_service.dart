@@ -1,7 +1,7 @@
 // P05a T3 (ADR-0068): document commands and reads for the shown workspace
 // (personal or a shared space, P04b), through the gateway.
 import 'package:application/application.dart';
-import 'package:domain/domain.dart' show documentKindOfStored, relationsOf, resolveLink, withLinkTitles;
+import 'package:domain/domain.dart' show documentKindOfStored, documentTitleError, relationsOf, resolveLink, withLinkTitles;
 import 'package:drift/drift.dart';
 import 'package:foundation/foundation.dart';
 import 'package:uuid/uuid.dart';
@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import 'app_database.dart';
 import 'document_command_handler.dart';
 import 'document_folder_handler.dart';
+import 'mind_map_bodies.dart';
 import 'profile_store.dart';
 import 'search_index.dart';
 
@@ -78,10 +79,36 @@ class DriftDocumentService implements DocumentService {
         'pdf': file.toJson(),
       });
 
+  /// UX29 (ADR-0145): a mind map document with only its root (titled as it).
+  @override
+  Future<CommandResult> createMindMap(String title, {String? parentId, String? folderId, String? afterId}) async {
+    if (documentTitleError(title) case final why?) return CommandFailure(CommandFailureKind.validationFailed, reason: why);
+    final blockId = _uuid.v4().substring(0, 8);
+    return _run('CreateDocument', {
+      'op': 'create',
+      'id': _uuid.v7(),
+      'revisionId': _uuid.v7(),
+      'firstBlockId': blockId,
+      'title': title,
+      'parentId': parentId,
+      if (folderId != null) 'folderId': folderId,
+      if (afterId != null) 'afterId': afterId,
+      'mindmap': newMindMapBody(title.trim(), blockId: blockId).encode(),
+    });
+  }
+
   @override
   Future<CommandResult> save(String id, {required String title, required DocumentBody body}) async {
     final d = await _row(id);
     if (d == null) return const CommandFailure(CommandFailureKind.notFound, reason: 'document not found');
+    // UX29: a mind map as it would be stored, so an unchanged one writes nothing.
+    if (body.kind == DocumentKind.mindmap) {
+      try {
+        body = storedMindMapBody(body);
+      } on FormatException catch (e) {
+        return CommandFailure(CommandFailureKind.validationFailed, reason: e.message);
+      }
+    }
     // P05a T6 (ADR-0071): each `[[…]]` link is stored with its target's
     // current title (live, in the same workspace), so search finds what is
     // shown; a broken link keeps its text (DOC-003).

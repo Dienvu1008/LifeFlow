@@ -2035,6 +2035,258 @@ class AppLocalizationsPt extends AppLocalizations {
   String get docFolderEmpty => 'Ainda não há documentos nesta pasta.';
 
   @override
+  String get mmUndo => 'Desfazer';
+
+  @override
+  String get mmRedo => 'Refazer';
+
+  @override
+  String get mmAddChild => 'Adicionar filho';
+
+  @override
+  String get mmAddSibling => 'Adicionar irmão';
+
+  @override
+  String get mmEdit => 'Editar texto';
+
+  @override
+  String get mmDelete => 'Excluir';
+
+  @override
+  String get mmDeleteNodeOnly => 'Excluir nó, manter filhos';
+
+  @override
+  String get mmDuplicate => 'Duplicar ramo';
+
+  @override
+  String get mmPromote => 'Subir um nível';
+
+  @override
+  String get mmDemote => 'Descer um nível';
+
+  @override
+  String get mmMoveUp => 'Mover para cima';
+
+  @override
+  String get mmMoveDown => 'Mover para baixo';
+
+  @override
+  String get mmCollapse => 'Recolher';
+
+  @override
+  String get mmExpand => 'Expandir';
+
+  @override
+  String get mmExpandAll => 'Expandir tudo';
+
+  @override
+  String get mmCollapseAll => 'Recolher tudo';
+
+  @override
+  String get mmFocusBranch => 'Focar no ramo';
+
+  @override
+  String get mmShowWholeMap => 'Mostrar o mapa todo';
+
+  @override
+  String get mmFitToScreen => 'Ajustar à tela';
+
+  @override
+  String get mmCenterRoot => 'Centralizar a raiz';
+
+  @override
+  String get mmCenterSelected => 'Centralizar o selecionado';
+
+  @override
+  String get mmZoomIn => 'Ampliar';
+
+  @override
+  String get mmZoomOut => 'Reduzir';
+
+  @override
+  String get mmLink => 'Ligar a outro nó';
+
+  @override
+  String get mmLinkHint => 'Toque no nó a ligar';
+
+  @override
+  String get mmCancel => 'Cancelar';
+
+  @override
+  String get mmDone => 'Concluído';
+
+  @override
+  String get mmSearch => 'Pesquisar';
+
+  @override
+  String get mmSearchHint => 'Pesquisar texto e notas';
+
+  @override
+  String get mmNoResults => 'Sem resultados';
+
+  @override
+  String get mmLayout => 'Disposição';
+
+  @override
+  String get mmTheme => 'Tema';
+
+  @override
+  String get mmExportTitle => 'Exportar';
+
+  @override
+  String get mmImportTitle => 'Importar';
+
+  @override
+  String get mmProperties => 'Propriedades';
+
+  @override
+  String get mmOutline => 'Estrutura';
+
+  @override
+  String get mmText => 'Texto';
+
+  @override
+  String get mmNotes => 'Notas';
+
+  @override
+  String get mmTags => 'Etiquetas';
+
+  @override
+  String get mmAddTag => 'Adicionar etiqueta';
+
+  @override
+  String get mmReferences => 'Ligações a itens';
+
+  @override
+  String get mmAddReference => 'Ligar um item';
+
+  @override
+  String get mmRelationships => 'Ligações entre nós';
+
+  @override
+  String get mmRelationshipLabel => 'Rótulo';
+
+  @override
+  String get mmRemoveRelationship => 'Remover ligação';
+
+  @override
+  String get mmReverseRelationship => 'Inverter direção';
+
+  @override
+  String get mmBackground => 'Preenchimento';
+
+  @override
+  String get mmTextColor => 'Cor do texto';
+
+  @override
+  String get mmShape => 'Forma';
+
+  @override
+  String get mmBorder => 'Borda';
+
+  @override
+  String get mmIcon => 'Ícone';
+
+  @override
+  String get mmBold => 'Negrito';
+
+  @override
+  String get mmItalic => 'Itálico';
+
+  @override
+  String get mmAlignment => 'Alinhamento';
+
+  @override
+  String get mmClear => 'Limpar';
+
+  @override
+  String get mmNoSelection => 'Selecione um nó para ver as propriedades';
+
+  @override
+  String get mmMore => 'Mais';
+
+  @override
+  String get mmHiddenNodes => 'ocultos';
+
+  @override
+  String get mmMissingReference => 'Indisponível';
+
+  @override
+  String get mmMinimap => 'Minimapa';
+
+  @override
+  String get mmLayoutLeftToRight => 'Da esquerda para a direita';
+
+  @override
+  String get mmLayoutRightToLeft => 'Da direita para a esquerda';
+
+  @override
+  String get mmLayoutTopToBottom => 'De cima para baixo';
+
+  @override
+  String get mmLayoutBalanced => 'Ambos os lados';
+
+  @override
+  String get mmLayoutRadial => 'Radial';
+
+  @override
+  String get mmShapeRounded => 'Arredondado';
+
+  @override
+  String get mmShapeRectangle => 'Retângulo';
+
+  @override
+  String get mmShapeEllipse => 'Elipse';
+
+  @override
+  String get mmShapePill => 'Pílula';
+
+  @override
+  String get mmShapeUnderline => 'Sublinhado';
+
+  @override
+  String get mmShapeNone => 'Sem forma';
+
+  @override
+  String get mmBorderSolid => 'Contínua';
+
+  @override
+  String get mmBorderDashed => 'Tracejada';
+
+  @override
+  String get mmBorderDotted => 'Pontilhada';
+
+  @override
+  String get mmBorderNone => 'Nenhuma';
+
+  @override
+  String get mmAlignStart => 'Início';
+
+  @override
+  String get mmAlignCenter => 'Centro';
+
+  @override
+  String get mmAlignEnd => 'Fim';
+
+  @override
+  String get mmExportPng => 'Exportar como imagem (PNG)';
+
+  @override
+  String get mmExportPdf => 'Exportar como PDF';
+
+  @override
+  String get mmExportSvg => 'Exportar como SVG';
+
+  @override
+  String get mmExportOpml => 'Exportar como estrutura (OPML)';
+
+  @override
+  String get mmExportMarkdown => 'Exportar como Markdown';
+
+  @override
+  String get mmExportFailed => 'Não foi possível exportar o mapa mental.';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

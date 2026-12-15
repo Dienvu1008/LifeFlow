@@ -47,6 +47,7 @@ import '../widgets/options_menu.dart';
 import 'documents_screen.dart' show moveUnderFlow, trashDocumentFlow;
 import 'pdf_page.dart' show PdfPage, openPdfPage;
 import '../screens/tasks_screen.dart' show showTextDialog;
+import 'mind_map_page.dart' show MindMapDocumentEditor, MindMapExportFormat, MindMapPageHandle, exportMindMap;
 import 'document_preview.dart';
 import 'quill_adapter.dart';
 import 'read_aloud.dart';
@@ -117,6 +118,9 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
   String _savedTitle = '';
   int _version = 0;
   Timer? _idle;
+
+  /// UX29 (ADR-0145): a mind map document's editor (saves itself).
+  final _mindMap = MindMapPageHandle();
   SaveState _state = SaveState.saved;
   Future<void>? _inFlight;
   bool _picking = false;
@@ -501,7 +505,11 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
       await _inFlight;
     }
     final c = _c;
-    if (c == null) return;
+    if (c == null) {
+      // UX29: a mind map saves what it shows.
+      await _mindMap.flush?.call();
+      return;
+    }
     // UX21: what is closed now (undo may have opened one) is kept first.
     _storeClosed(rebuild: false);
     if (_readOnly) return;
@@ -737,6 +745,8 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     if (_readOnly && _titleOpen) _titleOpen = false;
     // UX19 (ADR-0135): a PDF document opens on its pages.
     if (d != null && !d.isUnreadable && d.body.pdfFile != null) return _pdfPage(context, d, d.body.pdfFile!, canEdit);
+    // UX29 (ADR-0145): a mind map document opens in the mind map editor.
+    if (d != null && !d.isUnreadable && d.body.kind == DocumentKind.mindmap) return _mindMapPage(context, d, canEdit);
     return Scaffold(
       appBar: AppBar(
         // P06b W3 (owner UI 2): the title fills the app bar and slides when
@@ -908,12 +918,64 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     );
   }
 
+  /// UX29 (ADR-0145): a mind map document's page: the editor, with the
+  /// document's title, its menu and the exports.
+  Widget _mindMapPage(BuildContext context, DocumentView d, bool canEdit) {
+    final l = context.l10n;
+    final c = _mindMap.controller;
+    return Scaffold(
+      appBar: AppBar(
+        titleSpacing: 0,
+        title: MarqueeText(d.title, key: const Key('doc-app-title')),
+        actions: [
+          OptionsMenu(
+            key: const Key('doc-page-menu'),
+            tooltip: l.actionsForTitle(d.title),
+            options: [
+              if (canEdit && !d.isTrashed)
+                MenuOption(key: const Key('doc-rename'), label: l.ovRename, icon: Icons.edit_outlined, onSelected: _renamePdf),
+              for (final (f, label, icon) in [
+                (MindMapExportFormat.png, l.mmExportPng, Icons.image_outlined),
+                (MindMapExportFormat.pdf, l.mmExportPdf, Icons.picture_as_pdf_outlined),
+                (MindMapExportFormat.svg, l.mmExportSvg, Icons.polyline_outlined),
+                (MindMapExportFormat.opml, l.mmExportOpml, Icons.account_tree_outlined),
+                (MindMapExportFormat.markdown, l.mmExportMarkdown, Icons.notes),
+              ])
+                MenuOption(
+                  key: ValueKey('mm-export-${f.name}'),
+                  label: label,
+                  icon: icon,
+                  onSelected: () {
+                    final now = _mindMap.controller ?? c;
+                    if (now != null) exportMindMap(context, ref, now, f, d.title);
+                  },
+                ),
+              ..._documentOptions(d, canEdit),
+            ],
+          ),
+        ],
+      ),
+      body: PopScope(
+        onPopInvokedWithResult: (_, __) => _saveSoon(),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (d.isTrashed) _Banner(key: const Key('doc-in-trash'), text: l.docInTrash, action: canEdit ? _restoreAction() : null),
+          Expanded(
+            child: MindMapDocumentEditor(key: ValueKey('mindmap-${d.id}'), doc: d, readOnly: _viewOnly, handle: _mindMap),
+          ),
+        ]),
+      ),
+    );
+  }
+
   Future<void> _renamePdf() async {
     final d = _doc;
     if (d == null) return;
     final l = context.l10n;
     final t = await showTextDialog(context, title: l.ovRename, initial: d.title, confirmLabel: l.ovRename);
     if (t == null || t == d.title || !mounted) return;
+    // UX29: a mind map's changes first, so the new title keeps them.
+    await _mindMap.flush?.call();
+    if (!mounted) return;
     final r = await reportResult(context, _service.rename(widget.documentId, t));
     if (r is CommandOk && mounted) await _load();
   }

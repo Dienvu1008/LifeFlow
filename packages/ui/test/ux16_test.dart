@@ -96,9 +96,9 @@ void main() {
     await goToTab(tester, 'Documents');
     await tester.tap(find.byKey(const Key('docs-fab')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('fab-new-mindmap')));
+    await tester.tap(find.byKey(const Key('fab-new-flowchart')));
     await tester.pump();
-    expect(find.text('New mind map: coming in a later version.'), findsOneWidget);
+    expect(find.text('New flowchart: coming in a later version.'), findsOneWidget);
     expect(find.byKey(const Key('fab-new-document')), findsNothing, reason: 'a choice closes the dial');
   });
 }

@@ -1962,6 +1962,258 @@ class AppLocalizationsZh extends AppLocalizations {
   String get docFolderEmpty => '此文件夹中还没有文档。';
 
   @override
+  String get mmUndo => '撤销';
+
+  @override
+  String get mmRedo => '重做';
+
+  @override
+  String get mmAddChild => '添加子节点';
+
+  @override
+  String get mmAddSibling => '添加同级节点';
+
+  @override
+  String get mmEdit => '编辑文字';
+
+  @override
+  String get mmDelete => '删除';
+
+  @override
+  String get mmDeleteNodeOnly => '删除节点，保留子节点';
+
+  @override
+  String get mmDuplicate => '复制分支';
+
+  @override
+  String get mmPromote => '上移一级';
+
+  @override
+  String get mmDemote => '下移一级';
+
+  @override
+  String get mmMoveUp => '上移';
+
+  @override
+  String get mmMoveDown => '下移';
+
+  @override
+  String get mmCollapse => '折叠';
+
+  @override
+  String get mmExpand => '展开';
+
+  @override
+  String get mmExpandAll => '全部展开';
+
+  @override
+  String get mmCollapseAll => '全部折叠';
+
+  @override
+  String get mmFocusBranch => '聚焦分支';
+
+  @override
+  String get mmShowWholeMap => '显示整个导图';
+
+  @override
+  String get mmFitToScreen => '适应屏幕';
+
+  @override
+  String get mmCenterRoot => '根节点居中';
+
+  @override
+  String get mmCenterSelected => '所选居中';
+
+  @override
+  String get mmZoomIn => '放大';
+
+  @override
+  String get mmZoomOut => '缩小';
+
+  @override
+  String get mmLink => '链接到其他节点';
+
+  @override
+  String get mmLinkHint => '点按要链接的节点';
+
+  @override
+  String get mmCancel => '取消';
+
+  @override
+  String get mmDone => '完成';
+
+  @override
+  String get mmSearch => '搜索';
+
+  @override
+  String get mmSearchHint => '搜索文字和备注';
+
+  @override
+  String get mmNoResults => '无结果';
+
+  @override
+  String get mmLayout => '布局';
+
+  @override
+  String get mmTheme => '主题';
+
+  @override
+  String get mmExportTitle => '导出';
+
+  @override
+  String get mmImportTitle => '导入';
+
+  @override
+  String get mmProperties => '属性';
+
+  @override
+  String get mmOutline => '大纲';
+
+  @override
+  String get mmText => '文字';
+
+  @override
+  String get mmNotes => '备注';
+
+  @override
+  String get mmTags => '标签';
+
+  @override
+  String get mmAddTag => '添加标签';
+
+  @override
+  String get mmReferences => '关联的项目';
+
+  @override
+  String get mmAddReference => '关联项目';
+
+  @override
+  String get mmRelationships => '节点间链接';
+
+  @override
+  String get mmRelationshipLabel => '标签文字';
+
+  @override
+  String get mmRemoveRelationship => '移除链接';
+
+  @override
+  String get mmReverseRelationship => '反转方向';
+
+  @override
+  String get mmBackground => '填充';
+
+  @override
+  String get mmTextColor => '文字颜色';
+
+  @override
+  String get mmShape => '形状';
+
+  @override
+  String get mmBorder => '边框';
+
+  @override
+  String get mmIcon => '图标';
+
+  @override
+  String get mmBold => '粗体';
+
+  @override
+  String get mmItalic => '斜体';
+
+  @override
+  String get mmAlignment => '对齐';
+
+  @override
+  String get mmClear => '清除';
+
+  @override
+  String get mmNoSelection => '选择一个节点以查看其属性';
+
+  @override
+  String get mmMore => '更多';
+
+  @override
+  String get mmHiddenNodes => '已隐藏';
+
+  @override
+  String get mmMissingReference => '不可用';
+
+  @override
+  String get mmMinimap => '缩略图';
+
+  @override
+  String get mmLayoutLeftToRight => '从左到右';
+
+  @override
+  String get mmLayoutRightToLeft => '从右到左';
+
+  @override
+  String get mmLayoutTopToBottom => '从上到下';
+
+  @override
+  String get mmLayoutBalanced => '两侧';
+
+  @override
+  String get mmLayoutRadial => '放射状';
+
+  @override
+  String get mmShapeRounded => '圆角';
+
+  @override
+  String get mmShapeRectangle => '矩形';
+
+  @override
+  String get mmShapeEllipse => '椭圆';
+
+  @override
+  String get mmShapePill => '胶囊';
+
+  @override
+  String get mmShapeUnderline => '下划线';
+
+  @override
+  String get mmShapeNone => '无形状';
+
+  @override
+  String get mmBorderSolid => '实线';
+
+  @override
+  String get mmBorderDashed => '虚线';
+
+  @override
+  String get mmBorderDotted => '点线';
+
+  @override
+  String get mmBorderNone => '无';
+
+  @override
+  String get mmAlignStart => '开头';
+
+  @override
+  String get mmAlignCenter => '居中';
+
+  @override
+  String get mmAlignEnd => '末尾';
+
+  @override
+  String get mmExportPng => '导出为图片 (PNG)';
+
+  @override
+  String get mmExportPdf => '导出为 PDF';
+
+  @override
+  String get mmExportSvg => '导出为 SVG';
+
+  @override
+  String get mmExportOpml => '导出为大纲 (OPML)';
+
+  @override
+  String get mmExportMarkdown => '导出为 Markdown';
+
+  @override
+  String get mmExportFailed => '无法导出思维导图。';
+
+  @override
   String get navGoals => '目标';
 
   @override

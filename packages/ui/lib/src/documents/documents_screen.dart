@@ -68,6 +68,27 @@ Future<void> newDocumentFlow(BuildContext context, WidgetRef ref, {String? paren
   await openDocumentPage(context, (r as CommandOk).entityId);
 }
 
+/// UX29 (ADR-0145): "New mind map" (under [parentId], or in [folderId]):
+/// asks for its title (its root's text too), then opens it.
+Future<void> newMindMapFlow(BuildContext context, WidgetRef ref, {String? parentId, String? folderId}) async {
+  final l = context.l10n;
+  final title = await showTextDialog(context, title: l.docNewMindmap, confirmLabel: l.add);
+  if (title == null || !context.mounted) return;
+  if (parentId != null) ref.read(collapsedItemsProvider.notifier).expand(parentId);
+  if (folderId != null) ref.read(collapsedItemsProvider.notifier).expand(folderId);
+  final r = await ref.read(documentServiceProvider).createMindMap(title, parentId: parentId, folderId: parentId == null ? folderId : null);
+  if (!context.mounted) return;
+  if (r is CommandFailure) return showMessage(context, describeFailure(r));
+  await openDocumentPage(context, (r as CommandOk).entityId);
+}
+
+/// The icon of a document of [kind].
+IconData documentIconOf(DocumentKind kind) => switch (kind) {
+      DocumentKind.pdf => Icons.picture_as_pdf_outlined,
+      DocumentKind.mindmap => Icons.hub_outlined,
+      DocumentKind.text => Icons.description_outlined,
+    };
+
 /// UX28: "New folder": asks for its name; it goes at the end.
 Future<void> newFolderFlow(BuildContext context, WidgetRef ref) async {
   final l = context.l10n;
@@ -267,9 +288,11 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                   ('fab-new-flashcard', l.docNewFlashcards, Icons.style_outlined),
                   ('fab-new-sketch', l.docNewSketch, Icons.draw_outlined),
                   ('fab-new-flowchart', l.docNewFlowchart, Icons.account_tree_outlined),
-                  ('fab-new-mindmap', l.docNewMindmap, Icons.hub_outlined),
                 ])
                   SpeedDialEntry(key: key, label: label, icon: icon, onPressed: () => showMessage(context, l.docComingSoon(label))),
+                // UX29 (ADR-0145): a mind map.
+                SpeedDialEntry(
+                    key: 'fab-new-mindmap', label: l.docNewMindmap, icon: Icons.hub_outlined, onPressed: () => _add(context, 'mindmap')),
                 // UX28: a folder, as the Overview's New list.
                 SpeedDialEntry(
                     key: 'fab-new-folder', label: l.docNewFolder, icon: Icons.create_new_folder_outlined, onPressed: () => newFolderFlow(context, ref)),
@@ -292,6 +315,8 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     final folder = parent == null ? _gridFolderIn(ref.read(documentFoldersProvider).valueOrNull) : null;
     if (choice == 'pdf') {
       await addPdfFlow(context, ref, parentId: parent, folderId: folder);
+    } else if (choice == 'mindmap') {
+      await newMindMapFlow(context, ref, parentId: parent, folderId: folder);
     } else {
       await newDocumentFlow(context, ref, parentId: parent, folderId: folder);
     }
@@ -436,7 +461,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                 icon: Icon(collapsed ? Icons.chevron_right : Icons.expand_more),
                 onPressed: () => ref.read(collapsedItemsProvider.notifier).toggle(r.node.id),
               )
-            : SizedBox(width: 48, child: Icon(r.node.isPdf ? Icons.picture_as_pdf_outlined : Icons.description_outlined)),
+            : SizedBox(width: 48, child: Icon(documentIconOf(r.node.kind), key: ValueKey('doc-icon-${r.node.kind.name}-${r.node.id}'))),
       ]),
       // UX19 (ADR-0135): a PDF with subdocuments keeps its toggle; its PDF
       // mark goes before its title.
@@ -538,6 +563,7 @@ class _FolderMenu extends ConsumerWidget {
       onSelected: (a) => _onAction(context, ref, a),
       itemBuilder: (_) => [
         item('doc', l.docNew),
+        item('mindmap', l.docNewMindmap),
         item('pdf', l.docAddPdf),
         item('rename', l.ovRename),
         item('colour', l.ovColour),
@@ -556,6 +582,8 @@ class _FolderMenu extends ConsumerWidget {
     switch (a) {
       case 'doc':
         await newDocumentFlow(context, ref, folderId: folder.id);
+      case 'mindmap':
+        await newMindMapFlow(context, ref, folderId: folder.id);
       case 'pdf':
         ref.read(collapsedItemsProvider.notifier).expand(folder.id);
         await addPdfFlow(context, ref, folderId: folder.id);

@@ -29,6 +29,7 @@ import 'app_database.dart';
 import 'command_gateway.dart';
 import 'document_folder_handler.dart' show liveFolder;
 import 'document_pin_rows.dart';
+import 'mind_map_bodies.dart';
 import 'organize_ops.dart' show Keyed, keyAfter, keyAtEnd;
 
 /// The id of a document's link to a task, an event or a goal.
@@ -55,13 +56,28 @@ String _body(Object? raw) {
   }
   final why = body.validate();
   if (why != null) throw DomainRejection(why);
+  // UX29 (ADR-0145): a mind map's map is read and written again by its
+  // engine, and its text taken from the map.
+  if (body.kind == DocumentKind.mindmap) {
+    try {
+      return storedMindMapBody(body).encode();
+    } on FormatException catch (e) {
+      throw DomainRejection(e.message);
+    }
+  }
   return body.encode();
 }
 
 /// UX19 (ADR-0135): a new document's body: empty, or a PDF document of the
-/// file named by `pdf`.
+/// file named by `pdf`. UX29: or a mind map, its body given (`mindmap`).
 String _newBody(Command cmd) {
   final blockId = _id(cmd, 'firstBlockId');
+  final m = cmd.payload['mindmap'];
+  if (m != null) {
+    final stored = _body(m);
+    if (documentKindOfStored(stored) != DocumentKind.mindmap) throw DomainRejection('a mind map document holds its map');
+    return stored;
+  }
   final f = cmd.payload['pdf'];
   if (f == null) return DocumentBody.empty(blockId).encode();
   if (f is! Map || f['hash'] is! String || f['name'] is! String || f['size'] is! int || f['mime'] is! String) {

@@ -1974,6 +1974,258 @@ class AppLocalizationsKo extends AppLocalizations {
   String get docFolderEmpty => '이 폴더에는 아직 문서가 없습니다.';
 
   @override
+  String get mmUndo => '실행 취소';
+
+  @override
+  String get mmRedo => '다시 실행';
+
+  @override
+  String get mmAddChild => '하위 항목 추가';
+
+  @override
+  String get mmAddSibling => '같은 수준 추가';
+
+  @override
+  String get mmEdit => '텍스트 편집';
+
+  @override
+  String get mmDelete => '삭제';
+
+  @override
+  String get mmDeleteNodeOnly => '노드 삭제, 하위 항목 유지';
+
+  @override
+  String get mmDuplicate => '가지 복제';
+
+  @override
+  String get mmPromote => '한 단계 위로';
+
+  @override
+  String get mmDemote => '한 단계 아래로';
+
+  @override
+  String get mmMoveUp => '위로 이동';
+
+  @override
+  String get mmMoveDown => '아래로 이동';
+
+  @override
+  String get mmCollapse => '접기';
+
+  @override
+  String get mmExpand => '펼치기';
+
+  @override
+  String get mmExpandAll => '모두 펼치기';
+
+  @override
+  String get mmCollapseAll => '모두 접기';
+
+  @override
+  String get mmFocusBranch => '가지에 집중';
+
+  @override
+  String get mmShowWholeMap => '전체 맵 보기';
+
+  @override
+  String get mmFitToScreen => '화면에 맞추기';
+
+  @override
+  String get mmCenterRoot => '루트를 가운데로';
+
+  @override
+  String get mmCenterSelected => '선택 항목을 가운데로';
+
+  @override
+  String get mmZoomIn => '확대';
+
+  @override
+  String get mmZoomOut => '축소';
+
+  @override
+  String get mmLink => '다른 노드에 연결';
+
+  @override
+  String get mmLinkHint => '연결할 노드를 누르세요';
+
+  @override
+  String get mmCancel => '취소';
+
+  @override
+  String get mmDone => '완료';
+
+  @override
+  String get mmSearch => '검색';
+
+  @override
+  String get mmSearchHint => '텍스트와 메모 검색';
+
+  @override
+  String get mmNoResults => '결과 없음';
+
+  @override
+  String get mmLayout => '레이아웃';
+
+  @override
+  String get mmTheme => '테마';
+
+  @override
+  String get mmExportTitle => '내보내기';
+
+  @override
+  String get mmImportTitle => '가져오기';
+
+  @override
+  String get mmProperties => '속성';
+
+  @override
+  String get mmOutline => '개요';
+
+  @override
+  String get mmText => '텍스트';
+
+  @override
+  String get mmNotes => '메모';
+
+  @override
+  String get mmTags => '태그';
+
+  @override
+  String get mmAddTag => '태그 추가';
+
+  @override
+  String get mmReferences => '항목 링크';
+
+  @override
+  String get mmAddReference => '항목 연결';
+
+  @override
+  String get mmRelationships => '노드 간 연결';
+
+  @override
+  String get mmRelationshipLabel => '레이블';
+
+  @override
+  String get mmRemoveRelationship => '연결 제거';
+
+  @override
+  String get mmReverseRelationship => '방향 바꾸기';
+
+  @override
+  String get mmBackground => '채우기';
+
+  @override
+  String get mmTextColor => '글자 색';
+
+  @override
+  String get mmShape => '모양';
+
+  @override
+  String get mmBorder => '테두리';
+
+  @override
+  String get mmIcon => '아이콘';
+
+  @override
+  String get mmBold => '굵게';
+
+  @override
+  String get mmItalic => '기울임꼴';
+
+  @override
+  String get mmAlignment => '정렬';
+
+  @override
+  String get mmClear => '지우기';
+
+  @override
+  String get mmNoSelection => '노드를 선택하면 속성이 보입니다';
+
+  @override
+  String get mmMore => '더 보기';
+
+  @override
+  String get mmHiddenNodes => '숨김';
+
+  @override
+  String get mmMissingReference => '사용할 수 없음';
+
+  @override
+  String get mmMinimap => '미니맵';
+
+  @override
+  String get mmLayoutLeftToRight => '왼쪽에서 오른쪽';
+
+  @override
+  String get mmLayoutRightToLeft => '오른쪽에서 왼쪽';
+
+  @override
+  String get mmLayoutTopToBottom => '위에서 아래';
+
+  @override
+  String get mmLayoutBalanced => '양쪽';
+
+  @override
+  String get mmLayoutRadial => '방사형';
+
+  @override
+  String get mmShapeRounded => '둥근 모서리';
+
+  @override
+  String get mmShapeRectangle => '직사각형';
+
+  @override
+  String get mmShapeEllipse => '타원';
+
+  @override
+  String get mmShapePill => '알약';
+
+  @override
+  String get mmShapeUnderline => '밑줄';
+
+  @override
+  String get mmShapeNone => '모양 없음';
+
+  @override
+  String get mmBorderSolid => '실선';
+
+  @override
+  String get mmBorderDashed => '파선';
+
+  @override
+  String get mmBorderDotted => '점선';
+
+  @override
+  String get mmBorderNone => '없음';
+
+  @override
+  String get mmAlignStart => '시작';
+
+  @override
+  String get mmAlignCenter => '가운데';
+
+  @override
+  String get mmAlignEnd => '끝';
+
+  @override
+  String get mmExportPng => '이미지로 내보내기 (PNG)';
+
+  @override
+  String get mmExportPdf => 'PDF로 내보내기';
+
+  @override
+  String get mmExportSvg => 'SVG로 내보내기';
+
+  @override
+  String get mmExportOpml => '개요로 내보내기 (OPML)';
+
+  @override
+  String get mmExportMarkdown => 'Markdown으로 내보내기';
+
+  @override
+  String get mmExportFailed => '마인드맵을 내보낼 수 없습니다.';
+
+  @override
   String get navGoals => '목표';
 
   @override

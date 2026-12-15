@@ -2031,6 +2031,258 @@ class AppLocalizationsFi extends AppLocalizations {
   String get docFolderEmpty => 'Tässä kansiossa ei ole vielä asiakirjoja.';
 
   @override
+  String get mmUndo => 'Kumoa';
+
+  @override
+  String get mmRedo => 'Tee uudelleen';
+
+  @override
+  String get mmAddChild => 'Lisää alakohta';
+
+  @override
+  String get mmAddSibling => 'Lisää samalle tasolle';
+
+  @override
+  String get mmEdit => 'Muokkaa tekstiä';
+
+  @override
+  String get mmDelete => 'Poista';
+
+  @override
+  String get mmDeleteNodeOnly => 'Poista kohta, säilytä alakohdat';
+
+  @override
+  String get mmDuplicate => 'Monista haara';
+
+  @override
+  String get mmPromote => 'Siirrä tasoa ylemmäs';
+
+  @override
+  String get mmDemote => 'Siirrä tasoa alemmas';
+
+  @override
+  String get mmMoveUp => 'Siirrä ylös';
+
+  @override
+  String get mmMoveDown => 'Siirrä alas';
+
+  @override
+  String get mmCollapse => 'Kutista';
+
+  @override
+  String get mmExpand => 'Laajenna';
+
+  @override
+  String get mmExpandAll => 'Laajenna kaikki';
+
+  @override
+  String get mmCollapseAll => 'Kutista kaikki';
+
+  @override
+  String get mmFocusBranch => 'Keskity haaraan';
+
+  @override
+  String get mmShowWholeMap => 'Näytä koko kartta';
+
+  @override
+  String get mmFitToScreen => 'Sovita näytölle';
+
+  @override
+  String get mmCenterRoot => 'Keskitä juuri';
+
+  @override
+  String get mmCenterSelected => 'Keskitä valittu';
+
+  @override
+  String get mmZoomIn => 'Lähennä';
+
+  @override
+  String get mmZoomOut => 'Loitonna';
+
+  @override
+  String get mmLink => 'Linkitä toiseen kohtaan';
+
+  @override
+  String get mmLinkHint => 'Napauta kohtaa, johon linkität';
+
+  @override
+  String get mmCancel => 'Peruuta';
+
+  @override
+  String get mmDone => 'Valmis';
+
+  @override
+  String get mmSearch => 'Hae';
+
+  @override
+  String get mmSearchHint => 'Hae tekstistä ja muistiinpanoista';
+
+  @override
+  String get mmNoResults => 'Ei tuloksia';
+
+  @override
+  String get mmLayout => 'Asettelu';
+
+  @override
+  String get mmTheme => 'Teema';
+
+  @override
+  String get mmExportTitle => 'Vie';
+
+  @override
+  String get mmImportTitle => 'Tuo';
+
+  @override
+  String get mmProperties => 'Ominaisuudet';
+
+  @override
+  String get mmOutline => 'Jäsennys';
+
+  @override
+  String get mmText => 'Teksti';
+
+  @override
+  String get mmNotes => 'Muistiinpanot';
+
+  @override
+  String get mmTags => 'Tunnisteet';
+
+  @override
+  String get mmAddTag => 'Lisää tunniste';
+
+  @override
+  String get mmReferences => 'Linkit kohteisiin';
+
+  @override
+  String get mmAddReference => 'Linkitä kohde';
+
+  @override
+  String get mmRelationships => 'Linkit kohtien välillä';
+
+  @override
+  String get mmRelationshipLabel => 'Nimiö';
+
+  @override
+  String get mmRemoveRelationship => 'Poista linkki';
+
+  @override
+  String get mmReverseRelationship => 'Käännä suunta';
+
+  @override
+  String get mmBackground => 'Täyttö';
+
+  @override
+  String get mmTextColor => 'Tekstin väri';
+
+  @override
+  String get mmShape => 'Muoto';
+
+  @override
+  String get mmBorder => 'Reunus';
+
+  @override
+  String get mmIcon => 'Kuvake';
+
+  @override
+  String get mmBold => 'Lihavoitu';
+
+  @override
+  String get mmItalic => 'Kursiivi';
+
+  @override
+  String get mmAlignment => 'Tasaus';
+
+  @override
+  String get mmClear => 'Tyhjennä';
+
+  @override
+  String get mmNoSelection => 'Valitse kohta nähdäksesi sen ominaisuudet';
+
+  @override
+  String get mmMore => 'Lisää';
+
+  @override
+  String get mmHiddenNodes => 'piilossa';
+
+  @override
+  String get mmMissingReference => 'Ei saatavilla';
+
+  @override
+  String get mmMinimap => 'Pienoiskartta';
+
+  @override
+  String get mmLayoutLeftToRight => 'Vasemmalta oikealle';
+
+  @override
+  String get mmLayoutRightToLeft => 'Oikealta vasemmalle';
+
+  @override
+  String get mmLayoutTopToBottom => 'Ylhäältä alas';
+
+  @override
+  String get mmLayoutBalanced => 'Molemmat puolet';
+
+  @override
+  String get mmLayoutRadial => 'Säteittäinen';
+
+  @override
+  String get mmShapeRounded => 'Pyöristetty';
+
+  @override
+  String get mmShapeRectangle => 'Suorakulmio';
+
+  @override
+  String get mmShapeEllipse => 'Ellipsi';
+
+  @override
+  String get mmShapePill => 'Kapseli';
+
+  @override
+  String get mmShapeUnderline => 'Alleviivaus';
+
+  @override
+  String get mmShapeNone => 'Ei muotoa';
+
+  @override
+  String get mmBorderSolid => 'Yhtenäinen';
+
+  @override
+  String get mmBorderDashed => 'Katkoviiva';
+
+  @override
+  String get mmBorderDotted => 'Pisteviiva';
+
+  @override
+  String get mmBorderNone => 'Ei mitään';
+
+  @override
+  String get mmAlignStart => 'Alku';
+
+  @override
+  String get mmAlignCenter => 'Keskelle';
+
+  @override
+  String get mmAlignEnd => 'Loppu';
+
+  @override
+  String get mmExportPng => 'Vie kuvana (PNG)';
+
+  @override
+  String get mmExportPdf => 'Vie PDF-tiedostona';
+
+  @override
+  String get mmExportSvg => 'Vie SVG-tiedostona';
+
+  @override
+  String get mmExportOpml => 'Vie jäsennyksenä (OPML)';
+
+  @override
+  String get mmExportMarkdown => 'Vie Markdown-muodossa';
+
+  @override
+  String get mmExportFailed => 'Miellekarttaa ei voitu viedä.';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

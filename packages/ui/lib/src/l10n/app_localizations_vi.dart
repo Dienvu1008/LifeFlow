@@ -2025,6 +2025,258 @@ class AppLocalizationsVi extends AppLocalizations {
   String get docFolderEmpty => 'Thư mục này chưa có tài liệu nào.';
 
   @override
+  String get mmUndo => 'Hoàn tác';
+
+  @override
+  String get mmRedo => 'Làm lại';
+
+  @override
+  String get mmAddChild => 'Thêm nhánh con';
+
+  @override
+  String get mmAddSibling => 'Thêm nhánh cùng cấp';
+
+  @override
+  String get mmEdit => 'Sửa chữ';
+
+  @override
+  String get mmDelete => 'Xoá';
+
+  @override
+  String get mmDeleteNodeOnly => 'Xoá nút, giữ nhánh con';
+
+  @override
+  String get mmDuplicate => 'Nhân bản nhánh';
+
+  @override
+  String get mmPromote => 'Lên một cấp';
+
+  @override
+  String get mmDemote => 'Xuống một cấp';
+
+  @override
+  String get mmMoveUp => 'Lên trên';
+
+  @override
+  String get mmMoveDown => 'Xuống dưới';
+
+  @override
+  String get mmCollapse => 'Thu gọn';
+
+  @override
+  String get mmExpand => 'Mở rộng';
+
+  @override
+  String get mmExpandAll => 'Mở rộng tất cả';
+
+  @override
+  String get mmCollapseAll => 'Thu gọn tất cả';
+
+  @override
+  String get mmFocusBranch => 'Chỉ xem nhánh này';
+
+  @override
+  String get mmShowWholeMap => 'Xem cả bản đồ';
+
+  @override
+  String get mmFitToScreen => 'Vừa màn hình';
+
+  @override
+  String get mmCenterRoot => 'Đưa gốc vào giữa';
+
+  @override
+  String get mmCenterSelected => 'Đưa nút đã chọn vào giữa';
+
+  @override
+  String get mmZoomIn => 'Phóng to';
+
+  @override
+  String get mmZoomOut => 'Thu nhỏ';
+
+  @override
+  String get mmLink => 'Nối với nút khác';
+
+  @override
+  String get mmLinkHint => 'Chạm vào nút muốn nối tới';
+
+  @override
+  String get mmCancel => 'Huỷ';
+
+  @override
+  String get mmDone => 'Xong';
+
+  @override
+  String get mmSearch => 'Tìm';
+
+  @override
+  String get mmSearchHint => 'Tìm trong chữ và ghi chú';
+
+  @override
+  String get mmNoResults => 'Không tìm thấy';
+
+  @override
+  String get mmLayout => 'Bố cục';
+
+  @override
+  String get mmTheme => 'Giao diện';
+
+  @override
+  String get mmExportTitle => 'Xuất';
+
+  @override
+  String get mmImportTitle => 'Nhập';
+
+  @override
+  String get mmProperties => 'Thuộc tính';
+
+  @override
+  String get mmOutline => 'Dàn ý';
+
+  @override
+  String get mmText => 'Chữ';
+
+  @override
+  String get mmNotes => 'Ghi chú';
+
+  @override
+  String get mmTags => 'Thẻ';
+
+  @override
+  String get mmAddTag => 'Thêm thẻ';
+
+  @override
+  String get mmReferences => 'Liên kết tới mục';
+
+  @override
+  String get mmAddReference => 'Liên kết một mục';
+
+  @override
+  String get mmRelationships => 'Liên kết giữa các nút';
+
+  @override
+  String get mmRelationshipLabel => 'Nhãn';
+
+  @override
+  String get mmRemoveRelationship => 'Bỏ liên kết';
+
+  @override
+  String get mmReverseRelationship => 'Đảo chiều';
+
+  @override
+  String get mmBackground => 'Màu nền';
+
+  @override
+  String get mmTextColor => 'Màu chữ';
+
+  @override
+  String get mmShape => 'Hình dạng';
+
+  @override
+  String get mmBorder => 'Viền';
+
+  @override
+  String get mmIcon => 'Biểu tượng';
+
+  @override
+  String get mmBold => 'Đậm';
+
+  @override
+  String get mmItalic => 'Nghiêng';
+
+  @override
+  String get mmAlignment => 'Căn lề';
+
+  @override
+  String get mmClear => 'Xoá định dạng';
+
+  @override
+  String get mmNoSelection => 'Chọn một nút để xem thuộc tính';
+
+  @override
+  String get mmMore => 'Thêm';
+
+  @override
+  String get mmHiddenNodes => 'đang ẩn';
+
+  @override
+  String get mmMissingReference => 'Không có sẵn';
+
+  @override
+  String get mmMinimap => 'Bản đồ thu nhỏ';
+
+  @override
+  String get mmLayoutLeftToRight => 'Trái sang phải';
+
+  @override
+  String get mmLayoutRightToLeft => 'Phải sang trái';
+
+  @override
+  String get mmLayoutTopToBottom => 'Trên xuống dưới';
+
+  @override
+  String get mmLayoutBalanced => 'Hai bên';
+
+  @override
+  String get mmLayoutRadial => 'Toả tròn';
+
+  @override
+  String get mmShapeRounded => 'Bo góc';
+
+  @override
+  String get mmShapeRectangle => 'Chữ nhật';
+
+  @override
+  String get mmShapeEllipse => 'Elip';
+
+  @override
+  String get mmShapePill => 'Viên thuốc';
+
+  @override
+  String get mmShapeUnderline => 'Gạch chân';
+
+  @override
+  String get mmShapeNone => 'Không có hình';
+
+  @override
+  String get mmBorderSolid => 'Liền';
+
+  @override
+  String get mmBorderDashed => 'Gạch';
+
+  @override
+  String get mmBorderDotted => 'Chấm';
+
+  @override
+  String get mmBorderNone => 'Không';
+
+  @override
+  String get mmAlignStart => 'Đầu';
+
+  @override
+  String get mmAlignCenter => 'Giữa';
+
+  @override
+  String get mmAlignEnd => 'Cuối';
+
+  @override
+  String get mmExportPng => 'Xuất thành ảnh (PNG)';
+
+  @override
+  String get mmExportPdf => 'Xuất thành PDF';
+
+  @override
+  String get mmExportSvg => 'Xuất thành SVG';
+
+  @override
+  String get mmExportOpml => 'Xuất thành dàn ý (OPML)';
+
+  @override
+  String get mmExportMarkdown => 'Xuất thành Markdown';
+
+  @override
+  String get mmExportFailed => 'Không xuất được sơ đồ tư duy.';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override
