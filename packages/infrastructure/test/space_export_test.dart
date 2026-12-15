@@ -84,6 +84,21 @@ void main() {
     expect(plan.conflictTitles, isEmpty);
   }
 
+  test('UX28: a folder moves into a space with its documents (they keep it); a document moved alone leaves its folder', () async {
+    final docs = DriftDocumentService(db, gw);
+    final f = ok(await docs.createFolder('Work'));
+    final a = ok(await docs.create('A', folderId: f));
+    final a1 = ok(await docs.create('A1', parentId: a));
+    final b = ok(await docs.create('B', folderId: f));
+    await moveIn('document', b);
+    Future<DocumentRow> row(String id) => (db.select(db.documents)..where((d) => d.id.equals(id))).getSingle();
+    expect(((await row(b)).workspaceId, (await row(b)).folderId), (space, null));
+    await moveIn('documentFolder', f);
+    expect((await (db.select(db.documentFolders)..where((x) => x.id.equals(f))).getSingle()).workspaceId, space);
+    expect(((await row(a)).workspaceId, (await row(a)).folderId), (space, f));
+    expect(((await row(a1)).workspaceId, (await row(a1)).parentId), (space, a));
+  });
+
   test('the P04b bug: a goal with a link moved into a space; the personal export still restores', () async {
     final goals = DriftGoalService(db, gw);
     final g = ok(await goals.create(kind: GoalKindInput.goal, title: 'Save for a trip'));

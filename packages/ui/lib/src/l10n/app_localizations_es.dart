@@ -2001,6 +2001,44 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navArrangeDone => 'Listo';
 
   @override
+  String get docNewFolder => 'Carpeta nueva';
+
+  @override
+  String get docRenameFolder => 'Cambiar el nombre de la carpeta';
+
+  @override
+  String get docNotInFolder => 'Sin carpeta';
+
+  @override
+  String get docMoveToFolder => 'Mover a una carpeta…';
+
+  @override
+  String get docPickFolder => '¿A qué carpeta?';
+
+  @override
+  String get docNoFolder => 'Ninguna carpeta';
+
+  @override
+  String docFolderTrashed(String title) {
+    return '«$title» se movió a la papelera con sus documentos.';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documentos',
+      one: '1 documento',
+      zero: 'Vacía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => 'Aún no hay documentos en esta carpeta.';
+
+  @override
   String get navGoals => 'Metas';
 
   @override

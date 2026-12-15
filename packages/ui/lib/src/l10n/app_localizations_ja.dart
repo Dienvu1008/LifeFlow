@@ -1939,6 +1939,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navArrangeDone => '完了';
 
   @override
+  String get docNewFolder => '新しいフォルダ';
+
+  @override
+  String get docRenameFolder => 'フォルダ名を変更';
+
+  @override
+  String get docNotInFolder => 'フォルダなし';
+
+  @override
+  String get docMoveToFolder => 'フォルダに移動…';
+
+  @override
+  String get docPickFolder => 'どのフォルダに移動しますか？';
+
+  @override
+  String get docNoFolder => 'フォルダなし';
+
+  @override
+  String docFolderTrashed(String title) {
+    return '「$title」をドキュメントごとゴミ箱に移動しました。';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のドキュメント',
+      zero: '空',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => 'このフォルダにはまだドキュメントがありません。';
+
+  @override
   String get navGoals => '目標';
 
   @override

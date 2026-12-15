@@ -415,6 +415,13 @@ final documentTreeProvider = StreamProvider.autoDispose<List<DocumentNodeView>>(
   return ref.watch(documentQueriesProvider).watchTree();
 });
 
+/// UX28 (ADR-0144): the folders of documents of the shown workspace, in order.
+final documentFoldersProvider = StreamProvider.autoDispose<List<DocumentFolderView>>((ref) {
+  ref.watch(activeProfileProvider);
+  ref.watch(spacesProvider);
+  return ref.watch(documentQueriesProvider).watchFolders();
+});
+
 /// Documents in the trash. Invalidate after a trash or a restore.
 final trashedDocumentsProvider = FutureProvider.autoDispose<List<DocumentNodeView>>((ref) {
   ref.watch(activeProfileProvider);

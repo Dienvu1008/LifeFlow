@@ -36,7 +36,7 @@ import 'command_gateway.dart';
 import 'record_kinds.dart';
 
 /// The kinds an item to move can be (B3).
-const movableKinds = {'taskList', 'task', 'event', 'calendar', 'goal', 'document'};
+const movableKinds = {'taskList', 'task', 'event', 'calendar', 'goal', 'document', 'documentFolder'};
 
 class SpaceMoveHandler implements CommandHandler {
   const SpaceMoveHandler(this.kind);
@@ -112,6 +112,9 @@ class SpaceMoveHandler implements CommandHandler {
         // One without an author (written in the personal workspace) is
         // named for the mover by the gateway, into a space (B10).
         if (k == 'document' && rid == id) 'parentId': null,
+        // UX28 (ADR-0144): a document moved alone leaves its folder behind;
+        // in a moved folder, its documents keep it.
+        if (k == 'document' && rid == id) 'folderId': null,
         if (k == 'documentRevision') 'changedBy': row['changedBy'],
       };
       await db.batch((b) => rk.upsert(b, db, [moved]));
@@ -227,10 +230,20 @@ Future<MoveSet> moveSetOf(AppDatabase db, String kind, String id) async {
         await add('event', e);
       }
     case 'document':
+    case 'documentFolder':
       // P05a T5 (ADR-0070, owner's C8): the document, its live subdocuments
       // at any depth, and the whole history of each. Links to tasks, events
-      // and goals stay where they are (as goal links do).
-      final docs = [id];
+      // and goals stay where they are (as goal links do). UX28: a folder
+      // with its top-level documents, each with all of that.
+      final docs = <String>[];
+      if (kind == 'documentFolder') {
+        await add('documentFolder', id);
+        docs.addAll(await ids(
+            'SELECT id FROM documents WHERE folder_id = ? AND parent_id IS NULL AND workspace_id = ? AND deleted_at IS NULL ORDER BY order_key, id',
+            [id, ws]));
+      } else {
+        docs.add(id);
+      }
       for (var i = 0; i < docs.length; i++) {
         await add('document', docs[i]);
         docs.addAll(await ids(

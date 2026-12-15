@@ -45,11 +45,16 @@ class DocumentNodeView {
     this.parentId,
     required this.orderKey,
     this.kind = DocumentKind.text,
+    this.folderId,
   });
   final String id;
   final String title;
   final String? parentId;
   final String orderKey;
+
+  /// UX28 (ADR-0144): the live folder of a top-level document (null: none;
+  /// always null for a subdocument, which goes with its top-level one).
+  final String? folderId;
 
   /// UX19 (ADR-0135): a text document or a PDF.
   final DocumentKind kind;
@@ -84,6 +89,15 @@ class DocumentView {
   /// P05a T4: a body this app cannot read (written by a newer app, or
   /// damaged): shown as such, never edited over.
   final bool isUnreadable;
+}
+
+/// UX28 (ADR-0144): a folder of documents (one level, as a list of tasks).
+class DocumentFolderView {
+  const DocumentFolderView({required this.id, required this.title, required this.orderKey, this.colorIndex});
+  final String id;
+  final String title;
+  final String orderKey;
+  final int? colorIndex;
 }
 
 /// One entry of a document's history, newest first (C5, C9).
@@ -144,11 +158,12 @@ class BacklinkView {
 abstract interface class DocumentService {
   /// A new document, empty, at the end of [parentId]'s subdocuments (or
   /// after [afterId]). Its first revision is written with it.
-  Future<CommandResult> create(String title, {String? parentId, String? afterId});
+  /// UX28: at the top, in [folderId] (null: in none).
+  Future<CommandResult> create(String title, {String? parentId, String? folderId, String? afterId});
 
   /// UX19 (ADR-0135): a PDF document of [file] (already kept by the
   /// attachment store), in one command, placed as [create] places one.
-  Future<CommandResult> createPdf(String title, AttachmentRef file, {String? parentId, String? afterId});
+  Future<CommandResult> createPdf(String title, AttachmentRef file, {String? parentId, String? folderId, String? afterId});
 
   /// Stores the title and the body as one revision (C5, C7). When nothing
   /// changed since the stored version, nothing is written and the result is
@@ -159,8 +174,19 @@ abstract interface class DocumentService {
   Future<CommandResult> rename(String id, String title);
 
   /// Under [parentId] (null: the top), after [afterId] (null: first);
-  /// never under itself or its subdocuments (DOC-001).
-  Future<CommandResult> move(String id, {String? parentId, String? afterId});
+  /// never under itself or its subdocuments (DOC-001). UX28: at the top, in
+  /// [folderId] (null: in none).
+  Future<CommandResult> move(String id, {String? parentId, String? folderId, String? afterId});
+
+  /// UX28 (ADR-0144): folders, as the Overview's lists: a new one at the
+  /// end; its name, its colour, its place among them (after [afterId], null:
+  /// first); to the trash with its documents, and back with them.
+  Future<CommandResult> createFolder(String title);
+  Future<CommandResult> renameFolder(String id, String title);
+  Future<CommandResult> setFolderColor(String id, int? colorIndex);
+  Future<CommandResult> moveFolder(String id, {String? afterId});
+  Future<CommandResult> trashFolder(String id);
+  Future<CommandResult> restoreFolder(String id);
 
   /// To the trash with its subdocuments; restore brings back the same ones.
   Future<CommandResult> trash(String id);
@@ -188,6 +214,9 @@ abstract interface class DocumentService {
 abstract interface class DocumentQueries {
   /// The live documents of the shown workspace, in tree order.
   Stream<List<DocumentNodeView>> watchTree();
+
+  /// UX28: the live folders of the shown workspace, in order.
+  Stream<List<DocumentFolderView>> watchFolders();
 
   /// A document of the shown workspace (in the trash too), or null.
   Future<DocumentView?> document(String id);

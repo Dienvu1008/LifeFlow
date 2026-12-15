@@ -28,6 +28,7 @@ IconData shelfIcon(ShelfKind k) => switch (k) {
       ShelfKind.task => Icons.check_box_outlined,
       ShelfKind.event => Icons.event_outlined,
       ShelfKind.document => Icons.description_outlined,
+      ShelfKind.folder => Icons.folder_copy_outlined, // UX28
     };
 
 /// Archives [id] and says so, with Undo; whether it was archived.
@@ -54,6 +55,7 @@ Future<CommandResult> trashByKind(WidgetRef ref, ShelfKind kind, String id) => s
       ShelfKind.list => ref.read(overviewServiceProvider).trashList(id),
       ShelfKind.event => ref.read(eventServiceProvider).trash(id),
       ShelfKind.document => ref.read(documentServiceProvider).trash(id),
+      ShelfKind.folder => ref.read(documentServiceProvider).trashFolder(id),
     };
 
 String _titleOf(BuildContext context, ShelfEntry e) => e.title.trim().isEmpty ? context.l10n.docUntitled : e.title;
@@ -215,7 +217,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(child: Text(l.docCouldNotLoad)),
             data: (entries) {
-              final list = [for (final e in entries) if (_filter == null || e.kind == _filter) e];
+              final list = [for (final e in entries) if (_filter == null || e.kind == _filter || (_filter == ShelfKind.document && e.kind == ShelfKind.folder)) e];
               if (list.isEmpty) {
                 return Center(
                     child: Padding(
@@ -374,7 +376,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(child: Text(l.docCouldNotLoad)),
             data: (entries) {
-              final list = [for (final e in entries) if (_filter == null || e.kind == _filter) e];
+              final list = [for (final e in entries) if (_filter == null || e.kind == _filter || (_filter == ShelfKind.document && e.kind == ShelfKind.folder)) e];
               if (list.isEmpty) {
                 return Center(child: Text(l.shelfTrashEmpty, key: const Key('trash-empty-text')));
               }

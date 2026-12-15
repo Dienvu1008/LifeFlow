@@ -2005,6 +2005,44 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navArrangeDone => 'Terminé';
 
   @override
+  String get docNewFolder => 'Nouveau dossier';
+
+  @override
+  String get docRenameFolder => 'Renommer le dossier';
+
+  @override
+  String get docNotInFolder => 'Dans aucun dossier';
+
+  @override
+  String get docMoveToFolder => 'Déplacer dans un dossier…';
+
+  @override
+  String get docPickFolder => 'Dans quel dossier ?';
+
+  @override
+  String get docNoFolder => 'Aucun dossier';
+
+  @override
+  String docFolderTrashed(String title) {
+    return '« $title » a été mis à la corbeille avec ses documents.';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+      zero: 'Vide',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => 'Ce dossier ne contient encore aucun document.';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

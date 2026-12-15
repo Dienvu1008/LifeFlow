@@ -40,7 +40,7 @@ bool looksLikePdf(List<int> bytes) {
 }
 
 /// Picks a PDF and makes a document with it (under [parentId] when given).
-Future<void> addPdfFlow(BuildContext context, WidgetRef ref, {String? parentId}) async {
+Future<void> addPdfFlow(BuildContext context, WidgetRef ref, {String? parentId, String? folderId}) async {
   final l = context.l10n;
   final documents = ref.read(documentServiceProvider);
   final files = ref.read(attachmentServiceProvider);
@@ -64,7 +64,7 @@ Future<void> addPdfFlow(BuildContext context, WidgetRef ref, {String? parentId})
   }
   // UX19 (ADR-0135): the PDF itself, as a document of its own, in one
   // command; it opens on its pages.
-  final created = await documents.createPdf(pdfTitleOf(f.name), file, parentId: parentId);
+  final created = await documents.createPdf(pdfTitleOf(f.name), file, parentId: parentId, folderId: folderId);
   if (!context.mounted) return;
   if (created is CommandFailure) return showMessage(context, describeFailure(created));
   await openDocumentPage(context, (created as CommandOk).entityId);

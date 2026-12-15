@@ -1993,6 +1993,44 @@ class AppLocalizationsFi extends AppLocalizations {
   String get navArrangeDone => 'Valmis';
 
   @override
+  String get docNewFolder => 'Uusi kansio';
+
+  @override
+  String get docRenameFolder => 'Nimeä kansio uudelleen';
+
+  @override
+  String get docNotInFolder => 'Ei kansiossa';
+
+  @override
+  String get docMoveToFolder => 'Siirrä kansioon…';
+
+  @override
+  String get docPickFolder => 'Mihin kansioon?';
+
+  @override
+  String get docNoFolder => 'Ei kansiota';
+
+  @override
+  String docFolderTrashed(String title) {
+    return '”$title” siirrettiin roskakoriin asiakirjoineen.';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count asiakirjaa',
+      one: '1 asiakirja',
+      zero: 'Tyhjä',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => 'Tässä kansiossa ei ole vielä asiakirjoja.';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

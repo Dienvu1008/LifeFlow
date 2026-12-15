@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n.dart';
 import '../providers.dart';
+import '../theme/lifeflow_theme.dart' show itemColorOf;
 import 'quill_adapter.dart' show highlightHex, textColorHex;
 
 /// What a card shows of a document's body.
@@ -53,12 +54,13 @@ final documentCardProvider = FutureProvider.autoDispose.family<DocCardData?, Str
 
 /// The documents directly under [folder] (null: the top), in tree order. One
 /// whose parent is not in [tree] (a parent that is archived or in the trash)
-/// counts as top level, as in the list.
-List<DocumentNodeView> documentsUnder(List<DocumentNodeView> tree, String? folder) {
+/// counts as top level, as in the list. UX28: at the top, those of the
+/// folder [inFolder] (null: those in none).
+List<DocumentNodeView> documentsUnder(List<DocumentNodeView> tree, String? folder, {String? inFolder}) {
   final ids = {for (final n in tree) n.id};
   return [
     for (final n in tree)
-      if (folder == null ? (n.parentId == null || !ids.contains(n.parentId)) : n.parentId == folder) n
+      if (folder == null ? ((n.parentId == null || !ids.contains(n.parentId)) && n.folderId == inFolder) : n.parentId == folder) n
   ];
 }
 
@@ -83,8 +85,19 @@ class DocumentsGrid extends ConsumerWidget {
     required this.onEnter,
     required this.onUp,
     required this.menuOf,
+    this.folders = const [],
+    this.inFolder,
+    this.onEnterFolder,
+    this.folderMenuOf,
   });
   final List<DocumentNodeView> tree;
+
+  /// UX28 (ADR-0144): the folders, as cards first at the top; [inFolder] the
+  /// one open (its documents shown).
+  final List<DocumentFolderView> folders;
+  final String? inFolder;
+  final void Function(String id)? onEnterFolder;
+  final Widget Function(DocumentFolderView folder)? folderMenuOf;
 
   /// The document whose subdocuments are shown; null for the top.
   final String? folder;
@@ -99,10 +112,38 @@ class DocumentsGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final docs = documentsUnder(tree, folder);
+    final docs = documentsUnder(tree, folder, inFolder: inFolder);
     final counts = subdocumentCounts(tree);
     final parent = folder == null ? null : tree.where((n) => n.id == folder).firstOrNull;
+    final open = inFolder == null ? null : folders.where((f) => f.id == inFolder).firstOrNull;
+    // At the very top: the folders' cards before the documents in none.
+    final cards = folder == null && open == null ? folders : const <DocumentFolderView>[];
+    int inside(String f) {
+      final tops = {for (final n in tree) if (n.folderId == f) n.id};
+      var n = tops.length;
+      final seen = {...tops};
+      for (final d in tree) {
+        if (d.parentId != null && seen.contains(d.parentId) && seen.add(d.id)) n++;
+      }
+      return n;
+    }
+
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (parent == null && open != null)
+        ListTile(
+          key: const Key('docs-grid-up'),
+          dense: true,
+          leading: IconButton(
+            tooltip: l.docGridUp,
+            icon: const Icon(Icons.arrow_back),
+            onPressed: onUp,
+          ),
+          title: Row(children: [
+            Icon(Icons.folder_outlined, size: 20, color: itemColorOf(context, open.colorIndex)),
+            const SizedBox(width: 8),
+            Expanded(child: Text(open.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          ]),
+        ),
       if (parent != null)
         ListTile(
           key: const Key('docs-grid-up'),
@@ -117,11 +158,12 @@ class DocumentsGrid extends ConsumerWidget {
           onTap: () => onOpen(parent.id),
         ),
       Expanded(
-        child: docs.isEmpty
+        child: docs.isEmpty && cards.isEmpty
             ? Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Text(l.docGridFolderEmpty, key: const Key('docs-grid-empty'), textAlign: TextAlign.center),
+                  child: Text(parent == null && open != null ? l.docFolderEmpty : l.docGridFolderEmpty,
+                      key: const Key('docs-grid-empty'), textAlign: TextAlign.center),
                 ),
               )
             : GridView.builder(
@@ -133,9 +175,19 @@ class DocumentsGrid extends ConsumerWidget {
                   crossAxisSpacing: 12,
                   childAspectRatio: 0.8,
                 ),
-                itemCount: docs.length,
+                itemCount: cards.length + docs.length,
                 itemBuilder: (context, i) {
-                  final n = docs[i];
+                  if (i < cards.length) {
+                    final f = cards[i];
+                    return _FolderCard(
+                      key: ValueKey('doc-folder-card-${f.id}'),
+                      folder: f,
+                      count: inside(f.id),
+                      menu: canEdit ? folderMenuOf?.call(f) : null,
+                      onEnter: () => onEnterFolder?.call(f.id),
+                    );
+                  }
+                  final n = docs[i - cards.length];
                   return _DocCard(
                     key: ValueKey('doc-card-${n.id}'),
                     node: n,
@@ -148,6 +200,55 @@ class DocumentsGrid extends ConsumerWidget {
               ),
       ),
     ]);
+  }
+}
+
+/// UX28: a folder's card at the top of the grid: a tap opens its documents.
+class _FolderCard extends StatelessWidget {
+  const _FolderCard({super.key, required this.folder, required this.count, required this.menu, required this.onEnter});
+  final DocumentFolderView folder;
+  final int count;
+  final Widget? menu;
+  final VoidCallback onEnter;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final colour = itemColorOf(context, folder.colorIndex) ?? theme.colorScheme.primary;
+    return Semantics(
+      container: true,
+      button: true,
+      child: Material(
+        color: Color.alphaBlend(colour.withValues(alpha: 0.12), theme.colorScheme.surfaceContainerLow),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: colour.withValues(alpha: 0.5)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: ValueKey('doc-folder-open-${folder.id}'),
+          onTap: onEnter,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(folder.title,
+                        maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  ),
+                ),
+                if (menu != null) menu!,
+              ]),
+              Expanded(child: Center(child: Icon(Icons.folder, size: 56, color: colour))),
+              Text(l.docFolderCount(count), style: theme.textTheme.labelSmall),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 }
 

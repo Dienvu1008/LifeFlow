@@ -76,6 +76,7 @@ class RecordKind {
     'goalLink': GoalLinkRow.fromJson,
     'workspaceSettings': WorkspaceSetting.fromJson,
     'memberCard': MemberCard.fromJson,
+    'documentFolder': DocumentFolderRow.fromJson,
     'document': DocumentRow.fromJson,
     'documentRevision': DocumentRevisionRow.fromJson,
     'documentLink': DocumentLinkRow.fromJson,
@@ -155,6 +156,9 @@ final List<RecordKind> recordKinds = [
   _kind('goalLink', 'goalLinks', (db) => db.goalLinks, GoalLinkRow.fromJson, (d) => d.toCompanion(false)),
   // P05a T2 (schema v16, ADR-0067): documents, written before what points to
   // them (their revisions, their links).
+  // UX28 (schema v29, ADR-0144): a folder before its documents.
+  _kind('documentFolder', 'documentFolders', (db) => db.documentFolders, DocumentFolderRow.fromJson,
+      (d) => d.toCompanion(false)),
   _kind('document', 'documents', (db) => db.documents, DocumentRow.fromJson, (d) => d.toCompanion(false)),
   _kind('documentRevision', 'documentRevisions', (db) => db.documentRevisions, DocumentRevisionRow.fromJson,
       (d) => d.toCompanion(false)),
@@ -190,6 +194,7 @@ const sharedSpaceKinds = {
   // P05a T5 (ADR-0070, owner's C2): documents, their history and their links.
   'document', 'documentRevision', 'documentLink',
   'documentPin', // UX25 (ADR-0141): a document's times, with it
+  'documentFolder', // UX28 (ADR-0144)
 };
 
 /// Kinds whose rows belong to another record (a task or an event).
@@ -198,6 +203,7 @@ const subjectKinds = {'schedule', 'extraTime', 'exception', 'reminder'};
 /// Kinds a row can point to, for reference checks.
 const referableKinds = {
   'taskList', 'task', 'event', 'calendar', 'goal', 'focusSession', 'executionRecord', 'measurement', 'document',
+  'documentFolder', // UX28
   'aiSession', 'aiMessage',
   'extraTime', // P06c E3: a repeating extra time's changes and ticks point to it
 };
@@ -236,6 +242,7 @@ const optionalRefs = <(String, String, String)>[
   ('executionRecord', 'sessionId', 'focusSession'),
   ('measurement', 'recordId', 'executionRecord'),
   ('document', 'parentId', 'document'), // P05a: a missing parent puts it at the top
+  ('document', 'folderId', 'documentFolder'), // UX28: a missing folder: in none
   ('aiProposal', 'messageId', 'aiMessage'), // P06 T3
 ];
 
@@ -267,6 +274,8 @@ const kindClasses = <String, DataClassification>{
   'workspaceSettings': DataClassification.personal,
   'memberCard': DataClassification.personal,
   // P05a (ADR-0067; data-classification.md: document bodies are Confidential).
+  // UX28 (ADR-0144): a folder's name, as a list's.
+  'documentFolder': DataClassification.personal,
   'document': DataClassification.confidential,
   'documentRevision': DataClassification.confidential,
   'documentLink': DataClassification.personal,

@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 
 import 'app_database.dart';
 import 'document_command_handler.dart';
+import 'document_folder_handler.dart';
 import 'profile_store.dart';
 import 'search_index.dart';
 
@@ -26,7 +27,7 @@ class DriftDocumentService implements DocumentService {
   final DocumentCommandHandler _handler;
   final _uuid = const Uuid();
 
-  Future<CommandResult> _run(String type, Map<String, Object?> payload, {Version? expected}) async {
+  Future<CommandResult> _run(String type, Map<String, Object?> payload, {Version? expected, CommandHandler? handler}) async {
     final ctx = await _store.commandContext();
     if (ctx == null) return const CommandFailure(CommandFailureKind.notFound, reason: 'no active profile');
     return gateway.execute(
@@ -39,7 +40,7 @@ class DriftDocumentService implements DocumentService {
         expectedVersion: expected,
         issuedAt: clock.now(),
       ),
-      _handler,
+      handler ?? _handler,
     );
   }
 
@@ -52,18 +53,19 @@ class DriftDocumentService implements DocumentService {
   }
 
   @override
-  Future<CommandResult> create(String title, {String? parentId, String? afterId}) => _run('CreateDocument', {
+  Future<CommandResult> create(String title, {String? parentId, String? folderId, String? afterId}) => _run('CreateDocument', {
         'op': 'create',
         'id': _uuid.v7(),
         'revisionId': _uuid.v7(),
         'firstBlockId': _uuid.v4().substring(0, 8),
         'title': title,
         'parentId': parentId,
+        if (folderId != null) 'folderId': folderId,
         if (afterId != null) 'afterId': afterId,
       });
 
   @override
-  Future<CommandResult> createPdf(String title, AttachmentRef file, {String? parentId, String? afterId}) =>
+  Future<CommandResult> createPdf(String title, AttachmentRef file, {String? parentId, String? folderId, String? afterId}) =>
       _run('CreateDocument', {
         'op': 'create',
         'id': _uuid.v7(),
@@ -71,6 +73,7 @@ class DriftDocumentService implements DocumentService {
         'firstBlockId': _uuid.v4().substring(0, 8),
         'title': title,
         'parentId': parentId,
+        if (folderId != null) 'folderId': folderId,
         if (afterId != null) 'afterId': afterId,
         'pdf': file.toJson(),
       });
@@ -124,8 +127,39 @@ class DriftDocumentService implements DocumentService {
   }
 
   @override
-  Future<CommandResult> move(String id, {String? parentId, String? afterId}) =>
-      _update('MoveDocument', id, {'op': 'move', 'parentId': parentId, 'afterId': afterId});
+  Future<CommandResult> move(String id, {String? parentId, String? folderId, String? afterId}) =>
+      _update('MoveDocument', id, {'op': 'move', 'parentId': parentId, 'folderId': folderId, 'afterId': afterId});
+
+  // UX28 (ADR-0144): folders.
+  static const _folders = DocumentFolderCommandHandler();
+
+  Future<CommandResult> _onFolder(String type, String id, Map<String, Object?> payload) async {
+    final f = await (db.select(db.documentFolders)..where((x) => x.id.equals(id))).getSingleOrNull();
+    if (f == null) return const CommandFailure(CommandFailureKind.notFound, reason: 'folder not found');
+    return _run(type, {...payload, 'id': id}, expected: Version(f.version), handler: _folders);
+  }
+
+  @override
+  Future<CommandResult> createFolder(String title) =>
+      _run('CreateDocumentFolder', {'op': 'create', 'id': _uuid.v7(), 'title': title}, handler: _folders);
+
+  @override
+  Future<CommandResult> renameFolder(String id, String title) =>
+      _onFolder('RenameDocumentFolder', id, {'op': 'rename', 'title': title});
+
+  @override
+  Future<CommandResult> setFolderColor(String id, int? colorIndex) =>
+      _onFolder('SetDocumentFolderColor', id, {'op': 'setColor', 'colorIndex': colorIndex});
+
+  @override
+  Future<CommandResult> moveFolder(String id, {String? afterId}) =>
+      _onFolder('MoveDocumentFolder', id, {'op': 'move', 'afterId': afterId});
+
+  @override
+  Future<CommandResult> trashFolder(String id) => _onFolder('TrashDocumentFolder', id, {'op': 'trash'});
+
+  @override
+  Future<CommandResult> restoreFolder(String id) => _onFolder('RestoreDocumentFolder', id, {'op': 'restore'});
 
   @override
   Future<CommandResult> trash(String id) => _update('TrashDocument', id, {'op': 'trash'});
@@ -179,12 +213,15 @@ class DriftDocumentQueries implements DocumentQueries {
 
   Future<String?> _workspace() async => (await _store.getActiveProfile())?.activeWorkspaceId.value;
 
-  DocumentNodeView _node(DocumentRow d) => DocumentNodeView(
-      id: d.id, title: d.title, parentId: d.parentId, orderKey: d.orderKey, kind: documentKindOfStored(d.body));
+  DocumentNodeView _node(DocumentRow d, {String? folderId}) => DocumentNodeView(
+      id: d.id, title: d.title, parentId: d.parentId, orderKey: d.orderKey, kind: documentKindOfStored(d.body), folderId: folderId);
 
-  /// Parents before their children; siblings by order key, then id.
-  List<DocumentNodeView> _treeOrder(List<DocumentRow> rows) {
+  /// Parents before their children; siblings by order key, then id. UX28:
+  /// a top-level document's folder when it is one of [folders] (live).
+  List<DocumentNodeView> _treeOrder(List<DocumentRow> rows, {Set<String> folders = const {}}) {
     final ids = {for (final d in rows) d.id};
+    DocumentNodeView node(DocumentRow d) =>
+        _node(d, folderId: !ids.contains(d.parentId) && folders.contains(d.folderId) ? d.folderId : null);
     final byParent = <String?, List<DocumentRow>>{};
     for (final d in rows) {
       // A parent that is not live here: shown at the top.
@@ -196,7 +233,7 @@ class DriftDocumentQueries implements DocumentQueries {
     final out = <DocumentNodeView>[];
     void walk(String? parent) {
       for (final d in byParent[parent] ?? const <DocumentRow>[]) {
-        out.add(_node(d));
+        out.add(node(d));
         walk(d.id);
       }
     }
@@ -204,7 +241,7 @@ class DriftDocumentQueries implements DocumentQueries {
     void walkFrom(String parent, Set<String> seen) {
       for (final d in byParent[parent] ?? const <DocumentRow>[]) {
         if (!seen.add(d.id)) continue;
-        out.add(_node(d));
+        out.add(node(d));
         walkFrom(d.id, seen);
       }
     }
@@ -219,7 +256,7 @@ class DriftDocumentQueries implements DocumentQueries {
     for (final d in rest) {
       if (shown.contains(d.id)) continue;
       final start = out.length;
-      out.add(_node(d));
+      out.add(node(d));
       walkFrom(d.id, shown..add(d.id));
       for (final n in out.skip(start)) {
         shown.add(n.id);
@@ -232,13 +269,32 @@ class DriftDocumentQueries implements DocumentQueries {
     final ws = await _workspace();
     if (ws == null) return const [];
     final rows = await (db.select(db.documents)..where((d) => d.workspaceId.equals(ws) & d.deletedAt.isNull() & d.archivedAt.isNull())).get();
-    return _treeOrder(rows);
+    return _treeOrder(rows, folders: {for (final f in await _liveFolders(ws)) f.id});
   }
+
+  Future<List<DocumentFolderRow>> _liveFolders(String ws) async => (await (db.select(db.documentFolders)
+            ..where((f) => f.workspaceId.equals(ws) & f.deletedAt.isNull() & f.archivedAt.isNull()))
+          .get())
+    ..sort((a, b) => a.orderKey == b.orderKey ? a.id.compareTo(b.id) : a.orderKey.compareTo(b.orderKey));
 
   @override
   Stream<List<DocumentNodeView>> watchTree() async* {
     yield await _tree();
-    yield* db.tableUpdates(TableUpdateQuery.onAllTables([db.documents])).asyncMap((_) => _tree());
+    yield* db.tableUpdates(TableUpdateQuery.onAllTables([db.documents, db.documentFolders])).asyncMap((_) => _tree());
+  }
+
+  Future<List<DocumentFolderView>> _folders() async {
+    final ws = await _workspace();
+    if (ws == null) return const [];
+    return [
+      for (final f in await _liveFolders(ws)) DocumentFolderView(id: f.id, title: f.title, orderKey: f.orderKey, colorIndex: f.colorIndex)
+    ];
+  }
+
+  @override
+  Stream<List<DocumentFolderView>> watchFolders() async* {
+    yield await _folders();
+    yield* db.tableUpdates(TableUpdateQuery.onAllTables([db.documentFolders])).asyncMap((_) => _folders());
   }
 
   @override

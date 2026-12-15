@@ -2000,6 +2000,46 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navArrangeDone => 'Готово';
 
   @override
+  String get docNewFolder => 'Новая папка';
+
+  @override
+  String get docRenameFolder => 'Переименовать папку';
+
+  @override
+  String get docNotInFolder => 'Вне папок';
+
+  @override
+  String get docMoveToFolder => 'Переместить в папку…';
+
+  @override
+  String get docPickFolder => 'В какую папку?';
+
+  @override
+  String get docNoFolder => 'Без папки';
+
+  @override
+  String docFolderTrashed(String title) {
+    return '«$title» перемещена в корзину вместе с документами.';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count документа',
+      many: '$count документов',
+      few: '$count документа',
+      one: '$count документ',
+      zero: 'Пусто',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => 'В этой папке пока нет документов.';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

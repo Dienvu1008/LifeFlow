@@ -6,7 +6,8 @@
 //   create           id, title, revisionId, firstBlockId, parentId?, afterId?,
 //                    pdf? (UX19: a file: a PDF document of it)
 //   save             id, revisionId, title, body (an encoded body), deviceId?
-//   move             id, parentId?, afterId?
+//   move             id, parentId?, folderId?, afterId? (UX28: a top-level
+//                    document's folder; create takes folderId too)
 //   trash / restore  id (a document goes with its subdocuments, and comes back
 //                    with the ones that went with it)
 //   restoreRevision  id, revisionId (the new one), fromRevisionId
@@ -26,6 +27,7 @@ import 'package:foundation/foundation.dart';
 
 import 'app_database.dart';
 import 'command_gateway.dart';
+import 'document_folder_handler.dart' show liveFolder;
 import 'document_pin_rows.dart';
 import 'organize_ops.dart' show Keyed, keyAfter, keyAtEnd;
 
@@ -105,14 +107,30 @@ class DocumentCommandHandler implements CommandHandler {
             createdAt: now,
           ));
 
-  Future<List<Keyed>> _siblings(AppDatabase db, String ws, String? parentId, {String? exclude}) async {
+  /// The documents under [parentId]; at the top (UX28), those of [folderId]
+  /// (null: in no live folder).
+  Future<List<Keyed>> _siblings(AppDatabase db, String ws, String? parentId, {String? folderId, String? exclude}) async {
     final rows = await (db.select(db.documents)
           ..where((d) =>
               d.workspaceId.equals(ws) &
               d.deletedAt.isNull() &
               (parentId == null ? d.parentId.isNull() : d.parentId.equals(parentId))))
         .get();
-    final out = [for (final d in rows) if (d.id != exclude) (id: d.id, key: d.orderKey)];
+    final live = parentId != null
+        ? const <String>{}
+        : {
+            for (final f in await (db.select(db.documentFolders)
+                  ..where((f) => f.workspaceId.equals(ws) & f.deletedAt.isNull() & f.archivedAt.isNull()))
+                .get())
+              f.id
+          };
+    bool here(DocumentRow d) {
+      if (parentId != null) return true;
+      final f = live.contains(d.folderId) ? d.folderId : null;
+      return f == folderId;
+    }
+
+    final out = [for (final d in rows) if (d.id != exclude && here(d)) (id: d.id, key: d.orderKey)];
     return out..sort((a, b) => a.key == b.key ? a.id.compareTo(b.id) : a.key.compareTo(b.key));
   }
 
@@ -173,6 +191,15 @@ class DocumentCommandHandler implements CommandHandler {
     return r;
   }
 
+  /// UX28: the folder a command puts a document in: none under a parent; a
+  /// live folder of [ws] at the top.
+  Future<String?> _folder(AppDatabase db, String ws, Command cmd, String? parentId) async {
+    final f = cmd.payload['folderId'];
+    if (parentId != null || f == null) return null;
+    if (f is! String || !await liveFolder(db, ws, f)) throw DomainRejection('the folder is not here');
+    return f;
+  }
+
   @override
   Future<HandlerOutcome> apply(TxContext tx, Command cmd, Version newVersion) async {
     final db = (tx as DriftTx).db;
@@ -197,7 +224,8 @@ class DocumentCommandHandler implements CommandHandler {
       final title = _title(cmd);
       final parentId = cmd.payload['parentId'] as String?;
       await _checkParent(db, ws, null, parentId);
-      final siblings = await _siblings(db, ws, parentId);
+      final folderId = await _folder(db, ws, cmd, parentId);
+      final siblings = await _siblings(db, ws, parentId, folderId: folderId);
       final key = cmd.payload.containsKey('afterId') ? keyAfter(siblings, cmd.payload['afterId']) : keyAtEnd(siblings);
       final body = _newBody(cmd);
       await db.into(db.documents).insert(DocumentsCompanion.insert(
@@ -207,6 +235,7 @@ class DocumentCommandHandler implements CommandHandler {
             createdAt: now,
             updatedAt: now,
             parentId: Value(parentId),
+            folderId: Value(folderId),
             title: title,
             body: body,
             orderKey: Value(key),
@@ -214,7 +243,7 @@ class DocumentCommandHandler implements CommandHandler {
           ));
       final created = (await (db.select(db.documents)..where((d) => d.id.equals(id))).getSingle());
       final r = await _revision(db, cmd, created, 'save', now);
-      return outcome('create', {'title': title, 'parentId': parentId}, 'DocumentCreated', {'revisionId': r.id});
+      return outcome('create', {'title': title, 'parentId': parentId, 'folderId': folderId}, 'DocumentCreated', {'revisionId': r.id});
     }
 
     if (doc == null || doc.workspaceId != ws) throw DomainRejection('document not found');
@@ -228,7 +257,10 @@ class DocumentCommandHandler implements CommandHandler {
         final p = await (db.select(db.documents)..where((d) => d.id.equals(parentId!))).getSingleOrNull();
         if (p == null || p.deletedAt != null || p.workspaceId != ws) parentId = null;
       }
-      await write(DocumentsCompanion(deletedAt: const Value(null), deletedBy: const Value(null), parentId: Value(parentId)));
+      // UX28: in its folder again, unless the folder is away: then in none.
+      final folderId = doc.folderId != null && await liveFolder(db, ws, doc.folderId!) ? doc.folderId : null;
+      await write(DocumentsCompanion(
+          deletedAt: const Value(null), deletedBy: const Value(null), parentId: Value(parentId), folderId: Value(folderId)));
       for (final sub in gone.skip(1)) {
         final next = sub.copyWith(deletedAt: const Value(null), deletedBy: const Value(null), version: sub.version + 1, updatedAt: now);
         await db.into(db.documents).insertOnConflictUpdate(next.toCompanion(false));
@@ -271,9 +303,10 @@ class DocumentCommandHandler implements CommandHandler {
       case 'move':
         final parentId = cmd.payload['parentId'] as String?;
         await _checkParent(db, ws, id, parentId);
-        final key = keyAfter(await _siblings(db, ws, parentId, exclude: id), cmd.payload['afterId']);
-        await write(DocumentsCompanion(parentId: Value(parentId), orderKey: Value(key)));
-        return outcome('update', {'parentId': parentId, 'orderKey': key}, 'DocumentMoved');
+        final folderId = await _folder(db, ws, cmd, parentId);
+        final key = keyAfter(await _siblings(db, ws, parentId, folderId: folderId, exclude: id), cmd.payload['afterId']);
+        await write(DocumentsCompanion(parentId: Value(parentId), folderId: Value(folderId), orderKey: Value(key)));
+        return outcome('update', {'parentId': parentId, 'folderId': folderId, 'orderKey': key}, 'DocumentMoved');
 
       case 'trash':
         // Its subdocuments go with it, at the same time, so a restore brings

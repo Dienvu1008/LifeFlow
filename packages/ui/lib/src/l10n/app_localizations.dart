@@ -3518,6 +3518,60 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get navArrangeDone;
 
+  /// UX28: a folder of documents (one level, as a list of tasks).
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get docNewFolder;
+
+  /// No description provided for @docRenameFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename folder'**
+  String get docRenameFolder;
+
+  /// No description provided for @docNotInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in a folder'**
+  String get docNotInFolder;
+
+  /// No description provided for @docMoveToFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder…'**
+  String get docMoveToFolder;
+
+  /// No description provided for @docPickFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to which folder?'**
+  String get docPickFolder;
+
+  /// No description provided for @docNoFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder'**
+  String get docNoFolder;
+
+  /// No description provided for @docFolderTrashed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" moved to the trash with its documents.'**
+  String docFolderTrashed(String title);
+
+  /// No description provided for @docFolderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Empty} =1{1 document} other{{count} documents}}'**
+  String docFolderCount(int count);
+
+  /// No description provided for @docFolderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no documents in this folder yet.'**
+  String get docFolderEmpty;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

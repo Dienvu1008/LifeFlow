@@ -21317,6 +21317,689 @@ class MemberCardsCompanion extends UpdateCompanion<MemberCard> {
   }
 }
 
+class $DocumentFoldersTable extends DocumentFolders
+    with TableInfo<$DocumentFoldersTable, DocumentFolderRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DocumentFoldersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _workspaceIdMeta =
+      const VerificationMeta('workspaceId');
+  @override
+  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
+      'workspace_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _ownerIdMeta =
+      const VerificationMeta('ownerId');
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+      'owner_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _deletedByMeta =
+      const VerificationMeta('deletedBy');
+  @override
+  late final GeneratedColumn<String> deletedBy = GeneratedColumn<String>(
+      'deleted_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _changedByMeta =
+      const VerificationMeta('changedBy');
+  @override
+  late final GeneratedColumn<String> changedBy = GeneratedColumn<String>(
+      'changed_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _colorIndexMeta =
+      const VerificationMeta('colorIndex');
+  @override
+  late final GeneratedColumn<int> colorIndex = GeneratedColumn<int>(
+      'color_index', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _orderKeyMeta =
+      const VerificationMeta('orderKey');
+  @override
+  late final GeneratedColumn<String> orderKey = GeneratedColumn<String>(
+      'order_key', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('a0'));
+  static const VerificationMeta _archivedAtMeta =
+      const VerificationMeta('archivedAt');
+  @override
+  late final GeneratedColumn<DateTime> archivedAt = GeneratedColumn<DateTime>(
+      'archived_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _purgedAtMeta =
+      const VerificationMeta('purgedAt');
+  @override
+  late final GeneratedColumn<DateTime> purgedAt = GeneratedColumn<DateTime>(
+      'purged_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        workspaceId,
+        ownerId,
+        version,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        deletedBy,
+        changedBy,
+        title,
+        colorIndex,
+        orderKey,
+        archivedAt,
+        purgedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'document_folders';
+  @override
+  VerificationContext validateIntegrity(Insertable<DocumentFolderRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('workspace_id')) {
+      context.handle(
+          _workspaceIdMeta,
+          workspaceId.isAcceptableOrUnknown(
+              data['workspace_id']!, _workspaceIdMeta));
+    } else if (isInserting) {
+      context.missing(_workspaceIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(_ownerIdMeta,
+          ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta));
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('deleted_by')) {
+      context.handle(_deletedByMeta,
+          deletedBy.isAcceptableOrUnknown(data['deleted_by']!, _deletedByMeta));
+    }
+    if (data.containsKey('changed_by')) {
+      context.handle(_changedByMeta,
+          changedBy.isAcceptableOrUnknown(data['changed_by']!, _changedByMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('color_index')) {
+      context.handle(
+          _colorIndexMeta,
+          colorIndex.isAcceptableOrUnknown(
+              data['color_index']!, _colorIndexMeta));
+    }
+    if (data.containsKey('order_key')) {
+      context.handle(_orderKeyMeta,
+          orderKey.isAcceptableOrUnknown(data['order_key']!, _orderKeyMeta));
+    }
+    if (data.containsKey('archived_at')) {
+      context.handle(
+          _archivedAtMeta,
+          archivedAt.isAcceptableOrUnknown(
+              data['archived_at']!, _archivedAtMeta));
+    }
+    if (data.containsKey('purged_at')) {
+      context.handle(_purgedAtMeta,
+          purgedAt.isAcceptableOrUnknown(data['purged_at']!, _purgedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DocumentFolderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DocumentFolderRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      workspaceId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}workspace_id'])!,
+      ownerId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}owner_id'])!,
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      deletedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}deleted_by']),
+      changedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}changed_by']),
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      colorIndex: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}color_index']),
+      orderKey: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}order_key'])!,
+      archivedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}archived_at']),
+      purgedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}purged_at']),
+    );
+  }
+
+  @override
+  $DocumentFoldersTable createAlias(String alias) {
+    return $DocumentFoldersTable(attachedDatabase, alias);
+  }
+}
+
+class DocumentFolderRow extends DataClass
+    implements Insertable<DocumentFolderRow> {
+  final String id;
+  final String workspaceId;
+  final String ownerId;
+  final int version;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String? deletedBy;
+  final String? changedBy;
+  final String title;
+  final int? colorIndex;
+  final String orderKey;
+  final DateTime? archivedAt;
+  final DateTime? purgedAt;
+  const DocumentFolderRow(
+      {required this.id,
+      required this.workspaceId,
+      required this.ownerId,
+      required this.version,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt,
+      this.deletedBy,
+      this.changedBy,
+      required this.title,
+      this.colorIndex,
+      required this.orderKey,
+      this.archivedAt,
+      this.purgedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['workspace_id'] = Variable<String>(workspaceId);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['version'] = Variable<int>(version);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || deletedBy != null) {
+      map['deleted_by'] = Variable<String>(deletedBy);
+    }
+    if (!nullToAbsent || changedBy != null) {
+      map['changed_by'] = Variable<String>(changedBy);
+    }
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || colorIndex != null) {
+      map['color_index'] = Variable<int>(colorIndex);
+    }
+    map['order_key'] = Variable<String>(orderKey);
+    if (!nullToAbsent || archivedAt != null) {
+      map['archived_at'] = Variable<DateTime>(archivedAt);
+    }
+    if (!nullToAbsent || purgedAt != null) {
+      map['purged_at'] = Variable<DateTime>(purgedAt);
+    }
+    return map;
+  }
+
+  DocumentFoldersCompanion toCompanion(bool nullToAbsent) {
+    return DocumentFoldersCompanion(
+      id: Value(id),
+      workspaceId: Value(workspaceId),
+      ownerId: Value(ownerId),
+      version: Value(version),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      deletedBy: deletedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedBy),
+      changedBy: changedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(changedBy),
+      title: Value(title),
+      colorIndex: colorIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(colorIndex),
+      orderKey: Value(orderKey),
+      archivedAt: archivedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(archivedAt),
+      purgedAt: purgedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(purgedAt),
+    );
+  }
+
+  factory DocumentFolderRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DocumentFolderRow(
+      id: serializer.fromJson<String>(json['id']),
+      workspaceId: serializer.fromJson<String>(json['workspaceId']),
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      version: serializer.fromJson<int>(json['version']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      deletedBy: serializer.fromJson<String?>(json['deletedBy']),
+      changedBy: serializer.fromJson<String?>(json['changedBy']),
+      title: serializer.fromJson<String>(json['title']),
+      colorIndex: serializer.fromJson<int?>(json['colorIndex']),
+      orderKey: serializer.fromJson<String>(json['orderKey']),
+      archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
+      purgedAt: serializer.fromJson<DateTime?>(json['purgedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'workspaceId': serializer.toJson<String>(workspaceId),
+      'ownerId': serializer.toJson<String>(ownerId),
+      'version': serializer.toJson<int>(version),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'deletedBy': serializer.toJson<String?>(deletedBy),
+      'changedBy': serializer.toJson<String?>(changedBy),
+      'title': serializer.toJson<String>(title),
+      'colorIndex': serializer.toJson<int?>(colorIndex),
+      'orderKey': serializer.toJson<String>(orderKey),
+      'archivedAt': serializer.toJson<DateTime?>(archivedAt),
+      'purgedAt': serializer.toJson<DateTime?>(purgedAt),
+    };
+  }
+
+  DocumentFolderRow copyWith(
+          {String? id,
+          String? workspaceId,
+          String? ownerId,
+          int? version,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          Value<String?> deletedBy = const Value.absent(),
+          Value<String?> changedBy = const Value.absent(),
+          String? title,
+          Value<int?> colorIndex = const Value.absent(),
+          String? orderKey,
+          Value<DateTime?> archivedAt = const Value.absent(),
+          Value<DateTime?> purgedAt = const Value.absent()}) =>
+      DocumentFolderRow(
+        id: id ?? this.id,
+        workspaceId: workspaceId ?? this.workspaceId,
+        ownerId: ownerId ?? this.ownerId,
+        version: version ?? this.version,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        deletedBy: deletedBy.present ? deletedBy.value : this.deletedBy,
+        changedBy: changedBy.present ? changedBy.value : this.changedBy,
+        title: title ?? this.title,
+        colorIndex: colorIndex.present ? colorIndex.value : this.colorIndex,
+        orderKey: orderKey ?? this.orderKey,
+        archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+        purgedAt: purgedAt.present ? purgedAt.value : this.purgedAt,
+      );
+  DocumentFolderRow copyWithCompanion(DocumentFoldersCompanion data) {
+    return DocumentFolderRow(
+      id: data.id.present ? data.id.value : this.id,
+      workspaceId:
+          data.workspaceId.present ? data.workspaceId.value : this.workspaceId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      version: data.version.present ? data.version.value : this.version,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      deletedBy: data.deletedBy.present ? data.deletedBy.value : this.deletedBy,
+      changedBy: data.changedBy.present ? data.changedBy.value : this.changedBy,
+      title: data.title.present ? data.title.value : this.title,
+      colorIndex:
+          data.colorIndex.present ? data.colorIndex.value : this.colorIndex,
+      orderKey: data.orderKey.present ? data.orderKey.value : this.orderKey,
+      archivedAt:
+          data.archivedAt.present ? data.archivedAt.value : this.archivedAt,
+      purgedAt: data.purgedAt.present ? data.purgedAt.value : this.purgedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentFolderRow(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deletedBy: $deletedBy, ')
+          ..write('changedBy: $changedBy, ')
+          ..write('title: $title, ')
+          ..write('colorIndex: $colorIndex, ')
+          ..write('orderKey: $orderKey, ')
+          ..write('archivedAt: $archivedAt, ')
+          ..write('purgedAt: $purgedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      workspaceId,
+      ownerId,
+      version,
+      createdAt,
+      updatedAt,
+      deletedAt,
+      deletedBy,
+      changedBy,
+      title,
+      colorIndex,
+      orderKey,
+      archivedAt,
+      purgedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DocumentFolderRow &&
+          other.id == this.id &&
+          other.workspaceId == this.workspaceId &&
+          other.ownerId == this.ownerId &&
+          other.version == this.version &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.deletedBy == this.deletedBy &&
+          other.changedBy == this.changedBy &&
+          other.title == this.title &&
+          other.colorIndex == this.colorIndex &&
+          other.orderKey == this.orderKey &&
+          other.archivedAt == this.archivedAt &&
+          other.purgedAt == this.purgedAt);
+}
+
+class DocumentFoldersCompanion extends UpdateCompanion<DocumentFolderRow> {
+  final Value<String> id;
+  final Value<String> workspaceId;
+  final Value<String> ownerId;
+  final Value<int> version;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String?> deletedBy;
+  final Value<String?> changedBy;
+  final Value<String> title;
+  final Value<int?> colorIndex;
+  final Value<String> orderKey;
+  final Value<DateTime?> archivedAt;
+  final Value<DateTime?> purgedAt;
+  final Value<int> rowid;
+  const DocumentFoldersCompanion({
+    this.id = const Value.absent(),
+    this.workspaceId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.deletedBy = const Value.absent(),
+    this.changedBy = const Value.absent(),
+    this.title = const Value.absent(),
+    this.colorIndex = const Value.absent(),
+    this.orderKey = const Value.absent(),
+    this.archivedAt = const Value.absent(),
+    this.purgedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DocumentFoldersCompanion.insert({
+    required String id,
+    required String workspaceId,
+    required String ownerId,
+    this.version = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.deletedBy = const Value.absent(),
+    this.changedBy = const Value.absent(),
+    required String title,
+    this.colorIndex = const Value.absent(),
+    this.orderKey = const Value.absent(),
+    this.archivedAt = const Value.absent(),
+    this.purgedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        workspaceId = Value(workspaceId),
+        ownerId = Value(ownerId),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt),
+        title = Value(title);
+  static Insertable<DocumentFolderRow> custom({
+    Expression<String>? id,
+    Expression<String>? workspaceId,
+    Expression<String>? ownerId,
+    Expression<int>? version,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? deletedBy,
+    Expression<String>? changedBy,
+    Expression<String>? title,
+    Expression<int>? colorIndex,
+    Expression<String>? orderKey,
+    Expression<DateTime>? archivedAt,
+    Expression<DateTime>? purgedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workspaceId != null) 'workspace_id': workspaceId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (version != null) 'version': version,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (deletedBy != null) 'deleted_by': deletedBy,
+      if (changedBy != null) 'changed_by': changedBy,
+      if (title != null) 'title': title,
+      if (colorIndex != null) 'color_index': colorIndex,
+      if (orderKey != null) 'order_key': orderKey,
+      if (archivedAt != null) 'archived_at': archivedAt,
+      if (purgedAt != null) 'purged_at': purgedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DocumentFoldersCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? workspaceId,
+      Value<String>? ownerId,
+      Value<int>? version,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<String?>? deletedBy,
+      Value<String?>? changedBy,
+      Value<String>? title,
+      Value<int?>? colorIndex,
+      Value<String>? orderKey,
+      Value<DateTime?>? archivedAt,
+      Value<DateTime?>? purgedAt,
+      Value<int>? rowid}) {
+    return DocumentFoldersCompanion(
+      id: id ?? this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
+      ownerId: ownerId ?? this.ownerId,
+      version: version ?? this.version,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      deletedBy: deletedBy ?? this.deletedBy,
+      changedBy: changedBy ?? this.changedBy,
+      title: title ?? this.title,
+      colorIndex: colorIndex ?? this.colorIndex,
+      orderKey: orderKey ?? this.orderKey,
+      archivedAt: archivedAt ?? this.archivedAt,
+      purgedAt: purgedAt ?? this.purgedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (workspaceId.present) {
+      map['workspace_id'] = Variable<String>(workspaceId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (deletedBy.present) {
+      map['deleted_by'] = Variable<String>(deletedBy.value);
+    }
+    if (changedBy.present) {
+      map['changed_by'] = Variable<String>(changedBy.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (colorIndex.present) {
+      map['color_index'] = Variable<int>(colorIndex.value);
+    }
+    if (orderKey.present) {
+      map['order_key'] = Variable<String>(orderKey.value);
+    }
+    if (archivedAt.present) {
+      map['archived_at'] = Variable<DateTime>(archivedAt.value);
+    }
+    if (purgedAt.present) {
+      map['purged_at'] = Variable<DateTime>(purgedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentFoldersCompanion(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deletedBy: $deletedBy, ')
+          ..write('changedBy: $changedBy, ')
+          ..write('title: $title, ')
+          ..write('colorIndex: $colorIndex, ')
+          ..write('orderKey: $orderKey, ')
+          ..write('archivedAt: $archivedAt, ')
+          ..write('purgedAt: $purgedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $DocumentsTable extends Documents
     with TableInfo<$DocumentsTable, DocumentRow> {
   @override
@@ -21384,6 +22067,12 @@ class $DocumentsTable extends Documents
   late final GeneratedColumn<String> parentId = GeneratedColumn<String>(
       'parent_id', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _folderIdMeta =
+      const VerificationMeta('folderId');
+  @override
+  late final GeneratedColumn<String> folderId = GeneratedColumn<String>(
+      'folder_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
@@ -21426,6 +22115,7 @@ class $DocumentsTable extends Documents
         deletedBy,
         changedBy,
         parentId,
+        folderId,
         title,
         body,
         orderKey,
@@ -21493,6 +22183,10 @@ class $DocumentsTable extends Documents
       context.handle(_parentIdMeta,
           parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta));
     }
+    if (data.containsKey('folder_id')) {
+      context.handle(_folderIdMeta,
+          folderId.isAcceptableOrUnknown(data['folder_id']!, _folderIdMeta));
+    }
     if (data.containsKey('title')) {
       context.handle(
           _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
@@ -21548,6 +22242,8 @@ class $DocumentsTable extends Documents
           .read(DriftSqlType.string, data['${effectivePrefix}changed_by']),
       parentId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}parent_id']),
+      folderId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}folder_id']),
       title: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
       body: attachedDatabase.typeMapping
@@ -21580,6 +22276,10 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
 
   /// The document it sits under in the tree, or null at the top (DOC-001).
   final String? parentId;
+
+  /// UX28 (schema v29, ADR-0144): the folder of a top-level document (null:
+  /// none; a subdocument's is not read: it goes with its top-level one).
+  final String? folderId;
   final String title;
   final String body;
   final String orderKey;
@@ -21596,6 +22296,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       this.deletedBy,
       this.changedBy,
       this.parentId,
+      this.folderId,
       required this.title,
       required this.body,
       required this.orderKey,
@@ -21621,6 +22322,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     }
     if (!nullToAbsent || parentId != null) {
       map['parent_id'] = Variable<String>(parentId);
+    }
+    if (!nullToAbsent || folderId != null) {
+      map['folder_id'] = Variable<String>(folderId);
     }
     map['title'] = Variable<String>(title);
     map['body'] = Variable<String>(body);
@@ -21654,6 +22358,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       parentId: parentId == null && nullToAbsent
           ? const Value.absent()
           : Value(parentId),
+      folderId: folderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folderId),
       title: Value(title),
       body: Value(body),
       orderKey: Value(orderKey),
@@ -21680,6 +22387,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       deletedBy: serializer.fromJson<String?>(json['deletedBy']),
       changedBy: serializer.fromJson<String?>(json['changedBy']),
       parentId: serializer.fromJson<String?>(json['parentId']),
+      folderId: serializer.fromJson<String?>(json['folderId']),
       title: serializer.fromJson<String>(json['title']),
       body: serializer.fromJson<String>(json['body']),
       orderKey: serializer.fromJson<String>(json['orderKey']),
@@ -21701,6 +22409,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       'deletedBy': serializer.toJson<String?>(deletedBy),
       'changedBy': serializer.toJson<String?>(changedBy),
       'parentId': serializer.toJson<String?>(parentId),
+      'folderId': serializer.toJson<String?>(folderId),
       'title': serializer.toJson<String>(title),
       'body': serializer.toJson<String>(body),
       'orderKey': serializer.toJson<String>(orderKey),
@@ -21720,6 +22429,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           Value<String?> deletedBy = const Value.absent(),
           Value<String?> changedBy = const Value.absent(),
           Value<String?> parentId = const Value.absent(),
+          Value<String?> folderId = const Value.absent(),
           String? title,
           String? body,
           String? orderKey,
@@ -21736,6 +22446,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
         deletedBy: deletedBy.present ? deletedBy.value : this.deletedBy,
         changedBy: changedBy.present ? changedBy.value : this.changedBy,
         parentId: parentId.present ? parentId.value : this.parentId,
+        folderId: folderId.present ? folderId.value : this.folderId,
         title: title ?? this.title,
         body: body ?? this.body,
         orderKey: orderKey ?? this.orderKey,
@@ -21755,6 +22466,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       deletedBy: data.deletedBy.present ? data.deletedBy.value : this.deletedBy,
       changedBy: data.changedBy.present ? data.changedBy.value : this.changedBy,
       parentId: data.parentId.present ? data.parentId.value : this.parentId,
+      folderId: data.folderId.present ? data.folderId.value : this.folderId,
       title: data.title.present ? data.title.value : this.title,
       body: data.body.present ? data.body.value : this.body,
       orderKey: data.orderKey.present ? data.orderKey.value : this.orderKey,
@@ -21777,6 +22489,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           ..write('deletedBy: $deletedBy, ')
           ..write('changedBy: $changedBy, ')
           ..write('parentId: $parentId, ')
+          ..write('folderId: $folderId, ')
           ..write('title: $title, ')
           ..write('body: $body, ')
           ..write('orderKey: $orderKey, ')
@@ -21798,6 +22511,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       deletedBy,
       changedBy,
       parentId,
+      folderId,
       title,
       body,
       orderKey,
@@ -21817,6 +22531,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           other.deletedBy == this.deletedBy &&
           other.changedBy == this.changedBy &&
           other.parentId == this.parentId &&
+          other.folderId == this.folderId &&
           other.title == this.title &&
           other.body == this.body &&
           other.orderKey == this.orderKey &&
@@ -21835,6 +22550,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
   final Value<String?> deletedBy;
   final Value<String?> changedBy;
   final Value<String?> parentId;
+  final Value<String?> folderId;
   final Value<String> title;
   final Value<String> body;
   final Value<String> orderKey;
@@ -21852,6 +22568,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.deletedBy = const Value.absent(),
     this.changedBy = const Value.absent(),
     this.parentId = const Value.absent(),
+    this.folderId = const Value.absent(),
     this.title = const Value.absent(),
     this.body = const Value.absent(),
     this.orderKey = const Value.absent(),
@@ -21870,6 +22587,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.deletedBy = const Value.absent(),
     this.changedBy = const Value.absent(),
     this.parentId = const Value.absent(),
+    this.folderId = const Value.absent(),
     required String title,
     required String body,
     this.orderKey = const Value.absent(),
@@ -21894,6 +22612,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Expression<String>? deletedBy,
     Expression<String>? changedBy,
     Expression<String>? parentId,
+    Expression<String>? folderId,
     Expression<String>? title,
     Expression<String>? body,
     Expression<String>? orderKey,
@@ -21912,6 +22631,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       if (deletedBy != null) 'deleted_by': deletedBy,
       if (changedBy != null) 'changed_by': changedBy,
       if (parentId != null) 'parent_id': parentId,
+      if (folderId != null) 'folder_id': folderId,
       if (title != null) 'title': title,
       if (body != null) 'body': body,
       if (orderKey != null) 'order_key': orderKey,
@@ -21932,6 +22652,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       Value<String?>? deletedBy,
       Value<String?>? changedBy,
       Value<String?>? parentId,
+      Value<String?>? folderId,
       Value<String>? title,
       Value<String>? body,
       Value<String>? orderKey,
@@ -21949,6 +22670,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       deletedBy: deletedBy ?? this.deletedBy,
       changedBy: changedBy ?? this.changedBy,
       parentId: parentId ?? this.parentId,
+      folderId: folderId ?? this.folderId,
       title: title ?? this.title,
       body: body ?? this.body,
       orderKey: orderKey ?? this.orderKey,
@@ -21991,6 +22713,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     if (parentId.present) {
       map['parent_id'] = Variable<String>(parentId.value);
     }
+    if (folderId.present) {
+      map['folder_id'] = Variable<String>(folderId.value);
+    }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
     }
@@ -22025,6 +22750,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
           ..write('deletedBy: $deletedBy, ')
           ..write('changedBy: $changedBy, ')
           ..write('parentId: $parentId, ')
+          ..write('folderId: $folderId, ')
           ..write('title: $title, ')
           ..write('body: $body, ')
           ..write('orderKey: $orderKey, ')
@@ -27012,6 +27738,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SpaceMembersTable spaceMembers = $SpaceMembersTable(this);
   late final $SyncParkedTable syncParked = $SyncParkedTable(this);
   late final $MemberCardsTable memberCards = $MemberCardsTable(this);
+  late final $DocumentFoldersTable documentFolders =
+      $DocumentFoldersTable(this);
   late final $DocumentsTable documents = $DocumentsTable(this);
   late final $DocumentRevisionsTable documentRevisions =
       $DocumentRevisionsTable(this);
@@ -27063,6 +27791,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         spaceMembers,
         syncParked,
         memberCards,
+        documentFolders,
         documents,
         documentRevisions,
         documentLinks,
@@ -36830,6 +37559,320 @@ typedef $$MemberCardsTableProcessedTableManager = ProcessedTableManager<
     (MemberCard, BaseReferences<_$AppDatabase, $MemberCardsTable, MemberCard>),
     MemberCard,
     PrefetchHooks Function()>;
+typedef $$DocumentFoldersTableCreateCompanionBuilder = DocumentFoldersCompanion
+    Function({
+  required String id,
+  required String workspaceId,
+  required String ownerId,
+  Value<int> version,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> deletedBy,
+  Value<String?> changedBy,
+  required String title,
+  Value<int?> colorIndex,
+  Value<String> orderKey,
+  Value<DateTime?> archivedAt,
+  Value<DateTime?> purgedAt,
+  Value<int> rowid,
+});
+typedef $$DocumentFoldersTableUpdateCompanionBuilder = DocumentFoldersCompanion
+    Function({
+  Value<String> id,
+  Value<String> workspaceId,
+  Value<String> ownerId,
+  Value<int> version,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> deletedBy,
+  Value<String?> changedBy,
+  Value<String> title,
+  Value<int?> colorIndex,
+  Value<String> orderKey,
+  Value<DateTime?> archivedAt,
+  Value<DateTime?> purgedAt,
+  Value<int> rowid,
+});
+
+class $$DocumentFoldersTableFilterComposer
+    extends Composer<_$AppDatabase, $DocumentFoldersTable> {
+  $$DocumentFoldersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+      column: $table.ownerId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deletedBy => $composableBuilder(
+      column: $table.deletedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get changedBy => $composableBuilder(
+      column: $table.changedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get colorIndex => $composableBuilder(
+      column: $table.colorIndex, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get orderKey => $composableBuilder(
+      column: $table.orderKey, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get archivedAt => $composableBuilder(
+      column: $table.archivedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get purgedAt => $composableBuilder(
+      column: $table.purgedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$DocumentFoldersTableOrderingComposer
+    extends Composer<_$AppDatabase, $DocumentFoldersTable> {
+  $$DocumentFoldersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+      column: $table.ownerId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deletedBy => $composableBuilder(
+      column: $table.deletedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get changedBy => $composableBuilder(
+      column: $table.changedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get colorIndex => $composableBuilder(
+      column: $table.colorIndex, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get orderKey => $composableBuilder(
+      column: $table.orderKey, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get archivedAt => $composableBuilder(
+      column: $table.archivedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get purgedAt => $composableBuilder(
+      column: $table.purgedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$DocumentFoldersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DocumentFoldersTable> {
+  $$DocumentFoldersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deletedBy =>
+      $composableBuilder(column: $table.deletedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get changedBy =>
+      $composableBuilder(column: $table.changedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<int> get colorIndex => $composableBuilder(
+      column: $table.colorIndex, builder: (column) => column);
+
+  GeneratedColumn<String> get orderKey =>
+      $composableBuilder(column: $table.orderKey, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get archivedAt => $composableBuilder(
+      column: $table.archivedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get purgedAt =>
+      $composableBuilder(column: $table.purgedAt, builder: (column) => column);
+}
+
+class $$DocumentFoldersTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $DocumentFoldersTable,
+    DocumentFolderRow,
+    $$DocumentFoldersTableFilterComposer,
+    $$DocumentFoldersTableOrderingComposer,
+    $$DocumentFoldersTableAnnotationComposer,
+    $$DocumentFoldersTableCreateCompanionBuilder,
+    $$DocumentFoldersTableUpdateCompanionBuilder,
+    (
+      DocumentFolderRow,
+      BaseReferences<_$AppDatabase, $DocumentFoldersTable, DocumentFolderRow>
+    ),
+    DocumentFolderRow,
+    PrefetchHooks Function()> {
+  $$DocumentFoldersTableTableManager(
+      _$AppDatabase db, $DocumentFoldersTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DocumentFoldersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DocumentFoldersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DocumentFoldersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> workspaceId = const Value.absent(),
+            Value<String> ownerId = const Value.absent(),
+            Value<int> version = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String?> deletedBy = const Value.absent(),
+            Value<String?> changedBy = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<int?> colorIndex = const Value.absent(),
+            Value<String> orderKey = const Value.absent(),
+            Value<DateTime?> archivedAt = const Value.absent(),
+            Value<DateTime?> purgedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              DocumentFoldersCompanion(
+            id: id,
+            workspaceId: workspaceId,
+            ownerId: ownerId,
+            version: version,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            deletedBy: deletedBy,
+            changedBy: changedBy,
+            title: title,
+            colorIndex: colorIndex,
+            orderKey: orderKey,
+            archivedAt: archivedAt,
+            purgedAt: purgedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String workspaceId,
+            required String ownerId,
+            Value<int> version = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String?> deletedBy = const Value.absent(),
+            Value<String?> changedBy = const Value.absent(),
+            required String title,
+            Value<int?> colorIndex = const Value.absent(),
+            Value<String> orderKey = const Value.absent(),
+            Value<DateTime?> archivedAt = const Value.absent(),
+            Value<DateTime?> purgedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              DocumentFoldersCompanion.insert(
+            id: id,
+            workspaceId: workspaceId,
+            ownerId: ownerId,
+            version: version,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            deletedBy: deletedBy,
+            changedBy: changedBy,
+            title: title,
+            colorIndex: colorIndex,
+            orderKey: orderKey,
+            archivedAt: archivedAt,
+            purgedAt: purgedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$DocumentFoldersTable, DocumentFolderRow>(
+                        table),
+                    BaseReferences<_$AppDatabase, $DocumentFoldersTable,
+                        DocumentFolderRow>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$DocumentFoldersTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $DocumentFoldersTable,
+    DocumentFolderRow,
+    $$DocumentFoldersTableFilterComposer,
+    $$DocumentFoldersTableOrderingComposer,
+    $$DocumentFoldersTableAnnotationComposer,
+    $$DocumentFoldersTableCreateCompanionBuilder,
+    $$DocumentFoldersTableUpdateCompanionBuilder,
+    (
+      DocumentFolderRow,
+      BaseReferences<_$AppDatabase, $DocumentFoldersTable, DocumentFolderRow>
+    ),
+    DocumentFolderRow,
+    PrefetchHooks Function()>;
 typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
   required String id,
   required String workspaceId,
@@ -36841,6 +37884,7 @@ typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
   Value<String?> deletedBy,
   Value<String?> changedBy,
   Value<String?> parentId,
+  Value<String?> folderId,
   required String title,
   required String body,
   Value<String> orderKey,
@@ -36859,6 +37903,7 @@ typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<String?> deletedBy,
   Value<String?> changedBy,
   Value<String?> parentId,
+  Value<String?> folderId,
   Value<String> title,
   Value<String> body,
   Value<String> orderKey,
@@ -36905,6 +37950,9 @@ class $$DocumentsTableFilterComposer
 
   ColumnFilters<String> get parentId => $composableBuilder(
       column: $table.parentId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get folderId => $composableBuilder(
+      column: $table.folderId, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get title => $composableBuilder(
       column: $table.title, builder: (column) => ColumnFilters(column));
@@ -36961,6 +38009,9 @@ class $$DocumentsTableOrderingComposer
   ColumnOrderings<String> get parentId => $composableBuilder(
       column: $table.parentId, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get folderId => $composableBuilder(
+      column: $table.folderId, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get title => $composableBuilder(
       column: $table.title, builder: (column) => ColumnOrderings(column));
 
@@ -37016,6 +38067,9 @@ class $$DocumentsTableAnnotationComposer
   GeneratedColumn<String> get parentId =>
       $composableBuilder(column: $table.parentId, builder: (column) => column);
 
+  GeneratedColumn<String> get folderId =>
+      $composableBuilder(column: $table.folderId, builder: (column) => column);
+
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
 
@@ -37065,6 +38119,7 @@ class $$DocumentsTableTableManager extends RootTableManager<
             Value<String?> deletedBy = const Value.absent(),
             Value<String?> changedBy = const Value.absent(),
             Value<String?> parentId = const Value.absent(),
+            Value<String?> folderId = const Value.absent(),
             Value<String> title = const Value.absent(),
             Value<String> body = const Value.absent(),
             Value<String> orderKey = const Value.absent(),
@@ -37083,6 +38138,7 @@ class $$DocumentsTableTableManager extends RootTableManager<
             deletedBy: deletedBy,
             changedBy: changedBy,
             parentId: parentId,
+            folderId: folderId,
             title: title,
             body: body,
             orderKey: orderKey,
@@ -37101,6 +38157,7 @@ class $$DocumentsTableTableManager extends RootTableManager<
             Value<String?> deletedBy = const Value.absent(),
             Value<String?> changedBy = const Value.absent(),
             Value<String?> parentId = const Value.absent(),
+            Value<String?> folderId = const Value.absent(),
             required String title,
             required String body,
             Value<String> orderKey = const Value.absent(),
@@ -37119,6 +38176,7 @@ class $$DocumentsTableTableManager extends RootTableManager<
             deletedBy: deletedBy,
             changedBy: changedBy,
             parentId: parentId,
+            folderId: folderId,
             title: title,
             body: body,
             orderKey: orderKey,
@@ -39678,6 +40736,8 @@ class $AppDatabaseManager {
       $$SyncParkedTableTableManager(_db, _db.syncParked);
   $$MemberCardsTableTableManager get memberCards =>
       $$MemberCardsTableTableManager(_db, _db.memberCards);
+  $$DocumentFoldersTableTableManager get documentFolders =>
+      $$DocumentFoldersTableTableManager(_db, _db.documentFolders);
   $$DocumentsTableTableManager get documents =>
       $$DocumentsTableTableManager(_db, _db.documents);
   $$DocumentRevisionsTableTableManager get documentRevisions =>

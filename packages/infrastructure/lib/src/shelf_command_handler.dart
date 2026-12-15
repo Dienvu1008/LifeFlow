@@ -34,7 +34,7 @@ class _Item {
 class ShelfCommandHandler implements CommandHandler {
   const ShelfCommandHandler(this.kind);
 
-  /// 'taskList' | 'task' | 'event' | 'document'.
+  /// 'taskList' | 'task' | 'event' | 'document' | 'documentFolder' (UX28).
   final String kind;
 
   @override
@@ -164,6 +164,28 @@ class ShelfCommandHandler implements CommandHandler {
             .get()) {
           if (take(_Row.ofEvent(e))) out.add(_Item('event', e.id, e.version));
         }
+      case 'documentFolder':
+        // UX28 (ADR-0144): its top-level documents and their subdocuments.
+        final tops = <String>[];
+        for (final d in await (db.select(db.documents)
+              ..where((d) => d.workspaceId.equals(root.workspaceId) & d.folderId.equals(root.id) & d.parentId.isNull()))
+            .get()) {
+          if (!seen.add(d.id) || !take(_Row.ofDocument(d))) continue;
+          out.add(_Item('document', d.id, d.version));
+          tops.add(d.id);
+        }
+        var under = tops;
+        while (under.isNotEmpty) {
+          final next = <String>[];
+          for (final p in under) {
+            for (final d in await (db.select(db.documents)..where((d) => d.parentId.equals(p))).get()) {
+              if (!seen.add(d.id) || !take(_Row.ofDocument(d))) continue;
+              out.add(_Item('document', d.id, d.version));
+              next.add(d.id);
+            }
+          }
+          under = next;
+        }
       case 'document':
         var frontier = [root.id];
         while (frontier.isNotEmpty) {
@@ -192,6 +214,9 @@ class ShelfCommandHandler implements CommandHandler {
         case 'taskList':
           await (db.update(db.taskLists)..where((x) => x.id.equals(item.id)))
               .write(TaskListsCompanion(archivedAt: a, version: Value(v), updatedAt: Value(now)));
+        case 'documentFolder':
+          await (db.update(db.documentFolders)..where((x) => x.id.equals(item.id)))
+              .write(DocumentFoldersCompanion(archivedAt: a, version: Value(v), updatedAt: Value(now)));
         case 'task':
           await (db.update(db.tasks)..where((x) => x.id.equals(item.id)))
               .write(TasksCompanion(archivedAt: a, version: Value(v), updatedAt: Value(now)));
@@ -236,6 +261,10 @@ class ShelfCommandHandler implements CommandHandler {
         if (d.parentId != null && await away(_row(db, 'document', d.parentId!))) {
           await (db.update(db.documents)..where((x) => x.id.equals(root.id))).write(const DocumentsCompanion(parentId: Value(null)));
         }
+        // UX28: its folder away: in none.
+        if (d.folderId != null && await away(_row(db, 'documentFolder', d.folderId!))) {
+          await (db.update(db.documents)..where((x) => x.id.equals(root.id))).write(const DocumentsCompanion(folderId: Value(null)));
+        }
     }
   }
 
@@ -259,6 +288,9 @@ class ShelfCommandHandler implements CommandHandler {
       case 'taskList':
         await (db.update(db.taskLists)..where((x) => x.id.equals(item.id)))
             .write(TaskListsCompanion(title: const Value(''), purgedAt: p, version: Value(version), updatedAt: Value(now)));
+      case 'documentFolder':
+        await (db.update(db.documentFolders)..where((x) => x.id.equals(item.id)))
+            .write(DocumentFoldersCompanion(title: const Value(''), purgedAt: p, version: Value(version), updatedAt: Value(now)));
       case 'task':
         await (db.update(db.tasks)..where((x) => x.id.equals(item.id))).write(TasksCompanion(
             title: const Value(''),
@@ -407,6 +439,7 @@ class _Row {
   factory _Row.ofList(TaskList t) => _Row(t.id, t.workspaceId, t.version, t.deletedAt, t.archivedAt, t.purgedAt);
   factory _Row.ofEvent(Event t) => _Row(t.id, t.workspaceId, t.version, t.deletedAt, t.archivedAt, t.purgedAt);
   factory _Row.ofDocument(DocumentRow t) => _Row(t.id, t.workspaceId, t.version, t.deletedAt, t.archivedAt, t.purgedAt);
+  factory _Row.ofFolder(DocumentFolderRow t) => _Row(t.id, t.workspaceId, t.version, t.deletedAt, t.archivedAt, t.purgedAt);
   final String id;
   final String workspaceId;
   final int version;
@@ -422,5 +455,8 @@ Future<_Row?> _row(AppDatabase db, String kind, String id) async => switch (kind
       'event' => await (db.select(db.events)..where((x) => x.id.equals(id))).getSingleOrNull().then((r) => r == null ? null : _Row.ofEvent(r)),
       'document' =>
         await (db.select(db.documents)..where((x) => x.id.equals(id))).getSingleOrNull().then((r) => r == null ? null : _Row.ofDocument(r)),
+      'documentFolder' => await (db.select(db.documentFolders)..where((x) => x.id.equals(id)))
+          .getSingleOrNull()
+          .then((r) => r == null ? null : _Row.ofFolder(r)),
       _ => null,
     };

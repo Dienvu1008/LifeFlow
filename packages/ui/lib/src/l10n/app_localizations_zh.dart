@@ -1925,6 +1925,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navArrangeDone => '完成';
 
   @override
+  String get docNewFolder => '新建文件夹';
+
+  @override
+  String get docRenameFolder => '重命名文件夹';
+
+  @override
+  String get docNotInFolder => '不在文件夹中';
+
+  @override
+  String get docMoveToFolder => '移到文件夹…';
+
+  @override
+  String get docPickFolder => '移到哪个文件夹？';
+
+  @override
+  String get docNoFolder => '无文件夹';
+
+  @override
+  String docFolderTrashed(String title) {
+    return '已将“$title”及其文档移到回收站。';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文档',
+      zero: '空',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => '此文件夹中还没有文档。';
+
+  @override
   String get navGoals => '目标';
 
   @override

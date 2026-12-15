@@ -49,7 +49,7 @@ part 'app_database.g.dart';
     Milestones, GoalLinks,
     WorkspaceSettings, SyncBase, SyncState, SyncReviews,
     SpaceMembers, SyncParked, MemberCards,
-    Documents, DocumentRevisions, DocumentLinks, DocumentPins, SearchPending, DocumentLinkIndex,
+    DocumentFolders, Documents, DocumentRevisions, DocumentLinks, DocumentPins, SearchPending, DocumentLinkIndex,
     DocumentFileIndex, PdfTextState,
     AiSessions, AiMessages, AiProposals,
   ],
@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// The schema this build writes (and the newest export it accepts).
-  static const currentSchemaVersion = 28;
+  static const currentSchemaVersion = 29;
 
   /// The last schema that changed a synced record's shape: what a sealed
   /// record says it is (ADR-0056). v12 changed only the local outbox. v13
@@ -78,8 +78,9 @@ class AppDatabase extends _$AppDatabase {
   /// differs per time: notes, place and subtasks of one time, and the
   /// variations of one repeat. v26 (ADR-0120) adds a task's subtask lock and
   /// the subtasks ticked for one time. v27 (ADR-0122) adds an event's notes.
-  /// v28 (ADR-0141) adds the pins of documents to a time.
-  static const recordSchemaVersion = 28;
+  /// v28 (ADR-0141) adds the pins of documents to a time. v29 (ADR-0144)
+  /// adds the folders of documents and a document's folder.
+  static const recordSchemaVersion = 29;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -101,6 +102,11 @@ class AppDatabase extends _$AppDatabase {
           await _createPinIndexes();
         },
         onUpgrade: (m, from, to) async {
+          if (from < 29) {
+            // UX28 (ADR-0144): folders of documents.
+            await m.createTable(documentFolders);
+            if (from >= 16) await m.addColumn(documents, documents.folderId);
+          }
           if (from < 28) {
             // UX25 (ADR-0141): documents pinned to a time.
             await m.createTable(documentPins);

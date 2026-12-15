@@ -1987,6 +1987,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navArrangeDone => 'Done';
 
   @override
+  String get docNewFolder => 'New folder';
+
+  @override
+  String get docRenameFolder => 'Rename folder';
+
+  @override
+  String get docNotInFolder => 'Not in a folder';
+
+  @override
+  String get docMoveToFolder => 'Move to folder…';
+
+  @override
+  String get docPickFolder => 'Move to which folder?';
+
+  @override
+  String get docNoFolder => 'No folder';
+
+  @override
+  String docFolderTrashed(String title) {
+    return '\"$title\" moved to the trash with its documents.';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+      zero: 'Empty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => 'There are no documents in this folder yet.';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

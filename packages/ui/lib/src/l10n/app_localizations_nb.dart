@@ -1993,6 +1993,44 @@ class AppLocalizationsNb extends AppLocalizations {
   String get navArrangeDone => 'Ferdig';
 
   @override
+  String get docNewFolder => 'Ny mappe';
+
+  @override
+  String get docRenameFolder => 'Gi mappen nytt navn';
+
+  @override
+  String get docNotInFolder => 'Ikke i en mappe';
+
+  @override
+  String get docMoveToFolder => 'Flytt til mappe…';
+
+  @override
+  String get docPickFolder => 'Til hvilken mappe?';
+
+  @override
+  String get docNoFolder => 'Ingen mappe';
+
+  @override
+  String docFolderTrashed(String title) {
+    return '«$title» ble flyttet til papirkurven med dokumentene sine.';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dokumenter',
+      one: '1 dokument',
+      zero: 'Tom',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => 'Det er ingen dokumenter i denne mappen ennå.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

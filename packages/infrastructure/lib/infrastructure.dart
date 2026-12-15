@@ -33,6 +33,7 @@ export 'src/search_service.dart';
 export 'src/attachment_store.dart';
 export 'src/export_archive.dart';
 export 'src/document_command_handler.dart';
+export 'src/document_folder_handler.dart' show DocumentFolderCommandHandler;
 export 'src/document_service.dart';
 export 'src/schedule_mapping.dart';
 export 'src/schedule_inputs.dart';

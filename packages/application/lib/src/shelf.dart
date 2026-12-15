@@ -8,7 +8,7 @@ import 'package:foundation/foundation.dart';
 import 'command.dart';
 
 /// The kinds that can be archived and trashed.
-enum ShelfKind { list, task, event, document }
+enum ShelfKind { list, task, event, document, folder }
 
 /// One thing in the Archive or the Trash, as listed. What went with it (a
 /// list's tasks and events, a task's subtasks, a document's subdocuments)
