@@ -2283,6 +2283,297 @@ class AppLocalizationsFi extends AppLocalizations {
   String get mmExportFailed => 'Miellekarttaa ei voitu viedä.';
 
   @override
+  String get fcCanvasLabel => 'Vuokaavion piirtoalue';
+
+  @override
+  String get fcUndo => 'Kumoa';
+
+  @override
+  String get fcRedo => 'Tee uudelleen';
+
+  @override
+  String get fcDelete => 'Poista';
+
+  @override
+  String get fcDuplicate => 'Monista';
+
+  @override
+  String get fcCopy => 'Kopioi';
+
+  @override
+  String get fcCut => 'Leikkaa';
+
+  @override
+  String get fcPaste => 'Liitä';
+
+  @override
+  String get fcSelectAll => 'Valitse kaikki';
+
+  @override
+  String get fcGroup => 'Ryhmitä';
+
+  @override
+  String get fcUngroup => 'Pura ryhmitys';
+
+  @override
+  String get fcEditText => 'Muokkaa tekstiä';
+
+  @override
+  String get fcZoomIn => 'Lähennä';
+
+  @override
+  String get fcZoomOut => 'Loitonna';
+
+  @override
+  String get fcFitToScreen => 'Sovita näyttöön';
+
+  @override
+  String get fcActualSize => 'Todellinen koko';
+
+  @override
+  String get fcCenterOnSelection => 'Keskitä valintaan';
+
+  @override
+  String get fcSnapToGrid => 'Kohdista ruudukkoon';
+
+  @override
+  String get fcShowGrid => 'Näytä ruudukko';
+
+  @override
+  String get fcPanTool => 'Siirtotyökalu';
+
+  @override
+  String get fcSelectTool => 'Valintatyökalu';
+
+  @override
+  String get fcAddStep => 'Lisää vaihe tähän';
+
+  @override
+  String get fcPalette => 'Muodot';
+
+  @override
+  String get fcProperties => 'Ominaisuudet';
+
+  @override
+  String get fcText => 'Teksti';
+
+  @override
+  String get fcNote => 'Muistiinpano';
+
+  @override
+  String get fcType => 'Tyyppi';
+
+  @override
+  String get fcShape => 'Muoto';
+
+  @override
+  String get fcFillColor => 'Täyttöväri';
+
+  @override
+  String get fcLabel => 'Nimiö';
+
+  @override
+  String get fcCondition => 'Ehto';
+
+  @override
+  String get fcRoute => 'Yhdysviiva';
+
+  @override
+  String get fcDirection => 'Nuolet';
+
+  @override
+  String get fcLineStyle => 'Viiva';
+
+  @override
+  String get fcTitle => 'Otsikko';
+
+  @override
+  String get fcNothingSelected => 'Mitään ei ole valittu';
+
+  @override
+  String get fcManySelected => 'Useita kohteita valittu';
+
+  @override
+  String get fcDefaultColor => 'Oletus';
+
+  @override
+  String get fcTextColor => 'Tekstin väri';
+
+  @override
+  String get fcLineColor => 'Viivan väri';
+
+  @override
+  String get fcBold => 'Lihavoitu';
+
+  @override
+  String get fcItalic => 'Kursiivi';
+
+  @override
+  String get fcFontSize => 'Tekstin koko';
+
+  @override
+  String get fcTags => 'Tunnisteet (pilkuin eroteltuina)';
+
+  @override
+  String get fcIcon => 'Kuvake';
+
+  @override
+  String get fcLineWidth => 'Viivan paksuus';
+
+  @override
+  String get fcResetRoute => 'Palauta reitti';
+
+  @override
+  String get fcWaypoints => 'Taitekohdat';
+
+  @override
+  String get fcLanes => 'Uimaradat';
+
+  @override
+  String get fcAddLane => 'Lisää rata';
+
+  @override
+  String get fcLaneSize => 'Radan leveys';
+
+  @override
+  String get fcMoveEarlier => 'Siirrä ylös';
+
+  @override
+  String get fcMoveLater => 'Siirrä alas';
+
+  @override
+  String get fcDeleteLane => 'Poista rata';
+
+  @override
+  String get fcLaneOrientation => 'Ratojen suunta';
+
+  @override
+  String get fcLaneRows => 'Rivit';
+
+  @override
+  String get fcLaneColumns => 'Sarakkeet';
+
+  @override
+  String get fcProfile => 'Tarkistukset';
+
+  @override
+  String get fcProfileBasic => 'Perus';
+
+  @override
+  String get fcProfileProcess => 'Prosessi';
+
+  @override
+  String get fcProfileStrict => 'Tiukka';
+
+  @override
+  String get fcOpenSubprocess => 'Avaa aliprosessi';
+
+  @override
+  String get fcCreateSubprocess => 'Luo aliprosessi';
+
+  @override
+  String get fcAutoLayout => 'Automaattinen asettelu';
+
+  @override
+  String get fcLayoutTb => 'Ylhäältä alas';
+
+  @override
+  String get fcLayoutBt => 'Alhaalta ylös';
+
+  @override
+  String get fcLayoutLr => 'Vasemmalta oikealle';
+
+  @override
+  String get fcLayoutRl => 'Oikealta vasemmalle';
+
+  @override
+  String get fcApply => 'Käytä';
+
+  @override
+  String get fcCancel => 'Peruuta';
+
+  @override
+  String get fcSearch => 'Hae';
+
+  @override
+  String get fcAllTypes => 'Kaikki tyypit';
+
+  @override
+  String get fcNoMatches => 'Ei osumia';
+
+  @override
+  String get fcPrevious => 'Edellinen';
+
+  @override
+  String get fcNext => 'Seuraava';
+
+  @override
+  String get fcSelectUpstream => 'Valitse saapuva polku';
+
+  @override
+  String get fcSelectDownstream => 'Valitse lähtevä polku';
+
+  @override
+  String get fcSelectConnected => 'Valitse yhdistetyt';
+
+  @override
+  String get fcEditLabel => 'Muokkaa nimiötä';
+
+  @override
+  String get fcDiagnostics => 'Kaavion tarkistus';
+
+  @override
+  String get fcNoProblems => 'Ongelmia ei löytynyt.';
+
+  @override
+  String get fcMiniMap => 'Yleiskartta';
+
+  @override
+  String get fcTypeStart => 'Alku';
+
+  @override
+  String get fcTypeEnd => 'Loppu';
+
+  @override
+  String get fcTypeProcess => 'Prosessi';
+
+  @override
+  String get fcTypeDecision => 'Päätös';
+
+  @override
+  String get fcTypeInput => 'Syöte';
+
+  @override
+  String get fcTypeOutput => 'Tuloste';
+
+  @override
+  String get fcTypeDocument => 'Asiakirja';
+
+  @override
+  String get fcTypeDatabase => 'Tietokanta';
+
+  @override
+  String get fcTypeSubprocess => 'Aliprosessi';
+
+  @override
+  String get fcTypeConnector => 'Liitin';
+
+  @override
+  String get fcTypeManualOperation => 'Manuaalinen työvaihe';
+
+  @override
+  String get fcTypeAnnotation => 'Huomautus';
+
+  @override
+  String get fcExportPng => 'Vie kuvana (PNG)';
+
+  @override
+  String get fcExportJson => 'Vie vuokaaviotiedostona (JSON)';
+
+  @override
+  String get fcExportFailed => 'Vuokaaviota ei voitu viedä.';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

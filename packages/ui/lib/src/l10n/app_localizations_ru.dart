@@ -2292,6 +2292,297 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mmExportFailed => 'Не удалось экспортировать интеллект-карту.';
 
   @override
+  String get fcCanvasLabel => 'Холст блок-схемы';
+
+  @override
+  String get fcUndo => 'Отменить';
+
+  @override
+  String get fcRedo => 'Повторить';
+
+  @override
+  String get fcDelete => 'Удалить';
+
+  @override
+  String get fcDuplicate => 'Дублировать';
+
+  @override
+  String get fcCopy => 'Копировать';
+
+  @override
+  String get fcCut => 'Вырезать';
+
+  @override
+  String get fcPaste => 'Вставить';
+
+  @override
+  String get fcSelectAll => 'Выбрать всё';
+
+  @override
+  String get fcGroup => 'Сгруппировать';
+
+  @override
+  String get fcUngroup => 'Разгруппировать';
+
+  @override
+  String get fcEditText => 'Изменить текст';
+
+  @override
+  String get fcZoomIn => 'Увеличить';
+
+  @override
+  String get fcZoomOut => 'Уменьшить';
+
+  @override
+  String get fcFitToScreen => 'По размеру экрана';
+
+  @override
+  String get fcActualSize => 'Реальный размер';
+
+  @override
+  String get fcCenterOnSelection => 'Центрировать выделенное';
+
+  @override
+  String get fcSnapToGrid => 'Привязка к сетке';
+
+  @override
+  String get fcShowGrid => 'Показать сетку';
+
+  @override
+  String get fcPanTool => 'Инструмент «Рука»';
+
+  @override
+  String get fcSelectTool => 'Инструмент выбора';
+
+  @override
+  String get fcAddStep => 'Добавить шаг здесь';
+
+  @override
+  String get fcPalette => 'Фигуры';
+
+  @override
+  String get fcProperties => 'Свойства';
+
+  @override
+  String get fcText => 'Текст';
+
+  @override
+  String get fcNote => 'Заметка';
+
+  @override
+  String get fcType => 'Тип';
+
+  @override
+  String get fcShape => 'Форма';
+
+  @override
+  String get fcFillColor => 'Цвет заливки';
+
+  @override
+  String get fcLabel => 'Подпись';
+
+  @override
+  String get fcCondition => 'Условие';
+
+  @override
+  String get fcRoute => 'Соединитель';
+
+  @override
+  String get fcDirection => 'Стрелки';
+
+  @override
+  String get fcLineStyle => 'Линия';
+
+  @override
+  String get fcTitle => 'Название';
+
+  @override
+  String get fcNothingSelected => 'Ничего не выбрано';
+
+  @override
+  String get fcManySelected => 'Выбрано несколько элементов';
+
+  @override
+  String get fcDefaultColor => 'По умолчанию';
+
+  @override
+  String get fcTextColor => 'Цвет текста';
+
+  @override
+  String get fcLineColor => 'Цвет линии';
+
+  @override
+  String get fcBold => 'Жирный';
+
+  @override
+  String get fcItalic => 'Курсив';
+
+  @override
+  String get fcFontSize => 'Размер текста';
+
+  @override
+  String get fcTags => 'Теги (через запятую)';
+
+  @override
+  String get fcIcon => 'Значок';
+
+  @override
+  String get fcLineWidth => 'Толщина линии';
+
+  @override
+  String get fcResetRoute => 'Сбросить маршрут';
+
+  @override
+  String get fcWaypoints => 'Точки изгиба';
+
+  @override
+  String get fcLanes => 'Дорожки';
+
+  @override
+  String get fcAddLane => 'Добавить дорожку';
+
+  @override
+  String get fcLaneSize => 'Ширина дорожки';
+
+  @override
+  String get fcMoveEarlier => 'Переместить вверх';
+
+  @override
+  String get fcMoveLater => 'Переместить вниз';
+
+  @override
+  String get fcDeleteLane => 'Удалить дорожку';
+
+  @override
+  String get fcLaneOrientation => 'Направление дорожек';
+
+  @override
+  String get fcLaneRows => 'Строки';
+
+  @override
+  String get fcLaneColumns => 'Столбцы';
+
+  @override
+  String get fcProfile => 'Проверки';
+
+  @override
+  String get fcProfileBasic => 'Базовые';
+
+  @override
+  String get fcProfileProcess => 'Процесс';
+
+  @override
+  String get fcProfileStrict => 'Строгие';
+
+  @override
+  String get fcOpenSubprocess => 'Открыть подпроцесс';
+
+  @override
+  String get fcCreateSubprocess => 'Создать подпроцесс';
+
+  @override
+  String get fcAutoLayout => 'Автоматическая раскладка';
+
+  @override
+  String get fcLayoutTb => 'Сверху вниз';
+
+  @override
+  String get fcLayoutBt => 'Снизу вверх';
+
+  @override
+  String get fcLayoutLr => 'Слева направо';
+
+  @override
+  String get fcLayoutRl => 'Справа налево';
+
+  @override
+  String get fcApply => 'Применить';
+
+  @override
+  String get fcCancel => 'Отмена';
+
+  @override
+  String get fcSearch => 'Поиск';
+
+  @override
+  String get fcAllTypes => 'Все типы';
+
+  @override
+  String get fcNoMatches => 'Совпадений нет';
+
+  @override
+  String get fcPrevious => 'Назад';
+
+  @override
+  String get fcNext => 'Далее';
+
+  @override
+  String get fcSelectUpstream => 'Выбрать входящий путь';
+
+  @override
+  String get fcSelectDownstream => 'Выбрать исходящий путь';
+
+  @override
+  String get fcSelectConnected => 'Выбрать связанные';
+
+  @override
+  String get fcEditLabel => 'Изменить подпись';
+
+  @override
+  String get fcDiagnostics => 'Проверка схемы';
+
+  @override
+  String get fcNoProblems => 'Проблем не найдено.';
+
+  @override
+  String get fcMiniMap => 'Обзорная карта';
+
+  @override
+  String get fcTypeStart => 'Начало';
+
+  @override
+  String get fcTypeEnd => 'Конец';
+
+  @override
+  String get fcTypeProcess => 'Процесс';
+
+  @override
+  String get fcTypeDecision => 'Решение';
+
+  @override
+  String get fcTypeInput => 'Ввод';
+
+  @override
+  String get fcTypeOutput => 'Вывод';
+
+  @override
+  String get fcTypeDocument => 'Документ';
+
+  @override
+  String get fcTypeDatabase => 'База данных';
+
+  @override
+  String get fcTypeSubprocess => 'Подпроцесс';
+
+  @override
+  String get fcTypeConnector => 'Соединитель';
+
+  @override
+  String get fcTypeManualOperation => 'Ручная операция';
+
+  @override
+  String get fcTypeAnnotation => 'Примечание';
+
+  @override
+  String get fcExportPng => 'Экспорт в изображение (PNG)';
+
+  @override
+  String get fcExportJson => 'Экспорт в файл блок-схемы (JSON)';
+
+  @override
+  String get fcExportFailed => 'Не удалось экспортировать блок-схему.';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

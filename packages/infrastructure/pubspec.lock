@@ -255,6 +255,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
+  flowchart_engine:
+    dependency: "direct main"
+    description:
+      path: "packages/flowchart_engine"
+      ref: "0ad49b65101c7cadee9168256852a8ab12d9af75"
+      resolved-ref: "0ad49b65101c7cadee9168256852a8ab12d9af75"
+      url: "https://github.com/Dienvu1008/Flowchart.git"
+    source: git
+    version: "0.1.0"
   foundation:
     dependency: "direct main"
     description:

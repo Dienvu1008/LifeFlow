@@ -176,7 +176,17 @@ List<TextRun> normalizeRuns(List<TextRun> runs) {
 /// (the mind map engine's canonical text) and its nodes' text as one
 /// paragraph (what search and previews read). An older app does not read it
 /// (a newer kind) and so never writes over it.
-enum DocumentKind { text, pdf, mindmap }
+/// UX30 (ADR-0146): [flowchart]: a flowchart, held the same way (its
+/// engine's canonical text in `"map"`, its steps' text as the paragraph).
+enum DocumentKind {
+  text,
+  pdf,
+  mindmap,
+  flowchart;
+
+  /// Its content is an engine's text in the body's `"map"` (UX29, UX30).
+  bool get holdsData => this == mindmap || this == flowchart;
+}
 
 /// UX29: the most a mind map's stored map may hold (a map of about 25 000
 /// nodes; the engine's own limits are lower).
@@ -213,10 +223,18 @@ class DocumentBody {
       kind: DocumentKind.mindmap,
       mapData: data);
 
+  /// UX30: a flowchart: [data] (the flowchart engine's canonical text) and
+  /// its steps' text, one line each, in [outline].
+  factory DocumentBody.flowchart(String blockId, String data, String outline) => DocumentBody(
+      [DocBlock(blockId, BlockType.paragraph, runs: [if (outline.isNotEmpty) TextRun(outline)])],
+      kind: DocumentKind.flowchart,
+      mapData: data);
+
   final List<DocBlock> blocks;
   final DocumentKind kind;
 
-  /// UX29: a mind map document's map; null for any other kind.
+  /// UX29: a mind map document's map (UX30: or a flowchart's); null for any
+  /// other kind.
   final String? mapData;
 
   /// A PDF document's file; null for a text document.
@@ -228,7 +246,7 @@ class DocumentBody {
         'v': usesColours ? 2 : 1,
         if (kind != DocumentKind.text) 'kind': kind.name,
         'blocks': [for (final b in blocks) b.toJson()],
-        if (kind == DocumentKind.mindmap) 'map': mapData,
+        if (kind.holdsData) 'map': mapData,
       });
 
   /// Whether a run has a text colour or a highlight: only such a body needs
@@ -251,9 +269,8 @@ class DocumentBody {
     final kind = k == null ? DocumentKind.text : DocumentKind.values.where((x) => x.name == k && x != DocumentKind.text).firstOrNull;
     if (kind == null) throw const FormatException('a newer document kind');
     final map = j['map'];
-    if (kind == DocumentKind.mindmap && map is! String) throw const FormatException('a mind map document holds its map');
-    return DocumentBody([for (final b in j['blocks'] as List) _block(b)],
-        kind: kind, mapData: kind == DocumentKind.mindmap ? map as String : null);
+    if (kind.holdsData && map is! String) throw const FormatException('a mind map or flowchart document holds its map');
+    return DocumentBody([for (final b in j['blocks'] as List) _block(b)], kind: kind, mapData: kind.holdsData ? map as String : null);
   }
 
   /// All the text, block by block (what search indexes, with [title]).
@@ -270,13 +287,13 @@ class DocumentBody {
       final f = blocks.length == 1 ? blocks.first.attachment : null;
       if (f == null || !isPdfFile(f)) return 'a PDF document is its PDF file only';
     }
-    if (kind == DocumentKind.mindmap) {
+    if (kind.holdsData) {
       final d = mapData;
-      if (d == null || d.isEmpty) return 'a mind map document holds its map';
-      if (d.length > maxMindMapDataLength) return 'a mind map holds at most $maxMindMapDataLength characters';
-      if (blocks.length != 1 || blocks.first.type != BlockType.paragraph) return 'a mind map document has one paragraph: its text';
+      if (d == null || d.isEmpty) return 'a ${kind.name} document holds its map';
+      if (d.length > maxMindMapDataLength) return 'a ${kind.name} holds at most $maxMindMapDataLength characters';
+      if (blocks.length != 1 || blocks.first.type != BlockType.paragraph) return 'a ${kind.name} document has one paragraph: its text';
     } else if (mapData != null) {
-      return 'only a mind map document holds a map';
+      return 'only a mind map or flowchart document holds a map';
     }
     if (blocks.length > maxDocumentBlocks) return 'a document has at most $maxDocumentBlocks blocks';
     if (textLength > maxDocumentTextLength) return 'a document holds at most $maxDocumentTextLength characters';

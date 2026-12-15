@@ -2214,6 +2214,297 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mmExportFailed => '无法导出思维导图。';
 
   @override
+  String get fcCanvasLabel => '流程图画布';
+
+  @override
+  String get fcUndo => '撤销';
+
+  @override
+  String get fcRedo => '重做';
+
+  @override
+  String get fcDelete => '删除';
+
+  @override
+  String get fcDuplicate => '复制一份';
+
+  @override
+  String get fcCopy => '复制';
+
+  @override
+  String get fcCut => '剪切';
+
+  @override
+  String get fcPaste => '粘贴';
+
+  @override
+  String get fcSelectAll => '全选';
+
+  @override
+  String get fcGroup => '编组';
+
+  @override
+  String get fcUngroup => '取消编组';
+
+  @override
+  String get fcEditText => '编辑文字';
+
+  @override
+  String get fcZoomIn => '放大';
+
+  @override
+  String get fcZoomOut => '缩小';
+
+  @override
+  String get fcFitToScreen => '适应屏幕';
+
+  @override
+  String get fcActualSize => '实际大小';
+
+  @override
+  String get fcCenterOnSelection => '居中显示所选内容';
+
+  @override
+  String get fcSnapToGrid => '对齐网格';
+
+  @override
+  String get fcShowGrid => '显示网格';
+
+  @override
+  String get fcPanTool => '平移工具';
+
+  @override
+  String get fcSelectTool => '选择工具';
+
+  @override
+  String get fcAddStep => '在此添加步骤';
+
+  @override
+  String get fcPalette => '形状';
+
+  @override
+  String get fcProperties => '属性';
+
+  @override
+  String get fcText => '文字';
+
+  @override
+  String get fcNote => '备注';
+
+  @override
+  String get fcType => '类型';
+
+  @override
+  String get fcShape => '形状';
+
+  @override
+  String get fcFillColor => '填充颜色';
+
+  @override
+  String get fcLabel => '标签';
+
+  @override
+  String get fcCondition => '条件';
+
+  @override
+  String get fcRoute => '连接线';
+
+  @override
+  String get fcDirection => '箭头';
+
+  @override
+  String get fcLineStyle => '线条';
+
+  @override
+  String get fcTitle => '标题';
+
+  @override
+  String get fcNothingSelected => '未选择任何内容';
+
+  @override
+  String get fcManySelected => '已选择多个项目';
+
+  @override
+  String get fcDefaultColor => '默认';
+
+  @override
+  String get fcTextColor => '文字颜色';
+
+  @override
+  String get fcLineColor => '线条颜色';
+
+  @override
+  String get fcBold => '加粗';
+
+  @override
+  String get fcItalic => '斜体';
+
+  @override
+  String get fcFontSize => '文字大小';
+
+  @override
+  String get fcTags => '标签（用逗号分隔）';
+
+  @override
+  String get fcIcon => '图标';
+
+  @override
+  String get fcLineWidth => '线条粗细';
+
+  @override
+  String get fcResetRoute => '重置路径';
+
+  @override
+  String get fcWaypoints => '折点';
+
+  @override
+  String get fcLanes => '泳道';
+
+  @override
+  String get fcAddLane => '添加泳道';
+
+  @override
+  String get fcLaneSize => '泳道宽度';
+
+  @override
+  String get fcMoveEarlier => '上移';
+
+  @override
+  String get fcMoveLater => '下移';
+
+  @override
+  String get fcDeleteLane => '删除泳道';
+
+  @override
+  String get fcLaneOrientation => '泳道方向';
+
+  @override
+  String get fcLaneRows => '行';
+
+  @override
+  String get fcLaneColumns => '列';
+
+  @override
+  String get fcProfile => '检查';
+
+  @override
+  String get fcProfileBasic => '基本';
+
+  @override
+  String get fcProfileProcess => '流程';
+
+  @override
+  String get fcProfileStrict => '严格';
+
+  @override
+  String get fcOpenSubprocess => '打开子流程';
+
+  @override
+  String get fcCreateSubprocess => '创建子流程';
+
+  @override
+  String get fcAutoLayout => '自动布局';
+
+  @override
+  String get fcLayoutTb => '从上到下';
+
+  @override
+  String get fcLayoutBt => '从下到上';
+
+  @override
+  String get fcLayoutLr => '从左到右';
+
+  @override
+  String get fcLayoutRl => '从右到左';
+
+  @override
+  String get fcApply => '应用';
+
+  @override
+  String get fcCancel => '取消';
+
+  @override
+  String get fcSearch => '搜索';
+
+  @override
+  String get fcAllTypes => '所有类型';
+
+  @override
+  String get fcNoMatches => '无匹配项';
+
+  @override
+  String get fcPrevious => '上一个';
+
+  @override
+  String get fcNext => '下一个';
+
+  @override
+  String get fcSelectUpstream => '选择流入路径';
+
+  @override
+  String get fcSelectDownstream => '选择流出路径';
+
+  @override
+  String get fcSelectConnected => '选择相连项';
+
+  @override
+  String get fcEditLabel => '编辑标签';
+
+  @override
+  String get fcDiagnostics => '图表检查';
+
+  @override
+  String get fcNoProblems => '未发现问题。';
+
+  @override
+  String get fcMiniMap => '全局缩略图';
+
+  @override
+  String get fcTypeStart => '开始';
+
+  @override
+  String get fcTypeEnd => '结束';
+
+  @override
+  String get fcTypeProcess => '处理';
+
+  @override
+  String get fcTypeDecision => '判断';
+
+  @override
+  String get fcTypeInput => '输入';
+
+  @override
+  String get fcTypeOutput => '输出';
+
+  @override
+  String get fcTypeDocument => '文档';
+
+  @override
+  String get fcTypeDatabase => '数据库';
+
+  @override
+  String get fcTypeSubprocess => '子流程';
+
+  @override
+  String get fcTypeConnector => '连接点';
+
+  @override
+  String get fcTypeManualOperation => '人工操作';
+
+  @override
+  String get fcTypeAnnotation => '注释';
+
+  @override
+  String get fcExportPng => '导出为图片（PNG）';
+
+  @override
+  String get fcExportJson => '导出为流程图文件（JSON）';
+
+  @override
+  String get fcExportFailed => '无法导出流程图。';
+
+  @override
   String get navGoals => '目标';
 
   @override

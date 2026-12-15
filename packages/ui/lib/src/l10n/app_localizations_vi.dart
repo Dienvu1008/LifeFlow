@@ -2277,6 +2277,297 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mmExportFailed => 'Không xuất được sơ đồ tư duy.';
 
   @override
+  String get fcCanvasLabel => 'Khung vẽ lưu đồ';
+
+  @override
+  String get fcUndo => 'Hoàn tác';
+
+  @override
+  String get fcRedo => 'Làm lại';
+
+  @override
+  String get fcDelete => 'Xóa';
+
+  @override
+  String get fcDuplicate => 'Nhân bản';
+
+  @override
+  String get fcCopy => 'Sao chép';
+
+  @override
+  String get fcCut => 'Cắt';
+
+  @override
+  String get fcPaste => 'Dán';
+
+  @override
+  String get fcSelectAll => 'Chọn tất cả';
+
+  @override
+  String get fcGroup => 'Nhóm lại';
+
+  @override
+  String get fcUngroup => 'Bỏ nhóm';
+
+  @override
+  String get fcEditText => 'Sửa chữ';
+
+  @override
+  String get fcZoomIn => 'Phóng to';
+
+  @override
+  String get fcZoomOut => 'Thu nhỏ';
+
+  @override
+  String get fcFitToScreen => 'Vừa màn hình';
+
+  @override
+  String get fcActualSize => 'Kích thước thật';
+
+  @override
+  String get fcCenterOnSelection => 'Đưa phần chọn vào giữa';
+
+  @override
+  String get fcSnapToGrid => 'Bám theo lưới';
+
+  @override
+  String get fcShowGrid => 'Hiện lưới';
+
+  @override
+  String get fcPanTool => 'Công cụ kéo khung nhìn';
+
+  @override
+  String get fcSelectTool => 'Công cụ chọn';
+
+  @override
+  String get fcAddStep => 'Thêm bước tại đây';
+
+  @override
+  String get fcPalette => 'Hình';
+
+  @override
+  String get fcProperties => 'Thuộc tính';
+
+  @override
+  String get fcText => 'Chữ';
+
+  @override
+  String get fcNote => 'Ghi chú';
+
+  @override
+  String get fcType => 'Loại';
+
+  @override
+  String get fcShape => 'Hình dạng';
+
+  @override
+  String get fcFillColor => 'Màu nền';
+
+  @override
+  String get fcLabel => 'Nhãn';
+
+  @override
+  String get fcCondition => 'Điều kiện';
+
+  @override
+  String get fcRoute => 'Đường nối';
+
+  @override
+  String get fcDirection => 'Mũi tên';
+
+  @override
+  String get fcLineStyle => 'Kiểu đường';
+
+  @override
+  String get fcTitle => 'Tiêu đề';
+
+  @override
+  String get fcNothingSelected => 'Chưa chọn gì';
+
+  @override
+  String get fcManySelected => 'Đã chọn nhiều mục';
+
+  @override
+  String get fcDefaultColor => 'Mặc định';
+
+  @override
+  String get fcTextColor => 'Màu chữ';
+
+  @override
+  String get fcLineColor => 'Màu đường';
+
+  @override
+  String get fcBold => 'Đậm';
+
+  @override
+  String get fcItalic => 'Nghiêng';
+
+  @override
+  String get fcFontSize => 'Cỡ chữ';
+
+  @override
+  String get fcTags => 'Thẻ (cách nhau bằng dấu phẩy)';
+
+  @override
+  String get fcIcon => 'Biểu tượng';
+
+  @override
+  String get fcLineWidth => 'Độ dày đường';
+
+  @override
+  String get fcResetRoute => 'Đặt lại đường đi';
+
+  @override
+  String get fcWaypoints => 'Điểm uốn';
+
+  @override
+  String get fcLanes => 'Làn bơi';
+
+  @override
+  String get fcAddLane => 'Thêm làn';
+
+  @override
+  String get fcLaneSize => 'Độ rộng làn';
+
+  @override
+  String get fcMoveEarlier => 'Chuyển lên';
+
+  @override
+  String get fcMoveLater => 'Chuyển xuống';
+
+  @override
+  String get fcDeleteLane => 'Xóa làn';
+
+  @override
+  String get fcLaneOrientation => 'Hướng làn';
+
+  @override
+  String get fcLaneRows => 'Hàng';
+
+  @override
+  String get fcLaneColumns => 'Cột';
+
+  @override
+  String get fcProfile => 'Mức kiểm tra';
+
+  @override
+  String get fcProfileBasic => 'Cơ bản';
+
+  @override
+  String get fcProfileProcess => 'Quy trình';
+
+  @override
+  String get fcProfileStrict => 'Nghiêm ngặt';
+
+  @override
+  String get fcOpenSubprocess => 'Mở quy trình con';
+
+  @override
+  String get fcCreateSubprocess => 'Tạo quy trình con';
+
+  @override
+  String get fcAutoLayout => 'Tự sắp xếp';
+
+  @override
+  String get fcLayoutTb => 'Từ trên xuống';
+
+  @override
+  String get fcLayoutBt => 'Từ dưới lên';
+
+  @override
+  String get fcLayoutLr => 'Từ trái sang phải';
+
+  @override
+  String get fcLayoutRl => 'Từ phải sang trái';
+
+  @override
+  String get fcApply => 'Áp dụng';
+
+  @override
+  String get fcCancel => 'Hủy';
+
+  @override
+  String get fcSearch => 'Tìm kiếm';
+
+  @override
+  String get fcAllTypes => 'Mọi loại';
+
+  @override
+  String get fcNoMatches => 'Không tìm thấy';
+
+  @override
+  String get fcPrevious => 'Trước';
+
+  @override
+  String get fcNext => 'Tiếp';
+
+  @override
+  String get fcSelectUpstream => 'Chọn đường đi vào';
+
+  @override
+  String get fcSelectDownstream => 'Chọn đường đi ra';
+
+  @override
+  String get fcSelectConnected => 'Chọn các bước nối với nó';
+
+  @override
+  String get fcEditLabel => 'Sửa nhãn';
+
+  @override
+  String get fcDiagnostics => 'Kiểm tra lưu đồ';
+
+  @override
+  String get fcNoProblems => 'Không có vấn đề nào.';
+
+  @override
+  String get fcMiniMap => 'Bản đồ tổng quan';
+
+  @override
+  String get fcTypeStart => 'Bắt đầu';
+
+  @override
+  String get fcTypeEnd => 'Kết thúc';
+
+  @override
+  String get fcTypeProcess => 'Xử lý';
+
+  @override
+  String get fcTypeDecision => 'Quyết định';
+
+  @override
+  String get fcTypeInput => 'Đầu vào';
+
+  @override
+  String get fcTypeOutput => 'Đầu ra';
+
+  @override
+  String get fcTypeDocument => 'Tài liệu';
+
+  @override
+  String get fcTypeDatabase => 'Cơ sở dữ liệu';
+
+  @override
+  String get fcTypeSubprocess => 'Quy trình con';
+
+  @override
+  String get fcTypeConnector => 'Điểm nối';
+
+  @override
+  String get fcTypeManualOperation => 'Thao tác thủ công';
+
+  @override
+  String get fcTypeAnnotation => 'Chú thích';
+
+  @override
+  String get fcExportPng => 'Xuất thành ảnh (PNG)';
+
+  @override
+  String get fcExportJson => 'Xuất thành tệp lưu đồ (JSON)';
+
+  @override
+  String get fcExportFailed => 'Không xuất được lưu đồ.';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

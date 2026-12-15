@@ -2260,6 +2260,297 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mmExportFailed => 'ส่งออกแผนผังความคิดไม่ได้';
 
   @override
+  String get fcCanvasLabel => 'พื้นที่ผังงาน';
+
+  @override
+  String get fcUndo => 'เลิกทำ';
+
+  @override
+  String get fcRedo => 'ทำซ้ำ';
+
+  @override
+  String get fcDelete => 'ลบ';
+
+  @override
+  String get fcDuplicate => 'ทำสำเนา';
+
+  @override
+  String get fcCopy => 'คัดลอก';
+
+  @override
+  String get fcCut => 'ตัด';
+
+  @override
+  String get fcPaste => 'วาง';
+
+  @override
+  String get fcSelectAll => 'เลือกทั้งหมด';
+
+  @override
+  String get fcGroup => 'จัดกลุ่ม';
+
+  @override
+  String get fcUngroup => 'ยกเลิกกลุ่ม';
+
+  @override
+  String get fcEditText => 'แก้ไขข้อความ';
+
+  @override
+  String get fcZoomIn => 'ซูมเข้า';
+
+  @override
+  String get fcZoomOut => 'ซูมออก';
+
+  @override
+  String get fcFitToScreen => 'พอดีกับหน้าจอ';
+
+  @override
+  String get fcActualSize => 'ขนาดจริง';
+
+  @override
+  String get fcCenterOnSelection => 'จัดส่วนที่เลือกไว้ตรงกลาง';
+
+  @override
+  String get fcSnapToGrid => 'จัดชิดเส้นตาราง';
+
+  @override
+  String get fcShowGrid => 'แสดงเส้นตาราง';
+
+  @override
+  String get fcPanTool => 'เครื่องมือเลื่อนมุมมอง';
+
+  @override
+  String get fcSelectTool => 'เครื่องมือเลือก';
+
+  @override
+  String get fcAddStep => 'เพิ่มขั้นตอนที่นี่';
+
+  @override
+  String get fcPalette => 'รูปร่าง';
+
+  @override
+  String get fcProperties => 'คุณสมบัติ';
+
+  @override
+  String get fcText => 'ข้อความ';
+
+  @override
+  String get fcNote => 'บันทึก';
+
+  @override
+  String get fcType => 'ประเภท';
+
+  @override
+  String get fcShape => 'รูปร่าง';
+
+  @override
+  String get fcFillColor => 'สีพื้น';
+
+  @override
+  String get fcLabel => 'ป้ายกำกับ';
+
+  @override
+  String get fcCondition => 'เงื่อนไข';
+
+  @override
+  String get fcRoute => 'เส้นเชื่อม';
+
+  @override
+  String get fcDirection => 'ลูกศร';
+
+  @override
+  String get fcLineStyle => 'เส้น';
+
+  @override
+  String get fcTitle => 'ชื่อ';
+
+  @override
+  String get fcNothingSelected => 'ยังไม่ได้เลือก';
+
+  @override
+  String get fcManySelected => 'เลือกหลายรายการ';
+
+  @override
+  String get fcDefaultColor => 'ค่าเริ่มต้น';
+
+  @override
+  String get fcTextColor => 'สีข้อความ';
+
+  @override
+  String get fcLineColor => 'สีเส้น';
+
+  @override
+  String get fcBold => 'ตัวหนา';
+
+  @override
+  String get fcItalic => 'ตัวเอียง';
+
+  @override
+  String get fcFontSize => 'ขนาดข้อความ';
+
+  @override
+  String get fcTags => 'แท็ก (คั่นด้วยจุลภาค)';
+
+  @override
+  String get fcIcon => 'ไอคอน';
+
+  @override
+  String get fcLineWidth => 'ความหนาเส้น';
+
+  @override
+  String get fcResetRoute => 'รีเซ็ตเส้นทาง';
+
+  @override
+  String get fcWaypoints => 'จุดหักเส้น';
+
+  @override
+  String get fcLanes => 'เลนงาน';
+
+  @override
+  String get fcAddLane => 'เพิ่มเลน';
+
+  @override
+  String get fcLaneSize => 'ความกว้างเลน';
+
+  @override
+  String get fcMoveEarlier => 'เลื่อนขึ้น';
+
+  @override
+  String get fcMoveLater => 'เลื่อนลง';
+
+  @override
+  String get fcDeleteLane => 'ลบเลน';
+
+  @override
+  String get fcLaneOrientation => 'ทิศทางเลน';
+
+  @override
+  String get fcLaneRows => 'แถว';
+
+  @override
+  String get fcLaneColumns => 'คอลัมน์';
+
+  @override
+  String get fcProfile => 'การตรวจ';
+
+  @override
+  String get fcProfileBasic => 'พื้นฐาน';
+
+  @override
+  String get fcProfileProcess => 'กระบวนการ';
+
+  @override
+  String get fcProfileStrict => 'เข้มงวด';
+
+  @override
+  String get fcOpenSubprocess => 'เปิดกระบวนการย่อย';
+
+  @override
+  String get fcCreateSubprocess => 'สร้างกระบวนการย่อย';
+
+  @override
+  String get fcAutoLayout => 'จัดวางอัตโนมัติ';
+
+  @override
+  String get fcLayoutTb => 'บนลงล่าง';
+
+  @override
+  String get fcLayoutBt => 'ล่างขึ้นบน';
+
+  @override
+  String get fcLayoutLr => 'ซ้ายไปขวา';
+
+  @override
+  String get fcLayoutRl => 'ขวาไปซ้าย';
+
+  @override
+  String get fcApply => 'นำไปใช้';
+
+  @override
+  String get fcCancel => 'ยกเลิก';
+
+  @override
+  String get fcSearch => 'ค้นหา';
+
+  @override
+  String get fcAllTypes => 'ทุกประเภท';
+
+  @override
+  String get fcNoMatches => 'ไม่พบรายการที่ตรงกัน';
+
+  @override
+  String get fcPrevious => 'ก่อนหน้า';
+
+  @override
+  String get fcNext => 'ถัดไป';
+
+  @override
+  String get fcSelectUpstream => 'เลือกเส้นทางขาเข้า';
+
+  @override
+  String get fcSelectDownstream => 'เลือกเส้นทางขาออก';
+
+  @override
+  String get fcSelectConnected => 'เลือกรายการที่เชื่อมต่อ';
+
+  @override
+  String get fcEditLabel => 'แก้ไขป้ายกำกับ';
+
+  @override
+  String get fcDiagnostics => 'ตรวจผังงาน';
+
+  @override
+  String get fcNoProblems => 'ไม่พบปัญหา';
+
+  @override
+  String get fcMiniMap => 'แผนที่ภาพรวม';
+
+  @override
+  String get fcTypeStart => 'เริ่มต้น';
+
+  @override
+  String get fcTypeEnd => 'สิ้นสุด';
+
+  @override
+  String get fcTypeProcess => 'กระบวนการ';
+
+  @override
+  String get fcTypeDecision => 'การตัดสินใจ';
+
+  @override
+  String get fcTypeInput => 'ข้อมูลเข้า';
+
+  @override
+  String get fcTypeOutput => 'ข้อมูลออก';
+
+  @override
+  String get fcTypeDocument => 'เอกสาร';
+
+  @override
+  String get fcTypeDatabase => 'ฐานข้อมูล';
+
+  @override
+  String get fcTypeSubprocess => 'กระบวนการย่อย';
+
+  @override
+  String get fcTypeConnector => 'จุดเชื่อม';
+
+  @override
+  String get fcTypeManualOperation => 'การทำงานด้วยมือ';
+
+  @override
+  String get fcTypeAnnotation => 'คำอธิบายประกอบ';
+
+  @override
+  String get fcExportPng => 'ส่งออกเป็นรูปภาพ (PNG)';
+
+  @override
+  String get fcExportJson => 'ส่งออกเป็นไฟล์ผังงาน (JSON)';
+
+  @override
+  String get fcExportFailed => 'ส่งออกผังงานไม่ได้';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

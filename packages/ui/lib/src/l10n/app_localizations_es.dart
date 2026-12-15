@@ -2291,6 +2291,297 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mmExportFailed => 'No se pudo exportar el mapa mental.';
 
   @override
+  String get fcCanvasLabel => 'Lienzo del diagrama de flujo';
+
+  @override
+  String get fcUndo => 'Deshacer';
+
+  @override
+  String get fcRedo => 'Rehacer';
+
+  @override
+  String get fcDelete => 'Eliminar';
+
+  @override
+  String get fcDuplicate => 'Duplicar';
+
+  @override
+  String get fcCopy => 'Copiar';
+
+  @override
+  String get fcCut => 'Cortar';
+
+  @override
+  String get fcPaste => 'Pegar';
+
+  @override
+  String get fcSelectAll => 'Seleccionar todo';
+
+  @override
+  String get fcGroup => 'Agrupar';
+
+  @override
+  String get fcUngroup => 'Desagrupar';
+
+  @override
+  String get fcEditText => 'Editar texto';
+
+  @override
+  String get fcZoomIn => 'Acercar';
+
+  @override
+  String get fcZoomOut => 'Alejar';
+
+  @override
+  String get fcFitToScreen => 'Ajustar a la pantalla';
+
+  @override
+  String get fcActualSize => 'Tamaño real';
+
+  @override
+  String get fcCenterOnSelection => 'Centrar en la selección';
+
+  @override
+  String get fcSnapToGrid => 'Ajustar a la cuadrícula';
+
+  @override
+  String get fcShowGrid => 'Mostrar cuadrícula';
+
+  @override
+  String get fcPanTool => 'Herramienta de desplazamiento';
+
+  @override
+  String get fcSelectTool => 'Herramienta de selección';
+
+  @override
+  String get fcAddStep => 'Añadir paso aquí';
+
+  @override
+  String get fcPalette => 'Formas';
+
+  @override
+  String get fcProperties => 'Propiedades';
+
+  @override
+  String get fcText => 'Texto';
+
+  @override
+  String get fcNote => 'Nota';
+
+  @override
+  String get fcType => 'Tipo';
+
+  @override
+  String get fcShape => 'Forma';
+
+  @override
+  String get fcFillColor => 'Color de relleno';
+
+  @override
+  String get fcLabel => 'Etiqueta';
+
+  @override
+  String get fcCondition => 'Condición';
+
+  @override
+  String get fcRoute => 'Conector';
+
+  @override
+  String get fcDirection => 'Flechas';
+
+  @override
+  String get fcLineStyle => 'Línea';
+
+  @override
+  String get fcTitle => 'Título';
+
+  @override
+  String get fcNothingSelected => 'Nada seleccionado';
+
+  @override
+  String get fcManySelected => 'Varios elementos seleccionados';
+
+  @override
+  String get fcDefaultColor => 'Predeterminado';
+
+  @override
+  String get fcTextColor => 'Color del texto';
+
+  @override
+  String get fcLineColor => 'Color de línea';
+
+  @override
+  String get fcBold => 'Negrita';
+
+  @override
+  String get fcItalic => 'Cursiva';
+
+  @override
+  String get fcFontSize => 'Tamaño del texto';
+
+  @override
+  String get fcTags => 'Etiquetas (separadas por comas)';
+
+  @override
+  String get fcIcon => 'Icono';
+
+  @override
+  String get fcLineWidth => 'Grosor de línea';
+
+  @override
+  String get fcResetRoute => 'Restablecer trazado';
+
+  @override
+  String get fcWaypoints => 'Puntos de quiebre';
+
+  @override
+  String get fcLanes => 'Carriles';
+
+  @override
+  String get fcAddLane => 'Añadir carril';
+
+  @override
+  String get fcLaneSize => 'Ancho del carril';
+
+  @override
+  String get fcMoveEarlier => 'Subir';
+
+  @override
+  String get fcMoveLater => 'Bajar';
+
+  @override
+  String get fcDeleteLane => 'Eliminar carril';
+
+  @override
+  String get fcLaneOrientation => 'Dirección de los carriles';
+
+  @override
+  String get fcLaneRows => 'Filas';
+
+  @override
+  String get fcLaneColumns => 'Columnas';
+
+  @override
+  String get fcProfile => 'Comprobaciones';
+
+  @override
+  String get fcProfileBasic => 'Básico';
+
+  @override
+  String get fcProfileProcess => 'Proceso';
+
+  @override
+  String get fcProfileStrict => 'Estricto';
+
+  @override
+  String get fcOpenSubprocess => 'Abrir subproceso';
+
+  @override
+  String get fcCreateSubprocess => 'Crear subproceso';
+
+  @override
+  String get fcAutoLayout => 'Organizar automáticamente';
+
+  @override
+  String get fcLayoutTb => 'De arriba abajo';
+
+  @override
+  String get fcLayoutBt => 'De abajo arriba';
+
+  @override
+  String get fcLayoutLr => 'De izquierda a derecha';
+
+  @override
+  String get fcLayoutRl => 'De derecha a izquierda';
+
+  @override
+  String get fcApply => 'Aplicar';
+
+  @override
+  String get fcCancel => 'Cancelar';
+
+  @override
+  String get fcSearch => 'Buscar';
+
+  @override
+  String get fcAllTypes => 'Todos los tipos';
+
+  @override
+  String get fcNoMatches => 'Sin coincidencias';
+
+  @override
+  String get fcPrevious => 'Anterior';
+
+  @override
+  String get fcNext => 'Siguiente';
+
+  @override
+  String get fcSelectUpstream => 'Seleccionar el camino de entrada';
+
+  @override
+  String get fcSelectDownstream => 'Seleccionar el camino de salida';
+
+  @override
+  String get fcSelectConnected => 'Seleccionar los conectados';
+
+  @override
+  String get fcEditLabel => 'Editar etiqueta';
+
+  @override
+  String get fcDiagnostics => 'Revisión del diagrama';
+
+  @override
+  String get fcNoProblems => 'No se encontraron problemas.';
+
+  @override
+  String get fcMiniMap => 'Mapa general';
+
+  @override
+  String get fcTypeStart => 'Inicio';
+
+  @override
+  String get fcTypeEnd => 'Fin';
+
+  @override
+  String get fcTypeProcess => 'Proceso';
+
+  @override
+  String get fcTypeDecision => 'Decisión';
+
+  @override
+  String get fcTypeInput => 'Entrada';
+
+  @override
+  String get fcTypeOutput => 'Salida';
+
+  @override
+  String get fcTypeDocument => 'Documento';
+
+  @override
+  String get fcTypeDatabase => 'Base de datos';
+
+  @override
+  String get fcTypeSubprocess => 'Subproceso';
+
+  @override
+  String get fcTypeConnector => 'Conector';
+
+  @override
+  String get fcTypeManualOperation => 'Operación manual';
+
+  @override
+  String get fcTypeAnnotation => 'Anotación';
+
+  @override
+  String get fcExportPng => 'Exportar como imagen (PNG)';
+
+  @override
+  String get fcExportJson => 'Exportar como archivo de diagrama (JSON)';
+
+  @override
+  String get fcExportFailed => 'No se pudo exportar el diagrama de flujo.';
+
+  @override
   String get navGoals => 'Metas';
 
   @override

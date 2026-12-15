@@ -96,9 +96,10 @@ void main() {
     await goToTab(tester, 'Documents');
     await tester.tap(find.byKey(const Key('docs-fab')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('fab-new-flowchart')));
+    // UX30: the flowchart is made now; a sketch is still to come.
+    await tester.tap(find.byKey(const Key('fab-new-sketch')));
     await tester.pump();
-    expect(find.text('New flowchart: coming in a later version.'), findsOneWidget);
+    expect(find.text('New sketch: coming in a later version.'), findsOneWidget);
     expect(find.byKey(const Key('fab-new-document')), findsNothing, reason: 'a choice closes the dial');
   });
 }

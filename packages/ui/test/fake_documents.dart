@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:application/application.dart';
+import 'package:flowchart_engine/flowchart_engine.dart' as fe;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:foundation/foundation.dart';
 import 'package:mindmap_flutter/mindmap_flutter.dart' show MindMap, MindMapCodec, SequentialIdGenerator;
@@ -120,6 +121,27 @@ class FakeDocuments implements DocumentService, DocumentQueries, SearchQueries, 
     final t = title.trim();
     final map = MindMap.create(title: t, ids: SequentialIdGenerator(prefix: 'n'));
     final id = put(t, parentId: parentId, folderId: folderId, body: DocumentBody.mindMap('m', const MindMapCodec().encode(map), t));
+    return CommandOk(id, Version.initial, const []);
+  }
+
+  /// UX30: a flowchart document: a Start step joined to an End step (as the
+  /// store makes it).
+  @override
+  Future<CommandResult> createFlowchart(String title, {String? parentId, String? folderId, String? afterId}) async {
+    calls.add('doc.createFlowchart:$title:$parentId${folderId == null ? '' : ':in=$folderId'}');
+    final f = _failure();
+    if (f != null) return f;
+    final t = title.trim();
+    fe.FlowNode step(String id, String type, double y, String text) =>
+        fe.FlowNode(id: id, type: type, position: fe.Point(0, y), size: const fe.Size(120, 60), text: text);
+    final doc = fe.FlowchartDocument(
+      id: 'fc-${_n + 1}',
+      title: t,
+      createdAt: DateTime.utc(2026, 11, 4),
+      nodes: [step('start', 'start', 0, 'Start'), step('end', 'end', 200, 'End')],
+      edges: [fe.FlowEdge(id: 'e1', sourceId: 'start', targetId: 'end')],
+    );
+    final id = put(t, parentId: parentId, folderId: folderId, body: DocumentBody.flowchart('f', fe.encodeFlowchart(doc), 'Start\nEnd'));
     return CommandOk(id, Version.initial, const []);
   }
 

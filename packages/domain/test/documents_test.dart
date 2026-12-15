@@ -582,4 +582,45 @@ void toggleTests() {
       expect(withLinkTitles(b, (_) => 'T').mapData, '{}');
     });
   });
+  // UX30 (ADR-0146): a flowchart document.
+  group('a flowchart document', () {
+    test('its kind, its map and its text are stored and read back; the kind is read without the rest', () {
+      final b = DocumentBody.flowchart('b1', '{"format":"f"}', 'Start\nEnd');
+      final s = b.encode();
+      expect(s, startsWith('{"v":1,"kind":"flowchart","blocks":['));
+      expect(s, endsWith(',"map":"{\\"format\\":\\"f\\"}"}'));
+      expect(documentKindOfStored(s), DocumentKind.flowchart);
+      final back = DocumentBody.decode(s);
+      expect((back.kind, back.mapData, back.plainText()), (DocumentKind.flowchart, '{"format":"f"}', 'Start\nEnd'));
+      expect(back.encode(), s);
+      expect(b.validate(), isNull);
+      expect(DocumentBody.flowchart('b1', '{}', '').validate(), isNull, reason: 'no text yet');
+    });
+
+    test('only a mind map and a flowchart hold a map', () {
+      expect([for (final k in DocumentKind.values) if (k.holdsData) k], [DocumentKind.mindmap, DocumentKind.flowchart]);
+    });
+
+    test('refused: no map, a map too long, more than its one paragraph, a file block', () {
+      expect(() => DocumentBody.decode('{"v":1,"kind":"flowchart","blocks":[]}'), throwsFormatException);
+      expect(() => DocumentBody.decode('{"v":1,"kind":"flowchart","blocks":[],"map":3}'), throwsFormatException);
+      expect(DocumentBody.flowchart('b1', '', 'x').validate(), 'a flowchart document holds its map');
+      expect(DocumentBody.flowchart('b1', 'x' * (maxMindMapDataLength + 1), 'x').validate(), contains('a flowchart holds at most'));
+      expect(DocumentBody.flowchart('b1', 'x' * maxMindMapDataLength, 'x').validate(), isNull);
+      expect(
+          DocumentBody([DocBlock('a', BlockType.paragraph), DocBlock('b', BlockType.paragraph)], kind: DocumentKind.flowchart, mapData: '{}')
+              .validate(),
+          'a flowchart document has one paragraph: its text');
+      expect(
+          DocumentBody([DocBlock('a', BlockType.heading1)], kind: DocumentKind.flowchart, mapData: '{}').validate(),
+          'a flowchart document has one paragraph: its text');
+      expect(DocumentBody.pdf('b1', const AttachmentRef(hash: hash, name: 'a.pdf', size: 1, mime: 'application/pdf')).encode(),
+          isNot(contains('"map"')), reason: 'a PDF writes no map');
+    });
+
+    test('a link title update keeps the kind and the map', () {
+      final out = withLinkTitles(DocumentBody.flowchart('b1', '{}', 'x'), (_) => 'T');
+      expect((out.kind, out.mapData), (DocumentKind.flowchart, '{}'));
+    });
+  });
 }

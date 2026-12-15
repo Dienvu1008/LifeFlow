@@ -5,6 +5,17 @@
 import 'package:domain/domain.dart';
 import 'package:mindmap_engine/mindmap_engine.dart';
 
+import 'flowchart_bodies.dart' show storedFlowchartBody;
+
+/// UX30: [body] in its stored form when its kind holds an engine's text (a
+/// mind map, a flowchart); [body] itself otherwise. Throws a
+/// [FormatException] when that text cannot be read.
+DocumentBody storedDataBody(DocumentBody body) => switch (body.kind) {
+      DocumentKind.mindmap => storedMindMapBody(body),
+      DocumentKind.flowchart => storedFlowchartBody(body),
+      DocumentKind.text || DocumentKind.pdf => body,
+    };
+
 /// The text of [map]'s nodes in order (the root first), and their notes,
 /// one line each.
 String mindMapOutline(MindMap map) => [

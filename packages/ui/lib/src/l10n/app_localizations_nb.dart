@@ -2283,6 +2283,297 @@ class AppLocalizationsNb extends AppLocalizations {
   String get mmExportFailed => 'Tankekartet kunne ikke eksporteres.';
 
   @override
+  String get fcCanvasLabel => 'Flytskjemaområde';
+
+  @override
+  String get fcUndo => 'Angre';
+
+  @override
+  String get fcRedo => 'Gjør om';
+
+  @override
+  String get fcDelete => 'Slett';
+
+  @override
+  String get fcDuplicate => 'Dupliser';
+
+  @override
+  String get fcCopy => 'Kopier';
+
+  @override
+  String get fcCut => 'Klipp ut';
+
+  @override
+  String get fcPaste => 'Lim inn';
+
+  @override
+  String get fcSelectAll => 'Merk alt';
+
+  @override
+  String get fcGroup => 'Grupper';
+
+  @override
+  String get fcUngroup => 'Del opp gruppe';
+
+  @override
+  String get fcEditText => 'Rediger tekst';
+
+  @override
+  String get fcZoomIn => 'Zoom inn';
+
+  @override
+  String get fcZoomOut => 'Zoom ut';
+
+  @override
+  String get fcFitToScreen => 'Tilpass skjermen';
+
+  @override
+  String get fcActualSize => 'Faktisk størrelse';
+
+  @override
+  String get fcCenterOnSelection => 'Midtstill utvalget';
+
+  @override
+  String get fcSnapToGrid => 'Fest til rutenett';
+
+  @override
+  String get fcShowGrid => 'Vis rutenett';
+
+  @override
+  String get fcPanTool => 'Panoreringsverktøy';
+
+  @override
+  String get fcSelectTool => 'Markeringsverktøy';
+
+  @override
+  String get fcAddStep => 'Legg til steg her';
+
+  @override
+  String get fcPalette => 'Former';
+
+  @override
+  String get fcProperties => 'Egenskaper';
+
+  @override
+  String get fcText => 'Tekst';
+
+  @override
+  String get fcNote => 'Notat';
+
+  @override
+  String get fcType => 'Type';
+
+  @override
+  String get fcShape => 'Form';
+
+  @override
+  String get fcFillColor => 'Fyllfarge';
+
+  @override
+  String get fcLabel => 'Etikett';
+
+  @override
+  String get fcCondition => 'Betingelse';
+
+  @override
+  String get fcRoute => 'Kobling';
+
+  @override
+  String get fcDirection => 'Piler';
+
+  @override
+  String get fcLineStyle => 'Linje';
+
+  @override
+  String get fcTitle => 'Tittel';
+
+  @override
+  String get fcNothingSelected => 'Ingenting er valgt';
+
+  @override
+  String get fcManySelected => 'Flere elementer er valgt';
+
+  @override
+  String get fcDefaultColor => 'Standard';
+
+  @override
+  String get fcTextColor => 'Tekstfarge';
+
+  @override
+  String get fcLineColor => 'Linjefarge';
+
+  @override
+  String get fcBold => 'Fet';
+
+  @override
+  String get fcItalic => 'Kursiv';
+
+  @override
+  String get fcFontSize => 'Tekststørrelse';
+
+  @override
+  String get fcTags => 'Etiketter (atskilt med komma)';
+
+  @override
+  String get fcIcon => 'Ikon';
+
+  @override
+  String get fcLineWidth => 'Linjetykkelse';
+
+  @override
+  String get fcResetRoute => 'Tilbakestill linjeføring';
+
+  @override
+  String get fcWaypoints => 'Knekkpunkter';
+
+  @override
+  String get fcLanes => 'Svømmebaner';
+
+  @override
+  String get fcAddLane => 'Legg til bane';
+
+  @override
+  String get fcLaneSize => 'Banebredde';
+
+  @override
+  String get fcMoveEarlier => 'Flytt opp';
+
+  @override
+  String get fcMoveLater => 'Flytt ned';
+
+  @override
+  String get fcDeleteLane => 'Slett bane';
+
+  @override
+  String get fcLaneOrientation => 'Baneretning';
+
+  @override
+  String get fcLaneRows => 'Rader';
+
+  @override
+  String get fcLaneColumns => 'Kolonner';
+
+  @override
+  String get fcProfile => 'Kontroller';
+
+  @override
+  String get fcProfileBasic => 'Grunnleggende';
+
+  @override
+  String get fcProfileProcess => 'Prosess';
+
+  @override
+  String get fcProfileStrict => 'Streng';
+
+  @override
+  String get fcOpenSubprocess => 'Åpne delprosess';
+
+  @override
+  String get fcCreateSubprocess => 'Opprett delprosess';
+
+  @override
+  String get fcAutoLayout => 'Automatisk oppsett';
+
+  @override
+  String get fcLayoutTb => 'Ovenfra og ned';
+
+  @override
+  String get fcLayoutBt => 'Nedenfra og opp';
+
+  @override
+  String get fcLayoutLr => 'Fra venstre mot høyre';
+
+  @override
+  String get fcLayoutRl => 'Fra høyre mot venstre';
+
+  @override
+  String get fcApply => 'Bruk';
+
+  @override
+  String get fcCancel => 'Avbryt';
+
+  @override
+  String get fcSearch => 'Søk';
+
+  @override
+  String get fcAllTypes => 'Alle typer';
+
+  @override
+  String get fcNoMatches => 'Ingen treff';
+
+  @override
+  String get fcPrevious => 'Forrige';
+
+  @override
+  String get fcNext => 'Neste';
+
+  @override
+  String get fcSelectUpstream => 'Merk innkommende bane';
+
+  @override
+  String get fcSelectDownstream => 'Merk utgående bane';
+
+  @override
+  String get fcSelectConnected => 'Merk tilkoblede';
+
+  @override
+  String get fcEditLabel => 'Rediger etikett';
+
+  @override
+  String get fcDiagnostics => 'Kontroll av diagrammet';
+
+  @override
+  String get fcNoProblems => 'Fant ingen problemer.';
+
+  @override
+  String get fcMiniMap => 'Oversiktskart';
+
+  @override
+  String get fcTypeStart => 'Start';
+
+  @override
+  String get fcTypeEnd => 'Slutt';
+
+  @override
+  String get fcTypeProcess => 'Prosess';
+
+  @override
+  String get fcTypeDecision => 'Beslutning';
+
+  @override
+  String get fcTypeInput => 'Inndata';
+
+  @override
+  String get fcTypeOutput => 'Utdata';
+
+  @override
+  String get fcTypeDocument => 'Dokument';
+
+  @override
+  String get fcTypeDatabase => 'Database';
+
+  @override
+  String get fcTypeSubprocess => 'Delprosess';
+
+  @override
+  String get fcTypeConnector => 'Kobling';
+
+  @override
+  String get fcTypeManualOperation => 'Manuell operasjon';
+
+  @override
+  String get fcTypeAnnotation => 'Merknad';
+
+  @override
+  String get fcExportPng => 'Eksporter som bilde (PNG)';
+
+  @override
+  String get fcExportJson => 'Eksporter som flytskjemafil (JSON)';
+
+  @override
+  String get fcExportFailed => 'Flytskjemaet kunne ikke eksporteres.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

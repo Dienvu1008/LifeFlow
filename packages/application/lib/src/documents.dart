@@ -169,6 +169,10 @@ abstract interface class DocumentService {
   /// placed as [create] places one.
   Future<CommandResult> createMindMap(String title, {String? parentId, String? folderId, String? afterId});
 
+  /// UX30 (ADR-0146): a flowchart document: a Start step joined to an End
+  /// step; placed as [create] places one.
+  Future<CommandResult> createFlowchart(String title, {String? parentId, String? folderId, String? afterId});
+
   /// Stores the title and the body as one revision (C5, C7). When nothing
   /// changed since the stored version, nothing is written and the result is
   /// a success with the current version.

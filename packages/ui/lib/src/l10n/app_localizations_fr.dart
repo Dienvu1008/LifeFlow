@@ -2295,6 +2295,297 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mmExportFailed => 'La carte mentale n’a pas pu être exportée.';
 
   @override
+  String get fcCanvasLabel => 'Zone de dessin de l\'organigramme';
+
+  @override
+  String get fcUndo => 'Annuler';
+
+  @override
+  String get fcRedo => 'Rétablir';
+
+  @override
+  String get fcDelete => 'Supprimer';
+
+  @override
+  String get fcDuplicate => 'Dupliquer';
+
+  @override
+  String get fcCopy => 'Copier';
+
+  @override
+  String get fcCut => 'Couper';
+
+  @override
+  String get fcPaste => 'Coller';
+
+  @override
+  String get fcSelectAll => 'Tout sélectionner';
+
+  @override
+  String get fcGroup => 'Grouper';
+
+  @override
+  String get fcUngroup => 'Dissocier';
+
+  @override
+  String get fcEditText => 'Modifier le texte';
+
+  @override
+  String get fcZoomIn => 'Zoom avant';
+
+  @override
+  String get fcZoomOut => 'Zoom arrière';
+
+  @override
+  String get fcFitToScreen => 'Ajuster à l\'écran';
+
+  @override
+  String get fcActualSize => 'Taille réelle';
+
+  @override
+  String get fcCenterOnSelection => 'Centrer sur la sélection';
+
+  @override
+  String get fcSnapToGrid => 'Aligner sur la grille';
+
+  @override
+  String get fcShowGrid => 'Afficher la grille';
+
+  @override
+  String get fcPanTool => 'Outil de déplacement';
+
+  @override
+  String get fcSelectTool => 'Outil de sélection';
+
+  @override
+  String get fcAddStep => 'Ajouter une étape ici';
+
+  @override
+  String get fcPalette => 'Formes';
+
+  @override
+  String get fcProperties => 'Propriétés';
+
+  @override
+  String get fcText => 'Texte';
+
+  @override
+  String get fcNote => 'Note';
+
+  @override
+  String get fcType => 'Type';
+
+  @override
+  String get fcShape => 'Forme';
+
+  @override
+  String get fcFillColor => 'Couleur de remplissage';
+
+  @override
+  String get fcLabel => 'Libellé';
+
+  @override
+  String get fcCondition => 'Condition';
+
+  @override
+  String get fcRoute => 'Connecteur';
+
+  @override
+  String get fcDirection => 'Flèches';
+
+  @override
+  String get fcLineStyle => 'Trait';
+
+  @override
+  String get fcTitle => 'Titre';
+
+  @override
+  String get fcNothingSelected => 'Rien n\'est sélectionné';
+
+  @override
+  String get fcManySelected => 'Plusieurs éléments sélectionnés';
+
+  @override
+  String get fcDefaultColor => 'Par défaut';
+
+  @override
+  String get fcTextColor => 'Couleur du texte';
+
+  @override
+  String get fcLineColor => 'Couleur du trait';
+
+  @override
+  String get fcBold => 'Gras';
+
+  @override
+  String get fcItalic => 'Italique';
+
+  @override
+  String get fcFontSize => 'Taille du texte';
+
+  @override
+  String get fcTags => 'Étiquettes (séparées par des virgules)';
+
+  @override
+  String get fcIcon => 'Icône';
+
+  @override
+  String get fcLineWidth => 'Épaisseur du trait';
+
+  @override
+  String get fcResetRoute => 'Réinitialiser le tracé';
+
+  @override
+  String get fcWaypoints => 'Points de pliage';
+
+  @override
+  String get fcLanes => 'Couloirs';
+
+  @override
+  String get fcAddLane => 'Ajouter un couloir';
+
+  @override
+  String get fcLaneSize => 'Largeur du couloir';
+
+  @override
+  String get fcMoveEarlier => 'Monter';
+
+  @override
+  String get fcMoveLater => 'Descendre';
+
+  @override
+  String get fcDeleteLane => 'Supprimer le couloir';
+
+  @override
+  String get fcLaneOrientation => 'Sens des couloirs';
+
+  @override
+  String get fcLaneRows => 'Lignes';
+
+  @override
+  String get fcLaneColumns => 'Colonnes';
+
+  @override
+  String get fcProfile => 'Vérifications';
+
+  @override
+  String get fcProfileBasic => 'De base';
+
+  @override
+  String get fcProfileProcess => 'Processus';
+
+  @override
+  String get fcProfileStrict => 'Strict';
+
+  @override
+  String get fcOpenSubprocess => 'Ouvrir le sous-processus';
+
+  @override
+  String get fcCreateSubprocess => 'Créer un sous-processus';
+
+  @override
+  String get fcAutoLayout => 'Disposition automatique';
+
+  @override
+  String get fcLayoutTb => 'De haut en bas';
+
+  @override
+  String get fcLayoutBt => 'De bas en haut';
+
+  @override
+  String get fcLayoutLr => 'De gauche à droite';
+
+  @override
+  String get fcLayoutRl => 'De droite à gauche';
+
+  @override
+  String get fcApply => 'Appliquer';
+
+  @override
+  String get fcCancel => 'Annuler';
+
+  @override
+  String get fcSearch => 'Rechercher';
+
+  @override
+  String get fcAllTypes => 'Tous les types';
+
+  @override
+  String get fcNoMatches => 'Aucun résultat';
+
+  @override
+  String get fcPrevious => 'Précédent';
+
+  @override
+  String get fcNext => 'Suivant';
+
+  @override
+  String get fcSelectUpstream => 'Sélectionner le chemin entrant';
+
+  @override
+  String get fcSelectDownstream => 'Sélectionner le chemin sortant';
+
+  @override
+  String get fcSelectConnected => 'Sélectionner les éléments liés';
+
+  @override
+  String get fcEditLabel => 'Modifier le libellé';
+
+  @override
+  String get fcDiagnostics => 'Vérification du diagramme';
+
+  @override
+  String get fcNoProblems => 'Aucun problème trouvé.';
+
+  @override
+  String get fcMiniMap => 'Vue d\'ensemble';
+
+  @override
+  String get fcTypeStart => 'Début';
+
+  @override
+  String get fcTypeEnd => 'Fin';
+
+  @override
+  String get fcTypeProcess => 'Processus';
+
+  @override
+  String get fcTypeDecision => 'Décision';
+
+  @override
+  String get fcTypeInput => 'Entrée';
+
+  @override
+  String get fcTypeOutput => 'Sortie';
+
+  @override
+  String get fcTypeDocument => 'Document';
+
+  @override
+  String get fcTypeDatabase => 'Base de données';
+
+  @override
+  String get fcTypeSubprocess => 'Sous-processus';
+
+  @override
+  String get fcTypeConnector => 'Connecteur';
+
+  @override
+  String get fcTypeManualOperation => 'Opération manuelle';
+
+  @override
+  String get fcTypeAnnotation => 'Annotation';
+
+  @override
+  String get fcExportPng => 'Exporter en image (PNG)';
+
+  @override
+  String get fcExportJson => 'Exporter en fichier d\'organigramme (JSON)';
+
+  @override
+  String get fcExportFailed => 'L\'organigramme n\'a pas pu être exporté.';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override
