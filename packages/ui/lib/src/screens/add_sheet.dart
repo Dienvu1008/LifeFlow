@@ -3,6 +3,8 @@
 // is needed to plan it, a Task | Event switch above that keeps what was
 // typed, and "Open the full page" for the rest (list, colour, calendar,
 // files, checklist, reminders). Editing an item stays on its own page.
+import 'dart:math' as math;
+
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +21,13 @@ import 'schedule_editor.dart' show EditorError, EditorSection, readPlanningDefau
 import 'task_page.dart' show openTaskPage;
 
 enum AddKind { task, event }
+
+/// UX27: the most a sheet from the bottom takes: all the room above the
+/// keyboard while it is up (the sheet itself keeps clear of the status bar
+/// and its handle), 90 % of the screen when it is down.
+double sheetMaxHeight(MediaQueryData m) {
+  return math.max(0.0, m.size.height - m.viewInsets.bottom) * (m.viewInsets.bottom > 0 ? 1 : 0.9);
+}
 
 /// What was added: its kind and id.
 typedef Added = ({AddKind kind, String id});
@@ -42,6 +51,9 @@ Future<Added?> showAddSheet(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
+    // UX27: over the whole app, so the keyboard is made room for once (a
+    // tab's own navigator sits in a body that already shrinks for it).
+    useRootNavigator: true,
     builder: (_) => AddSheet(
       kind: kind,
       parentId: parentId,
@@ -246,7 +258,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
       key: const Key('add-sheet'),
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: (media.size.height - media.viewInsets.bottom) * 0.9),
+        constraints: BoxConstraints(maxHeight: sheetMaxHeight(media)),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 16, 8),
