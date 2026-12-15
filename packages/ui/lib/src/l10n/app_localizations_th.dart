@@ -1971,6 +1971,43 @@ class AppLocalizationsTh extends AppLocalizations {
   String get navArrangeDone => 'เสร็จ';
 
   @override
+  String get docNewFolder => 'โฟลเดอร์ใหม่';
+
+  @override
+  String get docRenameFolder => 'เปลี่ยนชื่อโฟลเดอร์';
+
+  @override
+  String get docNotInFolder => 'ไม่อยู่ในโฟลเดอร์';
+
+  @override
+  String get docMoveToFolder => 'ย้ายไปโฟลเดอร์…';
+
+  @override
+  String get docPickFolder => 'ย้ายไปโฟลเดอร์ใด';
+
+  @override
+  String get docNoFolder => 'ไม่มีโฟลเดอร์';
+
+  @override
+  String docFolderTrashed(String title) {
+    return 'ย้าย \"$title\" พร้อมเอกสารไปที่ถังขยะแล้ว';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'เอกสาร $count รายการ',
+      zero: 'ว่าง',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => 'ยังไม่มีเอกสารในโฟลเดอร์นี้';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

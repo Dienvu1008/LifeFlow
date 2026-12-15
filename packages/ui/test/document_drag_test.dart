@@ -11,7 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui/src/documents/documents_screen.dart';
+import 'package:ui/src/documents/document_rows.dart';
 import 'package:ui/src/overview_tree.dart' show DropZone;
 
 import 'documents_flow_test.dart' show openDocuments, pumpApp, world;
@@ -29,21 +29,26 @@ final tree = [n('A'), n('A1', parent: 'A'), n('A2', parent: 'A'), n('B'), n('C')
 
 void main() {
   group('the rule', () {
-    DocumentDrop? drop(String dragged, String target, DropZone z, {Set<String> collapsed = const {}}) =>
-        resolveDocumentDrop(tree, collapsed, dragged, target, z);
+    /// Where [dragged] lands on [target]'s row, as (parentId, afterId).
+    (String?, String?)? drop(String dragged, String target, DropZone z, {Set<String> collapsed = const {}}) {
+      final ix = DocIndex(tree, const []);
+      final rows = documentRows(ix, collapsed);
+      final p = resolveDocDrop(ix, rows, dragged, rows.indexWhere((r) => r.id == target), z, 0);
+      return p is MoveDocPlan ? (p.parentId, p.afterId) : null;
+    }
 
     test('before, into and after a row', () {
-      expect(drop('C', 'B', DropZone.before), (parentId: null, afterId: 'A'));
-      expect(drop('C', 'A', DropZone.before), (parentId: null, afterId: null), reason: 'first at the top');
-      expect(drop('C', 'B', DropZone.into), (parentId: 'B', afterId: null));
-      expect(drop('C', 'A', DropZone.into), (parentId: 'A', afterId: 'A2'), reason: 'its last subdocument');
-      expect(drop('A1', 'B', DropZone.after), (parentId: null, afterId: 'B'));
-      expect(drop('B', 'A2', DropZone.before), (parentId: 'A', afterId: 'A1'));
+      expect(drop('C', 'B', DropZone.before), (null, 'A'));
+      expect(drop('C', 'A', DropZone.before), (null, null), reason: 'first at the top');
+      expect(drop('C', 'B', DropZone.into), ('B', null));
+      expect(drop('C', 'A', DropZone.into), ('A', 'A2'), reason: 'its last subdocument');
+      expect(drop('A1', 'B', DropZone.after), (null, 'B'));
+      expect(drop('B', 'A2', DropZone.before), ('A', 'A1'));
     });
 
     test('after an open row with subdocuments: its first one; folded: after it', () {
-      expect(drop('C', 'A', DropZone.after), (parentId: 'A', afterId: null));
-      expect(drop('C', 'A', DropZone.after, collapsed: {'A'}), (parentId: null, afterId: 'A'));
+      expect(drop('C', 'A', DropZone.after), ('A', null));
+      expect(drop('C', 'A', DropZone.after, collapsed: {'A'}), (null, 'A'));
     });
 
     test('never into itself or under it; where it already is: nothing', () {
@@ -53,7 +58,7 @@ void main() {
       expect(drop('B', 'A', DropZone.after, collapsed: {'A'}), isNull, reason: 'B is after A already');
       expect(drop('B', 'C', DropZone.before), isNull);
       expect(drop('A2', 'A1', DropZone.after), isNull);
-      expect(drop('A1', 'A2', DropZone.after), (parentId: 'A', afterId: 'A2'));
+      expect(drop('A1', 'A2', DropZone.after), ('A', 'A2'));
       expect(drop('x', 'A', DropZone.into), isNull);
     });
   });

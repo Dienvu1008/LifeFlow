@@ -643,10 +643,27 @@ class SyncReviews extends Table {
 
 /// A document (ADR-0066): one record, its body one value in LifeFlow's own
 /// block format (`DocumentBody.encode`). Confidential (data-classification).
+/// UX28 (schema v29, ADR-0144): one level of folders for documents, as the
+/// Overview's lists are for tasks. A top-level document is in one folder or
+/// in none; a subdocument goes with its top-level document.
+@DataClassName('DocumentFolderRow')
+class DocumentFolders extends Table with SyncableColumns {
+  TextColumn get title => text()();
+  IntColumn get colorIndex => integer().nullable()();
+  TextColumn get orderKey => text().withDefault(const Constant('a0'))();
+  DateTimeColumn get archivedAt => dateTime().nullable()();
+  DateTimeColumn get purgedAt => dateTime().nullable()();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DataClassName('DocumentRow')
 class Documents extends Table with SyncableColumns {
   /// The document it sits under in the tree, or null at the top (DOC-001).
   TextColumn get parentId => text().nullable()();
+  /// UX28 (schema v29, ADR-0144): the folder of a top-level document (null:
+  /// none; a subdocument's is not read: it goes with its top-level one).
+  TextColumn get folderId => text().nullable()();
   TextColumn get title => text()();
   TextColumn get body => text()();
   TextColumn get orderKey => text().withDefault(const Constant('a0'))();

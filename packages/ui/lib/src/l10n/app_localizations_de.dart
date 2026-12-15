@@ -2004,6 +2004,44 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navArrangeDone => 'Fertig';
 
   @override
+  String get docNewFolder => 'Neuer Ordner';
+
+  @override
+  String get docRenameFolder => 'Ordner umbenennen';
+
+  @override
+  String get docNotInFolder => 'In keinem Ordner';
+
+  @override
+  String get docMoveToFolder => 'In Ordner verschieben…';
+
+  @override
+  String get docPickFolder => 'In welchen Ordner?';
+
+  @override
+  String get docNoFolder => 'Kein Ordner';
+
+  @override
+  String docFolderTrashed(String title) {
+    return '„$title“ mit seinen Dokumenten in den Papierkorb verschoben.';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dokumente',
+      one: '1 Dokument',
+      zero: 'Leer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => 'In diesem Ordner sind noch keine Dokumente.';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

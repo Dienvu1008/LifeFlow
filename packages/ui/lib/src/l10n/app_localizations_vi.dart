@@ -1988,6 +1988,43 @@ class AppLocalizationsVi extends AppLocalizations {
   String get navArrangeDone => 'Xong';
 
   @override
+  String get docNewFolder => 'Thư mục mới';
+
+  @override
+  String get docRenameFolder => 'Đổi tên thư mục';
+
+  @override
+  String get docNotInFolder => 'Không thuộc thư mục';
+
+  @override
+  String get docMoveToFolder => 'Chuyển vào thư mục…';
+
+  @override
+  String get docPickFolder => 'Chuyển vào thư mục nào?';
+
+  @override
+  String get docNoFolder => 'Không thư mục';
+
+  @override
+  String docFolderTrashed(String title) {
+    return 'Đã chuyển \"$title\" cùng các tài liệu của nó vào thùng rác.';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tài liệu',
+      zero: 'Trống',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => 'Thư mục này chưa có tài liệu nào.';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

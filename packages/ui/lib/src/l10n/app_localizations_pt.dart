@@ -1997,6 +1997,44 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navArrangeDone => 'Concluído';
 
   @override
+  String get docNewFolder => 'Nova pasta';
+
+  @override
+  String get docRenameFolder => 'Renomear pasta';
+
+  @override
+  String get docNotInFolder => 'Fora de pastas';
+
+  @override
+  String get docMoveToFolder => 'Mover para pasta…';
+
+  @override
+  String get docPickFolder => 'Para qual pasta?';
+
+  @override
+  String get docNoFolder => 'Nenhuma pasta';
+
+  @override
+  String docFolderTrashed(String title) {
+    return '\"$title\" foi para a lixeira com os seus documentos.';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documentos',
+      one: '1 documento',
+      zero: 'Vazia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => 'Ainda não há documentos nesta pasta.';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

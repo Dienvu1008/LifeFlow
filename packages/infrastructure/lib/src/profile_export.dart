@@ -332,6 +332,12 @@ class ProfileExport {
         map.putIfAbsent(k.exportKey, () => <Object?>[]);
       }
     }
+    if (fromSchema < 29) {
+      // Schema v29 (ADR-0144): no document was in a folder.
+      for (final r in (map['documents'] as List? ?? const []).whereType<Map>()) {
+        r.putIfAbsent('folderId', () => null);
+      }
+    }
     if (fromSchema < 27) {
       // Schema v27 (ADR-0122): events had no notes.
       for (final r in (map['events'] as List? ?? const []).whereType<Map>()) {

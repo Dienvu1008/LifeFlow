@@ -135,6 +135,7 @@ void main() {
         'aiSession' => (await (db.select(db.aiSessions)..where((t) => t.id.equals(id))).getSingle()).version,
         'aiProposal' => (await (db.select(db.aiProposals)..where((t) => t.id.equals(id))).getSingle()).version,
         'taskList' => (await (db.select(db.taskLists)..where((t) => t.id.equals(id))).getSingle()).version,
+        'documentFolder' => (await (db.select(db.documentFolders)..where((t) => t.id.equals(id))).getSingle()).version,
         'workspaceSettings' => (await (db.select(db.workspaceSettings)..where((t) => t.id.equals(id))).getSingle()).version,
         _ => (await (db.select(db.profiles)..where((t) => t.id.equals(id))).getSingle()).version,
       };
@@ -150,6 +151,7 @@ void main() {
   const calendarHandler = CalendarCommandHandler();
   const focusHandler = FocusCommandHandler();
   const listHandler = ListCommandHandler();
+  const folderHandler = DocumentFolderCommandHandler();
   const measurementHandler = MeasurementCommandHandler();
   const closeHandler = PeriodCloseHandler();
   const goalHandler = GoalCommandHandler();
@@ -395,6 +397,15 @@ void main() {
           (v, op) => command('CreateList', {'op': 'create', 'id': 'l1', 'title': 'Work', 'colorIndex': 1}, opId: op, expected: v)),
       ('list2.create', listHandler, 'taskList', 'l2',
           (v, op) => command('CreateList', {'op': 'create', 'id': 'l2', 'title': 'Home'}, opId: op, expected: v)),
+      // UX28 (ADR-0144): a folder of documents, and one with a document in it to the trash.
+      ('folder.create', folderHandler, 'documentFolder', 'df1',
+          (v, op) => command('CreateDocumentFolder', {'op': 'create', 'id': 'df1', 'title': 'Work'}, opId: op, expected: v)),
+      ('folder.rename', folderHandler, 'documentFolder', 'df1',
+          (v, op) => command('RenameDocumentFolder', {'op': 'rename', 'id': 'df1', 'title': 'Job'}, opId: op, expected: v)),
+      ('folder.trash', folderHandler, 'documentFolder', 'df1',
+          (v, op) => command('TrashDocumentFolder', {'op': 'trash', 'id': 'df1'}, opId: op, expected: v)),
+      ('folder.restore', folderHandler, 'documentFolder', 'df1',
+          (v, op) => command('RestoreDocumentFolder', {'op': 'restore', 'id': 'df1'}, opId: op, expected: v)),
       ('list.rename', listHandler, 'taskList', 'l1',
           (v, op) => command('RenameList', {'op': 'rename', 'id': 'l1', 'title': 'Office'}, opId: op, expected: v)),
       ('list.setColor', listHandler, 'taskList', 'l1',

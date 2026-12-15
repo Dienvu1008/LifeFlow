@@ -12,6 +12,7 @@ import 'package:uuid/uuid.dart';
 
 import 'app_database.dart';
 import 'document_command_handler.dart';
+import 'document_folder_handler.dart';
 import 'event_command_handlers.dart';
 import 'list_command_handler.dart';
 import 'profile_store.dart';
@@ -33,6 +34,7 @@ class DriftShelfService implements ShelfService, ShelfQueries {
         ShelfKind.task => 'task',
         ShelfKind.event => 'event',
         ShelfKind.document => 'document',
+        ShelfKind.folder => 'documentFolder',
       };
 
   static String _word(ShelfKind k) => switch (k) {
@@ -40,6 +42,7 @@ class DriftShelfService implements ShelfService, ShelfQueries {
         ShelfKind.task => 'Task',
         ShelfKind.event => 'Event',
         ShelfKind.document => 'Document',
+        ShelfKind.folder => 'DocumentFolder',
       };
 
   // ---- commands -----------------------------------------------------------------
@@ -83,6 +86,7 @@ class DriftShelfService implements ShelfService, ShelfQueries {
         ShelfKind.list => _run(kind, const ListCommandHandler(), 'RestoreList', 'restore', id),
         ShelfKind.event => _run(kind, const EventCommandHandler(), 'RestoreEvent', 'restore', id),
         ShelfKind.document => _run(kind, const DocumentCommandHandler(), 'RestoreDocument', 'restore', id),
+        ShelfKind.folder => _run(kind, const DocumentFolderCommandHandler(), 'RestoreDocumentFolder', 'restore', id),
       };
 
   @override
@@ -120,7 +124,7 @@ class DriftShelfService implements ShelfService, ShelfQueries {
   Stream<List<ShelfEntry>> _watch(Future<List<ShelfEntry>> Function() read) async* {
     yield await read();
     yield* db
-        .tableUpdates(TableUpdateQuery.onAllTables([db.taskLists, db.tasks, db.events, db.documents]))
+        .tableUpdates(TableUpdateQuery.onAllTables([db.taskLists, db.tasks, db.events, db.documents, db.documentFolders]))
         .asyncMap((_) => read());
   }
 
@@ -147,6 +151,9 @@ class DriftShelfService implements ShelfService, ShelfQueries {
         moment = r == null ? null : flag(r.deletedAt, r.archivedAt);
       case ShelfKind.document:
         final r = await (db.select(db.documents)..where((d) => d.id.equals(id) & d.workspaceId.equals(ws))).getSingleOrNull();
+        moment = r == null ? null : flag(r.deletedAt, r.archivedAt);
+      case ShelfKind.folder:
+        final r = await (db.select(db.documentFolders)..where((f) => f.id.equals(id) & f.workspaceId.equals(ws))).getSingleOrNull();
         moment = r == null ? null : flag(r.deletedAt, r.archivedAt);
       case ShelfKind.event:
         break;
@@ -193,6 +200,15 @@ class DriftShelfService implements ShelfService, ShelfQueries {
         await tasksUnder(parent: id, depth: 1);
       case ShelfKind.document:
         await docsUnder(id, 1);
+      case ShelfKind.folder:
+        final q = db.select(db.documents)
+          ..where((d) => d.workspaceId.equals(ws) & d.folderId.equals(id) & d.parentId.isNull())
+          ..orderBy([(d) => OrderingTerm.asc(d.orderKey), (d) => OrderingTerm.asc(d.id)]);
+        for (final d in await q.get()) {
+          if (!went(d.deletedAt, d.archivedAt, d.purgedAt, at) || !seen.add(d.id)) continue;
+          out.add(ShelfEntry(kind: ShelfKind.document, id: d.id, title: d.title, at: at, depth: 1));
+          await docsUnder(d.id, 2);
+        }
       case ShelfKind.event:
         break;
     }
@@ -226,9 +242,17 @@ class DriftShelfService implements ShelfService, ShelfQueries {
         events[e.id] = (id: e.id, title: e.title, flag: flagOf(e.deletedAt, e.archivedAt), parent: null, list: e.listId);
       }
     }
+    final folders = <String, _Rec>{};
+    final folderTitles = <String, String>{};
+    for (final f in await (db.select(db.documentFolders)..where((f) => f.workspaceId.equals(ws))).get()) {
+      folderTitles[f.id] = f.title;
+      if (shown(f.deletedAt, f.archivedAt, f.purgedAt)) {
+        folders[f.id] = (id: f.id, title: f.title, flag: flagOf(f.deletedAt, f.archivedAt), parent: null, list: null);
+      }
+    }
     for (final d in await (db.select(db.documents)..where((d) => d.workspaceId.equals(ws))).get()) {
       if (shown(d.deletedAt, d.archivedAt, d.purgedAt)) {
-        docs[d.id] = (id: d.id, title: d.title, flag: flagOf(d.deletedAt, d.archivedAt), parent: d.parentId, list: null);
+        docs[d.id] = (id: d.id, title: d.title, flag: flagOf(d.deletedAt, d.archivedAt), parent: d.parentId, list: d.folderId);
       }
     }
 
@@ -270,7 +294,11 @@ class DriftShelfService implements ShelfService, ShelfQueries {
     final docTops = <String, _Rec>{};
     for (final r in docs.values) {
       final t = top(docs, r);
-      if (t.id != r.id) {
+      // UX28: what went with its folder counts for the folder.
+      final folder = t.parent == null && t.list != null ? folders[t.list] : null;
+      if (folder != null && same(folder.flag, r.flag)) {
+        within(folder.id);
+      } else if (t.id != r.id) {
         within(t.id);
       } else {
         docTops[r.id] = r;
@@ -284,7 +312,10 @@ class DriftShelfService implements ShelfService, ShelfQueries {
       if (list != null && same(list.flag, r.flag)) continue;
       out.add(entry(ShelfKind.event, r, place: r.list == null ? null : listTitles[r.list]));
     }
-    out.addAll([for (final r in docTops.values) entry(ShelfKind.document, r)]);
+    out.addAll([for (final r in folders.values) entry(ShelfKind.folder, r)]);
+    out.addAll([
+      for (final r in docTops.values) entry(ShelfKind.document, r, place: r.parent == null && r.list != null ? folderTitles[r.list] : null)
+    ]);
     out.sort((a, b) => b.at != a.at ? b.at.compareTo(a.at) : a.id.compareTo(b.id));
     return out;
   }

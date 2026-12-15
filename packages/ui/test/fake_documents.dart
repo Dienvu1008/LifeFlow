@@ -15,12 +15,21 @@ class FakeDoc {
   String title;
   DocumentBody body;
   String? parentId;
+  String? folderId; // UX28
   int order;
   int version = 1;
   bool trashed = false;
   bool unreadable = false;
   String? changedBy;
   final revisions = <DocumentRevisionView>[];
+}
+
+class FakeFolder {
+  FakeFolder(this.id, this.title, {this.colorIndex});
+  final String id;
+  String title;
+  int? colorIndex;
+  bool trashed = false;
 }
 
 class FakeDocuments implements DocumentService, DocumentQueries, SearchQueries, AttachmentService {
@@ -56,9 +65,10 @@ class FakeDocuments implements DocumentService, DocumentQueries, SearchQueries, 
   static DocumentBody text(String s) => DocumentBody([DocBlock('b1', BlockType.paragraph, runs: [TextRun(s)])]);
 
   /// Test setup: a document (and its first revision).
-  String put(String title, {String? parentId, DocumentBody? body, String? id}) {
+  String put(String title, {String? parentId, DocumentBody? body, String? id, String? folderId}) {
     final d = FakeDoc(id ?? 'd${_n++}', title, body ?? DocumentBody([DocBlock('b1', BlockType.paragraph)]),
-        parentId: parentId, order: _clock++);
+        parentId: parentId, order: _clock++)
+      ..folderId = parentId == null ? folderId : null;
     docs[d.id] = d;
     _revision(d, RevisionReason.save);
     _changes.add(null);
@@ -81,21 +91,21 @@ class FakeDocuments implements DocumentService, DocumentQueries, SearchQueries, 
   // --- DocumentService ---------------------------------------------------------
 
   @override
-  Future<CommandResult> create(String title, {String? parentId, String? afterId}) async {
-    calls.add('doc.create:$title:$parentId');
+  Future<CommandResult> create(String title, {String? parentId, String? folderId, String? afterId}) async {
+    calls.add('doc.create:$title:$parentId${folderId == null ? '' : ':in=$folderId'}');
     final f = _failure();
     if (f != null) return f;
-    final id = put(title, parentId: parentId);
+    final id = put(title, parentId: parentId, folderId: folderId);
     _revisionBodies['$id-r1'] = docs[id]!.body;
     return CommandOk(id, Version.initial, const []);
   }
 
   @override
-  Future<CommandResult> createPdf(String title, AttachmentRef file, {String? parentId, String? afterId}) async {
-    calls.add('doc.createPdf:$title:${file.name}:$parentId');
+  Future<CommandResult> createPdf(String title, AttachmentRef file, {String? parentId, String? folderId, String? afterId}) async {
+    calls.add('doc.createPdf:$title:${file.name}:$parentId${folderId == null ? '' : ':in=$folderId'}');
     final f = _failure();
     if (f != null) return f;
-    final id = put(title, parentId: parentId, body: DocumentBody.pdf('b1', file));
+    final id = put(title, parentId: parentId, folderId: folderId, body: DocumentBody.pdf('b1', file));
     _revisionBodies['$id-r1'] = docs[id]!.body;
     return CommandOk(id, Version.initial, const []);
   }
@@ -124,14 +134,16 @@ class FakeDocuments implements DocumentService, DocumentQueries, SearchQueries, 
   Future<CommandResult> rename(String id, String title) => save(id, title: title, body: docs[id]!.body);
 
   @override
-  Future<CommandResult> move(String id, {String? parentId, String? afterId}) async {
-    calls.add('doc.move:$id:$parentId');
+  Future<CommandResult> move(String id, {String? parentId, String? folderId, String? afterId}) async {
+    calls.add('doc.move:$id:$parentId${folderId == null ? '' : ':in=$folderId'}');
     if (afterId != null) calls.add('doc.after:$id:$afterId');
-    docs[id]!.parentId = parentId;
+    docs[id]!
+      ..parentId = parentId
+      ..folderId = parentId == null ? folderId : null;
     // P06b W5: the place among its siblings, as the real service keeps it.
     final all = [for (final d in docs.values) if (d.id != id) d]..sort((a, b) => a.order.compareTo(b.order));
     final at = afterId == null
-        ? all.indexWhere((d) => d.parentId == parentId)
+        ? all.indexWhere((d) => d.parentId == parentId && (parentId != null || d.folderId == folderId))
         : all.indexWhere((d) => d.id == afterId) + 1;
     all.insert(at < 0 ? all.length : at, docs[id]!);
     for (final (i, d) in all.indexed) {
@@ -217,7 +229,94 @@ class FakeDocuments implements DocumentService, DocumentQueries, SearchQueries, 
   // --- DocumentQueries ---------------------------------------------------------
 
   DocumentNodeView _node(FakeDoc d) =>
-      DocumentNodeView(id: d.id, title: d.title, parentId: d.parentId, orderKey: '${d.order}', kind: d.body.kind);
+      DocumentNodeView(
+          id: d.id,
+          title: d.title,
+          parentId: d.parentId,
+          orderKey: '${d.order}',
+          kind: d.body.kind,
+          folderId: d.parentId == null && folders.any((f) => f.id == d.folderId && !f.trashed) ? d.folderId : null);
+
+  // --- UX28: folders ----------------------------------------------------------------
+  final folders = <FakeFolder>[];
+
+  /// Test setup: a folder at the end.
+  String putFolder(String title, {int? colorIndex}) {
+    final f = FakeFolder('f${_n++}', title, colorIndex: colorIndex);
+    folders.add(f);
+    _changes.add(null);
+    return f.id;
+  }
+
+  CommandResult _folderDone(String id, String call) {
+    calls.add(call);
+    if (_failure() case final f?) return f;
+    _changes.add(null);
+    return CommandOk(id, Version.initial, const []);
+  }
+
+  FakeFolder _f(String id) => folders.firstWhere((f) => f.id == id);
+
+  @override
+  Future<CommandResult> createFolder(String title) async {
+    final r = _folderDone('', 'doc.folder.create:$title');
+    if (r is! CommandOk) return r;
+    return CommandOk(putFolder(title), Version.initial, const []);
+  }
+
+  @override
+  Future<CommandResult> renameFolder(String id, String title) async {
+    _f(id).title = title;
+    return _folderDone(id, 'doc.folder.rename:$id:$title');
+  }
+
+  @override
+  Future<CommandResult> setFolderColor(String id, int? colorIndex) async {
+    _f(id).colorIndex = colorIndex;
+    return _folderDone(id, 'doc.folder.colour:$id:$colorIndex');
+  }
+
+  @override
+  Future<CommandResult> moveFolder(String id, {String? afterId}) async {
+    final f = _f(id);
+    folders.remove(f);
+    folders.insert(afterId == null ? 0 : folders.indexWhere((x) => x.id == afterId) + 1, f);
+    return _folderDone(id, 'doc.folder.move:$id:$afterId');
+  }
+
+  @override
+  Future<CommandResult> trashFolder(String id) async {
+    _f(id).trashed = true;
+    for (final d in docs.values.where((d) => d.parentId == null && d.folderId == id).toList()) {
+      for (final s in _subtree(d.id)) {
+        s.trashed = true;
+      }
+    }
+    return _folderDone(id, 'doc.folder.trash:$id');
+  }
+
+  @override
+  Future<CommandResult> restoreFolder(String id) async {
+    _f(id).trashed = false;
+    for (final d in docs.values.where((d) => d.parentId == null && d.folderId == id).toList()) {
+      for (final s in _subtree(d.id)) {
+        s.trashed = false;
+      }
+    }
+    return _folderDone(id, 'doc.folder.restore:$id');
+  }
+
+  @override
+  Stream<List<DocumentFolderView>> watchFolders() async* {
+    List<DocumentFolderView> now() => [
+          for (final (i, f) in folders.indexed)
+            if (!f.trashed) DocumentFolderView(id: f.id, title: f.title, orderKey: '$i', colorIndex: f.colorIndex)
+        ];
+    yield now();
+    await for (final _ in _changes.stream) {
+      yield now();
+    }
+  }
 
   List<DocumentNodeView> _tree() {
     final live = [for (final d in docs.values) if (!d.trashed) d]..sort((a, b) => a.order.compareTo(b.order));

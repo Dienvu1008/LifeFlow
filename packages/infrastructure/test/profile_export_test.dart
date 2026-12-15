@@ -153,6 +153,7 @@ void main() {
         'time_checklists', // UX6 (schema v23): a record kind
         'series_variations', // UX8 (schema v25): a record kind
         'document_pins', // UX25 (schema v28): a record kind
+        'document_folders', // UX28 (schema v29): a record kind
       });
       expect(host.db.allTables.length,
           exportedTables.length + notExportedTables.length);

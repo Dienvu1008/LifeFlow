@@ -7,7 +7,7 @@ import 'record_kinds.dart';
 
 /// Why the list, task and event rows of [records] cannot be restored, or null.
 String? organizeRowsError(Map<String, List<Row>> records) {
-  for (final (kind, what) in const [('taskList', 'a list'), ('task', 'a task'), ('event', 'an event')]) {
+  for (final (kind, what) in const [('taskList', 'a list'), ('task', 'a task'), ('event', 'an event'), ('documentFolder', 'a folder')]) {
     for (final r in records[kind] ?? const <Row>[]) {
       final c = r['colorIndex'];
       if (c != null && (c is! int || itemColorError(c) != null)) return '$what has an unknown colour';

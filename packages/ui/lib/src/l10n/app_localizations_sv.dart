@@ -1996,6 +1996,44 @@ class AppLocalizationsSv extends AppLocalizations {
   String get navArrangeDone => 'Klar';
 
   @override
+  String get docNewFolder => 'Ny mapp';
+
+  @override
+  String get docRenameFolder => 'Byt namn på mappen';
+
+  @override
+  String get docNotInFolder => 'Inte i någon mapp';
+
+  @override
+  String get docMoveToFolder => 'Flytta till mapp…';
+
+  @override
+  String get docPickFolder => 'Till vilken mapp?';
+
+  @override
+  String get docNoFolder => 'Ingen mapp';
+
+  @override
+  String docFolderTrashed(String title) {
+    return '”$title” flyttades till papperskorgen med sina dokument.';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dokument',
+      one: '1 dokument',
+      zero: 'Tom',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => 'Det finns inga dokument i den här mappen än.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

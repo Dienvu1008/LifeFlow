@@ -1937,6 +1937,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String get navArrangeDone => '완료';
 
   @override
+  String get docNewFolder => '새 폴더';
+
+  @override
+  String get docRenameFolder => '폴더 이름 바꾸기';
+
+  @override
+  String get docNotInFolder => '폴더 없음';
+
+  @override
+  String get docMoveToFolder => '폴더로 이동…';
+
+  @override
+  String get docPickFolder => '어느 폴더로 옮길까요?';
+
+  @override
+  String get docNoFolder => '폴더 없음';
+
+  @override
+  String docFolderTrashed(String title) {
+    return '\"$title\"을(를) 문서와 함께 휴지통으로 옮겼습니다.';
+  }
+
+  @override
+  String docFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '문서 $count개',
+      zero: '비어 있음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docFolderEmpty => '이 폴더에는 아직 문서가 없습니다.';
+
+  @override
   String get navGoals => '목표';
 
   @override

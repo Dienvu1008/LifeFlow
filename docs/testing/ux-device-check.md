@@ -244,3 +244,11 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | | | **UX27: the add sheet above the keyboard (ADR-0143)** | | |
 | 203 | Android | Overview: + then New task (and New event; and a slot's New task on the Calendar) | The keyboard comes up; the title field shows above "Open the full page" and "Add"; typing goes into the title | **auto (add_sheet_keyboard_test) + anh** |
 | 204 | Android | Calendar slot → Schedule a task here → the search button, type | The search field and the list stay above the keyboard | **anh** |
+| | | **UX28: folders of documents (ADR-0144)** | | |
+| 205 | Both | Documents: + then New folder; give it a name | It shows first, above "Not in a folder" and the documents in none | **auto (document_folders_test) + anh** |
+| 206 | Both | Drag a document onto a folder's row (long press on the phone, the handle on Windows) | It goes first in that folder, one step in; the folder opens | **auto + anh** |
+| 207 | Both | Drag a document just below another, then move the finger right (or left) | Right: it goes under that document; left: out to its parent's level | **auto + anh** |
+| 208 | Both | Drag a folder above another; fold it; restart the app | The new order; still folded | **auto + anh** |
+| 209 | Both | A folder's menu: Rename, Colour, To the trash, then Undo | Renamed and coloured; gone with its documents, then back with them | **auto + anh** |
+| 210 | Both | Grid view | Folders as cards first; a tap opens one; + New document goes in it; Back leaves it | **auto + anh** |
+| 211 | Both | The other device after a sync | The same folders, with the same documents in them | **anh** |
