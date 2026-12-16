@@ -18,6 +18,7 @@ import '../l10n.dart';
 import '../messages.dart';
 import '../providers.dart';
 import '../task_actions.dart' show showMessage;
+import 'document_page.dart' show openDocumentPage;
 
 /// From this width the shapes and the properties sit beside the canvas.
 const flowchartWideLayout = 960.0;
@@ -65,6 +66,7 @@ class FlowchartDocumentEditor extends ConsumerStatefulWidget {
 class _FlowchartDocumentEditorState extends ConsumerState<FlowchartDocumentEditor> {
   // Read at the start: the page saves in dispose, when ref is gone.
   late final DocumentService _service;
+  late final DocumentQueries _queries;
   FlowchartController? _c;
   late String _blockId;
 
@@ -82,12 +84,14 @@ class _FlowchartDocumentEditorState extends ConsumerState<FlowchartDocumentEdito
   void initState() {
     super.initState();
     _service = ref.read(documentServiceProvider);
+    _queries = ref.read(documentQueriesProvider);
     final doc = flowchartOf(widget.doc.body);
     _blockId = widget.doc.body.blocks.firstOrNull?.id ?? 'f';
     if (doc != null) {
       final c = FlowchartController(document: doc);
       _seen = c.document;
       c.addListener(_onController);
+      c.onOpenSubflow = (id) => unawaited(_openSubprocess(id));
       _c = c;
       _saved = fe.contentFingerprint(doc);
     }
@@ -132,6 +136,36 @@ class _FlowchartDocumentEditorState extends ConsumerState<FlowchartDocumentEdito
       }
     }
     _shareHandle();
+  }
+
+  /// UX32 (ADR-0148): a subprocess step stands for a flowchart document of
+  /// its own, a subdocument of this one. Without one, it is made (titled as
+  /// the step's text) and linked, and this flowchart saved with the link;
+  /// then it opens, and Back returns here.
+  Future<void> _openSubprocess(String nodeId) async {
+    final c = _c;
+    final node = c?.document.nodes[nodeId];
+    if (c == null || node == null) return;
+    final l = context.l10n;
+    var target = node.subflowId;
+    if (target == null) {
+      if (widget.readOnly) return;
+      final text = node.text.trim();
+      final title = text.isEmpty ? l.fcTypeSubprocess : (text.length > 200 ? text.substring(0, 200) : text);
+      final r = await _service.createFlowchart(title, parentId: widget.doc.id);
+      if (!mounted) return;
+      if (r is! CommandOk) return showMessage(context, r is CommandFailure ? describeFailure(r) : l.docLinkMissing);
+      final made = r.entityId;
+      if (!c.updateNode(nodeId, (n) => n.copyWith(subflowId: made))) return showMessage(context, l.docLinkMissing);
+      target = made;
+      await _save();
+    } else {
+      final d = await _queries.document(target);
+      if (!mounted) return;
+      if (d == null || d.isTrashed) return showMessage(context, l.docLinkMissing);
+    }
+    if (!mounted) return;
+    await openDocumentPage(context, target);
   }
 
   /// Saves the flowchart shown if it changed. One save at a time.
