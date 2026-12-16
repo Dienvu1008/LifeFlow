@@ -265,3 +265,6 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 220 | Both | Wait 10 s, or go back; open it again; History → an earlier save → Restore | Everything is there; the restored flowchart shows in the editor | **auto + anh** |
 | 221 | Both | The menu: Export as an image (PNG), as a flowchart file (JSON) | A save dialog for each; the image opens elsewhere; the JSON opens in the Flowchart demo | **auto (JSON) + anh** |
 | 222 | Both | Search (the editor's and Documents' search) for a step's text; the other device after a sync | Found in both; the other device shows the same flowchart | **anh** |
+| | | **UX31: mind maps and flowcharts drawn on their grid cards (ADR-0147)** | | |
+| 223 | Both | Documents → Grid, with a mind map and a flowchart | Each card shows its map drawn small (whole, centred), not text; light and dark theme | **auto (data_card_thumbnails_test) + anh** |
+| 224 | Both | Edit the map, go back to the grid; a large map (100+ nodes) | The card shows the change; scrolling the grid stays smooth | **auto + anh** |
