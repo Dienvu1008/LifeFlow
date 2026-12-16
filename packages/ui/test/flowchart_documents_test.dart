@@ -218,6 +218,91 @@ void main() {
     expect(saves(w, id), hasLength(2), reason: 'what was restored is what is stored');
   });
 
+  testWidgets('a subprocess step: Create subprocess makes a flowchart under this one, links it, opens it; Back returns', (tester) async {
+    final w = world();
+    await pumpApp(tester, w, width: 1400);
+    await openDocuments(tester);
+    final id = await newFlowchart(tester, w, 'Hiring');
+    final c = controller(tester);
+    final step = c.addNode('subprocess', at: const Offset(0, 100), text: 'Interview')!;
+    c.selectNodes([step]);
+    await tester.pump();
+    final create = find.widgetWithText(OutlinedButton, 'Create subprocess');
+    expect(create, findsOneWidget, reason: 'the properties panel offers it');
+    expect(tester.widget<ButtonStyleButton>(create).onPressed, isNotNull, reason: 'not disabled');
+    await tester.tap(create);
+    await tester.pumpAndSettle();
+    final child = w.documents.docs.values.singleWhere((d) => d.title == 'Interview');
+    expect(child.parentId, id, reason: 'a subdocument of this flowchart');
+    expect(child.body.kind, DocumentKind.flowchart);
+    expect(w.calls, contains('doc.createFlowchart:Interview:$id'));
+    expect(texts(stored(w, id)), contains('Interview'));
+    expect(stored(w, id).nodes[step]!.subflowId, child.id, reason: 'saved with its link');
+    expect(texts(controller(tester).document), ['End', 'Start'], reason: 'the subprocess page is open');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(identical(controller(tester), c), isTrue, reason: 'the parent, as it was');
+    expect(c.document.nodes[step]!.subflowId, child.id);
+    // Now the step opens the one it has.
+    c.requestOpenSubflow(step);
+    await tester.pumpAndSettle();
+    expect(w.documents.docs.values.where((d) => d.title == 'Interview'), hasLength(1), reason: 'none made again');
+    expect(texts(controller(tester).document), ['End', 'Start']);
+    expect(saves(w, id), hasLength(1));
+  });
+
+  testWidgets('a subprocess without a title takes the type\'s name; one that is gone says so; a viewer only opens', (tester) async {
+    final w = world();
+    await pumpApp(tester, w);
+    await openDocuments(tester);
+    final id = await newFlowchart(tester, w, 'Hiring');
+    final c = controller(tester);
+    final blank = c.addNode('subprocess', at: const Offset(0, 100))!;
+    c.requestOpenSubflow(blank);
+    await tester.pumpAndSettle();
+    expect(w.documents.docs.values.where((d) => d.parentId == id).single.title, 'Subprocess');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    final child = stored(w, id).nodes[blank]!.subflowId!;
+    // Its flowchart is in the trash: it says so and stays.
+    w.documents.docs[child]!.trashed = true;
+    c.requestOpenSubflow(blank);
+    await tester.pumpAndSettle();
+    expect(find.text('This link points to a document that is not here.'), findsOneWidget);
+    expect(find.byKey(const Key('flowchart-canvas')), findsOneWidget);
+    expect(w.documents.docs.values.where((d) => d.parentId == id), hasLength(1), reason: 'none made again');
+  });
+
+  testWidgets('a viewer opens a subprocess that exists and makes none', (tester) async {
+    final w = world();
+    final s = FakeSpaces(spaces: [
+      const SpaceView(id: 'personal', shared: false, isShown: false),
+      SpaceView(id: family.id, shared: true, isShown: true, name: family.name, role: SpaceRole.viewer, members: family.members),
+    ]);
+    final child = (await w.documents.createFlowchart('Part') as CommandOk).entityId;
+    final parent = (await w.documents.createFlowchart('Whole') as CommandOk).entityId;
+    final d = stored(w, parent);
+    final linked = fe.FlowchartDocument(id: d.id, title: d.title, createdAt: d.createdAt, nodes: [
+      fe.FlowNode(id: 'a', type: 'subprocess', position: const fe.Point(0, 0), size: const fe.Size(120, 60), text: 'Part', subflowId: child),
+      fe.FlowNode(id: 'b', type: 'subprocess', position: const fe.Point(0, 100), size: const fe.Size(120, 60), text: 'None'),
+    ]);
+    w.documents.docs[parent]!.body = DocumentBody.flowchart('f', fe.encodeFlowchart(linked), 'Part\nNone');
+    await pumpApp(tester, w, spaces: s);
+    await openDocuments(tester);
+    await tester.tap(find.byKey(ValueKey('doc-$parent')));
+    await tester.pumpAndSettle();
+    controller(tester).requestOpenSubflow('b');
+    await tester.pumpAndSettle();
+    expect(w.calls.where((x) => x.startsWith('doc.createFlowchart:None')), isEmpty, reason: 'a viewer makes none');
+    controller(tester).requestOpenSubflow('a');
+    await tester.pumpAndSettle();
+    expect(canvas(tester).readOnly, isTrue);
+    expect(find.byKey(const Key('flowchart-canvas')), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(w.documents.docs[parent]!.title, 'Whole');
+  });
+
   testWidgets('a folder\'s menu: New flowchart, in it', (tester) async {
     final w = world();
     final f = w.documents.putFolder('Work');

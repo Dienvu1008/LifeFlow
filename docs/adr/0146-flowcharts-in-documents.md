@@ -37,6 +37,7 @@ Documents' "New flowchart" said "coming in a later version". The owner develops 
 - **Mutations:** 28. 27 are killed, 2 of them after new tests (a connector's condition in the text; a newer engine's flowchart refused). 1 survives and is equivalent: the save in `dispose` (leaving by Back saves first; it stays for a page closed in another way), as in UX29.
 ## Not yet
 - Links from steps to tasks, events and documents; the assistant; the merge by step.
-- Subprocesses (a step opening another flowchart), templates, copy and paste as JSON, importing a flowchart file.
+- Templates, copy and paste as JSON, importing a flowchart file.
 - The search bar's width on phones belongs in the Flowchart repository.
 - The device checks, rows 217–222.
+- Subprocesses came in UX32 ([ADR-0148](0148-flowchart-subprocesses.md)); at first the editor's "Create subprocess" stayed disabled.

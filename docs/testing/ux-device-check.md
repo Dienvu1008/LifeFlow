@@ -268,3 +268,6 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | | | **UX31: mind maps and flowcharts drawn on their grid cards (ADR-0147)** | | |
 | 223 | Both | Documents → Grid, with a mind map and a flowchart | Each card shows its map drawn small (whole, centred), not text; light and dark theme | **auto (data_card_thumbnails_test) + anh** |
 | 224 | Both | Edit the map, go back to the grid; a large map (100+ nodes) | The card shows the change; scrolling the grid stays smooth | **auto + anh** |
+| | | **UX32: subprocesses of a flowchart (ADR-0148)** | | |
+| 225 | Both | A flowchart: add a Subprocess step, type its name, select it, Properties → Create subprocess | A flowchart opens, titled as the step, under the first in the Documents tree; Back returns to the first | **auto (flowchart_documents_test) + anh** |
+| 226 | Both | Open subprocess again; long press the step (context menu); put the subprocess in the trash and try again | It opens the same one, none made again; with it in the trash a message says it is not here | **auto + anh** |
