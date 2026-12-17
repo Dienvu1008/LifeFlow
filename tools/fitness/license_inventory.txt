@@ -19,6 +19,7 @@
 # Dart / Flutter packages
 #   mindmap_engine 0.1.0 and mindmap_flutter 0.1.0: MIT, the owner's own Mindmap packages (github.com/Dienvu1008/Mindmap, tag v0.1.0, LICENSE added 2026-12-14); mind maps in Documents (UX29, ADR-0145).
 #   flowchart_engine 0.1.0 and flowchart_flutter 0.1.0: MIT, the owner's own Flowchart packages (github.com/Dienvu1008/Flowchart, tag v0.1.0, LICENSE added 2026-12-15); flowcharts in Documents (UX30, ADR-0146).
+#   sketch_engine 0.1.0 and sketch_flutter 0.1.0: Apache-2.0, the owner's own Sketch packages (github.com/Dienvu1008/Sketch, full commit acf2472aa5c9c2fac473938d11906640878e1ce0); the editor's package font, Noto Sans 2.015 (OFL-1.1), is listed under the font lines below (ADR-0018 rule 11, ADR-0149).
 gradle:com.android.tools:desugar_jdk_libs 2.1.4 GPL-2.0-only WITH Classpath-exception-2.0
 pub:android_file_picker 2.1.3 MIT
 pub:app_links 7.2.2 Apache-2.0
@@ -161,6 +162,8 @@ pub:shared_preferences_platform_interface 2.4.2 BSD-3-Clause
 pub:shared_preferences_web 2.4.3 BSD-3-Clause
 pub:shared_preferences_windows 2.4.1 BSD-3-Clause
 pub:simple_gesture_detector 0.2.1 Apache-2.0
+pub:sketch_engine 0.1.0 Apache-2.0
+pub:sketch_flutter 0.1.0 Apache-2.0
 pub:source_span 1.10.2 BSD-3-Clause
 pub:sqlite3 3.5.2 MIT
 pub:stack_trace 1.12.2 BSD-3-Clause
@@ -199,3 +202,22 @@ pub:xdg_directories 1.1.0 BSD-3-Clause
 pub:xml 7.0.1 MIT
 pub:yaml 3.1.4 MIT
 pub:yet_another_json_isolate 2.1.1 MIT
+
+# Fonts (ADR-0018 rule 11, ADR-0149): OFL-1.1 font files, unmodified, listed by SHA-256; each with its OFL.txt declared as an asset next to it.
+# font <sha256> <owner>:<asset> <license>   (dart run tools/fitness/ff_arch_07_licenses.dart --fonts prints them)
+font f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8 sketch_flutter:assets/fonts/noto_sans/NotoSans-Regular.ttf OFL-1.1
+font 87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9 sketch_flutter:assets/fonts/noto_sans/NotoSans-Bold.ttf OFL-1.1
+font 678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37 sketch_flutter:assets/fonts/noto_sans/NotoSans-Italic.ttf OFL-1.1
+font 3d367743f371f28671d2764e911a53d7c20ec9b6aa8791d059e7090389fc52a5 sketch_flutter:assets/fonts/noto_sans/NotoSans-BoldItalic.ttf OFL-1.1
+font 1b08e7fc267a5c7e1d614100f604b83e7e8a0be241f0f288faa2b3ac93a683ba ui:fonts/Inter/Inter-400.ttf OFL-1.1
+font 8c883f63b2c4157d997319f2c8bc6995ed4357ef371940d31ca159004a4aae63 ui:fonts/Inter/Inter-500.ttf OFL-1.1
+font e7a1aaf7eda9f2fad4131725fa556265ec75ca7b2d756260173a040363e8d4f7 ui:fonts/Inter/Inter-600.ttf OFL-1.1
+font b37284b5701b6b168dfc770aa1a4ac492106422fd3ba76bc7641e37434e8019c ui:fonts/Inter/Inter-700.ttf OFL-1.1
+font 5be701a9511117e73603bdab95947feef4f18bd1851dbddc30659370b26c69f1 ui:fonts/NotoSans/NotoSans-400.ttf OFL-1.1
+font 94499fa8e77fbb927426767aa48e98f96e94dc4919d7bb7d98732ee985e2afe3 ui:fonts/NotoSans/NotoSans-500.ttf OFL-1.1
+font d28e6da8972668eff5b2faacb865cab11195aba6b0683aee040d20a04928817b ui:fonts/NotoSans/NotoSans-600.ttf OFL-1.1
+font 9f0ce911354e554bbac00c399dcea71c785962cebfd86e965656f0bd011dfca9 ui:fonts/NotoSans/NotoSans-700.ttf OFL-1.1
+font 4ad53eac036092be79a34b5fa0aa32d0ebb3c7e5df4bc058764f5614fbf148a0 ui:fonts/BeVietnamPro/BeVietnamPro-400.ttf OFL-1.1
+font 557a1c42a7f8eb83f84255d475017b1235c1101b899367f974a1cbfa19cd7c3d ui:fonts/BeVietnamPro/BeVietnamPro-500.ttf OFL-1.1
+font cbf437bf71c8536a7aaed632dce2583ea5ec97c07efffc625c31991d1027ba3b ui:fonts/BeVietnamPro/BeVietnamPro-600.ttf OFL-1.1
+font aef76cd15b8c9faa1ff21951bb71963a774aa381526c557e5a52f38d430c4650 ui:fonts/BeVietnamPro/BeVietnamPro-700.ttf OFL-1.1

@@ -814,6 +814,24 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.2.1"
+  sketch_engine:
+    dependency: "direct main"
+    description:
+      path: "packages/sketch_engine"
+      ref: acf2472aa5c9c2fac473938d11906640878e1ce0
+      resolved-ref: acf2472aa5c9c2fac473938d11906640878e1ce0
+      url: "https://github.com/Dienvu1008/Sketch.git"
+    source: git
+    version: "0.1.0"
+  sketch_flutter:
+    dependency: "direct main"
+    description:
+      path: "packages/sketch_flutter"
+      ref: acf2472aa5c9c2fac473938d11906640878e1ce0
+      resolved-ref: acf2472aa5c9c2fac473938d11906640878e1ce0
+      url: "https://github.com/Dienvu1008/Sketch.git"
+    source: git
+    version: "0.1.0"
   sky_engine:
     dependency: transitive
     description: flutter

@@ -41,6 +41,9 @@ dependencies:
   # UX30 (ADR-0146): the flowchart engine (MIT, the owner's), pinned to the commit of its tag v0.1.0.
   flowchart_engine:
     git: {url: https://github.com/Dienvu1008/Flowchart.git, path: packages/flowchart_engine, ref: 0ad49b65101c7cadee9168256852a8ab12d9af75} # tag v0.1.0
+  # S5-1 (ADR-0149): the sketch engine (Apache-2.0, the owner's), pinned to a full commit; the editor's own path to the engine resolves to it, so ui names the same ref.
+  sketch_engine:
+    git: {url: https://github.com/Dienvu1008/Sketch.git, path: packages/sketch_engine, ref: acf2472aa5c9c2fac473938d11906640878e1ce0}
 
 dev_dependencies:
   test: ^1.25.0
