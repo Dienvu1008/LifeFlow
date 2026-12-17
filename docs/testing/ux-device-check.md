@@ -271,3 +271,5 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | | | **UX32: subprocesses of a flowchart (ADR-0148)** | | |
 | 225 | Both | A flowchart: add a Subprocess step, type its name, select it, Properties → Create subprocess | A flowchart opens, titled as the step, under the first in the Documents tree; Back returns to the first | **auto (flowchart_documents_test) + anh** |
 | 226 | Both | Open subprocess again; long press the step (context menu); put the subprocess in the trash and try again | It opens the same one, none made again; with it in the trash a message says it is not here | **auto + anh** |
+| | | **S5-1: the Sketch packages (ADR-0149); nothing else changes for the user** | | |
+| 227 | Both | Settings → About → Open-source licenses | The list has "Noto Sans (font, bundled by sketch_flutter)" besides the three LifeFlow fonts; the app looks and works as before | **auto (sketch_integration_test) + anh** |

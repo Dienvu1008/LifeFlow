@@ -1,5 +1,6 @@
 import 'package:application/application.dart' show AppearanceSettings, ThemePreference;
 import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
+import 'package:sketch_flutter/sketch_flutter.dart' show registerSketchFontLicenses;
 import 'package:flutter/services.dart' show rootBundle;
 import 'assistant/assistant_settings.dart';
 import 'assistant/chat_view.dart' show AssistantScreen;
@@ -199,6 +200,8 @@ final Object _registerFontLicenses = () {
       yield LicenseEntryWithLineBreaks(['$name (font)'], await rootBundle.loadString('packages/ui/fonts/$family/OFL.txt'));
     });
   }
+  // S5-1 (ADR-0149): the Noto Sans files that sketch_flutter bundles (OFL-1.1).
+  registerSketchFontLicenses();
   // AUTH4 (ADR-0114): the photos the header paintings are made from.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const [paintingsLicenseName], paintingCredits());

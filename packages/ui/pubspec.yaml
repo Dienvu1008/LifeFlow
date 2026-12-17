@@ -36,6 +36,11 @@ dependencies:
   # Its engine (the editor does not export it): read, write, compare a flowchart. The same commit.
   flowchart_engine:
     git: {url: https://github.com/Dienvu1008/Flowchart.git, path: packages/flowchart_engine, ref: 0ad49b65101c7cadee9168256852a8ab12d9af75} # tag v0.1.0
+  # S5-1 (ADR-0149): the sketch editor (Apache-2.0; its bundled Noto Sans is OFL-1.1, ADR-0018 rule 11), pinned to a full commit, the same as infrastructure's.
+  sketch_flutter:
+    git: {url: https://github.com/Dienvu1008/Sketch.git, path: packages/sketch_flutter, ref: acf2472aa5c9c2fac473938d11906640878e1ce0}
+  sketch_engine:
+    git: {url: https://github.com/Dienvu1008/Sketch.git, path: packages/sketch_engine, ref: acf2472aa5c9c2fac473938d11906640878e1ce0}
 dev_dependencies:
   flutter_test:
     sdk: flutter
