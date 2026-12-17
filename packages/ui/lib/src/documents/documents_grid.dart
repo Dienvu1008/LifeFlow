@@ -11,6 +11,7 @@ import '../l10n.dart';
 import '../providers.dart';
 import '../theme/lifeflow_theme.dart' show itemColorOf;
 import 'data_thumbnails.dart' show DocDrawing, docThumbnail, drawingOf;
+import 'sketch_thumbnail.dart' show SketchCardThumbnail;
 import 'quill_adapter.dart' show highlightHex, textColorHex;
 
 /// What a card shows of a document's body.
@@ -311,7 +312,7 @@ class _DocCard extends ConsumerWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: data == null ? const SizedBox.shrink() : _Excerpt(data: data),
+                  child: data == null ? const SizedBox.shrink() : _Excerpt(data: data, id: node.id),
                 ),
               ),
               Row(children: [
@@ -347,8 +348,11 @@ class _DocCard extends ConsumerWidget {
 /// The start of the text as a card shows it: formatted, a few lines, faded
 /// at the end; or the file the document holds; or a note that it is empty.
 class _Excerpt extends StatelessWidget {
-  const _Excerpt({required this.data});
+  const _Excerpt({required this.data, required this.id});
   final DocCardData data;
+
+  /// The document's id: a sketch's drawing is read by it.
+  final String id;
 
   @override
   Widget build(BuildContext context) {
@@ -362,14 +366,8 @@ class _Excerpt extends StatelessWidget {
     }
     // UX31: a mind map or a flowchart shows its map, not its text.
     if (data.drawing case final d?) return docThumbnail(d);
-    // S5-2: a sketch has no text; its drawing on the card comes later (S5-3).
-    if (data.kind == DocumentKind.sketch) {
-      return Column(key: const Key('doc-card-sketch'), mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(Icons.draw_outlined, size: 40, color: theme.colorScheme.primary),
-        const SizedBox(height: 6),
-        Text(l.skThisDeviceOnly, style: quiet, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis),
-      ]);
-    }
+    // S5-3c: a sketch shows its drawing (the icon when there is none to draw).
+    if (data.kind == DocumentKind.sketch) return SketchCardThumbnail(id: id);
     if (e.blocks.isEmpty) {
       if (e.firstFile != null) {
         final pdf = e.firstFile!.toLowerCase().endsWith('.pdf');

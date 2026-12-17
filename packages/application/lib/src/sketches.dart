@@ -7,6 +7,7 @@
 // (so this layer does not depend on them).
 //
 // Until binary sync (S5-4) a sketch is on this device only.
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:foundation/foundation.dart';
@@ -90,4 +91,9 @@ abstract interface class SketchQueries {
 
   /// The SKCH file of a revision, or null when it is not on this device.
   Future<Uint8List?> revisionContent(String revisionId);
+
+  /// S5-3c: fires after any sketch is created, saved, restored, or removed. A save
+  /// does not touch the document's own row, so a card showing the drawing needs
+  /// this to know it is out of date.
+  Stream<void> changes();
 }

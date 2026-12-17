@@ -240,4 +240,7 @@ class DriftSketchService implements SketchService, SketchQueries {
     if (r == null || r.deletedAt != null || r.skch.isEmpty) return null;
     return (await files.open(r.skch)).bytes;
   }
+
+  @override
+  Stream<void> changes() => db.tableUpdates(TableUpdateQuery.onAllTables([db.sketchDocuments, db.sketchRevisions])).map((_) {});
 }
