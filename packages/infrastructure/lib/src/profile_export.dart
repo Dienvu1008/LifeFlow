@@ -34,6 +34,7 @@ import 'checklist_rows.dart'
 import 'place_rows.dart' show maxStoredLinksLength, maxStoredPlaceLength;
 import 'record_kinds.dart';
 import 'schedule_mapping.dart';
+import 'sketch_rows.dart' show sketchRowsError;
 
 export 'record_kinds.dart' show Row;
 
@@ -325,9 +326,12 @@ class ProfileExport {
   /// Brings a payload written by an older schema up to the current one by
   /// filling what was added since (additive migrations only, VS-04).
   static void _upgradeOlderSchema(Map<String, Object?> map, int fromSchema) {
-    if (fromSchema < AppDatabase.recordSchemaVersion) {
+    // The store's schema, not the records': v30 (ADR-0150) added the sketches' tables
+    // and changed no synced record, so the record schema stayed 29.
+    if (fromSchema < AppDatabase.currentSchemaVersion) {
       // A record table added since (member cards v15, documents v16, the
-      // assistant's history v18, ADR-0082) did not exist: none of its rows.
+      // assistant's history v18 (ADR-0082), sketches v30) did not exist: none of
+      // its rows.
       for (final k in recordKinds) {
         map.putIfAbsent(k.exportKey, () => <Object?>[]);
       }
@@ -665,6 +669,8 @@ class ProfileExport {
             // P05a T3: a revision needs its document; a document link its
             // document and a task, an event or a goal.
             'documentRevision' || 'documentPin' => type == 'document', // UX25: a pin, its document
+            'sketch' => type == 'document', // S5-2: a sketch is its entry's content
+            'sketchRevision' => type == 'sketch',
             'documentLink' => type == 'document' || type == 'task' || type == 'event' || type == 'goal',
             // P06 T3: a message and a proposal need their session.
             'aiMessage' || 'aiProposal' => type == 'aiSession',
@@ -695,6 +701,9 @@ class ProfileExport {
     // UX25 (ADR-0141): pins as a command would have written them.
     final pinned = pinRowsError(records['documentPin']!);
     if (pinned != null) bad(pinned);
+    // S5-2 (ADR-0150): sketches as a command would have written them.
+    final sketched = sketchRowsError(records);
+    if (sketched != null) bad(sketched);
     // P06 T3: the assistant's history as a command would have written it.
     final p06 = aiRowsError(records);
     if (p06 != null) bad(p06);

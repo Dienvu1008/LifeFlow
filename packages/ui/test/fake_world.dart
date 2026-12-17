@@ -12,6 +12,7 @@ import 'package:ui/src/screens/calendar_grid_view.dart' show calendarOpeningHour
 
 import 'fake_documents.dart';
 import 'fake_pdf.dart';
+import 'fake_sketches.dart';
 import 'fake_tts.dart';
 
 /// In-memory stand-in for the application ports. Like the real implementation
@@ -905,6 +906,9 @@ class FakeWorld
   /// P05a T8: documents, search and attachments.
   late final FakeDocuments documents = FakeDocuments(calls, tasks: () => _mine());
 
+  /// S5-2: sketches (their entries are in [documents]).
+  late final FakeSketches sketches = FakeSketches(calls, documents);
+
   /// P05b T1: the PDF view (pdfrx is not loaded in widget tests).
   late final FakePdf pdf = FakePdf(calls);
 
@@ -1657,6 +1661,8 @@ Widget appWith(FakeWorld world,
         documentQueriesProvider.overrideWithValue(world.documents),
         searchQueriesProvider.overrideWithValue(world.documents),
         attachmentServiceProvider.overrideWithValue(world.documents),
+        sketchServiceProvider.overrideWithValue(world.sketches),
+        sketchQueriesProvider.overrideWithValue(world.sketches),
         pdfViewBuilderProvider.overrideWithValue(world.pdf.build),
         ttsPortProvider.overrideWithValue(world.tts),
         overviewServiceProvider.overrideWithValue(world.overview),

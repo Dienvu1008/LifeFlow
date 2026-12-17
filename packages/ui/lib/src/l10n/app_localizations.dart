@@ -4658,6 +4658,894 @@ abstract class AppLocalizations {
   /// **'The flowchart could not be exported.'**
   String get fcExportFailed;
 
+  /// S5-2: the sketch editor (the Sketch packages); its words.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen'**
+  String get skToolPen;
+
+  /// No description provided for @skToolEraser.
+  ///
+  /// In en, this message translates to:
+  /// **'Stroke eraser'**
+  String get skToolEraser;
+
+  /// No description provided for @skToolSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select and transform'**
+  String get skToolSelect;
+
+  /// No description provided for @skToolPan.
+  ///
+  /// In en, this message translates to:
+  /// **'Pan'**
+  String get skToolPan;
+
+  /// No description provided for @skToolShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get skToolShape;
+
+  /// No description provided for @skToolText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get skToolText;
+
+  /// No description provided for @skToolSticky.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticky note'**
+  String get skToolSticky;
+
+  /// No description provided for @skToolFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame'**
+  String get skToolFrame;
+
+  /// No description provided for @skToolConnector.
+  ///
+  /// In en, this message translates to:
+  /// **'Connector'**
+  String get skToolConnector;
+
+  /// No description provided for @skShapeRectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle'**
+  String get skShapeRectangle;
+
+  /// No description provided for @skShapeRoundedRectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded rectangle'**
+  String get skShapeRoundedRectangle;
+
+  /// No description provided for @skShapeEllipse.
+  ///
+  /// In en, this message translates to:
+  /// **'Ellipse'**
+  String get skShapeEllipse;
+
+  /// No description provided for @skShapeTriangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Triangle'**
+  String get skShapeTriangle;
+
+  /// No description provided for @skShapePolygon.
+  ///
+  /// In en, this message translates to:
+  /// **'Polygon'**
+  String get skShapePolygon;
+
+  /// No description provided for @skShapeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get skShapeLine;
+
+  /// No description provided for @skShapeArrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow'**
+  String get skShapeArrow;
+
+  /// No description provided for @skShapeFreeform.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeform'**
+  String get skShapeFreeform;
+
+  /// No description provided for @skModeWhiteboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Whiteboard mode (switch to Sketch)'**
+  String get skModeWhiteboard;
+
+  /// No description provided for @skModeSketch.
+  ///
+  /// In en, this message translates to:
+  /// **'Sketch mode (switch to Whiteboard)'**
+  String get skModeSketch;
+
+  /// No description provided for @skShapeTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape: {kind}'**
+  String skShapeTool(String kind);
+
+  /// No description provided for @skInsertImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert image'**
+  String get skInsertImage;
+
+  /// No description provided for @skFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames'**
+  String get skFrames;
+
+  /// No description provided for @skFrameSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame selection'**
+  String get skFrameSelection;
+
+  /// No description provided for @skAddToFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the selected frame'**
+  String get skAddToFrame;
+
+  /// No description provided for @skRemoveFromFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from frame'**
+  String get skRemoveFromFrame;
+
+  /// No description provided for @skDeleteFrameWithContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete frame with contents'**
+  String get skDeleteFrameWithContents;
+
+  /// No description provided for @skFillNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No fill'**
+  String get skFillNone;
+
+  /// No description provided for @skFillLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light fill'**
+  String get skFillLight;
+
+  /// No description provided for @skFillSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid fill'**
+  String get skFillSolid;
+
+  /// No description provided for @skFillTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape fill: {fill}'**
+  String skFillTooltip(String fill);
+
+  /// No description provided for @skPolygonSidesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Polygon sides: {sides}'**
+  String skPolygonSidesTooltip(int sides);
+
+  /// No description provided for @skPolygonSidesOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{sides} sides'**
+  String skPolygonSidesOption(int sides);
+
+  /// No description provided for @skRoutingStraight.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight'**
+  String get skRoutingStraight;
+
+  /// No description provided for @skRoutingOrthogonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Orthogonal'**
+  String get skRoutingOrthogonal;
+
+  /// No description provided for @skRoutingTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Routing: {name}'**
+  String skRoutingTooltip(String name);
+
+  /// No description provided for @skHeadNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get skHeadNone;
+
+  /// No description provided for @skHeadArrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow'**
+  String get skHeadArrow;
+
+  /// No description provided for @skHeadTriangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Triangle'**
+  String get skHeadTriangle;
+
+  /// No description provided for @skHeadStartTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Start: {head}'**
+  String skHeadStartTooltip(String head);
+
+  /// No description provided for @skHeadEndTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'End: {head}'**
+  String skHeadEndTooltip(String head);
+
+  /// No description provided for @skDashSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get skDashSolid;
+
+  /// No description provided for @skDashDashed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed'**
+  String get skDashDashed;
+
+  /// No description provided for @skDashDotted.
+  ///
+  /// In en, this message translates to:
+  /// **'Dotted'**
+  String get skDashDotted;
+
+  /// No description provided for @skDashTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Line: {dash}'**
+  String skDashTooltip(String dash);
+
+  /// No description provided for @skRemoveWaypoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove waypoints'**
+  String get skRemoveWaypoints;
+
+  /// No description provided for @skFontSizeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size: {size}'**
+  String skFontSizeTooltip(String size);
+
+  /// No description provided for @skBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get skBold;
+
+  /// No description provided for @skAlignStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get skAlignStart;
+
+  /// No description provided for @skAlignCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get skAlignCenter;
+
+  /// No description provided for @skAlignEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get skAlignEnd;
+
+  /// No description provided for @skAlignTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Alignment: {align}'**
+  String skAlignTooltip(String align);
+
+  /// No description provided for @skStickyColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticky note color'**
+  String get skStickyColor;
+
+  /// No description provided for @skBrushPen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen'**
+  String get skBrushPen;
+
+  /// No description provided for @skBrushPencil.
+  ///
+  /// In en, this message translates to:
+  /// **'Pencil'**
+  String get skBrushPencil;
+
+  /// No description provided for @skBrushBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic'**
+  String get skBrushBasic;
+
+  /// No description provided for @skBrushHighlighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighter'**
+  String get skBrushHighlighter;
+
+  /// No description provided for @skBrushTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush: {type}'**
+  String skBrushTooltip(String type);
+
+  /// No description provided for @skColorSwatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Color #{hex}'**
+  String skColorSwatch(String hex);
+
+  /// No description provided for @skColorSwatchSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Color #{hex}, selected'**
+  String skColorSwatchSelected(String hex);
+
+  /// No description provided for @skBrushWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Width {width}'**
+  String skBrushWidth(String width);
+
+  /// No description provided for @skBrushOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Opacity {percent} %'**
+  String skBrushOpacity(int percent);
+
+  /// No description provided for @skUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get skUndo;
+
+  /// No description provided for @skRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get skRedo;
+
+  /// No description provided for @skDeleteSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete selection'**
+  String get skDeleteSelection;
+
+  /// No description provided for @skDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get skDuplicate;
+
+  /// No description provided for @skArrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange'**
+  String get skArrange;
+
+  /// No description provided for @skZToFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring to front'**
+  String get skZToFront;
+
+  /// No description provided for @skZForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring forward'**
+  String get skZForward;
+
+  /// No description provided for @skZBackward.
+  ///
+  /// In en, this message translates to:
+  /// **'Send backward'**
+  String get skZBackward;
+
+  /// No description provided for @skZToBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to back'**
+  String get skZToBack;
+
+  /// No description provided for @skAlignAndDistribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Align and distribute'**
+  String get skAlignAndDistribute;
+
+  /// No description provided for @skAlignLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Align left'**
+  String get skAlignLeft;
+
+  /// No description provided for @skAlignCenterX.
+  ///
+  /// In en, this message translates to:
+  /// **'Align centers horizontally'**
+  String get skAlignCenterX;
+
+  /// No description provided for @skAlignRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Align right'**
+  String get skAlignRight;
+
+  /// No description provided for @skAlignTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Align top'**
+  String get skAlignTop;
+
+  /// No description provided for @skAlignMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Align middles vertically'**
+  String get skAlignMiddle;
+
+  /// No description provided for @skAlignBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Align bottom'**
+  String get skAlignBottom;
+
+  /// No description provided for @skDistributeH.
+  ///
+  /// In en, this message translates to:
+  /// **'Distribute horizontally'**
+  String get skDistributeH;
+
+  /// No description provided for @skDistributeV.
+  ///
+  /// In en, this message translates to:
+  /// **'Distribute vertically'**
+  String get skDistributeV;
+
+  /// No description provided for @skFitToContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to content'**
+  String get skFitToContent;
+
+  /// No description provided for @skZoom100.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom to 100 %'**
+  String get skZoom100;
+
+  /// No description provided for @skLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get skLayers;
+
+  /// No description provided for @skAddLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add layer'**
+  String get skAddLayer;
+
+  /// No description provided for @skLayerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No elements} =1{1 element} other{{count} elements}}'**
+  String skLayerCount(int count);
+
+  /// No description provided for @skHideLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get skHideLayer;
+
+  /// No description provided for @skShowLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get skShowLayer;
+
+  /// No description provided for @skLockLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get skLockLayer;
+
+  /// No description provided for @skUnlockLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get skUnlockLayer;
+
+  /// No description provided for @skUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled sketch'**
+  String get skUntitled;
+
+  /// No description provided for @skLayerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer {number}'**
+  String skLayerName(int number);
+
+  /// No description provided for @skFrameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame {number}'**
+  String skFrameTitle(int number);
+
+  /// No description provided for @skLossyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some images cannot be shown'**
+  String get skLossyTitle;
+
+  /// No description provided for @skLossyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 image is missing} other{{count} images are missing}}'**
+  String skLossyMissing(int count);
+
+  /// No description provided for @skLossyDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 image is damaged} other{{count} images are damaged}}'**
+  String skLossyDamaged(int count);
+
+  /// No description provided for @skLossyBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String skLossyBoth(String first, String second);
+
+  /// No description provided for @skLossyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{parts}. They are saved as they are (references and damaged bytes are kept unchanged), so nothing is lost, but they will still show placeholders.'**
+  String skLossyMessage(String parts);
+
+  /// No description provided for @skLossyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get skLossyConfirm;
+
+  /// No description provided for @skActiveLayerMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The active layer no longer exists.'**
+  String get skActiveLayerMissing;
+
+  /// No description provided for @skLayerLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer \"{layer}\" is locked. Unlock it or choose another layer to draw.'**
+  String skLayerLocked(String layer);
+
+  /// No description provided for @skLayerHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer \"{layer}\" is hidden. Show it or choose another layer to draw.'**
+  String skLayerHidden(String layer);
+
+  /// No description provided for @skSelectOneFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Select one frame together with the elements to add to it.'**
+  String get skSelectOneFrame;
+
+  /// No description provided for @skElementLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This element is locked.'**
+  String get skElementLocked;
+
+  /// No description provided for @skImageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'An image is missing. Its placeholder is kept; nothing was removed.'**
+  String get skImageMissing;
+
+  /// No description provided for @skImageDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'An image is damaged. Its placeholder is kept; nothing was removed.'**
+  String get skImageDamaged;
+
+  /// No description provided for @skConnectorEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 connector end is attached to an object that is missing or cannot take connectors; it is drawn at its last known position and kept.} other{{count} connector ends are attached to objects that are missing or cannot take connectors; they are drawn at their last known position and kept.}}'**
+  String skConnectorEnds(int count);
+
+  /// No description provided for @skConnectorValues.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 connector style value is not supported by this version; the default is shown and the original is kept when saving.} other{{count} connector style values are not supported by this version; the default is shown and the original is kept when saving.}}'**
+  String skConnectorValues(int count);
+
+  /// No description provided for @skRejNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This item no longer exists.'**
+  String get skRejNotFound;
+
+  /// No description provided for @skRejAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An item with this identity already exists.'**
+  String get skRejAlreadyExists;
+
+  /// No description provided for @skRejInsideGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'This element is inside a group. Ungroup it first.'**
+  String get skRejInsideGroup;
+
+  /// No description provided for @skRejNotTopLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'This works only on elements that are not inside a group.'**
+  String get skRejNotTopLevel;
+
+  /// No description provided for @skRejConnectorsTopLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Connectors cannot be put inside a group.'**
+  String get skRejConnectorsTopLevel;
+
+  /// No description provided for @skRejCannotAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Connectors can attach to shapes, text, sticky notes and images only.'**
+  String get skRejCannotAttach;
+
+  /// No description provided for @skRejInvalidAnchor.
+  ///
+  /// In en, this message translates to:
+  /// **'This point cannot be used to attach a connector.'**
+  String get skRejInvalidAnchor;
+
+  /// No description provided for @skRejNoGeometry.
+  ///
+  /// In en, this message translates to:
+  /// **'This element has no outline to work with.'**
+  String get skRejNoGeometry;
+
+  /// No description provided for @skRejNotALine.
+  ///
+  /// In en, this message translates to:
+  /// **'This works only on straight lines and arrows.'**
+  String get skRejNotALine;
+
+  /// No description provided for @skRejEndpointsCoincide.
+  ///
+  /// In en, this message translates to:
+  /// **'The two ends cannot be at the same point.'**
+  String get skRejEndpointsCoincide;
+
+  /// No description provided for @skRejNotFinite.
+  ///
+  /// In en, this message translates to:
+  /// **'This position is outside the canvas.'**
+  String get skRejNotFinite;
+
+  /// No description provided for @skRejWouldFlip.
+  ///
+  /// In en, this message translates to:
+  /// **'The shape cannot be made smaller than nothing.'**
+  String get skRejWouldFlip;
+
+  /// No description provided for @skRejRotatedNonUniform.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotated elements can only be resized proportionally.'**
+  String get skRejRotatedNonUniform;
+
+  /// No description provided for @skRejFrameNotRotatable.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames cannot be rotated.'**
+  String get skRejFrameNotRotatable;
+
+  /// No description provided for @skRejNotAFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a frame for this.'**
+  String get skRejNotAFrame;
+
+  /// No description provided for @skRejFrameInFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'A frame cannot be put inside another frame.'**
+  String get skRejFrameInFrame;
+
+  /// No description provided for @skRejAlreadyInFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'This element is already in the frame.'**
+  String get skRejAlreadyInFrame;
+
+  /// No description provided for @skRejNotInFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'This element is not in a frame.'**
+  String get skRejNotInFrame;
+
+  /// No description provided for @skRejFrameNeedsSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to give the frame a size.'**
+  String get skRejFrameNeedsSize;
+
+  /// No description provided for @skRejNothingSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select something first.'**
+  String get skRejNothingSelected;
+
+  /// No description provided for @skRejNoExtent.
+  ///
+  /// In en, this message translates to:
+  /// **'The selection has no size.'**
+  String get skRejNoExtent;
+
+  /// No description provided for @skRejGroupNeedsTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least two elements to group.'**
+  String get skRejGroupNeedsTwo;
+
+  /// No description provided for @skRejDifferentLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected elements are on different layers.'**
+  String get skRejDifferentLayers;
+
+  /// No description provided for @skRejNotAGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a group.'**
+  String get skRejNotAGroup;
+
+  /// No description provided for @skRejNothingToDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to duplicate.'**
+  String get skRejNothingToDuplicate;
+
+  /// No description provided for @skRejAlignNeedsTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least two elements to align.'**
+  String get skRejAlignNeedsTwo;
+
+  /// No description provided for @skRejDistributeNeedsThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least three elements to distribute.'**
+  String get skRejDistributeNeedsThree;
+
+  /// No description provided for @skRejLastLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'The last layer cannot be removed.'**
+  String get skRejLastLayer;
+
+  /// No description provided for @skRejInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This change could not be made.'**
+  String get skRejInvalid;
+
+  /// No description provided for @skImportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The image is {size} MB; the limit is {limit} MB.'**
+  String skImportTooLarge(String size, String limit);
+
+  /// No description provided for @skImportType.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a PNG, JPEG, WebP or GIF image.'**
+  String get skImportType;
+
+  /// No description provided for @skImportHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'The image could not be read; the file may be damaged.'**
+  String get skImportHeader;
+
+  /// No description provided for @skImportPixels.
+  ///
+  /// In en, this message translates to:
+  /// **'The image is {width} x {height} pixels; the limit is {limit} pixels per side.'**
+  String skImportPixels(String width, String height, String limit);
+
+  /// No description provided for @skPlaceholderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Image missing'**
+  String get skPlaceholderMissing;
+
+  /// No description provided for @skPlaceholderDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Image damaged'**
+  String get skPlaceholderDamaged;
+
+  /// No description provided for @skPlaceholderUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Image unreadable'**
+  String get skPlaceholderUnreadable;
+
+  /// No description provided for @skImageNotExported.
+  ///
+  /// In en, this message translates to:
+  /// **'An image could not be drawn ({id}); a placeholder was drawn instead.'**
+  String skImageNotExported(String id);
+
+  /// No description provided for @skCanvasLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sketch canvas'**
+  String get skCanvasLabel;
+
+  /// No description provided for @skTextEditorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get skTextEditorLabel;
+
+  /// S5-2: the sketch editor (the Sketch packages); its words.
+  ///
+  /// In en, this message translates to:
+  /// **'This device only'**
+  String get skThisDeviceOnly;
+
+  /// No description provided for @skNeedsUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'This sketch was saved by a newer version of LifeFlow. Update LifeFlow to open it; it is kept as it is.'**
+  String get skNeedsUpdate;
+
+  /// No description provided for @skFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The file of this sketch is not on this device or cannot be read.'**
+  String get skFileMissing;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

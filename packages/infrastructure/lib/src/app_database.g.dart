@@ -24748,6 +24748,1345 @@ class DocumentPinsCompanion extends UpdateCompanion<DocumentPinRow> {
   }
 }
 
+class $SketchDocumentsTable extends SketchDocuments
+    with TableInfo<$SketchDocumentsTable, SketchRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SketchDocumentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _workspaceIdMeta =
+      const VerificationMeta('workspaceId');
+  @override
+  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
+      'workspace_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _ownerIdMeta =
+      const VerificationMeta('ownerId');
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+      'owner_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _deletedByMeta =
+      const VerificationMeta('deletedBy');
+  @override
+  late final GeneratedColumn<String> deletedBy = GeneratedColumn<String>(
+      'deleted_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _changedByMeta =
+      const VerificationMeta('changedBy');
+  @override
+  late final GeneratedColumn<String> changedBy = GeneratedColumn<String>(
+      'changed_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _skchMeta = const VerificationMeta('skch');
+  @override
+  late final GeneratedColumn<String> skch = GeneratedColumn<String>(
+      'skch', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _skchSizeMeta =
+      const VerificationMeta('skchSize');
+  @override
+  late final GeneratedColumn<int> skchSize = GeneratedColumn<int>(
+      'skch_size', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _assetsMeta = const VerificationMeta('assets');
+  @override
+  late final GeneratedColumn<String> assets = GeneratedColumn<String>(
+      'assets', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('[]'));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        workspaceId,
+        ownerId,
+        version,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        deletedBy,
+        changedBy,
+        skch,
+        skchSize,
+        assets
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sketch_documents';
+  @override
+  VerificationContext validateIntegrity(Insertable<SketchRecord> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('workspace_id')) {
+      context.handle(
+          _workspaceIdMeta,
+          workspaceId.isAcceptableOrUnknown(
+              data['workspace_id']!, _workspaceIdMeta));
+    } else if (isInserting) {
+      context.missing(_workspaceIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(_ownerIdMeta,
+          ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta));
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('deleted_by')) {
+      context.handle(_deletedByMeta,
+          deletedBy.isAcceptableOrUnknown(data['deleted_by']!, _deletedByMeta));
+    }
+    if (data.containsKey('changed_by')) {
+      context.handle(_changedByMeta,
+          changedBy.isAcceptableOrUnknown(data['changed_by']!, _changedByMeta));
+    }
+    if (data.containsKey('skch')) {
+      context.handle(
+          _skchMeta, skch.isAcceptableOrUnknown(data['skch']!, _skchMeta));
+    } else if (isInserting) {
+      context.missing(_skchMeta);
+    }
+    if (data.containsKey('skch_size')) {
+      context.handle(_skchSizeMeta,
+          skchSize.isAcceptableOrUnknown(data['skch_size']!, _skchSizeMeta));
+    } else if (isInserting) {
+      context.missing(_skchSizeMeta);
+    }
+    if (data.containsKey('assets')) {
+      context.handle(_assetsMeta,
+          assets.isAcceptableOrUnknown(data['assets']!, _assetsMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SketchRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SketchRecord(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      workspaceId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}workspace_id'])!,
+      ownerId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}owner_id'])!,
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      deletedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}deleted_by']),
+      changedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}changed_by']),
+      skch: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}skch'])!,
+      skchSize: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}skch_size'])!,
+      assets: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}assets'])!,
+    );
+  }
+
+  @override
+  $SketchDocumentsTable createAlias(String alias) {
+    return $SketchDocumentsTable(attachedDatabase, alias);
+  }
+}
+
+class SketchRecord extends DataClass implements Insertable<SketchRecord> {
+  final String id;
+  final String workspaceId;
+  final String ownerId;
+  final int version;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String? deletedBy;
+  final String? changedBy;
+  final String skch;
+  final int skchSize;
+  final String assets;
+  const SketchRecord(
+      {required this.id,
+      required this.workspaceId,
+      required this.ownerId,
+      required this.version,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt,
+      this.deletedBy,
+      this.changedBy,
+      required this.skch,
+      required this.skchSize,
+      required this.assets});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['workspace_id'] = Variable<String>(workspaceId);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['version'] = Variable<int>(version);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || deletedBy != null) {
+      map['deleted_by'] = Variable<String>(deletedBy);
+    }
+    if (!nullToAbsent || changedBy != null) {
+      map['changed_by'] = Variable<String>(changedBy);
+    }
+    map['skch'] = Variable<String>(skch);
+    map['skch_size'] = Variable<int>(skchSize);
+    map['assets'] = Variable<String>(assets);
+    return map;
+  }
+
+  SketchDocumentsCompanion toCompanion(bool nullToAbsent) {
+    return SketchDocumentsCompanion(
+      id: Value(id),
+      workspaceId: Value(workspaceId),
+      ownerId: Value(ownerId),
+      version: Value(version),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      deletedBy: deletedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedBy),
+      changedBy: changedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(changedBy),
+      skch: Value(skch),
+      skchSize: Value(skchSize),
+      assets: Value(assets),
+    );
+  }
+
+  factory SketchRecord.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SketchRecord(
+      id: serializer.fromJson<String>(json['id']),
+      workspaceId: serializer.fromJson<String>(json['workspaceId']),
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      version: serializer.fromJson<int>(json['version']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      deletedBy: serializer.fromJson<String?>(json['deletedBy']),
+      changedBy: serializer.fromJson<String?>(json['changedBy']),
+      skch: serializer.fromJson<String>(json['skch']),
+      skchSize: serializer.fromJson<int>(json['skchSize']),
+      assets: serializer.fromJson<String>(json['assets']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'workspaceId': serializer.toJson<String>(workspaceId),
+      'ownerId': serializer.toJson<String>(ownerId),
+      'version': serializer.toJson<int>(version),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'deletedBy': serializer.toJson<String?>(deletedBy),
+      'changedBy': serializer.toJson<String?>(changedBy),
+      'skch': serializer.toJson<String>(skch),
+      'skchSize': serializer.toJson<int>(skchSize),
+      'assets': serializer.toJson<String>(assets),
+    };
+  }
+
+  SketchRecord copyWith(
+          {String? id,
+          String? workspaceId,
+          String? ownerId,
+          int? version,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          Value<String?> deletedBy = const Value.absent(),
+          Value<String?> changedBy = const Value.absent(),
+          String? skch,
+          int? skchSize,
+          String? assets}) =>
+      SketchRecord(
+        id: id ?? this.id,
+        workspaceId: workspaceId ?? this.workspaceId,
+        ownerId: ownerId ?? this.ownerId,
+        version: version ?? this.version,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        deletedBy: deletedBy.present ? deletedBy.value : this.deletedBy,
+        changedBy: changedBy.present ? changedBy.value : this.changedBy,
+        skch: skch ?? this.skch,
+        skchSize: skchSize ?? this.skchSize,
+        assets: assets ?? this.assets,
+      );
+  SketchRecord copyWithCompanion(SketchDocumentsCompanion data) {
+    return SketchRecord(
+      id: data.id.present ? data.id.value : this.id,
+      workspaceId:
+          data.workspaceId.present ? data.workspaceId.value : this.workspaceId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      version: data.version.present ? data.version.value : this.version,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      deletedBy: data.deletedBy.present ? data.deletedBy.value : this.deletedBy,
+      changedBy: data.changedBy.present ? data.changedBy.value : this.changedBy,
+      skch: data.skch.present ? data.skch.value : this.skch,
+      skchSize: data.skchSize.present ? data.skchSize.value : this.skchSize,
+      assets: data.assets.present ? data.assets.value : this.assets,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SketchRecord(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deletedBy: $deletedBy, ')
+          ..write('changedBy: $changedBy, ')
+          ..write('skch: $skch, ')
+          ..write('skchSize: $skchSize, ')
+          ..write('assets: $assets')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, workspaceId, ownerId, version, createdAt,
+      updatedAt, deletedAt, deletedBy, changedBy, skch, skchSize, assets);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SketchRecord &&
+          other.id == this.id &&
+          other.workspaceId == this.workspaceId &&
+          other.ownerId == this.ownerId &&
+          other.version == this.version &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.deletedBy == this.deletedBy &&
+          other.changedBy == this.changedBy &&
+          other.skch == this.skch &&
+          other.skchSize == this.skchSize &&
+          other.assets == this.assets);
+}
+
+class SketchDocumentsCompanion extends UpdateCompanion<SketchRecord> {
+  final Value<String> id;
+  final Value<String> workspaceId;
+  final Value<String> ownerId;
+  final Value<int> version;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String?> deletedBy;
+  final Value<String?> changedBy;
+  final Value<String> skch;
+  final Value<int> skchSize;
+  final Value<String> assets;
+  final Value<int> rowid;
+  const SketchDocumentsCompanion({
+    this.id = const Value.absent(),
+    this.workspaceId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.deletedBy = const Value.absent(),
+    this.changedBy = const Value.absent(),
+    this.skch = const Value.absent(),
+    this.skchSize = const Value.absent(),
+    this.assets = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SketchDocumentsCompanion.insert({
+    required String id,
+    required String workspaceId,
+    required String ownerId,
+    this.version = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.deletedBy = const Value.absent(),
+    this.changedBy = const Value.absent(),
+    required String skch,
+    required int skchSize,
+    this.assets = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        workspaceId = Value(workspaceId),
+        ownerId = Value(ownerId),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt),
+        skch = Value(skch),
+        skchSize = Value(skchSize);
+  static Insertable<SketchRecord> custom({
+    Expression<String>? id,
+    Expression<String>? workspaceId,
+    Expression<String>? ownerId,
+    Expression<int>? version,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? deletedBy,
+    Expression<String>? changedBy,
+    Expression<String>? skch,
+    Expression<int>? skchSize,
+    Expression<String>? assets,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workspaceId != null) 'workspace_id': workspaceId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (version != null) 'version': version,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (deletedBy != null) 'deleted_by': deletedBy,
+      if (changedBy != null) 'changed_by': changedBy,
+      if (skch != null) 'skch': skch,
+      if (skchSize != null) 'skch_size': skchSize,
+      if (assets != null) 'assets': assets,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SketchDocumentsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? workspaceId,
+      Value<String>? ownerId,
+      Value<int>? version,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<String?>? deletedBy,
+      Value<String?>? changedBy,
+      Value<String>? skch,
+      Value<int>? skchSize,
+      Value<String>? assets,
+      Value<int>? rowid}) {
+    return SketchDocumentsCompanion(
+      id: id ?? this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
+      ownerId: ownerId ?? this.ownerId,
+      version: version ?? this.version,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      deletedBy: deletedBy ?? this.deletedBy,
+      changedBy: changedBy ?? this.changedBy,
+      skch: skch ?? this.skch,
+      skchSize: skchSize ?? this.skchSize,
+      assets: assets ?? this.assets,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (workspaceId.present) {
+      map['workspace_id'] = Variable<String>(workspaceId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (deletedBy.present) {
+      map['deleted_by'] = Variable<String>(deletedBy.value);
+    }
+    if (changedBy.present) {
+      map['changed_by'] = Variable<String>(changedBy.value);
+    }
+    if (skch.present) {
+      map['skch'] = Variable<String>(skch.value);
+    }
+    if (skchSize.present) {
+      map['skch_size'] = Variable<int>(skchSize.value);
+    }
+    if (assets.present) {
+      map['assets'] = Variable<String>(assets.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SketchDocumentsCompanion(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deletedBy: $deletedBy, ')
+          ..write('changedBy: $changedBy, ')
+          ..write('skch: $skch, ')
+          ..write('skchSize: $skchSize, ')
+          ..write('assets: $assets, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SketchRevisionsTable extends SketchRevisions
+    with TableInfo<$SketchRevisionsTable, SketchRevisionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SketchRevisionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _workspaceIdMeta =
+      const VerificationMeta('workspaceId');
+  @override
+  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
+      'workspace_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _ownerIdMeta =
+      const VerificationMeta('ownerId');
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+      'owner_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _deletedByMeta =
+      const VerificationMeta('deletedBy');
+  @override
+  late final GeneratedColumn<String> deletedBy = GeneratedColumn<String>(
+      'deleted_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _changedByMeta =
+      const VerificationMeta('changedBy');
+  @override
+  late final GeneratedColumn<String> changedBy = GeneratedColumn<String>(
+      'changed_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _sketchIdMeta =
+      const VerificationMeta('sketchId');
+  @override
+  late final GeneratedColumn<String> sketchId = GeneratedColumn<String>(
+      'sketch_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _sketchVersionMeta =
+      const VerificationMeta('sketchVersion');
+  @override
+  late final GeneratedColumn<int> sketchVersion = GeneratedColumn<int>(
+      'sketch_version', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _skchMeta = const VerificationMeta('skch');
+  @override
+  late final GeneratedColumn<String> skch = GeneratedColumn<String>(
+      'skch', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _skchSizeMeta =
+      const VerificationMeta('skchSize');
+  @override
+  late final GeneratedColumn<int> skchSize = GeneratedColumn<int>(
+      'skch_size', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _assetsMeta = const VerificationMeta('assets');
+  @override
+  late final GeneratedColumn<String> assets = GeneratedColumn<String>(
+      'assets', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('[]'));
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+      'reason', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('save'));
+  static const VerificationMeta _deviceIdMeta =
+      const VerificationMeta('deviceId');
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+      'device_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        workspaceId,
+        ownerId,
+        version,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        deletedBy,
+        changedBy,
+        sketchId,
+        sketchVersion,
+        skch,
+        skchSize,
+        assets,
+        reason,
+        deviceId
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sketch_revisions';
+  @override
+  VerificationContext validateIntegrity(Insertable<SketchRevisionRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('workspace_id')) {
+      context.handle(
+          _workspaceIdMeta,
+          workspaceId.isAcceptableOrUnknown(
+              data['workspace_id']!, _workspaceIdMeta));
+    } else if (isInserting) {
+      context.missing(_workspaceIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(_ownerIdMeta,
+          ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta));
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('deleted_by')) {
+      context.handle(_deletedByMeta,
+          deletedBy.isAcceptableOrUnknown(data['deleted_by']!, _deletedByMeta));
+    }
+    if (data.containsKey('changed_by')) {
+      context.handle(_changedByMeta,
+          changedBy.isAcceptableOrUnknown(data['changed_by']!, _changedByMeta));
+    }
+    if (data.containsKey('sketch_id')) {
+      context.handle(_sketchIdMeta,
+          sketchId.isAcceptableOrUnknown(data['sketch_id']!, _sketchIdMeta));
+    } else if (isInserting) {
+      context.missing(_sketchIdMeta);
+    }
+    if (data.containsKey('sketch_version')) {
+      context.handle(
+          _sketchVersionMeta,
+          sketchVersion.isAcceptableOrUnknown(
+              data['sketch_version']!, _sketchVersionMeta));
+    } else if (isInserting) {
+      context.missing(_sketchVersionMeta);
+    }
+    if (data.containsKey('skch')) {
+      context.handle(
+          _skchMeta, skch.isAcceptableOrUnknown(data['skch']!, _skchMeta));
+    } else if (isInserting) {
+      context.missing(_skchMeta);
+    }
+    if (data.containsKey('skch_size')) {
+      context.handle(_skchSizeMeta,
+          skchSize.isAcceptableOrUnknown(data['skch_size']!, _skchSizeMeta));
+    } else if (isInserting) {
+      context.missing(_skchSizeMeta);
+    }
+    if (data.containsKey('assets')) {
+      context.handle(_assetsMeta,
+          assets.isAcceptableOrUnknown(data['assets']!, _assetsMeta));
+    }
+    if (data.containsKey('reason')) {
+      context.handle(_reasonMeta,
+          reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta));
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(_deviceIdMeta,
+          deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SketchRevisionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SketchRevisionRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      workspaceId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}workspace_id'])!,
+      ownerId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}owner_id'])!,
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      deletedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}deleted_by']),
+      changedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}changed_by']),
+      sketchId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sketch_id'])!,
+      sketchVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}sketch_version'])!,
+      skch: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}skch'])!,
+      skchSize: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}skch_size'])!,
+      assets: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}assets'])!,
+      reason: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}reason'])!,
+      deviceId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}device_id']),
+    );
+  }
+
+  @override
+  $SketchRevisionsTable createAlias(String alias) {
+    return $SketchRevisionsTable(attachedDatabase, alias);
+  }
+}
+
+class SketchRevisionRow extends DataClass
+    implements Insertable<SketchRevisionRow> {
+  final String id;
+  final String workspaceId;
+  final String ownerId;
+  final int version;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String? deletedBy;
+  final String? changedBy;
+  final String sketchId;
+
+  /// The sketch's version this revision recorded.
+  final int sketchVersion;
+  final String skch;
+  final int skchSize;
+  final String assets;
+  final String reason;
+  final String? deviceId;
+  const SketchRevisionRow(
+      {required this.id,
+      required this.workspaceId,
+      required this.ownerId,
+      required this.version,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt,
+      this.deletedBy,
+      this.changedBy,
+      required this.sketchId,
+      required this.sketchVersion,
+      required this.skch,
+      required this.skchSize,
+      required this.assets,
+      required this.reason,
+      this.deviceId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['workspace_id'] = Variable<String>(workspaceId);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['version'] = Variable<int>(version);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || deletedBy != null) {
+      map['deleted_by'] = Variable<String>(deletedBy);
+    }
+    if (!nullToAbsent || changedBy != null) {
+      map['changed_by'] = Variable<String>(changedBy);
+    }
+    map['sketch_id'] = Variable<String>(sketchId);
+    map['sketch_version'] = Variable<int>(sketchVersion);
+    map['skch'] = Variable<String>(skch);
+    map['skch_size'] = Variable<int>(skchSize);
+    map['assets'] = Variable<String>(assets);
+    map['reason'] = Variable<String>(reason);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    return map;
+  }
+
+  SketchRevisionsCompanion toCompanion(bool nullToAbsent) {
+    return SketchRevisionsCompanion(
+      id: Value(id),
+      workspaceId: Value(workspaceId),
+      ownerId: Value(ownerId),
+      version: Value(version),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      deletedBy: deletedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedBy),
+      changedBy: changedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(changedBy),
+      sketchId: Value(sketchId),
+      sketchVersion: Value(sketchVersion),
+      skch: Value(skch),
+      skchSize: Value(skchSize),
+      assets: Value(assets),
+      reason: Value(reason),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+    );
+  }
+
+  factory SketchRevisionRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SketchRevisionRow(
+      id: serializer.fromJson<String>(json['id']),
+      workspaceId: serializer.fromJson<String>(json['workspaceId']),
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      version: serializer.fromJson<int>(json['version']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      deletedBy: serializer.fromJson<String?>(json['deletedBy']),
+      changedBy: serializer.fromJson<String?>(json['changedBy']),
+      sketchId: serializer.fromJson<String>(json['sketchId']),
+      sketchVersion: serializer.fromJson<int>(json['sketchVersion']),
+      skch: serializer.fromJson<String>(json['skch']),
+      skchSize: serializer.fromJson<int>(json['skchSize']),
+      assets: serializer.fromJson<String>(json['assets']),
+      reason: serializer.fromJson<String>(json['reason']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'workspaceId': serializer.toJson<String>(workspaceId),
+      'ownerId': serializer.toJson<String>(ownerId),
+      'version': serializer.toJson<int>(version),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'deletedBy': serializer.toJson<String?>(deletedBy),
+      'changedBy': serializer.toJson<String?>(changedBy),
+      'sketchId': serializer.toJson<String>(sketchId),
+      'sketchVersion': serializer.toJson<int>(sketchVersion),
+      'skch': serializer.toJson<String>(skch),
+      'skchSize': serializer.toJson<int>(skchSize),
+      'assets': serializer.toJson<String>(assets),
+      'reason': serializer.toJson<String>(reason),
+      'deviceId': serializer.toJson<String?>(deviceId),
+    };
+  }
+
+  SketchRevisionRow copyWith(
+          {String? id,
+          String? workspaceId,
+          String? ownerId,
+          int? version,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          Value<String?> deletedBy = const Value.absent(),
+          Value<String?> changedBy = const Value.absent(),
+          String? sketchId,
+          int? sketchVersion,
+          String? skch,
+          int? skchSize,
+          String? assets,
+          String? reason,
+          Value<String?> deviceId = const Value.absent()}) =>
+      SketchRevisionRow(
+        id: id ?? this.id,
+        workspaceId: workspaceId ?? this.workspaceId,
+        ownerId: ownerId ?? this.ownerId,
+        version: version ?? this.version,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        deletedBy: deletedBy.present ? deletedBy.value : this.deletedBy,
+        changedBy: changedBy.present ? changedBy.value : this.changedBy,
+        sketchId: sketchId ?? this.sketchId,
+        sketchVersion: sketchVersion ?? this.sketchVersion,
+        skch: skch ?? this.skch,
+        skchSize: skchSize ?? this.skchSize,
+        assets: assets ?? this.assets,
+        reason: reason ?? this.reason,
+        deviceId: deviceId.present ? deviceId.value : this.deviceId,
+      );
+  SketchRevisionRow copyWithCompanion(SketchRevisionsCompanion data) {
+    return SketchRevisionRow(
+      id: data.id.present ? data.id.value : this.id,
+      workspaceId:
+          data.workspaceId.present ? data.workspaceId.value : this.workspaceId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      version: data.version.present ? data.version.value : this.version,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      deletedBy: data.deletedBy.present ? data.deletedBy.value : this.deletedBy,
+      changedBy: data.changedBy.present ? data.changedBy.value : this.changedBy,
+      sketchId: data.sketchId.present ? data.sketchId.value : this.sketchId,
+      sketchVersion: data.sketchVersion.present
+          ? data.sketchVersion.value
+          : this.sketchVersion,
+      skch: data.skch.present ? data.skch.value : this.skch,
+      skchSize: data.skchSize.present ? data.skchSize.value : this.skchSize,
+      assets: data.assets.present ? data.assets.value : this.assets,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SketchRevisionRow(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deletedBy: $deletedBy, ')
+          ..write('changedBy: $changedBy, ')
+          ..write('sketchId: $sketchId, ')
+          ..write('sketchVersion: $sketchVersion, ')
+          ..write('skch: $skch, ')
+          ..write('skchSize: $skchSize, ')
+          ..write('assets: $assets, ')
+          ..write('reason: $reason, ')
+          ..write('deviceId: $deviceId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      workspaceId,
+      ownerId,
+      version,
+      createdAt,
+      updatedAt,
+      deletedAt,
+      deletedBy,
+      changedBy,
+      sketchId,
+      sketchVersion,
+      skch,
+      skchSize,
+      assets,
+      reason,
+      deviceId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SketchRevisionRow &&
+          other.id == this.id &&
+          other.workspaceId == this.workspaceId &&
+          other.ownerId == this.ownerId &&
+          other.version == this.version &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.deletedBy == this.deletedBy &&
+          other.changedBy == this.changedBy &&
+          other.sketchId == this.sketchId &&
+          other.sketchVersion == this.sketchVersion &&
+          other.skch == this.skch &&
+          other.skchSize == this.skchSize &&
+          other.assets == this.assets &&
+          other.reason == this.reason &&
+          other.deviceId == this.deviceId);
+}
+
+class SketchRevisionsCompanion extends UpdateCompanion<SketchRevisionRow> {
+  final Value<String> id;
+  final Value<String> workspaceId;
+  final Value<String> ownerId;
+  final Value<int> version;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String?> deletedBy;
+  final Value<String?> changedBy;
+  final Value<String> sketchId;
+  final Value<int> sketchVersion;
+  final Value<String> skch;
+  final Value<int> skchSize;
+  final Value<String> assets;
+  final Value<String> reason;
+  final Value<String?> deviceId;
+  final Value<int> rowid;
+  const SketchRevisionsCompanion({
+    this.id = const Value.absent(),
+    this.workspaceId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.deletedBy = const Value.absent(),
+    this.changedBy = const Value.absent(),
+    this.sketchId = const Value.absent(),
+    this.sketchVersion = const Value.absent(),
+    this.skch = const Value.absent(),
+    this.skchSize = const Value.absent(),
+    this.assets = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SketchRevisionsCompanion.insert({
+    required String id,
+    required String workspaceId,
+    required String ownerId,
+    this.version = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.deletedBy = const Value.absent(),
+    this.changedBy = const Value.absent(),
+    required String sketchId,
+    required int sketchVersion,
+    required String skch,
+    required int skchSize,
+    this.assets = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        workspaceId = Value(workspaceId),
+        ownerId = Value(ownerId),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt),
+        sketchId = Value(sketchId),
+        sketchVersion = Value(sketchVersion),
+        skch = Value(skch),
+        skchSize = Value(skchSize);
+  static Insertable<SketchRevisionRow> custom({
+    Expression<String>? id,
+    Expression<String>? workspaceId,
+    Expression<String>? ownerId,
+    Expression<int>? version,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? deletedBy,
+    Expression<String>? changedBy,
+    Expression<String>? sketchId,
+    Expression<int>? sketchVersion,
+    Expression<String>? skch,
+    Expression<int>? skchSize,
+    Expression<String>? assets,
+    Expression<String>? reason,
+    Expression<String>? deviceId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workspaceId != null) 'workspace_id': workspaceId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (version != null) 'version': version,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (deletedBy != null) 'deleted_by': deletedBy,
+      if (changedBy != null) 'changed_by': changedBy,
+      if (sketchId != null) 'sketch_id': sketchId,
+      if (sketchVersion != null) 'sketch_version': sketchVersion,
+      if (skch != null) 'skch': skch,
+      if (skchSize != null) 'skch_size': skchSize,
+      if (assets != null) 'assets': assets,
+      if (reason != null) 'reason': reason,
+      if (deviceId != null) 'device_id': deviceId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SketchRevisionsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? workspaceId,
+      Value<String>? ownerId,
+      Value<int>? version,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<String?>? deletedBy,
+      Value<String?>? changedBy,
+      Value<String>? sketchId,
+      Value<int>? sketchVersion,
+      Value<String>? skch,
+      Value<int>? skchSize,
+      Value<String>? assets,
+      Value<String>? reason,
+      Value<String?>? deviceId,
+      Value<int>? rowid}) {
+    return SketchRevisionsCompanion(
+      id: id ?? this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
+      ownerId: ownerId ?? this.ownerId,
+      version: version ?? this.version,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      deletedBy: deletedBy ?? this.deletedBy,
+      changedBy: changedBy ?? this.changedBy,
+      sketchId: sketchId ?? this.sketchId,
+      sketchVersion: sketchVersion ?? this.sketchVersion,
+      skch: skch ?? this.skch,
+      skchSize: skchSize ?? this.skchSize,
+      assets: assets ?? this.assets,
+      reason: reason ?? this.reason,
+      deviceId: deviceId ?? this.deviceId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (workspaceId.present) {
+      map['workspace_id'] = Variable<String>(workspaceId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (deletedBy.present) {
+      map['deleted_by'] = Variable<String>(deletedBy.value);
+    }
+    if (changedBy.present) {
+      map['changed_by'] = Variable<String>(changedBy.value);
+    }
+    if (sketchId.present) {
+      map['sketch_id'] = Variable<String>(sketchId.value);
+    }
+    if (sketchVersion.present) {
+      map['sketch_version'] = Variable<int>(sketchVersion.value);
+    }
+    if (skch.present) {
+      map['skch'] = Variable<String>(skch.value);
+    }
+    if (skchSize.present) {
+      map['skch_size'] = Variable<int>(skchSize.value);
+    }
+    if (assets.present) {
+      map['assets'] = Variable<String>(assets.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SketchRevisionsCompanion(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deletedBy: $deletedBy, ')
+          ..write('changedBy: $changedBy, ')
+          ..write('sketchId: $sketchId, ')
+          ..write('sketchVersion: $sketchVersion, ')
+          ..write('skch: $skch, ')
+          ..write('skchSize: $skchSize, ')
+          ..write('assets: $assets, ')
+          ..write('reason: $reason, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SearchPendingTable extends SearchPending
     with TableInfo<$SearchPendingTable, SearchPendingRow> {
   @override
@@ -27745,6 +29084,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $DocumentRevisionsTable(this);
   late final $DocumentLinksTable documentLinks = $DocumentLinksTable(this);
   late final $DocumentPinsTable documentPins = $DocumentPinsTable(this);
+  late final $SketchDocumentsTable sketchDocuments =
+      $SketchDocumentsTable(this);
+  late final $SketchRevisionsTable sketchRevisions =
+      $SketchRevisionsTable(this);
   late final $SearchPendingTable searchPending = $SearchPendingTable(this);
   late final $DocumentLinkIndexTable documentLinkIndex =
       $DocumentLinkIndexTable(this);
@@ -27796,6 +29139,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         documentRevisions,
         documentLinks,
         documentPins,
+        sketchDocuments,
+        sketchRevisions,
         searchPending,
         documentLinkIndex,
         documentFileIndex,
@@ -39135,6 +40480,634 @@ typedef $$DocumentPinsTableProcessedTableManager = ProcessedTableManager<
     ),
     DocumentPinRow,
     PrefetchHooks Function()>;
+typedef $$SketchDocumentsTableCreateCompanionBuilder = SketchDocumentsCompanion
+    Function({
+  required String id,
+  required String workspaceId,
+  required String ownerId,
+  Value<int> version,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> deletedBy,
+  Value<String?> changedBy,
+  required String skch,
+  required int skchSize,
+  Value<String> assets,
+  Value<int> rowid,
+});
+typedef $$SketchDocumentsTableUpdateCompanionBuilder = SketchDocumentsCompanion
+    Function({
+  Value<String> id,
+  Value<String> workspaceId,
+  Value<String> ownerId,
+  Value<int> version,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> deletedBy,
+  Value<String?> changedBy,
+  Value<String> skch,
+  Value<int> skchSize,
+  Value<String> assets,
+  Value<int> rowid,
+});
+
+class $$SketchDocumentsTableFilterComposer
+    extends Composer<_$AppDatabase, $SketchDocumentsTable> {
+  $$SketchDocumentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+      column: $table.ownerId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deletedBy => $composableBuilder(
+      column: $table.deletedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get changedBy => $composableBuilder(
+      column: $table.changedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get skch => $composableBuilder(
+      column: $table.skch, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get skchSize => $composableBuilder(
+      column: $table.skchSize, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get assets => $composableBuilder(
+      column: $table.assets, builder: (column) => ColumnFilters(column));
+}
+
+class $$SketchDocumentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SketchDocumentsTable> {
+  $$SketchDocumentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+      column: $table.ownerId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deletedBy => $composableBuilder(
+      column: $table.deletedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get changedBy => $composableBuilder(
+      column: $table.changedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get skch => $composableBuilder(
+      column: $table.skch, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get skchSize => $composableBuilder(
+      column: $table.skchSize, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get assets => $composableBuilder(
+      column: $table.assets, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SketchDocumentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SketchDocumentsTable> {
+  $$SketchDocumentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deletedBy =>
+      $composableBuilder(column: $table.deletedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get changedBy =>
+      $composableBuilder(column: $table.changedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get skch =>
+      $composableBuilder(column: $table.skch, builder: (column) => column);
+
+  GeneratedColumn<int> get skchSize =>
+      $composableBuilder(column: $table.skchSize, builder: (column) => column);
+
+  GeneratedColumn<String> get assets =>
+      $composableBuilder(column: $table.assets, builder: (column) => column);
+}
+
+class $$SketchDocumentsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $SketchDocumentsTable,
+    SketchRecord,
+    $$SketchDocumentsTableFilterComposer,
+    $$SketchDocumentsTableOrderingComposer,
+    $$SketchDocumentsTableAnnotationComposer,
+    $$SketchDocumentsTableCreateCompanionBuilder,
+    $$SketchDocumentsTableUpdateCompanionBuilder,
+    (
+      SketchRecord,
+      BaseReferences<_$AppDatabase, $SketchDocumentsTable, SketchRecord>
+    ),
+    SketchRecord,
+    PrefetchHooks Function()> {
+  $$SketchDocumentsTableTableManager(
+      _$AppDatabase db, $SketchDocumentsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SketchDocumentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SketchDocumentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SketchDocumentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> workspaceId = const Value.absent(),
+            Value<String> ownerId = const Value.absent(),
+            Value<int> version = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String?> deletedBy = const Value.absent(),
+            Value<String?> changedBy = const Value.absent(),
+            Value<String> skch = const Value.absent(),
+            Value<int> skchSize = const Value.absent(),
+            Value<String> assets = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SketchDocumentsCompanion(
+            id: id,
+            workspaceId: workspaceId,
+            ownerId: ownerId,
+            version: version,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            deletedBy: deletedBy,
+            changedBy: changedBy,
+            skch: skch,
+            skchSize: skchSize,
+            assets: assets,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String workspaceId,
+            required String ownerId,
+            Value<int> version = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String?> deletedBy = const Value.absent(),
+            Value<String?> changedBy = const Value.absent(),
+            required String skch,
+            required int skchSize,
+            Value<String> assets = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SketchDocumentsCompanion.insert(
+            id: id,
+            workspaceId: workspaceId,
+            ownerId: ownerId,
+            version: version,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            deletedBy: deletedBy,
+            changedBy: changedBy,
+            skch: skch,
+            skchSize: skchSize,
+            assets: assets,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$SketchDocumentsTable, SketchRecord>(table),
+                    BaseReferences<_$AppDatabase, $SketchDocumentsTable,
+                        SketchRecord>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$SketchDocumentsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $SketchDocumentsTable,
+    SketchRecord,
+    $$SketchDocumentsTableFilterComposer,
+    $$SketchDocumentsTableOrderingComposer,
+    $$SketchDocumentsTableAnnotationComposer,
+    $$SketchDocumentsTableCreateCompanionBuilder,
+    $$SketchDocumentsTableUpdateCompanionBuilder,
+    (
+      SketchRecord,
+      BaseReferences<_$AppDatabase, $SketchDocumentsTable, SketchRecord>
+    ),
+    SketchRecord,
+    PrefetchHooks Function()>;
+typedef $$SketchRevisionsTableCreateCompanionBuilder = SketchRevisionsCompanion
+    Function({
+  required String id,
+  required String workspaceId,
+  required String ownerId,
+  Value<int> version,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> deletedBy,
+  Value<String?> changedBy,
+  required String sketchId,
+  required int sketchVersion,
+  required String skch,
+  required int skchSize,
+  Value<String> assets,
+  Value<String> reason,
+  Value<String?> deviceId,
+  Value<int> rowid,
+});
+typedef $$SketchRevisionsTableUpdateCompanionBuilder = SketchRevisionsCompanion
+    Function({
+  Value<String> id,
+  Value<String> workspaceId,
+  Value<String> ownerId,
+  Value<int> version,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> deletedBy,
+  Value<String?> changedBy,
+  Value<String> sketchId,
+  Value<int> sketchVersion,
+  Value<String> skch,
+  Value<int> skchSize,
+  Value<String> assets,
+  Value<String> reason,
+  Value<String?> deviceId,
+  Value<int> rowid,
+});
+
+class $$SketchRevisionsTableFilterComposer
+    extends Composer<_$AppDatabase, $SketchRevisionsTable> {
+  $$SketchRevisionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+      column: $table.ownerId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deletedBy => $composableBuilder(
+      column: $table.deletedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get changedBy => $composableBuilder(
+      column: $table.changedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sketchId => $composableBuilder(
+      column: $table.sketchId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sketchVersion => $composableBuilder(
+      column: $table.sketchVersion, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get skch => $composableBuilder(
+      column: $table.skch, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get skchSize => $composableBuilder(
+      column: $table.skchSize, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get assets => $composableBuilder(
+      column: $table.assets, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get reason => $composableBuilder(
+      column: $table.reason, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+      column: $table.deviceId, builder: (column) => ColumnFilters(column));
+}
+
+class $$SketchRevisionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SketchRevisionsTable> {
+  $$SketchRevisionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+      column: $table.ownerId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deletedBy => $composableBuilder(
+      column: $table.deletedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get changedBy => $composableBuilder(
+      column: $table.changedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sketchId => $composableBuilder(
+      column: $table.sketchId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sketchVersion => $composableBuilder(
+      column: $table.sketchVersion,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get skch => $composableBuilder(
+      column: $table.skch, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get skchSize => $composableBuilder(
+      column: $table.skchSize, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get assets => $composableBuilder(
+      column: $table.assets, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+      column: $table.reason, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+      column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SketchRevisionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SketchRevisionsTable> {
+  $$SketchRevisionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deletedBy =>
+      $composableBuilder(column: $table.deletedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get changedBy =>
+      $composableBuilder(column: $table.changedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get sketchId =>
+      $composableBuilder(column: $table.sketchId, builder: (column) => column);
+
+  GeneratedColumn<int> get sketchVersion => $composableBuilder(
+      column: $table.sketchVersion, builder: (column) => column);
+
+  GeneratedColumn<String> get skch =>
+      $composableBuilder(column: $table.skch, builder: (column) => column);
+
+  GeneratedColumn<int> get skchSize =>
+      $composableBuilder(column: $table.skchSize, builder: (column) => column);
+
+  GeneratedColumn<String> get assets =>
+      $composableBuilder(column: $table.assets, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+}
+
+class $$SketchRevisionsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $SketchRevisionsTable,
+    SketchRevisionRow,
+    $$SketchRevisionsTableFilterComposer,
+    $$SketchRevisionsTableOrderingComposer,
+    $$SketchRevisionsTableAnnotationComposer,
+    $$SketchRevisionsTableCreateCompanionBuilder,
+    $$SketchRevisionsTableUpdateCompanionBuilder,
+    (
+      SketchRevisionRow,
+      BaseReferences<_$AppDatabase, $SketchRevisionsTable, SketchRevisionRow>
+    ),
+    SketchRevisionRow,
+    PrefetchHooks Function()> {
+  $$SketchRevisionsTableTableManager(
+      _$AppDatabase db, $SketchRevisionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SketchRevisionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SketchRevisionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SketchRevisionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> workspaceId = const Value.absent(),
+            Value<String> ownerId = const Value.absent(),
+            Value<int> version = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String?> deletedBy = const Value.absent(),
+            Value<String?> changedBy = const Value.absent(),
+            Value<String> sketchId = const Value.absent(),
+            Value<int> sketchVersion = const Value.absent(),
+            Value<String> skch = const Value.absent(),
+            Value<int> skchSize = const Value.absent(),
+            Value<String> assets = const Value.absent(),
+            Value<String> reason = const Value.absent(),
+            Value<String?> deviceId = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SketchRevisionsCompanion(
+            id: id,
+            workspaceId: workspaceId,
+            ownerId: ownerId,
+            version: version,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            deletedBy: deletedBy,
+            changedBy: changedBy,
+            sketchId: sketchId,
+            sketchVersion: sketchVersion,
+            skch: skch,
+            skchSize: skchSize,
+            assets: assets,
+            reason: reason,
+            deviceId: deviceId,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String workspaceId,
+            required String ownerId,
+            Value<int> version = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String?> deletedBy = const Value.absent(),
+            Value<String?> changedBy = const Value.absent(),
+            required String sketchId,
+            required int sketchVersion,
+            required String skch,
+            required int skchSize,
+            Value<String> assets = const Value.absent(),
+            Value<String> reason = const Value.absent(),
+            Value<String?> deviceId = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SketchRevisionsCompanion.insert(
+            id: id,
+            workspaceId: workspaceId,
+            ownerId: ownerId,
+            version: version,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            deletedBy: deletedBy,
+            changedBy: changedBy,
+            sketchId: sketchId,
+            sketchVersion: sketchVersion,
+            skch: skch,
+            skchSize: skchSize,
+            assets: assets,
+            reason: reason,
+            deviceId: deviceId,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$SketchRevisionsTable, SketchRevisionRow>(
+                        table),
+                    BaseReferences<_$AppDatabase, $SketchRevisionsTable,
+                        SketchRevisionRow>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$SketchRevisionsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $SketchRevisionsTable,
+    SketchRevisionRow,
+    $$SketchRevisionsTableFilterComposer,
+    $$SketchRevisionsTableOrderingComposer,
+    $$SketchRevisionsTableAnnotationComposer,
+    $$SketchRevisionsTableCreateCompanionBuilder,
+    $$SketchRevisionsTableUpdateCompanionBuilder,
+    (
+      SketchRevisionRow,
+      BaseReferences<_$AppDatabase, $SketchRevisionsTable, SketchRevisionRow>
+    ),
+    SketchRevisionRow,
+    PrefetchHooks Function()>;
 typedef $$SearchPendingTableCreateCompanionBuilder = SearchPendingCompanion
     Function({
   required String kind,
@@ -40746,6 +42719,10 @@ class $AppDatabaseManager {
       $$DocumentLinksTableTableManager(_db, _db.documentLinks);
   $$DocumentPinsTableTableManager get documentPins =>
       $$DocumentPinsTableTableManager(_db, _db.documentPins);
+  $$SketchDocumentsTableTableManager get sketchDocuments =>
+      $$SketchDocumentsTableTableManager(_db, _db.sketchDocuments);
+  $$SketchRevisionsTableTableManager get sketchRevisions =>
+      $$SketchRevisionsTableTableManager(_db, _db.sketchRevisions);
   $$SearchPendingTableTableManager get searchPending =>
       $$SearchPendingTableTableManager(_db, _db.searchPending);
   $$DocumentLinkIndexTableTableManager get documentLinkIndex =>

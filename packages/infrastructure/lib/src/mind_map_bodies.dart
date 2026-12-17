@@ -13,7 +13,7 @@ import 'flowchart_bodies.dart' show storedFlowchartBody;
 DocumentBody storedDataBody(DocumentBody body) => switch (body.kind) {
       DocumentKind.mindmap => storedMindMapBody(body),
       DocumentKind.flowchart => storedFlowchartBody(body),
-      DocumentKind.text || DocumentKind.pdf => body,
+      DocumentKind.text || DocumentKind.pdf || DocumentKind.sketch => body,
     };
 
 /// The text of [map]'s nodes in order (the root first), and their notes,

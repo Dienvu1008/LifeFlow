@@ -96,11 +96,26 @@ Future<void> newFlowchartFlow(BuildContext context, WidgetRef ref, {String? pare
   await openDocumentPage(context, (r as CommandOk).entityId);
 }
 
+/// S5-2 (ADR-0150): "New sketch" (under [parentId], or in [folderId]): asks for its
+/// title, then opens it (an empty drawing, on this device only).
+Future<void> newSketchFlow(BuildContext context, WidgetRef ref, {String? parentId, String? folderId}) async {
+  final l = context.l10n;
+  final title = await showTextDialog(context, title: l.docNewSketch, confirmLabel: l.add);
+  if (title == null || !context.mounted) return;
+  if (parentId != null) ref.read(collapsedItemsProvider.notifier).expand(parentId);
+  if (folderId != null) ref.read(collapsedItemsProvider.notifier).expand(folderId);
+  final r = await ref.read(sketchServiceProvider).create(title, parentId: parentId, folderId: parentId == null ? folderId : null);
+  if (!context.mounted) return;
+  if (r is CommandFailure) return showMessage(context, describeFailure(r));
+  await openDocumentPage(context, (r as CommandOk).entityId);
+}
+
 /// The icon of a document of [kind].
 IconData documentIconOf(DocumentKind kind) => switch (kind) {
       DocumentKind.pdf => Icons.picture_as_pdf_outlined,
       DocumentKind.mindmap => Icons.hub_outlined,
       DocumentKind.flowchart => Icons.account_tree_outlined,
+      DocumentKind.sketch => Icons.draw_outlined,
       DocumentKind.text => Icons.description_outlined,
     };
 
@@ -301,9 +316,11 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
               entries: [
                 for (final (key, label, icon) in [
                   ('fab-new-flashcard', l.docNewFlashcards, Icons.style_outlined),
-                  ('fab-new-sketch', l.docNewSketch, Icons.draw_outlined),
                 ])
                   SpeedDialEntry(key: key, label: label, icon: icon, onPressed: () => showMessage(context, l.docComingSoon(label))),
+                // S5-2 (ADR-0150): a sketch.
+                SpeedDialEntry(
+                    key: 'fab-new-sketch', label: l.docNewSketch, icon: Icons.draw_outlined, onPressed: () => _add(context, 'sketch')),
                 // UX30 (ADR-0146): a flowchart.
                 SpeedDialEntry(
                     key: 'fab-new-flowchart',
@@ -339,6 +356,8 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       await newMindMapFlow(context, ref, parentId: parent, folderId: folder);
     } else if (choice == 'flowchart') {
       await newFlowchartFlow(context, ref, parentId: parent, folderId: folder);
+    } else if (choice == 'sketch') {
+      await newSketchFlow(context, ref, parentId: parent, folderId: folder);
     } else {
       await newDocumentFlow(context, ref, parentId: parent, folderId: folder);
     }
@@ -587,6 +606,7 @@ class _FolderMenu extends ConsumerWidget {
         item('doc', l.docNew),
         item('mindmap', l.docNewMindmap),
         item('flowchart', l.docNewFlowchart),
+        item('sketch', l.docNewSketch),
         item('pdf', l.docAddPdf),
         item('rename', l.ovRename),
         item('colour', l.ovColour),
@@ -609,6 +629,8 @@ class _FolderMenu extends ConsumerWidget {
         await newMindMapFlow(context, ref, folderId: folder.id);
       case 'flowchart':
         await newFlowchartFlow(context, ref, folderId: folder.id);
+      case 'sketch':
+        await newSketchFlow(context, ref, folderId: folder.id);
       case 'pdf':
         ref.read(collapsedItemsProvider.notifier).expand(folder.id);
         await addPdfFlow(context, ref, folderId: folder.id);

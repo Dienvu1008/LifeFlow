@@ -2551,6 +2551,546 @@ class AppLocalizationsTh extends AppLocalizations {
   String get fcExportFailed => 'ส่งออกผังงานไม่ได้';
 
   @override
+  String get skToolPen => 'ปากกา';
+
+  @override
+  String get skToolEraser => 'ยางลบเส้น';
+
+  @override
+  String get skToolSelect => 'เลือกและแปลงรูป';
+
+  @override
+  String get skToolPan => 'เลื่อนมุมมอง';
+
+  @override
+  String get skToolShape => 'รูปร่าง';
+
+  @override
+  String get skToolText => 'ข้อความ';
+
+  @override
+  String get skToolSticky => 'โน้ตกระดาษ';
+
+  @override
+  String get skToolFrame => 'กรอบ';
+
+  @override
+  String get skToolConnector => 'ตัวเชื่อม';
+
+  @override
+  String get skShapeRectangle => 'สี่เหลี่ยมผืนผ้า';
+
+  @override
+  String get skShapeRoundedRectangle => 'สี่เหลี่ยมมุมมน';
+
+  @override
+  String get skShapeEllipse => 'วงรี';
+
+  @override
+  String get skShapeTriangle => 'สามเหลี่ยม';
+
+  @override
+  String get skShapePolygon => 'รูปหลายเหลี่ยม';
+
+  @override
+  String get skShapeLine => 'เส้นตรง';
+
+  @override
+  String get skShapeArrow => 'ลูกศร';
+
+  @override
+  String get skShapeFreeform => 'อิสระ';
+
+  @override
+  String get skModeWhiteboard => 'โหมดไวต์บอร์ด (สลับเป็นโหมดสเก็ตช์)';
+
+  @override
+  String get skModeSketch => 'โหมดสเก็ตช์ (สลับเป็นโหมดไวต์บอร์ด)';
+
+  @override
+  String skShapeTool(String kind) {
+    return 'รูปร่าง: $kind';
+  }
+
+  @override
+  String get skInsertImage => 'แทรกรูปภาพ';
+
+  @override
+  String get skFrames => 'กรอบ';
+
+  @override
+  String get skFrameSelection => 'ใส่กรอบส่วนที่เลือก';
+
+  @override
+  String get skAddToFrame => 'เพิ่มลงในกรอบที่เลือก';
+
+  @override
+  String get skRemoveFromFrame => 'เอาออกจากกรอบ';
+
+  @override
+  String get skDeleteFrameWithContents => 'ลบกรอบพร้อมเนื้อหา';
+
+  @override
+  String get skFillNone => 'ไม่มีสีพื้น';
+
+  @override
+  String get skFillLight => 'สีพื้นอ่อน';
+
+  @override
+  String get skFillSolid => 'สีพื้นทึบ';
+
+  @override
+  String skFillTooltip(String fill) {
+    return 'สีพื้นรูปร่าง: $fill';
+  }
+
+  @override
+  String skPolygonSidesTooltip(int sides) {
+    return 'จำนวนด้านของรูปหลายเหลี่ยม: $sides';
+  }
+
+  @override
+  String skPolygonSidesOption(int sides) {
+    return '$sides ด้าน';
+  }
+
+  @override
+  String get skRoutingStraight => 'ตรง';
+
+  @override
+  String get skRoutingOrthogonal => 'ตั้งฉาก';
+
+  @override
+  String skRoutingTooltip(String name) {
+    return 'การเดินเส้น: $name';
+  }
+
+  @override
+  String get skHeadNone => 'ไม่มี';
+
+  @override
+  String get skHeadArrow => 'ลูกศร';
+
+  @override
+  String get skHeadTriangle => 'สามเหลี่ยม';
+
+  @override
+  String skHeadStartTooltip(String head) {
+    return 'ต้นเส้น: $head';
+  }
+
+  @override
+  String skHeadEndTooltip(String head) {
+    return 'ปลายเส้น: $head';
+  }
+
+  @override
+  String get skDashSolid => 'เส้นทึบ';
+
+  @override
+  String get skDashDashed => 'เส้นประ';
+
+  @override
+  String get skDashDotted => 'เส้นจุด';
+
+  @override
+  String skDashTooltip(String dash) {
+    return 'เส้น: $dash';
+  }
+
+  @override
+  String get skRemoveWaypoints => 'ลบจุดผ่าน';
+
+  @override
+  String skFontSizeTooltip(String size) {
+    return 'ขนาดอักษร: $size';
+  }
+
+  @override
+  String get skBold => 'ตัวหนา';
+
+  @override
+  String get skAlignStart => 'ชิดต้น';
+
+  @override
+  String get skAlignCenter => 'กึ่งกลาง';
+
+  @override
+  String get skAlignEnd => 'ชิดท้าย';
+
+  @override
+  String skAlignTooltip(String align) {
+    return 'การจัดแนว: $align';
+  }
+
+  @override
+  String get skStickyColor => 'สีของโน้ตกระดาษ';
+
+  @override
+  String get skBrushPen => 'ปากกา';
+
+  @override
+  String get skBrushPencil => 'ดินสอ';
+
+  @override
+  String get skBrushBasic => 'พื้นฐาน';
+
+  @override
+  String get skBrushHighlighter => 'ปากกาไฮไลต์';
+
+  @override
+  String skBrushTooltip(String type) {
+    return 'แปรง: $type';
+  }
+
+  @override
+  String skColorSwatch(String hex) {
+    return 'สี #$hex';
+  }
+
+  @override
+  String skColorSwatchSelected(String hex) {
+    return 'สี #$hex (เลือกอยู่)';
+  }
+
+  @override
+  String skBrushWidth(String width) {
+    return 'ความกว้าง $width';
+  }
+
+  @override
+  String skBrushOpacity(int percent) {
+    return 'ความทึบ $percent %';
+  }
+
+  @override
+  String get skUndo => 'เลิกทำ';
+
+  @override
+  String get skRedo => 'ทำซ้ำ';
+
+  @override
+  String get skDeleteSelection => 'ลบส่วนที่เลือก';
+
+  @override
+  String get skDuplicate => 'ทำสำเนา';
+
+  @override
+  String get skArrange => 'จัดเรียง';
+
+  @override
+  String get skZToFront => 'นำมาไว้หน้าสุด';
+
+  @override
+  String get skZForward => 'นำมาข้างหน้า';
+
+  @override
+  String get skZBackward => 'ส่งไปข้างหลัง';
+
+  @override
+  String get skZToBack => 'ส่งไปหลังสุด';
+
+  @override
+  String get skAlignAndDistribute => 'จัดแนวและกระจาย';
+
+  @override
+  String get skAlignLeft => 'จัดชิดซ้าย';
+
+  @override
+  String get skAlignCenterX => 'จัดกึ่งกลางแนวนอน';
+
+  @override
+  String get skAlignRight => 'จัดชิดขวา';
+
+  @override
+  String get skAlignTop => 'จัดชิดบน';
+
+  @override
+  String get skAlignMiddle => 'จัดกึ่งกลางแนวตั้ง';
+
+  @override
+  String get skAlignBottom => 'จัดชิดล่าง';
+
+  @override
+  String get skDistributeH => 'กระจายแนวนอน';
+
+  @override
+  String get skDistributeV => 'กระจายแนวตั้ง';
+
+  @override
+  String get skFitToContent => 'พอดีกับเนื้อหา';
+
+  @override
+  String get skZoom100 => 'ซูมที่ 100 %';
+
+  @override
+  String get skLayers => 'เลเยอร์';
+
+  @override
+  String get skAddLayer => 'เพิ่มเลเยอร์';
+
+  @override
+  String skLayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count องค์ประกอบ',
+      zero: 'ไม่มีองค์ประกอบ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skHideLayer => 'ซ่อน';
+
+  @override
+  String get skShowLayer => 'แสดง';
+
+  @override
+  String get skLockLayer => 'ล็อก';
+
+  @override
+  String get skUnlockLayer => 'ปลดล็อก';
+
+  @override
+  String get skUntitled => 'สเก็ตช์ไม่มีชื่อ';
+
+  @override
+  String skLayerName(int number) {
+    return 'เลเยอร์ $number';
+  }
+
+  @override
+  String skFrameTitle(int number) {
+    return 'กรอบ $number';
+  }
+
+  @override
+  String get skLossyTitle => 'แสดงรูปภาพบางรูปไม่ได้';
+
+  @override
+  String skLossyMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ไม่พบรูปภาพ $count รูป',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyDamaged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'รูปภาพเสียหาย $count รูป',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyBoth(String first, String second) {
+    return '$first และ$second';
+  }
+
+  @override
+  String skLossyMessage(String parts) {
+    return '$parts ระบบจะบันทึกไว้ตามเดิม (การอ้างอิงและข้อมูลที่เสียหายจะไม่ถูกเปลี่ยน) จึงไม่มีอะไรสูญหาย แต่ยังคงแสดงเป็นกรอบแทนอยู่';
+  }
+
+  @override
+  String get skLossyConfirm => 'บันทึกต่อไป';
+
+  @override
+  String get skActiveLayerMissing => 'ไม่มีเลเยอร์ที่ใช้งานอยู่แล้ว';
+
+  @override
+  String skLayerLocked(String layer) {
+    return 'เลเยอร์ \"$layer\" ถูกล็อก ปลดล็อกหรือเลือกเลเยอร์อื่นเพื่อวาด';
+  }
+
+  @override
+  String skLayerHidden(String layer) {
+    return 'เลเยอร์ \"$layer\" ถูกซ่อนอยู่ แสดงเลเยอร์นี้หรือเลือกเลเยอร์อื่นเพื่อวาด';
+  }
+
+  @override
+  String get skSelectOneFrame =>
+      'เลือกกรอบหนึ่งกรอบพร้อมองค์ประกอบที่จะเพิ่มลงไป';
+
+  @override
+  String get skElementLocked => 'องค์ประกอบนี้ถูกล็อก';
+
+  @override
+  String get skImageMissing =>
+      'ไม่พบรูปภาพหนึ่งรูป ระบบเก็บกรอบแทนไว้และไม่ได้ลบอะไร';
+
+  @override
+  String get skImageDamaged =>
+      'รูปภาพหนึ่งรูปเสียหาย ระบบเก็บกรอบแทนไว้และไม่ได้ลบอะไร';
+
+  @override
+  String skConnectorEnds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'ปลายตัวเชื่อม $count จุดติดอยู่กับวัตถุที่ไม่มีอยู่หรือรับตัวเชื่อมไม่ได้ ระบบวาดไว้ที่ตำแหน่งสุดท้ายที่ทราบและเก็บไว้',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skConnectorValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'ค่ารูปแบบของตัวเชื่อม $count ค่าไม่รองรับในเวอร์ชันนี้ ระบบแสดงค่าเริ่มต้นและเก็บค่าเดิมไว้เมื่อบันทึก',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skRejNotFound => 'ไม่มีรายการนี้แล้ว';
+
+  @override
+  String get skRejAlreadyExists => 'มีรายการที่ใช้รหัสนี้อยู่แล้ว';
+
+  @override
+  String get skRejInsideGroup =>
+      'องค์ประกอบนี้อยู่ในกลุ่ม โปรดยกเลิกการจัดกลุ่มก่อน';
+
+  @override
+  String get skRejNotTopLevel =>
+      'ใช้ได้เฉพาะองค์ประกอบที่ไม่ได้อยู่ในกลุ่มเท่านั้น';
+
+  @override
+  String get skRejConnectorsTopLevel => 'ใส่ตัวเชื่อมไว้ในกลุ่มไม่ได้';
+
+  @override
+  String get skRejCannotAttach =>
+      'ตัวเชื่อมติดได้เฉพาะกับรูปร่าง ข้อความ โน้ตกระดาษ และรูปภาพ';
+
+  @override
+  String get skRejInvalidAnchor => 'ใช้จุดนี้ติดตัวเชื่อมไม่ได้';
+
+  @override
+  String get skRejNoGeometry => 'องค์ประกอบนี้ไม่มีเส้นขอบให้ใช้งาน';
+
+  @override
+  String get skRejNotALine => 'ใช้ได้เฉพาะเส้นตรงและลูกศรเท่านั้น';
+
+  @override
+  String get skRejEndpointsCoincide => 'ปลายทั้งสองข้างอยู่จุดเดียวกันไม่ได้';
+
+  @override
+  String get skRejNotFinite => 'ตำแหน่งนี้อยู่นอกพื้นที่วาด';
+
+  @override
+  String get skRejWouldFlip => 'ย่อรูปร่างให้เล็กกว่าศูนย์ไม่ได้';
+
+  @override
+  String get skRejRotatedNonUniform =>
+      'องค์ประกอบที่หมุนแล้วปรับขนาดได้เฉพาะแบบคงสัดส่วน';
+
+  @override
+  String get skRejFrameNotRotatable => 'หมุนกรอบไม่ได้';
+
+  @override
+  String get skRejNotAFrame => 'โปรดเลือกกรอบสำหรับการทำงานนี้';
+
+  @override
+  String get skRejFrameInFrame => 'ใส่กรอบไว้ในกรอบอื่นไม่ได้';
+
+  @override
+  String get skRejAlreadyInFrame => 'องค์ประกอบนี้อยู่ในกรอบแล้ว';
+
+  @override
+  String get skRejNotInFrame => 'องค์ประกอบนี้ไม่ได้อยู่ในกรอบ';
+
+  @override
+  String get skRejFrameNeedsSize => 'ลากเพื่อกำหนดขนาดของกรอบ';
+
+  @override
+  String get skRejNothingSelected => 'โปรดเลือกบางอย่างก่อน';
+
+  @override
+  String get skRejNoExtent => 'ส่วนที่เลือกไม่มีขนาด';
+
+  @override
+  String get skRejGroupNeedsTwo => 'เลือกอย่างน้อยสององค์ประกอบเพื่อจัดกลุ่ม';
+
+  @override
+  String get skRejDifferentLayers => 'องค์ประกอบที่เลือกอยู่คนละเลเยอร์';
+
+  @override
+  String get skRejNotAGroup => 'นี่ไม่ใช่กลุ่ม';
+
+  @override
+  String get skRejNothingToDuplicate => 'ไม่มีอะไรให้ทำสำเนา';
+
+  @override
+  String get skRejAlignNeedsTwo => 'เลือกอย่างน้อยสององค์ประกอบเพื่อจัดแนว';
+
+  @override
+  String get skRejDistributeNeedsThree =>
+      'เลือกอย่างน้อยสามองค์ประกอบเพื่อกระจาย';
+
+  @override
+  String get skRejLastLayer => 'ลบเลเยอร์สุดท้ายไม่ได้';
+
+  @override
+  String get skRejInvalid => 'ทำการเปลี่ยนแปลงนี้ไม่ได้';
+
+  @override
+  String skImportTooLarge(String size, String limit) {
+    return 'รูปภาพมีขนาด $size MB เกินขีดจำกัด $limit MB';
+  }
+
+  @override
+  String get skImportType => 'ไฟล์นี้ไม่ใช่รูปภาพ PNG, JPEG, WebP หรือ GIF';
+
+  @override
+  String get skImportHeader => 'อ่านรูปภาพไม่ได้ ไฟล์อาจเสียหาย';
+
+  @override
+  String skImportPixels(String width, String height, String limit) {
+    return 'รูปภาพมีขนาด $width x $height พิกเซล เกินขีดจำกัด $limit พิกเซลต่อด้าน';
+  }
+
+  @override
+  String get skPlaceholderMissing => 'ไม่พบรูปภาพ';
+
+  @override
+  String get skPlaceholderDamaged => 'รูปภาพเสียหาย';
+
+  @override
+  String get skPlaceholderUnreadable => 'อ่านรูปภาพไม่ได้';
+
+  @override
+  String skImageNotExported(String id) {
+    return 'วาดรูปภาพไม่ได้ ($id) จึงวาดกรอบแทนให้';
+  }
+
+  @override
+  String get skCanvasLabel => 'พื้นที่สเก็ตช์';
+
+  @override
+  String get skTextEditorLabel => 'ข้อความ';
+
+  @override
+  String get skThisDeviceOnly => 'เฉพาะอุปกรณ์เครื่องนี้';
+
+  @override
+  String get skNeedsUpdate =>
+      'สเก็ตช์นี้ถูกบันทึกโดย LifeFlow เวอร์ชันใหม่กว่า โปรดอัปเดต LifeFlow เพื่อเปิด ระบบเก็บไว้ตามเดิม';
+
+  @override
+  String get skFileMissing =>
+      'ไม่พบไฟล์ของสเก็ตช์นี้บนอุปกรณ์เครื่องนี้ หรืออ่านไม่ได้';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

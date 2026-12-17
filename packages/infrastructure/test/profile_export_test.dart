@@ -154,6 +154,7 @@ void main() {
         'series_variations', // UX8 (schema v25): a record kind
         'document_pins', // UX25 (schema v28): a record kind
         'document_folders', // UX28 (schema v29): a record kind
+        ...['sketch_documents', 'sketch_revisions'], // S5-2 (schema v30): record kinds, Restricted
       });
       expect(host.db.allTables.length,
           exportedTables.length + notExportedTables.length);

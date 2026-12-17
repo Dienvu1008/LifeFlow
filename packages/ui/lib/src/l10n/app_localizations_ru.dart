@@ -2583,6 +2583,575 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fcExportFailed => 'Не удалось экспортировать блок-схему.';
 
   @override
+  String get skToolPen => 'Перо';
+
+  @override
+  String get skToolEraser => 'Ластик штрихов';
+
+  @override
+  String get skToolSelect => 'Выбор и преобразование';
+
+  @override
+  String get skToolPan => 'Перемещение';
+
+  @override
+  String get skToolShape => 'Фигура';
+
+  @override
+  String get skToolText => 'Текст';
+
+  @override
+  String get skToolSticky => 'Стикер';
+
+  @override
+  String get skToolFrame => 'Рамка';
+
+  @override
+  String get skToolConnector => 'Соединитель';
+
+  @override
+  String get skShapeRectangle => 'Прямоугольник';
+
+  @override
+  String get skShapeRoundedRectangle => 'Скруглённый прямоугольник';
+
+  @override
+  String get skShapeEllipse => 'Эллипс';
+
+  @override
+  String get skShapeTriangle => 'Треугольник';
+
+  @override
+  String get skShapePolygon => 'Многоугольник';
+
+  @override
+  String get skShapeLine => 'Линия';
+
+  @override
+  String get skShapeArrow => 'Стрелка';
+
+  @override
+  String get skShapeFreeform => 'Произвольная';
+
+  @override
+  String get skModeWhiteboard => 'Режим доски (переключить на эскиз)';
+
+  @override
+  String get skModeSketch => 'Режим эскиза (переключить на доску)';
+
+  @override
+  String skShapeTool(String kind) {
+    return 'Фигура: $kind';
+  }
+
+  @override
+  String get skInsertImage => 'Вставить изображение';
+
+  @override
+  String get skFrames => 'Рамки';
+
+  @override
+  String get skFrameSelection => 'Заключить выделенное в рамку';
+
+  @override
+  String get skAddToFrame => 'Добавить в выбранную рамку';
+
+  @override
+  String get skRemoveFromFrame => 'Убрать из рамки';
+
+  @override
+  String get skDeleteFrameWithContents => 'Удалить рамку с содержимым';
+
+  @override
+  String get skFillNone => 'Без заливки';
+
+  @override
+  String get skFillLight => 'Светлая заливка';
+
+  @override
+  String get skFillSolid => 'Сплошная заливка';
+
+  @override
+  String skFillTooltip(String fill) {
+    return 'Заливка фигуры: $fill';
+  }
+
+  @override
+  String skPolygonSidesTooltip(int sides) {
+    return 'Сторон у многоугольника: $sides';
+  }
+
+  @override
+  String skPolygonSidesOption(int sides) {
+    return '$sides сторон';
+  }
+
+  @override
+  String get skRoutingStraight => 'Прямой';
+
+  @override
+  String get skRoutingOrthogonal => 'Ортогональный';
+
+  @override
+  String skRoutingTooltip(String name) {
+    return 'Маршрут: $name';
+  }
+
+  @override
+  String get skHeadNone => 'Нет';
+
+  @override
+  String get skHeadArrow => 'Стрелка';
+
+  @override
+  String get skHeadTriangle => 'Треугольник';
+
+  @override
+  String skHeadStartTooltip(String head) {
+    return 'Начало: $head';
+  }
+
+  @override
+  String skHeadEndTooltip(String head) {
+    return 'Конец: $head';
+  }
+
+  @override
+  String get skDashSolid => 'Сплошная';
+
+  @override
+  String get skDashDashed => 'Штриховая';
+
+  @override
+  String get skDashDotted => 'Пунктирная';
+
+  @override
+  String skDashTooltip(String dash) {
+    return 'Линия: $dash';
+  }
+
+  @override
+  String get skRemoveWaypoints => 'Удалить промежуточные точки';
+
+  @override
+  String skFontSizeTooltip(String size) {
+    return 'Размер шрифта: $size';
+  }
+
+  @override
+  String get skBold => 'Жирный';
+
+  @override
+  String get skAlignStart => 'Начало';
+
+  @override
+  String get skAlignCenter => 'По центру';
+
+  @override
+  String get skAlignEnd => 'Конец';
+
+  @override
+  String skAlignTooltip(String align) {
+    return 'Выравнивание: $align';
+  }
+
+  @override
+  String get skStickyColor => 'Цвет стикера';
+
+  @override
+  String get skBrushPen => 'Перо';
+
+  @override
+  String get skBrushPencil => 'Карандаш';
+
+  @override
+  String get skBrushBasic => 'Базовая';
+
+  @override
+  String get skBrushHighlighter => 'Маркер';
+
+  @override
+  String skBrushTooltip(String type) {
+    return 'Кисть: $type';
+  }
+
+  @override
+  String skColorSwatch(String hex) {
+    return 'Цвет #$hex';
+  }
+
+  @override
+  String skColorSwatchSelected(String hex) {
+    return 'Цвет #$hex, выбран';
+  }
+
+  @override
+  String skBrushWidth(String width) {
+    return 'Толщина $width';
+  }
+
+  @override
+  String skBrushOpacity(int percent) {
+    return 'Непрозрачность $percent %';
+  }
+
+  @override
+  String get skUndo => 'Отменить';
+
+  @override
+  String get skRedo => 'Повторить';
+
+  @override
+  String get skDeleteSelection => 'Удалить выделенное';
+
+  @override
+  String get skDuplicate => 'Дублировать';
+
+  @override
+  String get skArrange => 'Порядок';
+
+  @override
+  String get skZToFront => 'На передний план';
+
+  @override
+  String get skZForward => 'Переместить вперёд';
+
+  @override
+  String get skZBackward => 'Переместить назад';
+
+  @override
+  String get skZToBack => 'На задний план';
+
+  @override
+  String get skAlignAndDistribute => 'Выровнять и распределить';
+
+  @override
+  String get skAlignLeft => 'По левому краю';
+
+  @override
+  String get skAlignCenterX => 'По центру по горизонтали';
+
+  @override
+  String get skAlignRight => 'По правому краю';
+
+  @override
+  String get skAlignTop => 'По верхнему краю';
+
+  @override
+  String get skAlignMiddle => 'По центру по вертикали';
+
+  @override
+  String get skAlignBottom => 'По нижнему краю';
+
+  @override
+  String get skDistributeH => 'Распределить по горизонтали';
+
+  @override
+  String get skDistributeV => 'Распределить по вертикали';
+
+  @override
+  String get skFitToContent => 'По размеру содержимого';
+
+  @override
+  String get skZoom100 => 'Масштаб 100 %';
+
+  @override
+  String get skLayers => 'Слои';
+
+  @override
+  String get skAddLayer => 'Добавить слой';
+
+  @override
+  String skLayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count элемента',
+      many: '$count элементов',
+      few: '$count элемента',
+      one: '$count элемент',
+      zero: 'Нет элементов',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skHideLayer => 'Скрыть';
+
+  @override
+  String get skShowLayer => 'Показать';
+
+  @override
+  String get skLockLayer => 'Заблокировать';
+
+  @override
+  String get skUnlockLayer => 'Разблокировать';
+
+  @override
+  String get skUntitled => 'Эскиз без названия';
+
+  @override
+  String skLayerName(int number) {
+    return 'Слой $number';
+  }
+
+  @override
+  String skFrameTitle(int number) {
+    return 'Рамка $number';
+  }
+
+  @override
+  String get skLossyTitle => 'Некоторые изображения нельзя показать';
+
+  @override
+  String skLossyMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Отсутствуют $count изображения',
+      many: 'Отсутствуют $count изображений',
+      few: 'Отсутствуют $count изображения',
+      one: 'Отсутствует $count изображение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyDamaged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Повреждено $count изображения',
+      many: 'Повреждено $count изображений',
+      few: 'Повреждено $count изображения',
+      one: 'Повреждено $count изображение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyBoth(String first, String second) {
+    return '$first и $second';
+  }
+
+  @override
+  String skLossyMessage(String parts) {
+    return '$parts. Они сохраняются как есть (ссылки и повреждённые данные не меняются), поэтому ничего не теряется, но вместо них по-прежнему будут показаны заглушки.';
+  }
+
+  @override
+  String get skLossyConfirm => 'Всё равно сохранить';
+
+  @override
+  String get skActiveLayerMissing => 'Активного слоя больше нет.';
+
+  @override
+  String skLayerLocked(String layer) {
+    return 'Слой «$layer» заблокирован. Разблокируйте его или выберите другой слой для рисования.';
+  }
+
+  @override
+  String skLayerHidden(String layer) {
+    return 'Слой «$layer» скрыт. Покажите его или выберите другой слой для рисования.';
+  }
+
+  @override
+  String get skSelectOneFrame =>
+      'Выберите одну рамку вместе с элементами, которые нужно в неё добавить.';
+
+  @override
+  String get skElementLocked => 'Этот элемент заблокирован.';
+
+  @override
+  String get skImageMissing =>
+      'Изображение отсутствует. Заглушка сохранена, ничего не удалено.';
+
+  @override
+  String get skImageDamaged =>
+      'Изображение повреждено. Заглушка сохранена, ничего не удалено.';
+
+  @override
+  String skConnectorEnds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count конца соединителя прикреплены к отсутствующим объектам или к объектам, не принимающим соединители; они нарисованы в последней известной позиции и сохранены.',
+      many:
+          '$count концов соединителей прикреплены к отсутствующим объектам или к объектам, не принимающим соединители; они нарисованы в последней известной позиции и сохранены.',
+      few:
+          '$count конца соединителя прикреплены к отсутствующим объектам или к объектам, не принимающим соединители; они нарисованы в последней известной позиции и сохранены.',
+      one:
+          '$count конец соединителя прикреплён к отсутствующему объекту или к объекту, не принимающему соединители; он нарисован в последней известной позиции и сохранён.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skConnectorValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count значения стиля соединителя не поддерживаются этой версией; показаны значения по умолчанию, а оригиналы сохраняются при записи.',
+      many:
+          '$count значений стиля соединителя не поддерживаются этой версией; показаны значения по умолчанию, а оригиналы сохраняются при записи.',
+      few:
+          '$count значения стиля соединителя не поддерживаются этой версией; показаны значения по умолчанию, а оригиналы сохраняются при записи.',
+      one:
+          '$count значение стиля соединителя не поддерживается этой версией; показано значение по умолчанию, а оригинал сохраняется при записи.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skRejNotFound => 'Этого элемента больше нет.';
+
+  @override
+  String get skRejAlreadyExists =>
+      'Элемент с таким идентификатором уже существует.';
+
+  @override
+  String get skRejInsideGroup =>
+      'Этот элемент находится в группе. Сначала разгруппируйте его.';
+
+  @override
+  String get skRejNotTopLevel =>
+      'Это работает только для элементов вне группы.';
+
+  @override
+  String get skRejConnectorsTopLevel => 'Соединители нельзя помещать в группу.';
+
+  @override
+  String get skRejCannotAttach =>
+      'Соединители можно прикреплять только к фигурам, тексту, стикерам и изображениям.';
+
+  @override
+  String get skRejInvalidAnchor =>
+      'К этой точке нельзя прикрепить соединитель.';
+
+  @override
+  String get skRejNoGeometry => 'У этого элемента нет контура для работы.';
+
+  @override
+  String get skRejNotALine => 'Это работает только для прямых линий и стрелок.';
+
+  @override
+  String get skRejEndpointsCoincide =>
+      'Два конца не могут находиться в одной точке.';
+
+  @override
+  String get skRejNotFinite => 'Это положение находится за пределами холста.';
+
+  @override
+  String get skRejWouldFlip => 'Фигуру нельзя сделать меньше нуля.';
+
+  @override
+  String get skRejRotatedNonUniform =>
+      'Повёрнутые элементы можно изменять только пропорционально.';
+
+  @override
+  String get skRejFrameNotRotatable => 'Рамки нельзя поворачивать.';
+
+  @override
+  String get skRejNotAFrame => 'Для этого выберите рамку.';
+
+  @override
+  String get skRejFrameInFrame => 'Рамку нельзя поместить в другую рамку.';
+
+  @override
+  String get skRejAlreadyInFrame => 'Этот элемент уже в рамке.';
+
+  @override
+  String get skRejNotInFrame => 'Этот элемент не находится в рамке.';
+
+  @override
+  String get skRejFrameNeedsSize => 'Потяните, чтобы задать размер рамки.';
+
+  @override
+  String get skRejNothingSelected => 'Сначала что-нибудь выберите.';
+
+  @override
+  String get skRejNoExtent => 'У выделения нет размера.';
+
+  @override
+  String get skRejGroupNeedsTwo =>
+      'Выберите минимум два элемента для группировки.';
+
+  @override
+  String get skRejDifferentLayers =>
+      'Выбранные элементы находятся на разных слоях.';
+
+  @override
+  String get skRejNotAGroup => 'Это не группа.';
+
+  @override
+  String get skRejNothingToDuplicate => 'Нечего дублировать.';
+
+  @override
+  String get skRejAlignNeedsTwo =>
+      'Выберите минимум два элемента для выравнивания.';
+
+  @override
+  String get skRejDistributeNeedsThree =>
+      'Выберите минимум три элемента для распределения.';
+
+  @override
+  String get skRejLastLayer => 'Последний слой удалить нельзя.';
+
+  @override
+  String get skRejInvalid => 'Не удалось внести это изменение.';
+
+  @override
+  String skImportTooLarge(String size, String limit) {
+    return 'Изображение весит $size МБ; предел — $limit МБ.';
+  }
+
+  @override
+  String get skImportType =>
+      'Этот файл не является изображением PNG, JPEG, WebP или GIF.';
+
+  @override
+  String get skImportHeader =>
+      'Не удалось прочитать изображение; файл, возможно, повреждён.';
+
+  @override
+  String skImportPixels(String width, String height, String limit) {
+    return 'Изображение — $width x $height пикселей; предел — $limit пикселей на сторону.';
+  }
+
+  @override
+  String get skPlaceholderMissing => 'Нет изображения';
+
+  @override
+  String get skPlaceholderDamaged => 'Изображение повреждено';
+
+  @override
+  String get skPlaceholderUnreadable => 'Изображение не читается';
+
+  @override
+  String skImageNotExported(String id) {
+    return 'Не удалось отрисовать изображение ($id); вместо него нарисована заглушка.';
+  }
+
+  @override
+  String get skCanvasLabel => 'Холст эскиза';
+
+  @override
+  String get skTextEditorLabel => 'Текст';
+
+  @override
+  String get skThisDeviceOnly => 'Только на этом устройстве';
+
+  @override
+  String get skNeedsUpdate =>
+      'Этот эскиз сохранён более новой версией LifeFlow. Обновите LifeFlow, чтобы открыть его; он сохранён как есть.';
+
+  @override
+  String get skFileMissing =>
+      'Файла этого эскиза нет на этом устройстве, или его нельзя прочитать.';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

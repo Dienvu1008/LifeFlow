@@ -49,7 +49,7 @@ DocDrawing? drawingOf(DocumentBody body) {
     case DocumentKind.flowchart:
       final doc = flowchartOf(body);
       return doc == null ? null : FlowchartDrawing(source, doc);
-    case DocumentKind.text || DocumentKind.pdf:
+    case DocumentKind.text || DocumentKind.pdf || DocumentKind.sketch:
       return null;
   }
 }

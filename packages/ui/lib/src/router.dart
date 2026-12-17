@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_quill/flutter_quill.dart' show FlutterQuillLocalizations;
 
 import 'documents/documents_screen.dart';
+import 'documents/sketch_localizations.dart' show sketchLocalizationsDelegate;
 import 'widgets/day_colours.dart';
 
 import 'l10n.dart';
@@ -166,7 +167,7 @@ class LifeFlowApp extends ConsumerWidget {
       locale: language == null ? null : Locale(language),
       localeListResolutionCallback: resolveAppLocale,
       // P05a T8: the editor's own strings (flutter_quill).
-      localizationsDelegates: [...AppLocalizations.localizationsDelegates, const QuillLocalizationsFallback()],
+      localizationsDelegates: [...AppLocalizations.localizationsDelegates, const QuillLocalizationsFallback(), sketchLocalizationsDelegate],
       supportedLocales: AppLocalizations.supportedLocales,
       theme: lifeFlowTheme(Brightness.light, font: look.font),
       darkTheme: lifeFlowTheme(Brightness.dark, font: look.font),

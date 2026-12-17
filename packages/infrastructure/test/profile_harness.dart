@@ -97,6 +97,11 @@ class Services {
 /// Turns a current profile store back into what a build with schema [version]
 /// wrote (for migration tests). Data in the tables that remain is kept.
 Future<void> rewindProfileStore(AppDatabase db, int version) async {
+  if (version < 30) {
+    // S5-2 (ADR-0150): no sketches.
+    await db.customStatement('DROP TABLE sketch_revisions'); // drops its index too
+    await db.customStatement('DROP TABLE sketch_documents');
+  }
   if (version < 29) {
     // UX28 (ADR-0144): no folders of documents.
     await db.customStatement('DROP TABLE document_folders');
@@ -225,7 +230,7 @@ Future<void> rewindProfileStore(AppDatabase db, int version) async {
     await db.customStatement('ALTER TABLE tasks DROP COLUMN assignee_id');
     for (final k in recordKinds) {
       if (const {'memberCard', 'document', 'documentRevision', 'documentLink', 'aiSession', 'aiMessage', 'aiProposal', 'extraTime',
-        'timeChecklist', 'seriesVariation', 'documentPin', 'documentFolder'}
+        'timeChecklist', 'seriesVariation', 'documentPin', 'documentFolder', 'sketch', 'sketchRevision'}
           .contains(k.name)) {
         continue; // v15-v23, gone
       }

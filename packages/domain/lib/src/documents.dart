@@ -178,11 +178,17 @@ List<TextRun> normalizeRuns(List<TextRun> runs) {
 /// (a newer kind) and so never writes over it.
 /// UX30 (ADR-0146): [flowchart]: a flowchart, held the same way (its
 /// engine's canonical text in `"map"`, its steps' text as the paragraph).
+/// S5-2 (ADR-0150): [sketch]: a sketch. The entry in Documents is only a
+/// catalog row: its body is one empty paragraph and holds nothing of the
+/// drawing, which is an aggregate of its own (the Sketch packages' SKCH file
+/// in the file store). A build that does not know the kind reads the entry as
+/// a newer one and never writes over it.
 enum DocumentKind {
   text,
   pdf,
   mindmap,
-  flowchart;
+  flowchart,
+  sketch;
 
   /// Its content is an engine's text in the body's `"map"` (UX29, UX30).
   bool get holdsData => this == mindmap || this == flowchart;
@@ -229,6 +235,9 @@ class DocumentBody {
       [DocBlock(blockId, BlockType.paragraph, runs: [if (outline.isNotEmpty) TextRun(outline)])],
       kind: DocumentKind.flowchart,
       mapData: data);
+
+  /// S5-2: a sketch's catalog entry: one empty paragraph. The drawing is not here.
+  factory DocumentBody.sketch(String blockId) => DocumentBody([DocBlock(blockId, BlockType.paragraph)], kind: DocumentKind.sketch);
 
   final List<DocBlock> blocks;
   final DocumentKind kind;
@@ -286,6 +295,11 @@ class DocumentBody {
     if (kind == DocumentKind.pdf) {
       final f = blocks.length == 1 ? blocks.first.attachment : null;
       if (f == null || !isPdfFile(f)) return 'a PDF document is its PDF file only';
+    }
+    if (kind == DocumentKind.sketch) {
+      if (blocks.length != 1 || blocks.first.type != BlockType.paragraph || blocks.first.runs.isNotEmpty) {
+        return 'a sketch entry has one empty paragraph: the drawing is not in the body';
+      }
     }
     if (kind.holdsData) {
       final d = mapData;

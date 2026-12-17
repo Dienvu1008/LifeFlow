@@ -273,3 +273,10 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 226 | Both | Open subprocess again; long press the step (context menu); put the subprocess in the trash and try again | It opens the same one, none made again; with it in the trash a message says it is not here | **auto + anh** |
 | | | **S5-1: the Sketch packages (ADR-0149); nothing else changes for the user** | | |
 | 227 | Both | Settings → About → Open-source licenses | The list has "Noto Sans (font, bundled by sketch_flutter)" besides the three LifeFlow fonts; the app looks and works as before | **auto (sketch_integration_test) + anh** |
+| | | **S5-2: sketches in Documents (ADR-0150)** | | |
+| 228 | Both | Documents: + then New sketch; give it a title | The sketch editor opens: a toolbar, a white canvas, the words "This device only" above; its words in the app's language | **auto (sketch_documents_test) + anh** |
+| 229 | Android | Draw with the finger and, if there is one, the S Pen; use undo and redo; pinch to zoom; two fingers to move | It draws smoothly; the pen draws and the finger pans in Sketch mode (touch interacts in Whiteboard mode); nothing is cut off | **anh** |
+| 230 | Android | Add a text and a sticky note: the Samsung keyboard comes up; type with accents (Vietnamese) | The text is where it was put; the keyboard does not cover it; the accents are right | **anh** |
+| 231 | Both | Draw, wait 2 s, leave the page, come back; then draw and switch to another app and back | The drawing is there each time; History is not shown yet (the saves are kept) | **auto + anh** |
+| 232 | Both | Documents: Grid; put the sketch in a folder, in the trash, back; rename it; delete it for good | The card shows the pen icon and "This device only"; a sketch in the trash is shown and cannot be changed; deleted for good it is gone | **auto + anh** |
+| 233 | Both | With sync on and a second device: sync | The other device does not show the sketch (it stays on this device); text documents sync as before | **auto (sync_review_test) + anh** |

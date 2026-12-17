@@ -136,6 +136,7 @@ void main() {
         'aiProposal' => (await (db.select(db.aiProposals)..where((t) => t.id.equals(id))).getSingle()).version,
         'taskList' => (await (db.select(db.taskLists)..where((t) => t.id.equals(id))).getSingle()).version,
         'documentFolder' => (await (db.select(db.documentFolders)..where((t) => t.id.equals(id))).getSingle()).version,
+        'sketch' => (await (db.select(db.sketchDocuments)..where((t) => t.id.equals(id))).getSingle()).version,
         'workspaceSettings' => (await (db.select(db.workspaceSettings)..where((t) => t.id.equals(id))).getSingle()).version,
         _ => (await (db.select(db.profiles)..where((t) => t.id.equals(id))).getSingle()).version,
       };
@@ -152,6 +153,11 @@ void main() {
   const focusHandler = FocusCommandHandler();
   const listHandler = ListCommandHandler();
   const folderHandler = DocumentFolderCommandHandler();
+  // S5-2 (ADR-0150): a sketch's entry and content; its file is in the store.
+  final sketchDocHandler = DocumentCommandHandler(sketchFileExists: (_) async => true);
+  final sketchHandler = SketchCommandHandler(fileExists: (_) async => true);
+  final skchA = 'sha256:${'a' * 64}';
+  final skchB = 'sha256:${'b' * 64}';
   const measurementHandler = MeasurementCommandHandler();
   const closeHandler = PeriodCloseHandler();
   const goalHandler = GoalCommandHandler();
@@ -342,6 +348,24 @@ void main() {
           (v, op) => command('TrashDocument', {'op': 'trash', 'id': 'd1'}, opId: op, expected: v)),
       ('document.restore', docHandler, 'document', 'd1',
           (v, op) => command('RestoreDocument', {'op': 'restore', 'id': 'd1'}, opId: op, expected: v)),
+      // S5-2 (ADR-0150): a sketch: its entry, its content and first revision in
+      // one command; saves and a restore of a revision; trashed and back.
+      ('sketch.create', sketchDocHandler, 'document', 'sk1',
+          (v, op) => command('CreateDocument', {
+                'op': 'create', 'id': 'sk1', 'title': 'Plan', 'revisionId': 'dr-sk1', 'firstBlockId': 'b1',
+                'sketch': {'file': {'hash': skchA, 'size': 10}, 'revisionId': 'sr1'},
+              }, opId: op, expected: v)),
+      ('sketch.save', sketchHandler, 'sketch', 'sk1',
+          (v, op) => command('SaveSketch', {
+                'op': 'save', 'id': 'sk1', 'revisionId': 'sr2', 'file': {'hash': skchB, 'size': 11}, 'reason': 'autosave', 'deviceId': 'dev',
+              }, opId: op, expected: v)),
+      ('sketch.restoreRevision', sketchHandler, 'sketch', 'sk1',
+          (v, op) => command('RestoreSketchRevision',
+              {'op': 'restoreRevision', 'id': 'sk1', 'revisionId': 'sr3', 'fromRevisionId': 'sr1'}, opId: op, expected: v)),
+      ('sketch.trash', docHandler, 'document', 'sk1',
+          (v, op) => command('TrashDocument', {'op': 'trash', 'id': 'sk1'}, opId: op, expected: v)),
+      ('sketch.restore', docHandler, 'document', 'sk1',
+          (v, op) => command('RestoreDocument', {'op': 'restore', 'id': 'sk1'}, opId: op, expected: v)),
       // P06 T3 (ADR-0082): a session, a message, a proposal on t1, a change
       // dismissed, one approved (the task renamed and the proposal marked in
       // one commit), the session trashed with its history and back.

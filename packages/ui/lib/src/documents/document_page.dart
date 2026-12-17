@@ -49,6 +49,7 @@ import 'pdf_page.dart' show PdfPage, openPdfPage;
 import '../screens/tasks_screen.dart' show showTextDialog;
 import 'mind_map_page.dart' show MindMapDocumentEditor, MindMapExportFormat, MindMapPageHandle, exportMindMap;
 import 'flowchart_page.dart' show FlowchartDocumentEditor, FlowchartExportFormat, FlowchartPageHandle, exportFlowchart;
+import 'sketch_page.dart' show SketchDocumentEditor, SketchPageHandle;
 import 'document_preview.dart';
 import 'quill_adapter.dart';
 import 'read_aloud.dart';
@@ -125,6 +126,9 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
 
   /// UX30 (ADR-0146): a flowchart document's editor (saves itself).
   final _flowchart = FlowchartPageHandle();
+
+  /// S5-2 (ADR-0150): a sketch's editor (saves itself).
+  final _sketch = SketchPageHandle();
   SaveState _state = SaveState.saved;
   Future<void>? _inFlight;
   bool _picking = false;
@@ -753,6 +757,8 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     if (d != null && !d.isUnreadable && d.body.kind == DocumentKind.mindmap) return _mindMapPage(context, d, canEdit);
     // UX30 (ADR-0146): a flowchart document opens in the flowchart editor.
     if (d != null && !d.isUnreadable && d.body.kind == DocumentKind.flowchart) return _flowchartPage(context, d, canEdit);
+    // S5-2 (ADR-0150): a sketch opens in the sketch editor.
+    if (d != null && !d.isUnreadable && d.body.kind == DocumentKind.sketch) return _sketchPage(context, d, canEdit);
     return Scaffold(
       appBar: AppBar(
         // P06b W3 (owner UI 2): the title fills the app bar and slides when
@@ -980,6 +986,15 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     );
   }
 
+  /// S5-2 (ADR-0150): a sketch's page: the editor, with the document's title and menu.
+  Widget _sketchPage(BuildContext context, DocumentView d, bool canEdit) => _editorPage(
+        context,
+        d,
+        canEdit,
+        exports: const [],
+        editor: SketchDocumentEditor(key: ValueKey('sketch-${d.id}'), doc: d, readOnly: _viewOnly || d.isTrashed, handle: _sketch),
+      );
+
   /// The page of a document shown in an engine's editor (UX29, UX30): the
   /// editor, with the document's title, its menu and the [exports].
   Widget _editorPage(BuildContext context, DocumentView d, bool canEdit, {required List<MenuOption> exports, required Widget editor}) {
@@ -1015,6 +1030,7 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
   Future<void> _flushEditors() async {
     await _mindMap.flush?.call();
     await _flowchart.flush?.call();
+    await _sketch.flush?.call();
   }
 
   Future<void> _renamePdf() async {
