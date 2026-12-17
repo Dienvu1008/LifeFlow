@@ -40,8 +40,11 @@ DocExcerpt excerptOf(DocumentBody body, {int maxBlocks = 6, int maxChars = 180})
 /// A card's content: its excerpt and when the document last changed; null
 /// until it is read. Read again when any document changes.
 class DocCardData {
-  const DocCardData({required this.excerpt, required this.updatedAt, this.unreadable = false, this.drawing});
+  const DocCardData({required this.excerpt, required this.updatedAt, this.unreadable = false, this.drawing, this.kind = DocumentKind.text});
   final DocExcerpt excerpt;
+
+  /// S5-2: what the document is; a sketch's card has no text to show.
+  final DocumentKind kind;
   final DateTime updatedAt;
   final bool unreadable;
 
@@ -59,6 +62,7 @@ final documentCardProvider = FutureProvider.autoDispose.family<DocCardData?, Str
     updatedAt: d.updatedAt.utc.toLocal(),
     unreadable: d.isUnreadable,
     drawing: d.isUnreadable ? null : drawingOf(d.body),
+    kind: d.body.kind,
   );
 });
 
@@ -358,6 +362,14 @@ class _Excerpt extends StatelessWidget {
     }
     // UX31: a mind map or a flowchart shows its map, not its text.
     if (data.drawing case final d?) return docThumbnail(d);
+    // S5-2: a sketch has no text; its drawing on the card comes later (S5-3).
+    if (data.kind == DocumentKind.sketch) {
+      return Column(key: const Key('doc-card-sketch'), mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(Icons.draw_outlined, size: 40, color: theme.colorScheme.primary),
+        const SizedBox(height: 6),
+        Text(l.skThisDeviceOnly, style: quiet, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis),
+      ]);
+    }
     if (e.blocks.isEmpty) {
       if (e.firstFile != null) {
         final pdf = e.firstFile!.toLowerCase().endsWith('.pdf');

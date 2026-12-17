@@ -718,6 +718,39 @@ class DocumentPins extends Table with SyncableColumns {
   Set<Column> get primaryKey => {id};
 }
 
+/// S5-2 (schema v30, ADR-0150): a sketch's content, an aggregate of its own
+/// beside its catalog entry in `documents` (same id; the entry holds the tree,
+/// the trash and the archive, not the drawing). The drawing is one SKCH file,
+/// written without image bytes, in the encrypted file store: [skch] names it
+/// (`sha256:<hex>`), [skchSize] is its size. [assets] lists the image files
+/// the drawing needs (a JSON list of references; empty until images, S5-3).
+/// Confidential and, until binary sync (S5-4), never leaves this device.
+@DataClassName('SketchRecord')
+class SketchDocuments extends Table with SyncableColumns {
+  TextColumn get skch => text()();
+  IntColumn get skchSize => integer()();
+  TextColumn get assets => text().withDefault(const Constant('[]'))();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A revision of a sketch: the file it was saved as, written once and never
+/// changed. [reason]: save | autosave | conflict | restore (S5-2 writes save,
+/// autosave and restore).
+@DataClassName('SketchRevisionRow')
+class SketchRevisions extends Table with SyncableColumns {
+  TextColumn get sketchId => text()();
+
+  /// The sketch's version this revision recorded.
+  IntColumn get sketchVersion => integer()();
+  TextColumn get skch => text()();
+  IntColumn get skchSize => integer()();
+  TextColumn get assets => text().withDefault(const Constant('[]'))();
+  TextColumn get reason => text().withDefault(const Constant('save'))();
+  TextColumn get deviceId => text().nullable()();
+  @override
+  Set<Column> get primaryKey => {id};
+}
 /// Rows whose search text or `[[…]]` links changed since the index last
 /// caught up (written by SQL triggers, read by `catchUpSearch`). Device
 /// bookkeeping: not exported, not synced.

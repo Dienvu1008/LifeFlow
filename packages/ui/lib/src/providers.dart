@@ -408,6 +408,10 @@ final documentQueriesProvider = Provider<DocumentQueries>((ref) => _notWired('do
 final searchQueriesProvider = Provider<SearchQueries>((ref) => _notWired('searchQueriesProvider'));
 final attachmentServiceProvider = Provider<AttachmentService>((ref) => _notWired('attachmentServiceProvider'));
 
+/// S5-2 (ADR-0150): sketches, their content (the entries are documents).
+final sketchServiceProvider = Provider<SketchService>((ref) => _notWired('sketchServiceProvider'));
+final sketchQueriesProvider = Provider<SketchQueries>((ref) => _notWired('sketchQueriesProvider'));
+
 /// The documents of the shown workspace, in tree order.
 final documentTreeProvider = StreamProvider.autoDispose<List<DocumentNodeView>>((ref) {
   ref.watch(activeProfileProvider);

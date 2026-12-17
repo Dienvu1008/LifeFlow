@@ -49,7 +49,8 @@ part 'app_database.g.dart';
     Milestones, GoalLinks,
     WorkspaceSettings, SyncBase, SyncState, SyncReviews,
     SpaceMembers, SyncParked, MemberCards,
-    DocumentFolders, Documents, DocumentRevisions, DocumentLinks, DocumentPins, SearchPending, DocumentLinkIndex,
+    DocumentFolders, Documents, DocumentRevisions, DocumentLinks, DocumentPins, SketchDocuments, SketchRevisions, SearchPending,
+    DocumentLinkIndex,
     DocumentFileIndex, PdfTextState,
     AiSessions, AiMessages, AiProposals,
   ],
@@ -58,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// The schema this build writes (and the newest export it accepts).
-  static const currentSchemaVersion = 29;
+  static const currentSchemaVersion = 30;
 
   /// The last schema that changed a synced record's shape: what a sealed
   /// record says it is (ADR-0056). v12 changed only the local outbox. v13
@@ -79,7 +80,10 @@ class AppDatabase extends _$AppDatabase {
   /// variations of one repeat. v26 (ADR-0120) adds a task's subtask lock and
   /// the subtasks ticked for one time. v27 (ADR-0122) adds an event's notes.
   /// v28 (ADR-0141) adds the pins of documents to a time. v29 (ADR-0144)
-  /// adds the folders of documents and a document's folder.
+  /// adds the folders of documents and a document's folder. v30 (ADR-0150)
+  /// adds the sketches' tables; they change no synced record: their rows are
+  /// Restricted and stay on the device until binary sync (S5-4), so the record
+  /// schema stays 29.
   static const recordSchemaVersion = 29;
 
   @override
@@ -100,8 +104,15 @@ class AppDatabase extends _$AppDatabase {
           await _createChecklistIndexes();
           await customStatement('CREATE INDEX series_variations_task ON series_variations (task_id)');
           await _createPinIndexes();
+          await _createSketchIndexes();
         },
         onUpgrade: (m, from, to) async {
+          if (from < 30) {
+            // S5-2 (ADR-0150): sketches.
+            await m.createTable(sketchDocuments);
+            await m.createTable(sketchRevisions);
+            await _createSketchIndexes();
+          }
           if (from < 29) {
             // UX28 (ADR-0144): folders of documents.
             await m.createTable(documentFolders);
@@ -395,6 +406,11 @@ class AppDatabase extends _$AppDatabase {
   Future<void> _createPinIndexes() async {
     await customStatement('CREATE INDEX document_pins_day ON document_pins (workspace_id, day)');
     await customStatement('CREATE INDEX document_pins_document ON document_pins (document_id)');
+  }
+
+  /// S5-2: a sketch's revisions, newest first.
+  Future<void> _createSketchIndexes() async {
+    await customStatement('CREATE INDEX sketch_revisions_sketch ON sketch_revisions (sketch_id, sketch_version)');
   }
 
   Future<void> _createChecklistIndexes() async {

@@ -2574,6 +2574,563 @@ class AppLocalizationsFi extends AppLocalizations {
   String get fcExportFailed => 'Vuokaaviota ei voitu viedä.';
 
   @override
+  String get skToolPen => 'Kynä';
+
+  @override
+  String get skToolEraser => 'Vedon pyyhekumi';
+
+  @override
+  String get skToolSelect => 'Valitse ja muunna';
+
+  @override
+  String get skToolPan => 'Panoroi';
+
+  @override
+  String get skToolShape => 'Muoto';
+
+  @override
+  String get skToolText => 'Teksti';
+
+  @override
+  String get skToolSticky => 'Tarralappu';
+
+  @override
+  String get skToolFrame => 'Kehys';
+
+  @override
+  String get skToolConnector => 'Liitin';
+
+  @override
+  String get skShapeRectangle => 'Suorakulmio';
+
+  @override
+  String get skShapeRoundedRectangle => 'Pyöristetty suorakulmio';
+
+  @override
+  String get skShapeEllipse => 'Ellipsi';
+
+  @override
+  String get skShapeTriangle => 'Kolmio';
+
+  @override
+  String get skShapePolygon => 'Monikulmio';
+
+  @override
+  String get skShapeLine => 'Viiva';
+
+  @override
+  String get skShapeArrow => 'Nuoli';
+
+  @override
+  String get skShapeFreeform => 'Vapaamuotoinen';
+
+  @override
+  String get skModeWhiteboard => 'Taulutila (vaihda piirrokseen)';
+
+  @override
+  String get skModeSketch => 'Piirrostila (vaihda taulutilaan)';
+
+  @override
+  String skShapeTool(String kind) {
+    return 'Muoto: $kind';
+  }
+
+  @override
+  String get skInsertImage => 'Lisää kuva';
+
+  @override
+  String get skFrames => 'Kehykset';
+
+  @override
+  String get skFrameSelection => 'Kehystä valinta';
+
+  @override
+  String get skAddToFrame => 'Lisää valittuun kehykseen';
+
+  @override
+  String get skRemoveFromFrame => 'Poista kehyksestä';
+
+  @override
+  String get skDeleteFrameWithContents => 'Poista kehys sisältöineen';
+
+  @override
+  String get skFillNone => 'Ei täyttöä';
+
+  @override
+  String get skFillLight => 'Vaalea täyttö';
+
+  @override
+  String get skFillSolid => 'Umpitäyttö';
+
+  @override
+  String skFillTooltip(String fill) {
+    return 'Muodon täyttö: $fill';
+  }
+
+  @override
+  String skPolygonSidesTooltip(int sides) {
+    return 'Monikulmion sivut: $sides';
+  }
+
+  @override
+  String skPolygonSidesOption(int sides) {
+    return '$sides sivua';
+  }
+
+  @override
+  String get skRoutingStraight => 'Suora';
+
+  @override
+  String get skRoutingOrthogonal => 'Suorakulmainen';
+
+  @override
+  String skRoutingTooltip(String name) {
+    return 'Reititys: $name';
+  }
+
+  @override
+  String get skHeadNone => 'Ei mitään';
+
+  @override
+  String get skHeadArrow => 'Nuoli';
+
+  @override
+  String get skHeadTriangle => 'Kolmio';
+
+  @override
+  String skHeadStartTooltip(String head) {
+    return 'Alku: $head';
+  }
+
+  @override
+  String skHeadEndTooltip(String head) {
+    return 'Loppu: $head';
+  }
+
+  @override
+  String get skDashSolid => 'Yhtenäinen';
+
+  @override
+  String get skDashDashed => 'Katkoviiva';
+
+  @override
+  String get skDashDotted => 'Pisteviiva';
+
+  @override
+  String skDashTooltip(String dash) {
+    return 'Viiva: $dash';
+  }
+
+  @override
+  String get skRemoveWaypoints => 'Poista välipisteet';
+
+  @override
+  String skFontSizeTooltip(String size) {
+    return 'Fonttikoko: $size';
+  }
+
+  @override
+  String get skBold => 'Lihavoitu';
+
+  @override
+  String get skAlignStart => 'Alku';
+
+  @override
+  String get skAlignCenter => 'Keskitetty';
+
+  @override
+  String get skAlignEnd => 'Loppu';
+
+  @override
+  String skAlignTooltip(String align) {
+    return 'Tasaus: $align';
+  }
+
+  @override
+  String get skStickyColor => 'Tarralapun väri';
+
+  @override
+  String get skBrushPen => 'Kynä';
+
+  @override
+  String get skBrushPencil => 'Lyijykynä';
+
+  @override
+  String get skBrushBasic => 'Perus';
+
+  @override
+  String get skBrushHighlighter => 'Korostuskynä';
+
+  @override
+  String skBrushTooltip(String type) {
+    return 'Sivellin: $type';
+  }
+
+  @override
+  String skColorSwatch(String hex) {
+    return 'Väri #$hex';
+  }
+
+  @override
+  String skColorSwatchSelected(String hex) {
+    return 'Väri #$hex, valittu';
+  }
+
+  @override
+  String skBrushWidth(String width) {
+    return 'Leveys $width';
+  }
+
+  @override
+  String skBrushOpacity(int percent) {
+    return 'Peittävyys $percent %';
+  }
+
+  @override
+  String get skUndo => 'Kumoa';
+
+  @override
+  String get skRedo => 'Tee uudelleen';
+
+  @override
+  String get skDeleteSelection => 'Poista valinta';
+
+  @override
+  String get skDuplicate => 'Monista';
+
+  @override
+  String get skArrange => 'Järjestä';
+
+  @override
+  String get skZToFront => 'Tuo eteen';
+
+  @override
+  String get skZForward => 'Tuo eteenpäin';
+
+  @override
+  String get skZBackward => 'Vie taaksepäin';
+
+  @override
+  String get skZToBack => 'Vie taakse';
+
+  @override
+  String get skAlignAndDistribute => 'Tasaa ja jaa';
+
+  @override
+  String get skAlignLeft => 'Tasaa vasemmalle';
+
+  @override
+  String get skAlignCenterX => 'Keskitä vaakasuunnassa';
+
+  @override
+  String get skAlignRight => 'Tasaa oikealle';
+
+  @override
+  String get skAlignTop => 'Tasaa ylös';
+
+  @override
+  String get skAlignMiddle => 'Keskitä pystysuunnassa';
+
+  @override
+  String get skAlignBottom => 'Tasaa alas';
+
+  @override
+  String get skDistributeH => 'Jaa vaakasuunnassa';
+
+  @override
+  String get skDistributeV => 'Jaa pystysuunnassa';
+
+  @override
+  String get skFitToContent => 'Sovita sisältöön';
+
+  @override
+  String get skZoom100 => 'Zoomaa 100 %:iin';
+
+  @override
+  String get skLayers => 'Tasot';
+
+  @override
+  String get skAddLayer => 'Lisää taso';
+
+  @override
+  String skLayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementtiä',
+      one: '1 elementti',
+      zero: 'Ei elementtejä',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skHideLayer => 'Piilota';
+
+  @override
+  String get skShowLayer => 'Näytä';
+
+  @override
+  String get skLockLayer => 'Lukitse';
+
+  @override
+  String get skUnlockLayer => 'Avaa lukitus';
+
+  @override
+  String get skUntitled => 'Nimetön piirros';
+
+  @override
+  String skLayerName(int number) {
+    return 'Taso $number';
+  }
+
+  @override
+  String skFrameTitle(int number) {
+    return 'Kehys $number';
+  }
+
+  @override
+  String get skLossyTitle => 'Joitakin kuvia ei voi näyttää';
+
+  @override
+  String skLossyMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kuvaa puuttuu',
+      one: '1 kuva puuttuu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyDamaged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kuvaa on vaurioitunut',
+      one: '1 kuva on vaurioitunut',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyBoth(String first, String second) {
+    return '$first ja $second';
+  }
+
+  @override
+  String skLossyMessage(String parts) {
+    return '$parts. Ne tallennetaan sellaisinaan (viitteet ja vaurioituneet tiedot säilyvät muuttumattomina), joten mitään ei menetetä, mutta niiden tilalla näkyy edelleen paikkamerkki.';
+  }
+
+  @override
+  String get skLossyConfirm => 'Tallenna silti';
+
+  @override
+  String get skActiveLayerMissing => 'Aktiivista tasoa ei enää ole.';
+
+  @override
+  String skLayerLocked(String layer) {
+    return 'Taso \"$layer\" on lukittu. Avaa lukitus tai valitse toinen taso piirtämistä varten.';
+  }
+
+  @override
+  String skLayerHidden(String layer) {
+    return 'Taso \"$layer\" on piilotettu. Näytä se tai valitse toinen taso piirtämistä varten.';
+  }
+
+  @override
+  String get skSelectOneFrame =>
+      'Valitse yksi kehys sekä elementit, jotka lisätään siihen.';
+
+  @override
+  String get skElementLocked => 'Tämä elementti on lukittu.';
+
+  @override
+  String get skImageMissing =>
+      'Kuva puuttuu. Sen paikkamerkki säilytetään; mitään ei poistettu.';
+
+  @override
+  String get skImageDamaged =>
+      'Kuva on vaurioitunut. Sen paikkamerkki säilytetään; mitään ei poistettu.';
+
+  @override
+  String skConnectorEnds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count liittimen päätä on kiinnitetty kohteisiin, joita ei ole tai jotka eivät voi ottaa liittimiä; ne piirretään viimeiseen tunnettuun paikkaansa ja säilytetään.',
+      one:
+          '1 liittimen pää on kiinnitetty kohteeseen, jota ei ole tai joka ei voi ottaa liittimiä; se piirretään viimeiseen tunnettuun paikkaansa ja säilytetään.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skConnectorValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count liittimen tyyliarvoa tämä versio ei tue; oletus näytetään ja alkuperäiset säilyvät tallennettaessa.',
+      one:
+          '1 liittimen tyyliarvoa tämä versio ei tue; oletus näytetään ja alkuperäinen säilyy tallennettaessa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skRejNotFound => 'Tätä kohdetta ei enää ole.';
+
+  @override
+  String get skRejAlreadyExists => 'Tällä tunnisteella on jo kohde.';
+
+  @override
+  String get skRejInsideGroup =>
+      'Tämä elementti on ryhmän sisällä. Pura ryhmitys ensin.';
+
+  @override
+  String get skRejNotTopLevel =>
+      'Tämä toimii vain elementeille, jotka eivät ole ryhmän sisällä.';
+
+  @override
+  String get skRejConnectorsTopLevel =>
+      'Liittimiä ei voi laittaa ryhmän sisään.';
+
+  @override
+  String get skRejCannotAttach =>
+      'Liittimet voi kiinnittää vain muotoihin, tekstiin, tarralappuihin ja kuviin.';
+
+  @override
+  String get skRejInvalidAnchor =>
+      'Tätä pistettä ei voi käyttää liittimen kiinnittämiseen.';
+
+  @override
+  String get skRejNoGeometry =>
+      'Tällä elementillä ei ole ääriviivaa, jonka kanssa voisi työskennellä.';
+
+  @override
+  String get skRejNotALine =>
+      'Tämä toimii vain suorille viivoille ja nuolille.';
+
+  @override
+  String get skRejEndpointsCoincide =>
+      'Kaksi päätä eivät voi olla samassa pisteessä.';
+
+  @override
+  String get skRejNotFinite => 'Tämä sijainti on piirtoalueen ulkopuolella.';
+
+  @override
+  String get skRejWouldFlip => 'Muotoa ei voi pienentää nollaa pienemmäksi.';
+
+  @override
+  String get skRejRotatedNonUniform =>
+      'Käännettyjä elementtejä voi muuttaa vain suhteessa.';
+
+  @override
+  String get skRejFrameNotRotatable => 'Kehyksiä ei voi kiertää.';
+
+  @override
+  String get skRejNotAFrame => 'Valitse tähän kehys.';
+
+  @override
+  String get skRejFrameInFrame =>
+      'Kehystä ei voi laittaa toisen kehyksen sisään.';
+
+  @override
+  String get skRejAlreadyInFrame => 'Tämä elementti on jo kehyksessä.';
+
+  @override
+  String get skRejNotInFrame => 'Tämä elementti ei ole kehyksessä.';
+
+  @override
+  String get skRejFrameNeedsSize => 'Vedä antaaksesi kehykselle koon.';
+
+  @override
+  String get skRejNothingSelected => 'Valitse ensin jotain.';
+
+  @override
+  String get skRejNoExtent => 'Valinnalla ei ole kokoa.';
+
+  @override
+  String get skRejGroupNeedsTwo =>
+      'Valitse vähintään kaksi elementtiä ryhmitettäväksi.';
+
+  @override
+  String get skRejDifferentLayers => 'Valitut elementit ovat eri tasoilla.';
+
+  @override
+  String get skRejNotAGroup => 'Tämä ei ole ryhmä.';
+
+  @override
+  String get skRejNothingToDuplicate => 'Ei ole mitään monistettavaa.';
+
+  @override
+  String get skRejAlignNeedsTwo =>
+      'Valitse vähintään kaksi elementtiä tasattavaksi.';
+
+  @override
+  String get skRejDistributeNeedsThree =>
+      'Valitse vähintään kolme elementtiä jaettavaksi.';
+
+  @override
+  String get skRejLastLayer => 'Viimeistä tasoa ei voi poistaa.';
+
+  @override
+  String get skRejInvalid => 'Tätä muutosta ei voitu tehdä.';
+
+  @override
+  String skImportTooLarge(String size, String limit) {
+    return 'Kuva on $size Mt; raja on $limit Mt.';
+  }
+
+  @override
+  String get skImportType =>
+      'Tämä tiedosto ei ole PNG-, JPEG-, WebP- tai GIF-kuva.';
+
+  @override
+  String get skImportHeader =>
+      'Kuvaa ei voitu lukea; tiedosto voi olla vaurioitunut.';
+
+  @override
+  String skImportPixels(String width, String height, String limit) {
+    return 'Kuva on $width x $height pikseliä; raja on $limit pikseliä per sivu.';
+  }
+
+  @override
+  String get skPlaceholderMissing => 'Kuva puuttuu';
+
+  @override
+  String get skPlaceholderDamaged => 'Kuva vaurioitunut';
+
+  @override
+  String get skPlaceholderUnreadable => 'Kuvaa ei voi lukea';
+
+  @override
+  String skImageNotExported(String id) {
+    return 'Kuvaa ei voitu piirtää ($id); tilalle piirrettiin paikkamerkki.';
+  }
+
+  @override
+  String get skCanvasLabel => 'Piirtoalue';
+
+  @override
+  String get skTextEditorLabel => 'Teksti';
+
+  @override
+  String get skThisDeviceOnly => 'Vain tällä laitteella';
+
+  @override
+  String get skNeedsUpdate =>
+      'Tämän piirroksen on tallentanut LifeFlow\'n uudempi versio. Päivitä LifeFlow avataksesi sen; se säilyy sellaisenaan.';
+
+  @override
+  String get skFileMissing =>
+      'Tämän piirroksen tiedosto ei ole tällä laitteella tai sitä ei voi lukea.';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

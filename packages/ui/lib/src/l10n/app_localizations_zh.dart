@@ -2505,6 +2505,535 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fcExportFailed => '无法导出流程图。';
 
   @override
+  String get skToolPen => '钢笔';
+
+  @override
+  String get skToolEraser => '笔画橡皮擦';
+
+  @override
+  String get skToolSelect => '选择和变换';
+
+  @override
+  String get skToolPan => '平移';
+
+  @override
+  String get skToolShape => '形状';
+
+  @override
+  String get skToolText => '文字';
+
+  @override
+  String get skToolSticky => '便签';
+
+  @override
+  String get skToolFrame => '画框';
+
+  @override
+  String get skToolConnector => '连接线';
+
+  @override
+  String get skShapeRectangle => '矩形';
+
+  @override
+  String get skShapeRoundedRectangle => '圆角矩形';
+
+  @override
+  String get skShapeEllipse => '椭圆';
+
+  @override
+  String get skShapeTriangle => '三角形';
+
+  @override
+  String get skShapePolygon => '多边形';
+
+  @override
+  String get skShapeLine => '直线';
+
+  @override
+  String get skShapeArrow => '箭头';
+
+  @override
+  String get skShapeFreeform => '自由形状';
+
+  @override
+  String get skModeWhiteboard => '白板模式（切换到草图）';
+
+  @override
+  String get skModeSketch => '草图模式（切换到白板）';
+
+  @override
+  String skShapeTool(String kind) {
+    return '形状：$kind';
+  }
+
+  @override
+  String get skInsertImage => '插入图片';
+
+  @override
+  String get skFrames => '画框';
+
+  @override
+  String get skFrameSelection => '框选所选内容';
+
+  @override
+  String get skAddToFrame => '添加到所选画框';
+
+  @override
+  String get skRemoveFromFrame => '从画框中移除';
+
+  @override
+  String get skDeleteFrameWithContents => '删除画框及其内容';
+
+  @override
+  String get skFillNone => '无填充';
+
+  @override
+  String get skFillLight => '浅色填充';
+
+  @override
+  String get skFillSolid => '实心填充';
+
+  @override
+  String skFillTooltip(String fill) {
+    return '形状填充：$fill';
+  }
+
+  @override
+  String skPolygonSidesTooltip(int sides) {
+    return '多边形边数：$sides';
+  }
+
+  @override
+  String skPolygonSidesOption(int sides) {
+    return '$sides 条边';
+  }
+
+  @override
+  String get skRoutingStraight => '直线';
+
+  @override
+  String get skRoutingOrthogonal => '直角';
+
+  @override
+  String skRoutingTooltip(String name) {
+    return '走线：$name';
+  }
+
+  @override
+  String get skHeadNone => '无';
+
+  @override
+  String get skHeadArrow => '箭头';
+
+  @override
+  String get skHeadTriangle => '三角形';
+
+  @override
+  String skHeadStartTooltip(String head) {
+    return '起点：$head';
+  }
+
+  @override
+  String skHeadEndTooltip(String head) {
+    return '终点：$head';
+  }
+
+  @override
+  String get skDashSolid => '实线';
+
+  @override
+  String get skDashDashed => '虚线';
+
+  @override
+  String get skDashDotted => '点线';
+
+  @override
+  String skDashTooltip(String dash) {
+    return '线条：$dash';
+  }
+
+  @override
+  String get skRemoveWaypoints => '删除途经点';
+
+  @override
+  String skFontSizeTooltip(String size) {
+    return '字号：$size';
+  }
+
+  @override
+  String get skBold => '加粗';
+
+  @override
+  String get skAlignStart => '起始';
+
+  @override
+  String get skAlignCenter => '居中';
+
+  @override
+  String get skAlignEnd => '末尾';
+
+  @override
+  String skAlignTooltip(String align) {
+    return '对齐：$align';
+  }
+
+  @override
+  String get skStickyColor => '便签颜色';
+
+  @override
+  String get skBrushPen => '钢笔';
+
+  @override
+  String get skBrushPencil => '铅笔';
+
+  @override
+  String get skBrushBasic => '基本';
+
+  @override
+  String get skBrushHighlighter => '荧光笔';
+
+  @override
+  String skBrushTooltip(String type) {
+    return '画笔：$type';
+  }
+
+  @override
+  String skColorSwatch(String hex) {
+    return '颜色 #$hex';
+  }
+
+  @override
+  String skColorSwatchSelected(String hex) {
+    return '颜色 #$hex，已选择';
+  }
+
+  @override
+  String skBrushWidth(String width) {
+    return '粗细 $width';
+  }
+
+  @override
+  String skBrushOpacity(int percent) {
+    return '不透明度 $percent %';
+  }
+
+  @override
+  String get skUndo => '撤销';
+
+  @override
+  String get skRedo => '重做';
+
+  @override
+  String get skDeleteSelection => '删除所选内容';
+
+  @override
+  String get skDuplicate => '复制一份';
+
+  @override
+  String get skArrange => '排列';
+
+  @override
+  String get skZToFront => '置于顶层';
+
+  @override
+  String get skZForward => '上移一层';
+
+  @override
+  String get skZBackward => '下移一层';
+
+  @override
+  String get skZToBack => '置于底层';
+
+  @override
+  String get skAlignAndDistribute => '对齐与分布';
+
+  @override
+  String get skAlignLeft => '左对齐';
+
+  @override
+  String get skAlignCenterX => '水平居中对齐';
+
+  @override
+  String get skAlignRight => '右对齐';
+
+  @override
+  String get skAlignTop => '顶端对齐';
+
+  @override
+  String get skAlignMiddle => '垂直居中对齐';
+
+  @override
+  String get skAlignBottom => '底端对齐';
+
+  @override
+  String get skDistributeH => '水平分布';
+
+  @override
+  String get skDistributeV => '垂直分布';
+
+  @override
+  String get skFitToContent => '适应内容';
+
+  @override
+  String get skZoom100 => '缩放到 100 %';
+
+  @override
+  String get skLayers => '图层';
+
+  @override
+  String get skAddLayer => '添加图层';
+
+  @override
+  String skLayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个元素',
+      zero: '无元素',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skHideLayer => '隐藏';
+
+  @override
+  String get skShowLayer => '显示';
+
+  @override
+  String get skLockLayer => '锁定';
+
+  @override
+  String get skUnlockLayer => '解锁';
+
+  @override
+  String get skUntitled => '未命名草图';
+
+  @override
+  String skLayerName(int number) {
+    return '图层 $number';
+  }
+
+  @override
+  String skFrameTitle(int number) {
+    return '画框 $number';
+  }
+
+  @override
+  String get skLossyTitle => '部分图片无法显示';
+
+  @override
+  String skLossyMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '缺少 $count 张图片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyDamaged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张图片已损坏',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyBoth(String first, String second) {
+    return '$first，$second';
+  }
+
+  @override
+  String skLossyMessage(String parts) {
+    return '$parts。它们将按原样保存（引用和损坏的数据保持不变），因此不会丢失任何内容，但仍会显示占位图。';
+  }
+
+  @override
+  String get skLossyConfirm => '仍然保存';
+
+  @override
+  String get skActiveLayerMissing => '当前图层已不存在。';
+
+  @override
+  String skLayerLocked(String layer) {
+    return '图层\"$layer\"已锁定。请解锁，或选择其他图层来绘制。';
+  }
+
+  @override
+  String skLayerHidden(String layer) {
+    return '图层\"$layer\"已隐藏。请显示它，或选择其他图层来绘制。';
+  }
+
+  @override
+  String get skSelectOneFrame => '请同时选择一个画框和要添加到其中的元素。';
+
+  @override
+  String get skElementLocked => '此元素已锁定。';
+
+  @override
+  String get skImageMissing => '缺少一张图片。已保留其占位图，没有删除任何内容。';
+
+  @override
+  String get skImageDamaged => '一张图片已损坏。已保留其占位图，没有删除任何内容。';
+
+  @override
+  String skConnectorEnds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个连接线端点连接到了缺失或不支持连接线的对象；它们会绘制在最后已知的位置并予以保留。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skConnectorValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 个连接线样式值在此版本中不受支持；将显示默认值，保存时保留原值。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skRejNotFound => '此项目已不存在。';
+
+  @override
+  String get skRejAlreadyExists => '已存在具有此标识的项目。';
+
+  @override
+  String get skRejInsideGroup => '此元素在组内。请先取消编组。';
+
+  @override
+  String get skRejNotTopLevel => '仅适用于不在组内的元素。';
+
+  @override
+  String get skRejConnectorsTopLevel => '连接线不能放入组内。';
+
+  @override
+  String get skRejCannotAttach => '连接线只能连接到形状、文字、便签和图片。';
+
+  @override
+  String get skRejInvalidAnchor => '此点不能用来连接连接线。';
+
+  @override
+  String get skRejNoGeometry => '此元素没有可操作的轮廓。';
+
+  @override
+  String get skRejNotALine => '仅适用于直线和箭头。';
+
+  @override
+  String get skRejEndpointsCoincide => '两端不能位于同一点。';
+
+  @override
+  String get skRejNotFinite => '此位置超出画布范围。';
+
+  @override
+  String get skRejWouldFlip => '形状不能缩小到小于零。';
+
+  @override
+  String get skRejRotatedNonUniform => '已旋转的元素只能按比例调整大小。';
+
+  @override
+  String get skRejFrameNotRotatable => '画框不能旋转。';
+
+  @override
+  String get skRejNotAFrame => '请为此选择一个画框。';
+
+  @override
+  String get skRejFrameInFrame => '画框不能放入另一个画框内。';
+
+  @override
+  String get skRejAlreadyInFrame => '此元素已在画框内。';
+
+  @override
+  String get skRejNotInFrame => '此元素不在任何画框内。';
+
+  @override
+  String get skRejFrameNeedsSize => '拖动以设定画框大小。';
+
+  @override
+  String get skRejNothingSelected => '请先选择内容。';
+
+  @override
+  String get skRejNoExtent => '所选内容没有大小。';
+
+  @override
+  String get skRejGroupNeedsTwo => '请至少选择两个元素来编组。';
+
+  @override
+  String get skRejDifferentLayers => '所选元素位于不同图层。';
+
+  @override
+  String get skRejNotAGroup => '这不是一个组。';
+
+  @override
+  String get skRejNothingToDuplicate => '没有可复制的内容。';
+
+  @override
+  String get skRejAlignNeedsTwo => '请至少选择两个元素来对齐。';
+
+  @override
+  String get skRejDistributeNeedsThree => '请至少选择三个元素来分布。';
+
+  @override
+  String get skRejLastLayer => '不能删除最后一个图层。';
+
+  @override
+  String get skRejInvalid => '无法进行此更改。';
+
+  @override
+  String skImportTooLarge(String size, String limit) {
+    return '图片大小为 $size MB，上限为 $limit MB。';
+  }
+
+  @override
+  String get skImportType => '此文件不是 PNG、JPEG、WebP 或 GIF 图片。';
+
+  @override
+  String get skImportHeader => '无法读取图片，文件可能已损坏。';
+
+  @override
+  String skImportPixels(String width, String height, String limit) {
+    return '图片为 $width x $height 像素，每边上限为 $limit 像素。';
+  }
+
+  @override
+  String get skPlaceholderMissing => '缺少图片';
+
+  @override
+  String get skPlaceholderDamaged => '图片已损坏';
+
+  @override
+  String get skPlaceholderUnreadable => '无法读取图片';
+
+  @override
+  String skImageNotExported(String id) {
+    return '无法绘制一张图片（$id），已改为绘制占位图。';
+  }
+
+  @override
+  String get skCanvasLabel => '草图画布';
+
+  @override
+  String get skTextEditorLabel => '文字';
+
+  @override
+  String get skThisDeviceOnly => '仅在此设备上';
+
+  @override
+  String get skNeedsUpdate =>
+      '此草图由更新版本的 LifeFlow 保存。请更新 LifeFlow 后再打开，内容会原样保留。';
+
+  @override
+  String get skFileMissing => '此设备上没有此草图的文件，或无法读取。';
+
+  @override
   String get navGoals => '目标';
 
   @override

@@ -6,7 +6,7 @@
 //
 // Every record table uses the shared syncable columns (ADR-0009): text id,
 // workspaceId, ownerId, version, createdAt, updatedAt, deletedAt (tombstone).
-import 'package:domain/domain.dart' show DataClassification, personalMeasurementSources;
+import 'package:domain/domain.dart' show DataClassification, DocumentKind, documentKindOfStored, personalMeasurementSources;
 import 'package:drift/drift.dart';
 
 import 'app_database.dart';
@@ -81,6 +81,8 @@ class RecordKind {
     'documentRevision': DocumentRevisionRow.fromJson,
     'documentLink': DocumentLinkRow.fromJson,
     'documentPin': DocumentPinRow.fromJson,
+    'sketch': SketchRecord.fromJson,
+    'sketchRevision': SketchRevisionRow.fromJson,
     'aiSession': AiSessionRow.fromJson,
     'aiMessage': AiMessageRow.fromJson,
     'aiProposal': AiProposalRow.fromJson,
@@ -167,6 +169,10 @@ final List<RecordKind> recordKinds = [
   // UX25 (schema v28, ADR-0141): after its document.
   _kind('documentPin', 'documentPins', (db) => db.documentPins, DocumentPinRow.fromJson,
       (d) => d.toCompanion(false)),
+  // S5-2 (schema v30, ADR-0150): a sketch's content after its catalog entry (a
+  // document), its revisions after it. Restricted: never leaves the device.
+  _kind('sketch', 'sketchDocuments', (db) => db.sketchDocuments, SketchRecord.fromJson, (d) => d.toCompanion(false)),
+  _kind('sketchRevision', 'sketchRevisions', (db) => db.sketchRevisions, SketchRevisionRow.fromJson, (d) => d.toCompanion(false)),
   // P06 T3 (schema v18, ADR-0082; the owner's D7): the assistant's history,
   // a session before its messages, a message before the proposal it holds.
   _kind('aiSession', 'aiSessions', (db) => db.aiSessions, AiSessionRow.fromJson, (d) => d.toCompanion(false)),
@@ -214,6 +220,7 @@ const referableKinds = {
       'completion' || 'timeChecklist' || 'seriesVariation' || 'measurement' || 'periodResult' => ('task', r['taskId'] as String),
       'milestone' => ('goal', r['goalId'] as String),
       'documentRevision' || 'documentPin' => ('document', r['documentId'] as String),
+      'sketchRevision' => ('sketch', r['sketchId'] as String),
       'aiMessage' || 'aiProposal' => ('aiSession', r['sessionId'] as String),
       _ => null,
     };
@@ -225,6 +232,8 @@ List<(String, String)> requiredRefsOf(String kind, Row r) => [
       if ((kind == 'completion' || kind == 'timeChecklist' || kind == 'seriesVariation') && r['extraId'] is String)
         ('extraTime', r['extraId'] as String),
       if (kind == 'goalLink') ...[('goal', r['goalId'] as String), (r['itemType'] as String, r['itemId'] as String)],
+      // S5-2: a sketch is the content of one catalog entry, which has its id.
+      if (kind == 'sketch') ('document', r['id'] as String),
       if (kind == 'documentLink') ...[
         ('document', r['documentId'] as String),
         (r['itemType'] as String, r['itemId'] as String),
@@ -281,6 +290,10 @@ const kindClasses = <String, DataClassification>{
   'documentLink': DataClassification.personal,
   // UX25 (ADR-0141): when a document is to be read, as an extra time.
   'documentPin': DataClassification.personal,
+  // S5-2 (ADR-0150): a drawing, as a document's body; and Restricted until binary
+  // sync (S5-4), so no sync, space move or AI request ever takes it.
+  'sketch': DataClassification.restricted,
+  'sketchRevision': DataClassification.restricted,
   // P06 T3 (ADR-0082; D7): what a person asked, what the assistant said and
   // proposed hold their notes and documents: Confidential, as notes.
   'aiSession': DataClassification.confidential,
@@ -295,5 +308,10 @@ DataClassification dataClassOf(String kind, Row row) {
   final c = kindClasses[kind];
   if (c == null) return DataClassification.restricted;
   if (kind == 'measurement' && !personalMeasurementSources.contains(row['source'])) return DataClassification.restricted;
+  // S5-2 (ADR-0150): a sketch's catalog entry and its saved copies stay on the
+  // device with the drawing (the entry is a document whose body says so).
+  if ((kind == 'document' || kind == 'documentRevision') && row['body'] is String && documentKindOfStored(row['body'] as String) == DocumentKind.sketch) {
+    return DataClassification.restricted;
+  }
   return c;
 }

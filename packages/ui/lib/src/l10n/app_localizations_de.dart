@@ -2587,6 +2587,567 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Flussdiagramm konnte nicht exportiert werden.';
 
   @override
+  String get skToolPen => 'Stift';
+
+  @override
+  String get skToolEraser => 'Strichradierer';
+
+  @override
+  String get skToolSelect => 'Auswählen und transformieren';
+
+  @override
+  String get skToolPan => 'Verschieben';
+
+  @override
+  String get skToolShape => 'Form';
+
+  @override
+  String get skToolText => 'Text';
+
+  @override
+  String get skToolSticky => 'Haftnotiz';
+
+  @override
+  String get skToolFrame => 'Rahmen';
+
+  @override
+  String get skToolConnector => 'Verbinder';
+
+  @override
+  String get skShapeRectangle => 'Rechteck';
+
+  @override
+  String get skShapeRoundedRectangle => 'Abgerundetes Rechteck';
+
+  @override
+  String get skShapeEllipse => 'Ellipse';
+
+  @override
+  String get skShapeTriangle => 'Dreieck';
+
+  @override
+  String get skShapePolygon => 'Polygon';
+
+  @override
+  String get skShapeLine => 'Linie';
+
+  @override
+  String get skShapeArrow => 'Pfeil';
+
+  @override
+  String get skShapeFreeform => 'Freiform';
+
+  @override
+  String get skModeWhiteboard => 'Whiteboard-Modus (zu Skizze wechseln)';
+
+  @override
+  String get skModeSketch => 'Skizzenmodus (zu Whiteboard wechseln)';
+
+  @override
+  String skShapeTool(String kind) {
+    return 'Form: $kind';
+  }
+
+  @override
+  String get skInsertImage => 'Bild einfügen';
+
+  @override
+  String get skFrames => 'Rahmen';
+
+  @override
+  String get skFrameSelection => 'Auswahl einrahmen';
+
+  @override
+  String get skAddToFrame => 'Zum ausgewählten Rahmen hinzufügen';
+
+  @override
+  String get skRemoveFromFrame => 'Aus Rahmen entfernen';
+
+  @override
+  String get skDeleteFrameWithContents => 'Rahmen mit Inhalt löschen';
+
+  @override
+  String get skFillNone => 'Keine Füllung';
+
+  @override
+  String get skFillLight => 'Helle Füllung';
+
+  @override
+  String get skFillSolid => 'Volle Füllung';
+
+  @override
+  String skFillTooltip(String fill) {
+    return 'Formfüllung: $fill';
+  }
+
+  @override
+  String skPolygonSidesTooltip(int sides) {
+    return 'Polygonseiten: $sides';
+  }
+
+  @override
+  String skPolygonSidesOption(int sides) {
+    return '$sides Seiten';
+  }
+
+  @override
+  String get skRoutingStraight => 'Gerade';
+
+  @override
+  String get skRoutingOrthogonal => 'Rechtwinklig';
+
+  @override
+  String skRoutingTooltip(String name) {
+    return 'Linienführung: $name';
+  }
+
+  @override
+  String get skHeadNone => 'Keine';
+
+  @override
+  String get skHeadArrow => 'Pfeil';
+
+  @override
+  String get skHeadTriangle => 'Dreieck';
+
+  @override
+  String skHeadStartTooltip(String head) {
+    return 'Anfang: $head';
+  }
+
+  @override
+  String skHeadEndTooltip(String head) {
+    return 'Ende: $head';
+  }
+
+  @override
+  String get skDashSolid => 'Durchgezogen';
+
+  @override
+  String get skDashDashed => 'Gestrichelt';
+
+  @override
+  String get skDashDotted => 'Gepunktet';
+
+  @override
+  String skDashTooltip(String dash) {
+    return 'Linie: $dash';
+  }
+
+  @override
+  String get skRemoveWaypoints => 'Wegpunkte entfernen';
+
+  @override
+  String skFontSizeTooltip(String size) {
+    return 'Schriftgröße: $size';
+  }
+
+  @override
+  String get skBold => 'Fett';
+
+  @override
+  String get skAlignStart => 'Anfang';
+
+  @override
+  String get skAlignCenter => 'Zentriert';
+
+  @override
+  String get skAlignEnd => 'Ende';
+
+  @override
+  String skAlignTooltip(String align) {
+    return 'Ausrichtung: $align';
+  }
+
+  @override
+  String get skStickyColor => 'Haftnotizfarbe';
+
+  @override
+  String get skBrushPen => 'Stift';
+
+  @override
+  String get skBrushPencil => 'Bleistift';
+
+  @override
+  String get skBrushBasic => 'Einfach';
+
+  @override
+  String get skBrushHighlighter => 'Textmarker';
+
+  @override
+  String skBrushTooltip(String type) {
+    return 'Pinsel: $type';
+  }
+
+  @override
+  String skColorSwatch(String hex) {
+    return 'Farbe #$hex';
+  }
+
+  @override
+  String skColorSwatchSelected(String hex) {
+    return 'Farbe #$hex, ausgewählt';
+  }
+
+  @override
+  String skBrushWidth(String width) {
+    return 'Breite $width';
+  }
+
+  @override
+  String skBrushOpacity(int percent) {
+    return 'Deckkraft $percent %';
+  }
+
+  @override
+  String get skUndo => 'Rückgängig';
+
+  @override
+  String get skRedo => 'Wiederholen';
+
+  @override
+  String get skDeleteSelection => 'Auswahl löschen';
+
+  @override
+  String get skDuplicate => 'Duplizieren';
+
+  @override
+  String get skArrange => 'Anordnen';
+
+  @override
+  String get skZToFront => 'In den Vordergrund';
+
+  @override
+  String get skZForward => 'Eine Ebene nach vorn';
+
+  @override
+  String get skZBackward => 'Eine Ebene nach hinten';
+
+  @override
+  String get skZToBack => 'In den Hintergrund';
+
+  @override
+  String get skAlignAndDistribute => 'Ausrichten und verteilen';
+
+  @override
+  String get skAlignLeft => 'Linksbündig';
+
+  @override
+  String get skAlignCenterX => 'Horizontal zentrieren';
+
+  @override
+  String get skAlignRight => 'Rechtsbündig';
+
+  @override
+  String get skAlignTop => 'Oben ausrichten';
+
+  @override
+  String get skAlignMiddle => 'Vertikal zentrieren';
+
+  @override
+  String get skAlignBottom => 'Unten ausrichten';
+
+  @override
+  String get skDistributeH => 'Horizontal verteilen';
+
+  @override
+  String get skDistributeV => 'Vertikal verteilen';
+
+  @override
+  String get skFitToContent => 'An Inhalt anpassen';
+
+  @override
+  String get skZoom100 => 'Auf 100 % zoomen';
+
+  @override
+  String get skLayers => 'Ebenen';
+
+  @override
+  String get skAddLayer => 'Ebene hinzufügen';
+
+  @override
+  String skLayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Elemente',
+      one: '1 Element',
+      zero: 'Keine Elemente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skHideLayer => 'Ausblenden';
+
+  @override
+  String get skShowLayer => 'Einblenden';
+
+  @override
+  String get skLockLayer => 'Sperren';
+
+  @override
+  String get skUnlockLayer => 'Entsperren';
+
+  @override
+  String get skUntitled => 'Unbenannte Skizze';
+
+  @override
+  String skLayerName(int number) {
+    return 'Ebene $number';
+  }
+
+  @override
+  String skFrameTitle(int number) {
+    return 'Rahmen $number';
+  }
+
+  @override
+  String get skLossyTitle => 'Einige Bilder können nicht angezeigt werden';
+
+  @override
+  String skLossyMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Bilder fehlen',
+      one: '1 Bild fehlt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyDamaged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Bilder sind beschädigt',
+      one: '1 Bild ist beschädigt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyBoth(String first, String second) {
+    return '$first und $second';
+  }
+
+  @override
+  String skLossyMessage(String parts) {
+    return '$parts. Sie werden unverändert gespeichert (Verweise und beschädigte Daten bleiben erhalten), es geht also nichts verloren, sie zeigen aber weiterhin Platzhalter.';
+  }
+
+  @override
+  String get skLossyConfirm => 'Trotzdem speichern';
+
+  @override
+  String get skActiveLayerMissing => 'Die aktive Ebene gibt es nicht mehr.';
+
+  @override
+  String skLayerLocked(String layer) {
+    return 'Ebene „$layer“ ist gesperrt. Entsperren Sie sie oder wählen Sie eine andere Ebene zum Zeichnen.';
+  }
+
+  @override
+  String skLayerHidden(String layer) {
+    return 'Ebene „$layer“ ist ausgeblendet. Blenden Sie sie ein oder wählen Sie eine andere Ebene zum Zeichnen.';
+  }
+
+  @override
+  String get skSelectOneFrame =>
+      'Wählen Sie einen Rahmen zusammen mit den Elementen aus, die hinzugefügt werden sollen.';
+
+  @override
+  String get skElementLocked => 'Dieses Element ist gesperrt.';
+
+  @override
+  String get skImageMissing =>
+      'Ein Bild fehlt. Sein Platzhalter bleibt erhalten; nichts wurde entfernt.';
+
+  @override
+  String get skImageDamaged =>
+      'Ein Bild ist beschädigt. Sein Platzhalter bleibt erhalten; nichts wurde entfernt.';
+
+  @override
+  String skConnectorEnds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Verbinderenden sind an Objekte gebunden, die fehlen oder keine Verbinder aufnehmen können; sie werden an der zuletzt bekannten Position gezeichnet und bleiben erhalten.',
+      one:
+          '1 Verbinderende ist an ein Objekt gebunden, das fehlt oder keine Verbinder aufnehmen kann; es wird an der zuletzt bekannten Position gezeichnet und bleibt erhalten.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skConnectorValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Verbinderstil-Werte werden von dieser Version nicht unterstützt; der Standard wird angezeigt, das Original bleibt beim Speichern erhalten.',
+      one:
+          '1 Verbinderstil-Wert wird von dieser Version nicht unterstützt; der Standard wird angezeigt, das Original bleibt beim Speichern erhalten.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skRejNotFound => 'Dieses Element gibt es nicht mehr.';
+
+  @override
+  String get skRejAlreadyExists =>
+      'Ein Element mit dieser Kennung gibt es bereits.';
+
+  @override
+  String get skRejInsideGroup =>
+      'Dieses Element ist in einer Gruppe. Heben Sie zuerst die Gruppierung auf.';
+
+  @override
+  String get skRejNotTopLevel =>
+      'Das funktioniert nur bei Elementen, die nicht in einer Gruppe sind.';
+
+  @override
+  String get skRejConnectorsTopLevel =>
+      'Verbinder können nicht in eine Gruppe gelegt werden.';
+
+  @override
+  String get skRejCannotAttach =>
+      'Verbinder lassen sich nur an Formen, Text, Haftnotizen und Bilder anheften.';
+
+  @override
+  String get skRejInvalidAnchor =>
+      'Dieser Punkt kann nicht zum Anheften eines Verbinders verwendet werden.';
+
+  @override
+  String get skRejNoGeometry =>
+      'Dieses Element hat keine Kontur, mit der gearbeitet werden kann.';
+
+  @override
+  String get skRejNotALine =>
+      'Das funktioniert nur bei geraden Linien und Pfeilen.';
+
+  @override
+  String get skRejEndpointsCoincide =>
+      'Die beiden Enden dürfen nicht am selben Punkt liegen.';
+
+  @override
+  String get skRejNotFinite =>
+      'Diese Position liegt außerhalb der Zeichenfläche.';
+
+  @override
+  String get skRejWouldFlip => 'Die Form kann nicht kleiner als nichts werden.';
+
+  @override
+  String get skRejRotatedNonUniform =>
+      'Gedrehte Elemente lassen sich nur proportional skalieren.';
+
+  @override
+  String get skRejFrameNotRotatable => 'Rahmen lassen sich nicht drehen.';
+
+  @override
+  String get skRejNotAFrame => 'Wählen Sie dafür einen Rahmen.';
+
+  @override
+  String get skRejFrameInFrame =>
+      'Ein Rahmen kann nicht in einen anderen Rahmen gelegt werden.';
+
+  @override
+  String get skRejAlreadyInFrame => 'Dieses Element ist bereits im Rahmen.';
+
+  @override
+  String get skRejNotInFrame => 'Dieses Element ist in keinem Rahmen.';
+
+  @override
+  String get skRejFrameNeedsSize =>
+      'Ziehen Sie, um dem Rahmen eine Größe zu geben.';
+
+  @override
+  String get skRejNothingSelected => 'Wählen Sie zuerst etwas aus.';
+
+  @override
+  String get skRejNoExtent => 'Die Auswahl hat keine Größe.';
+
+  @override
+  String get skRejGroupNeedsTwo =>
+      'Wählen Sie mindestens zwei Elemente zum Gruppieren aus.';
+
+  @override
+  String get skRejDifferentLayers =>
+      'Die ausgewählten Elemente liegen auf verschiedenen Ebenen.';
+
+  @override
+  String get skRejNotAGroup => 'Das ist keine Gruppe.';
+
+  @override
+  String get skRejNothingToDuplicate => 'Es gibt nichts zu duplizieren.';
+
+  @override
+  String get skRejAlignNeedsTwo =>
+      'Wählen Sie mindestens zwei Elemente zum Ausrichten aus.';
+
+  @override
+  String get skRejDistributeNeedsThree =>
+      'Wählen Sie mindestens drei Elemente zum Verteilen aus.';
+
+  @override
+  String get skRejLastLayer => 'Die letzte Ebene kann nicht entfernt werden.';
+
+  @override
+  String get skRejInvalid => 'Diese Änderung konnte nicht vorgenommen werden.';
+
+  @override
+  String skImportTooLarge(String size, String limit) {
+    return 'Das Bild ist $size MB groß; das Limit liegt bei $limit MB.';
+  }
+
+  @override
+  String get skImportType =>
+      'Diese Datei ist kein PNG-, JPEG-, WebP- oder GIF-Bild.';
+
+  @override
+  String get skImportHeader =>
+      'Das Bild konnte nicht gelesen werden; die Datei ist möglicherweise beschädigt.';
+
+  @override
+  String skImportPixels(String width, String height, String limit) {
+    return 'Das Bild ist $width x $height Pixel groß; das Limit liegt bei $limit Pixeln pro Seite.';
+  }
+
+  @override
+  String get skPlaceholderMissing => 'Bild fehlt';
+
+  @override
+  String get skPlaceholderDamaged => 'Bild beschädigt';
+
+  @override
+  String get skPlaceholderUnreadable => 'Bild nicht lesbar';
+
+  @override
+  String skImageNotExported(String id) {
+    return 'Ein Bild konnte nicht gezeichnet werden ($id); stattdessen wurde ein Platzhalter gezeichnet.';
+  }
+
+  @override
+  String get skCanvasLabel => 'Skizzenfläche';
+
+  @override
+  String get skTextEditorLabel => 'Text';
+
+  @override
+  String get skThisDeviceOnly => 'Nur auf diesem Gerät';
+
+  @override
+  String get skNeedsUpdate =>
+      'Diese Skizze wurde von einer neueren Version von LifeFlow gespeichert. Aktualisieren Sie LifeFlow, um sie zu öffnen; sie bleibt unverändert erhalten.';
+
+  @override
+  String get skFileMissing =>
+      'Die Datei dieser Skizze ist nicht auf diesem Gerät oder kann nicht gelesen werden.';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

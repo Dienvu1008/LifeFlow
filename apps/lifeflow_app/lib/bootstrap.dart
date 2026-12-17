@@ -207,6 +207,7 @@ Future<AppWiring> openSession({
     // the PDFs not read yet are, and the text of files gone is dropped.
     final pdfs = PdfTextIndex(db, store);
     final attachments = PdfIndexingAttachments(store, pdfs);
+    final sketches = DriftSketchService(db, gateway, files: store, deviceId: platform.name);
     // No folder yet: no file was ever kept in this profile, nothing to read.
     final fileWork = store.sweep().then((_) => store.folder.existsSync() ? pdfs.catchUp() : 0).then((_) {}, onError: (Object e) => onWarning?.call('[attachments] $e'));
 
@@ -319,6 +320,9 @@ Future<AppWiring> openSession({
         // P05a T8 (ADR-0073): documents, one search, files on this device.
         documentServiceProvider.overrideWithValue(DriftDocumentService(db, gateway, deviceId: platform.name)),
         documentQueriesProvider.overrideWithValue(DriftDocumentQueries(db)),
+        // S5-2 (ADR-0150): sketches, their files in the same store as the documents' (not indexed for PDF text).
+        sketchServiceProvider.overrideWithValue(sketches),
+        sketchQueriesProvider.overrideWithValue(sketches),
         searchQueriesProvider.overrideWithValue(DriftSearchQueries(db, pdfs: pdfs)),
         attachmentServiceProvider.overrideWithValue(attachments),
         goalServiceProvider.overrideWithValue(DriftGoalService(db, gateway)),

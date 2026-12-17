@@ -14,6 +14,7 @@ import 'package:application/application.dart';
 import 'package:archive/archive.dart';
 import 'package:foundation/foundation.dart' show LocalDate, TimeOfDayValue;
 import 'package:infrastructure/infrastructure.dart';
+import 'package:sketch_engine/sketch_engine.dart' as se;
 import 'package:test/test.dart';
 
 import 'profile_harness.dart';
@@ -139,6 +140,45 @@ void main() {
     expect(await store.db.searchDocumentIds((await ProfileStore(store.db).personalWorkspaceId())!, 'xem ảnh'), [s.doc]);
   });
 
+  // S5-2 (ADR-0150): a sketch's files go in the .zip, and come back on a clean install.
+  test('S5-2: the .zip carries every file of a sketch (its revisions\' too); a clean install gets the sketch back and opens it', () async {
+    final gw = DriftCommandGateway(host.db, WorkspaceOwnerAuthorization(host.db));
+    final sketches = DriftSketchService(host.db, gw, files: filesOf(dir, profileId, host.db), deviceId: 'windows');
+    final id = ok(await sketches.create('Floor plan'));
+    final when = DateTime.utc(2026, 12, 16, 9);
+    Uint8List drawing(int shapes) {
+      final ids = [for (var i = 0; i < shapes; i++) 's$i'];
+      final scene = se.Scene(
+        layers: [se.Layer(id: 'layer-1', name: 'Layer 1', elementIds: ids)],
+        elements: {for (final e in ids) e: se.ShapeElement(id: e, kind: se.ShapeKind.rectangle, width: 5, height: 5)},
+      );
+      return se.encodeDocumentBinaryWithReport(se.SketchDocument(id: id, title: 'x', createdAt: when, updatedAt: when, scene: scene), embedAssets: false).$1;
+    }
+
+    ok(await sketches.save(id, drawing(2)));
+    ok(await sketches.save(id, drawing(3)));
+    final hashes = {for (final r in await host.db.select(host.db.sketchRevisions).get()) r.skch};
+    expect(hashes, hasLength(3), reason: 'the first drawing and two saves');
+    final file = await transfer.exportActiveProfile();
+    expect(file.fileCount, 3);
+    final names = [for (final f in ZipDecoder().decodeBytes(file.archive!).files) f.name]..sort();
+    expect(names, [...[for (final h in hashes) 'attachments/${h.substring(7)}']..sort(), 'lifeflow-export.json']..sort());
+    final cleanKeys = MemoryKeys();
+    final clean = await cleanInstall(cleanKeys);
+    final h = TestHost(clean);
+    await h.openActive();
+    cleanups.add(h.close);
+    final r = await DriftDataTransferService(h.db, clean).restoreFile(file.archive!);
+    expect(r, isA<Restored>(), reason: '$r');
+    final store = await clean.openProfile(profileId);
+    cleanups.add(store.db.close);
+    expect([for (final x in await store.db.select(store.db.sketchRevisions).get()) x.skch].toSet(), hashes);
+    final there = DriftSketchService(store.db, DriftCommandGateway(store.db, WorkspaceOwnerAuthorization(store.db)), files: filesOf(clean, profileId));
+    final opened = (await there.sketch(id))!;
+    expect((opened.title, opened.version, opened.file), ('Floor plan', 3, AttachmentAvailability.here));
+    expect(se.decodeDocumentBinary(opened.bytes!).scene.elements, hasLength(3));
+    expect((await there.revisions(id)).map((x) => x.sketchVersion), [3, 2, 1]);
+  });
   test('UX7: the .zip carries the files of tasks and events; a clean install gets them', () async {
     final gw = DriftCommandGateway(host.db, WorkspaceOwnerAuthorization(host.db));
     final files = filesOf(dir, profileId, host.db);

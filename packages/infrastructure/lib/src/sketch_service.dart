@@ -1,0 +1,205 @@
+// S5-2 (ADR-0150; the S5-0 integration contract): sketches, commands and
+// reads for the shown workspace, through the gateway. The drawing is one SKCH
+// file of the Sketch packages (written without image bytes) in the profile's
+// encrypted file store; the rows (`sketch_documents`, `sketch_revisions`) name
+// it by hash. The bytes are decoded and validated here before they are kept:
+// the store holds no file this app cannot read.
+import 'package:application/application.dart';
+import 'package:domain/domain.dart' show DocumentKind, documentKindOfStored, documentTitleError;
+import 'package:drift/drift.dart';
+import 'package:foundation/foundation.dart';
+import 'package:sketch_engine/sketch_engine.dart' as se;
+import 'package:uuid/uuid.dart';
+
+import 'app_database.dart';
+import 'document_command_handler.dart';
+import 'profile_store.dart';
+import 'sketch_command_handler.dart';
+
+/// The name and type a sketch's file is kept under (the file store keeps both
+/// with the reference; the content is addressed by its hash).
+const sketchFileName = 'sketch.skch';
+const sketchFileMime = 'application/x-lifeflow-sketch';
+
+class DriftSketchService implements SketchService, SketchQueries {
+  DriftSketchService(this.db, this.gateway, {required this.files, this.clock = const SystemClock(), this.deviceId})
+      : _store = ProfileStore(db);
+
+  final AppDatabase db;
+  final CommandGateway gateway;
+
+  /// The profile's encrypted file store.
+  final AttachmentService files;
+  final Clock clock;
+
+  /// Named in each revision (which device saved it).
+  final String? deviceId;
+  final ProfileStore _store;
+  final _uuid = const Uuid();
+
+  Future<bool> _exists(String hash) async => await files.availability(hash) == AttachmentAvailability.here;
+
+  Future<CommandResult> _run(String type, Map<String, Object?> payload, CommandHandler handler, {Version? expected}) async {
+    final ctx = await _store.commandContext();
+    if (ctx == null) return const CommandFailure(CommandFailureKind.notFound, reason: 'no active profile');
+    return gateway.execute(
+      Command(
+        operationId: _uuid.v7(),
+        actor: ctx.actor,
+        workspaceId: ctx.workspaceId,
+        type: type,
+        payload: payload,
+        expectedVersion: expected,
+        issuedAt: clock.now(),
+      ),
+      handler,
+    );
+  }
+
+  /// Keeps [bytes] in the store; the failure to report otherwise.
+  Future<({AttachmentRef? ref, CommandFailure? failure})> _keep(Uint8List bytes) async {
+    final r = await files.add(bytes, name: sketchFileName, mime: sketchFileMime);
+    final ref = r.ref;
+    if (ref != null) return (ref: ref, failure: null);
+    return (
+      ref: null,
+      failure: CommandFailure(CommandFailureKind.validationFailed, reason: 'the sketch file could not be kept: ${r.problem?.name}'),
+    );
+  }
+
+  @override
+  Future<CommandResult> create(String title, {String? parentId, String? folderId, String? afterId}) async {
+    if (documentTitleError(title) case final why?) return CommandFailure(CommandFailureKind.validationFailed, reason: why);
+    final id = _uuid.v7();
+    final now = clock.now().utc;
+    final empty = se.SketchDocument(id: id, title: title.trim(), createdAt: now, updatedAt: now, scene: se.Scene.empty());
+    final (bytes, _) = se.encodeDocumentBinaryWithReport(empty, embedAssets: false);
+    final kept = await _keep(bytes);
+    if (kept.failure != null) return kept.failure!;
+    final ref = kept.ref!;
+    return _run(
+      'CreateDocument',
+      {
+        'op': 'create',
+        'id': id,
+        'revisionId': _uuid.v7(),
+        'firstBlockId': _uuid.v4().substring(0, 8),
+        'title': title,
+        'parentId': parentId,
+        if (folderId != null) 'folderId': folderId,
+        if (afterId != null) 'afterId': afterId,
+        'sketch': {
+          'file': {'hash': ref.hash, 'size': ref.size},
+          'revisionId': _uuid.v7(),
+          if (deviceId != null) 'deviceId': deviceId,
+        },
+      },
+      DocumentCommandHandler(clock: clock, sketchFileExists: _exists),
+    );
+  }
+
+  /// Why [bytes] cannot be the SKCH file of sketch [id], or null.
+  String? _problem(String id, Uint8List bytes) {
+    if (bytes.isEmpty || bytes.length > maxAttachmentBytes) return 'a sketch file is 1 byte to $maxAttachmentBytes bytes';
+    final se.SketchDocument d;
+    try {
+      d = se.decodeDocumentBinary(bytes);
+    } on Object catch (e) {
+      // Only the kind of error: a decoder can quote what it was reading.
+      return 'the sketch cannot be read (${e.runtimeType})';
+    }
+    if (d.id != id) return 'the file is the drawing of another sketch';
+    if (!d.assets.isEmpty || d.scene.elements.values.any((e) => e is se.ImageElement)) {
+      return 'a sketch holds no images in this version';
+    }
+    return null;
+  }
+
+  @override
+  Future<CommandResult> save(String id, Uint8List skch, {SketchSaveReason reason = SketchSaveReason.save}) async {
+    final row = await (db.select(db.sketchDocuments)..where((s) => s.id.equals(id))).getSingleOrNull();
+    if (row == null || row.deletedAt != null) return const CommandFailure(CommandFailureKind.notFound, reason: 'sketch not found');
+    if (_problem(id, skch) case final why?) return CommandFailure(CommandFailureKind.validationFailed, reason: why);
+    final kept = await _keep(skch);
+    if (kept.failure != null) return kept.failure!;
+    final ref = kept.ref!;
+    return _run(
+      'SaveSketch',
+      {
+        'op': 'save',
+        'id': id,
+        'revisionId': _uuid.v7(),
+        'file': {'hash': ref.hash, 'size': ref.size},
+        'reason': reason.name,
+        if (deviceId != null) 'deviceId': deviceId,
+      },
+      SketchCommandHandler(fileExists: _exists, clock: clock),
+      expected: Version(row.version),
+    );
+  }
+
+  @override
+  Future<CommandResult> restoreRevision(String id, String revisionId) async {
+    final row = await (db.select(db.sketchDocuments)..where((s) => s.id.equals(id))).getSingleOrNull();
+    if (row == null || row.deletedAt != null) return const CommandFailure(CommandFailureKind.notFound, reason: 'sketch not found');
+    return _run(
+      'RestoreSketchRevision',
+      {
+        'op': 'restoreRevision',
+        'id': id,
+        'revisionId': _uuid.v7(),
+        'fromRevisionId': revisionId,
+        if (deviceId != null) 'deviceId': deviceId,
+      },
+      SketchCommandHandler(fileExists: _exists, clock: clock),
+      expected: Version(row.version),
+    );
+  }
+
+  // --- reads ----------------------------------------------------------------------
+
+  @override
+  Future<SketchContent?> sketch(String id) async {
+    final ws = (await _store.getActiveProfile())?.activeWorkspaceId.value;
+    final entry = await (db.select(db.documents)..where((d) => d.id.equals(id))).getSingleOrNull();
+    if (entry == null || entry.workspaceId != ws || documentKindOfStored(entry.body) != DocumentKind.sketch) return null;
+    final row = await (db.select(db.sketchDocuments)..where((s) => s.id.equals(id))).getSingleOrNull();
+    // A purged sketch's row is blank: it has no drawing any more.
+    if (row == null || row.skch.isEmpty) return null;
+    final c = await files.open(row.skch);
+    return SketchContent(
+      id: id,
+      title: entry.title,
+      version: row.version,
+      updatedAt: Instant(row.updatedAt.toUtc()),
+      file: c.availability,
+      bytes: c.bytes,
+      isTrashed: entry.deletedAt != null,
+    );
+  }
+
+  @override
+  Future<List<SketchRevisionView>> revisions(String id) async {
+    final rows = await (db.select(db.sketchRevisions)
+          ..where((r) => r.sketchId.equals(id) & r.deletedAt.isNull())
+          ..orderBy([(r) => OrderingTerm.desc(r.sketchVersion), (r) => OrderingTerm.desc(r.id)]))
+        .get();
+    return [
+      for (final r in rows)
+        SketchRevisionView(
+          id: r.id,
+          sketchVersion: r.sketchVersion,
+          reason: SketchRevisionReason.values.where((x) => x.name == r.reason).firstOrNull ?? SketchRevisionReason.save,
+          savedAt: Instant(r.createdAt.toUtc()),
+          deviceId: r.deviceId,
+        ),
+    ];
+  }
+
+  @override
+  Future<Uint8List?> revisionContent(String revisionId) async {
+    final r = await (db.select(db.sketchRevisions)..where((x) => x.id.equals(revisionId))).getSingleOrNull();
+    if (r == null || r.deletedAt != null || r.skch.isEmpty) return null;
+    return (await files.open(r.skch)).bytes;
+  }
+}

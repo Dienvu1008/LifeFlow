@@ -2577,6 +2577,562 @@ class AppLocalizationsSv extends AppLocalizations {
   String get fcExportFailed => 'Flödesschemat kunde inte exporteras.';
 
   @override
+  String get skToolPen => 'Penna';
+
+  @override
+  String get skToolEraser => 'Strykradergummi';
+
+  @override
+  String get skToolSelect => 'Markera och transformera';
+
+  @override
+  String get skToolPan => 'Panorera';
+
+  @override
+  String get skToolShape => 'Form';
+
+  @override
+  String get skToolText => 'Text';
+
+  @override
+  String get skToolSticky => 'Klisterlapp';
+
+  @override
+  String get skToolFrame => 'Ram';
+
+  @override
+  String get skToolConnector => 'Koppling';
+
+  @override
+  String get skShapeRectangle => 'Rektangel';
+
+  @override
+  String get skShapeRoundedRectangle => 'Rundad rektangel';
+
+  @override
+  String get skShapeEllipse => 'Ellips';
+
+  @override
+  String get skShapeTriangle => 'Triangel';
+
+  @override
+  String get skShapePolygon => 'Polygon';
+
+  @override
+  String get skShapeLine => 'Linje';
+
+  @override
+  String get skShapeArrow => 'Pil';
+
+  @override
+  String get skShapeFreeform => 'Fri form';
+
+  @override
+  String get skModeWhiteboard => 'Whiteboardläge (växla till Skiss)';
+
+  @override
+  String get skModeSketch => 'Skissläge (växla till Whiteboard)';
+
+  @override
+  String skShapeTool(String kind) {
+    return 'Form: $kind';
+  }
+
+  @override
+  String get skInsertImage => 'Infoga bild';
+
+  @override
+  String get skFrames => 'Ramar';
+
+  @override
+  String get skFrameSelection => 'Rama in markeringen';
+
+  @override
+  String get skAddToFrame => 'Lägg till i vald ram';
+
+  @override
+  String get skRemoveFromFrame => 'Ta bort från ram';
+
+  @override
+  String get skDeleteFrameWithContents => 'Ta bort ram med innehåll';
+
+  @override
+  String get skFillNone => 'Ingen fyllning';
+
+  @override
+  String get skFillLight => 'Ljus fyllning';
+
+  @override
+  String get skFillSolid => 'Solid fyllning';
+
+  @override
+  String skFillTooltip(String fill) {
+    return 'Formfyllning: $fill';
+  }
+
+  @override
+  String skPolygonSidesTooltip(int sides) {
+    return 'Polygonsidor: $sides';
+  }
+
+  @override
+  String skPolygonSidesOption(int sides) {
+    return '$sides sidor';
+  }
+
+  @override
+  String get skRoutingStraight => 'Rak';
+
+  @override
+  String get skRoutingOrthogonal => 'Ortogonal';
+
+  @override
+  String skRoutingTooltip(String name) {
+    return 'Dragning: $name';
+  }
+
+  @override
+  String get skHeadNone => 'Ingen';
+
+  @override
+  String get skHeadArrow => 'Pil';
+
+  @override
+  String get skHeadTriangle => 'Triangel';
+
+  @override
+  String skHeadStartTooltip(String head) {
+    return 'Start: $head';
+  }
+
+  @override
+  String skHeadEndTooltip(String head) {
+    return 'Slut: $head';
+  }
+
+  @override
+  String get skDashSolid => 'Heldragen';
+
+  @override
+  String get skDashDashed => 'Streckad';
+
+  @override
+  String get skDashDotted => 'Prickad';
+
+  @override
+  String skDashTooltip(String dash) {
+    return 'Linje: $dash';
+  }
+
+  @override
+  String get skRemoveWaypoints => 'Ta bort mellanpunkter';
+
+  @override
+  String skFontSizeTooltip(String size) {
+    return 'Teckenstorlek: $size';
+  }
+
+  @override
+  String get skBold => 'Fet';
+
+  @override
+  String get skAlignStart => 'Start';
+
+  @override
+  String get skAlignCenter => 'Centrerad';
+
+  @override
+  String get skAlignEnd => 'Slut';
+
+  @override
+  String skAlignTooltip(String align) {
+    return 'Justering: $align';
+  }
+
+  @override
+  String get skStickyColor => 'Färg på klisterlapp';
+
+  @override
+  String get skBrushPen => 'Penna';
+
+  @override
+  String get skBrushPencil => 'Blyerts';
+
+  @override
+  String get skBrushBasic => 'Enkel';
+
+  @override
+  String get skBrushHighlighter => 'Överstrykningspenna';
+
+  @override
+  String skBrushTooltip(String type) {
+    return 'Pensel: $type';
+  }
+
+  @override
+  String skColorSwatch(String hex) {
+    return 'Färg #$hex';
+  }
+
+  @override
+  String skColorSwatchSelected(String hex) {
+    return 'Färg #$hex, vald';
+  }
+
+  @override
+  String skBrushWidth(String width) {
+    return 'Bredd $width';
+  }
+
+  @override
+  String skBrushOpacity(int percent) {
+    return 'Opacitet $percent %';
+  }
+
+  @override
+  String get skUndo => 'Ångra';
+
+  @override
+  String get skRedo => 'Gör om';
+
+  @override
+  String get skDeleteSelection => 'Ta bort markeringen';
+
+  @override
+  String get skDuplicate => 'Duplicera';
+
+  @override
+  String get skArrange => 'Ordna';
+
+  @override
+  String get skZToFront => 'Flytta längst fram';
+
+  @override
+  String get skZForward => 'Flytta framåt';
+
+  @override
+  String get skZBackward => 'Flytta bakåt';
+
+  @override
+  String get skZToBack => 'Flytta längst bak';
+
+  @override
+  String get skAlignAndDistribute => 'Justera och fördela';
+
+  @override
+  String get skAlignLeft => 'Vänsterjustera';
+
+  @override
+  String get skAlignCenterX => 'Centrera horisontellt';
+
+  @override
+  String get skAlignRight => 'Högerjustera';
+
+  @override
+  String get skAlignTop => 'Justera överkant';
+
+  @override
+  String get skAlignMiddle => 'Centrera vertikalt';
+
+  @override
+  String get skAlignBottom => 'Justera underkant';
+
+  @override
+  String get skDistributeH => 'Fördela horisontellt';
+
+  @override
+  String get skDistributeV => 'Fördela vertikalt';
+
+  @override
+  String get skFitToContent => 'Anpassa till innehållet';
+
+  @override
+  String get skZoom100 => 'Zooma till 100 %';
+
+  @override
+  String get skLayers => 'Lager';
+
+  @override
+  String get skAddLayer => 'Lägg till lager';
+
+  @override
+  String skLayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count element',
+      one: '1 element',
+      zero: 'Inga element',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skHideLayer => 'Dölj';
+
+  @override
+  String get skShowLayer => 'Visa';
+
+  @override
+  String get skLockLayer => 'Lås';
+
+  @override
+  String get skUnlockLayer => 'Lås upp';
+
+  @override
+  String get skUntitled => 'Namnlös skiss';
+
+  @override
+  String skLayerName(int number) {
+    return 'Lager $number';
+  }
+
+  @override
+  String skFrameTitle(int number) {
+    return 'Ram $number';
+  }
+
+  @override
+  String get skLossyTitle => 'Vissa bilder kan inte visas';
+
+  @override
+  String skLossyMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bilder saknas',
+      one: '1 bild saknas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyDamaged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bilder är skadade',
+      one: '1 bild är skadad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyBoth(String first, String second) {
+    return '$first och $second';
+  }
+
+  @override
+  String skLossyMessage(String parts) {
+    return '$parts. De sparas som de är (referenser och skadade data lämnas oförändrade), så inget går förlorat, men de visas fortfarande som platshållare.';
+  }
+
+  @override
+  String get skLossyConfirm => 'Spara ändå';
+
+  @override
+  String get skActiveLayerMissing => 'Det aktiva lagret finns inte längre.';
+
+  @override
+  String skLayerLocked(String layer) {
+    return 'Lagret \"$layer\" är låst. Lås upp det eller välj ett annat lager att rita på.';
+  }
+
+  @override
+  String skLayerHidden(String layer) {
+    return 'Lagret \"$layer\" är dolt. Visa det eller välj ett annat lager att rita på.';
+  }
+
+  @override
+  String get skSelectOneFrame =>
+      'Markera en ram tillsammans med de element som ska läggas till i den.';
+
+  @override
+  String get skElementLocked => 'Det här elementet är låst.';
+
+  @override
+  String get skImageMissing =>
+      'En bild saknas. Platshållaren behålls; inget har tagits bort.';
+
+  @override
+  String get skImageDamaged =>
+      'En bild är skadad. Platshållaren behålls; inget har tagits bort.';
+
+  @override
+  String skConnectorEnds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count kopplingsändar är fästa vid objekt som saknas eller inte kan ta emot kopplingar; de ritas på sin senast kända plats och behålls.',
+      one:
+          '1 kopplingsände är fäst vid ett objekt som saknas eller inte kan ta emot kopplingar; den ritas på sin senast kända plats och behålls.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skConnectorValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count stilvärden för koppling stöds inte av den här versionen; standardvärdena visas och originalen behålls vid sparning.',
+      one:
+          '1 stilvärde för koppling stöds inte av den här versionen; standardvärdet visas och originalet behålls vid sparning.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skRejNotFound => 'Det här objektet finns inte längre.';
+
+  @override
+  String get skRejAlreadyExists =>
+      'Ett objekt med den här identiteten finns redan.';
+
+  @override
+  String get skRejInsideGroup =>
+      'Det här elementet ligger i en grupp. Dela först upp gruppen.';
+
+  @override
+  String get skRejNotTopLevel =>
+      'Det här fungerar bara på element som inte ligger i en grupp.';
+
+  @override
+  String get skRejConnectorsTopLevel =>
+      'Kopplingar kan inte läggas i en grupp.';
+
+  @override
+  String get skRejCannotAttach =>
+      'Kopplingar kan bara fästas vid former, text, klisterlappar och bilder.';
+
+  @override
+  String get skRejInvalidAnchor =>
+      'Den här punkten kan inte användas för att fästa en koppling.';
+
+  @override
+  String get skRejNoGeometry =>
+      'Det här elementet har ingen kontur att arbeta med.';
+
+  @override
+  String get skRejNotALine => 'Det här fungerar bara på raka linjer och pilar.';
+
+  @override
+  String get skRejEndpointsCoincide =>
+      'De två ändarna kan inte vara i samma punkt.';
+
+  @override
+  String get skRejNotFinite => 'Den här positionen ligger utanför ytan.';
+
+  @override
+  String get skRejWouldFlip => 'Formen kan inte göras mindre än ingenting.';
+
+  @override
+  String get skRejRotatedNonUniform =>
+      'Roterade element kan bara ändras proportionellt.';
+
+  @override
+  String get skRejFrameNotRotatable => 'Ramar kan inte roteras.';
+
+  @override
+  String get skRejNotAFrame => 'Välj en ram för detta.';
+
+  @override
+  String get skRejFrameInFrame => 'En ram kan inte läggas i en annan ram.';
+
+  @override
+  String get skRejAlreadyInFrame => 'Det här elementet ligger redan i ramen.';
+
+  @override
+  String get skRejNotInFrame => 'Det här elementet ligger inte i en ram.';
+
+  @override
+  String get skRejFrameNeedsSize => 'Dra för att ge ramen en storlek.';
+
+  @override
+  String get skRejNothingSelected => 'Markera något först.';
+
+  @override
+  String get skRejNoExtent => 'Markeringen har ingen storlek.';
+
+  @override
+  String get skRejGroupNeedsTwo =>
+      'Markera minst två element för att gruppera.';
+
+  @override
+  String get skRejDifferentLayers =>
+      'De markerade elementen ligger på olika lager.';
+
+  @override
+  String get skRejNotAGroup => 'Det här är inte en grupp.';
+
+  @override
+  String get skRejNothingToDuplicate => 'Det finns inget att duplicera.';
+
+  @override
+  String get skRejAlignNeedsTwo => 'Markera minst två element för att justera.';
+
+  @override
+  String get skRejDistributeNeedsThree =>
+      'Markera minst tre element för att fördela.';
+
+  @override
+  String get skRejLastLayer => 'Det sista lagret kan inte tas bort.';
+
+  @override
+  String get skRejInvalid => 'Ändringen kunde inte göras.';
+
+  @override
+  String skImportTooLarge(String size, String limit) {
+    return 'Bilden är $size MB; gränsen är $limit MB.';
+  }
+
+  @override
+  String get skImportType =>
+      'Den här filen är inte en PNG-, JPEG-, WebP- eller GIF-bild.';
+
+  @override
+  String get skImportHeader =>
+      'Bilden kunde inte läsas; filen kan vara skadad.';
+
+  @override
+  String skImportPixels(String width, String height, String limit) {
+    return 'Bilden är $width x $height pixlar; gränsen är $limit pixlar per sida.';
+  }
+
+  @override
+  String get skPlaceholderMissing => 'Bild saknas';
+
+  @override
+  String get skPlaceholderDamaged => 'Bild skadad';
+
+  @override
+  String get skPlaceholderUnreadable => 'Bilden kan inte läsas';
+
+  @override
+  String skImageNotExported(String id) {
+    return 'En bild kunde inte ritas ($id); en platshållare ritades i stället.';
+  }
+
+  @override
+  String get skCanvasLabel => 'Skissyta';
+
+  @override
+  String get skTextEditorLabel => 'Text';
+
+  @override
+  String get skThisDeviceOnly => 'Endast på den här enheten';
+
+  @override
+  String get skNeedsUpdate =>
+      'Den här skissen sparades av en nyare version av LifeFlow. Uppdatera LifeFlow för att öppna den; den behålls som den är.';
+
+  @override
+  String get skFileMissing =>
+      'Filen för den här skissen finns inte på den här enheten eller kan inte läsas.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

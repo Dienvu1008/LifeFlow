@@ -2519,6 +2519,536 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fcExportFailed => 'フローチャートを書き出せませんでした。';
 
   @override
+  String get skToolPen => 'ペン';
+
+  @override
+  String get skToolEraser => 'ストローク消しゴム';
+
+  @override
+  String get skToolSelect => '選択と変形';
+
+  @override
+  String get skToolPan => '移動';
+
+  @override
+  String get skToolShape => '図形';
+
+  @override
+  String get skToolText => 'テキスト';
+
+  @override
+  String get skToolSticky => '付箋';
+
+  @override
+  String get skToolFrame => 'フレーム';
+
+  @override
+  String get skToolConnector => 'コネクタ';
+
+  @override
+  String get skShapeRectangle => '長方形';
+
+  @override
+  String get skShapeRoundedRectangle => '角丸長方形';
+
+  @override
+  String get skShapeEllipse => '楕円';
+
+  @override
+  String get skShapeTriangle => '三角形';
+
+  @override
+  String get skShapePolygon => '多角形';
+
+  @override
+  String get skShapeLine => '線';
+
+  @override
+  String get skShapeArrow => '矢印';
+
+  @override
+  String get skShapeFreeform => 'フリーフォーム';
+
+  @override
+  String get skModeWhiteboard => 'ホワイトボードモード（スケッチに切り替え）';
+
+  @override
+  String get skModeSketch => 'スケッチモード（ホワイトボードに切り替え）';
+
+  @override
+  String skShapeTool(String kind) {
+    return '図形：$kind';
+  }
+
+  @override
+  String get skInsertImage => '画像を挿入';
+
+  @override
+  String get skFrames => 'フレーム';
+
+  @override
+  String get skFrameSelection => '選択範囲をフレームで囲む';
+
+  @override
+  String get skAddToFrame => '選択したフレームに追加';
+
+  @override
+  String get skRemoveFromFrame => 'フレームから外す';
+
+  @override
+  String get skDeleteFrameWithContents => 'フレームを内容ごと削除';
+
+  @override
+  String get skFillNone => '塗りなし';
+
+  @override
+  String get skFillLight => '薄い塗りつぶし';
+
+  @override
+  String get skFillSolid => '塗りつぶし';
+
+  @override
+  String skFillTooltip(String fill) {
+    return '図形の塗り：$fill';
+  }
+
+  @override
+  String skPolygonSidesTooltip(int sides) {
+    return '多角形の辺の数：$sides';
+  }
+
+  @override
+  String skPolygonSidesOption(int sides) {
+    return '$sides辺';
+  }
+
+  @override
+  String get skRoutingStraight => '直線';
+
+  @override
+  String get skRoutingOrthogonal => '直角';
+
+  @override
+  String skRoutingTooltip(String name) {
+    return 'ルーティング：$name';
+  }
+
+  @override
+  String get skHeadNone => 'なし';
+
+  @override
+  String get skHeadArrow => '矢印';
+
+  @override
+  String get skHeadTriangle => '三角';
+
+  @override
+  String skHeadStartTooltip(String head) {
+    return '始点：$head';
+  }
+
+  @override
+  String skHeadEndTooltip(String head) {
+    return '終点：$head';
+  }
+
+  @override
+  String get skDashSolid => '実線';
+
+  @override
+  String get skDashDashed => '破線';
+
+  @override
+  String get skDashDotted => '点線';
+
+  @override
+  String skDashTooltip(String dash) {
+    return '線：$dash';
+  }
+
+  @override
+  String get skRemoveWaypoints => '経由点を削除';
+
+  @override
+  String skFontSizeTooltip(String size) {
+    return 'フォントサイズ：$size';
+  }
+
+  @override
+  String get skBold => '太字';
+
+  @override
+  String get skAlignStart => '先頭';
+
+  @override
+  String get skAlignCenter => '中央';
+
+  @override
+  String get skAlignEnd => '末尾';
+
+  @override
+  String skAlignTooltip(String align) {
+    return '配置：$align';
+  }
+
+  @override
+  String get skStickyColor => '付箋の色';
+
+  @override
+  String get skBrushPen => 'ペン';
+
+  @override
+  String get skBrushPencil => '鉛筆';
+
+  @override
+  String get skBrushBasic => '基本';
+
+  @override
+  String get skBrushHighlighter => '蛍光ペン';
+
+  @override
+  String skBrushTooltip(String type) {
+    return 'ブラシ：$type';
+  }
+
+  @override
+  String skColorSwatch(String hex) {
+    return '色 #$hex';
+  }
+
+  @override
+  String skColorSwatchSelected(String hex) {
+    return '色 #$hex、選択中';
+  }
+
+  @override
+  String skBrushWidth(String width) {
+    return '太さ $width';
+  }
+
+  @override
+  String skBrushOpacity(int percent) {
+    return '不透明度 $percent %';
+  }
+
+  @override
+  String get skUndo => '元に戻す';
+
+  @override
+  String get skRedo => 'やり直す';
+
+  @override
+  String get skDeleteSelection => '選択範囲を削除';
+
+  @override
+  String get skDuplicate => '複製';
+
+  @override
+  String get skArrange => '重ね順';
+
+  @override
+  String get skZToFront => '最前面へ';
+
+  @override
+  String get skZForward => '前面へ';
+
+  @override
+  String get skZBackward => '背面へ';
+
+  @override
+  String get skZToBack => '最背面へ';
+
+  @override
+  String get skAlignAndDistribute => '整列と等間隔配置';
+
+  @override
+  String get skAlignLeft => '左揃え';
+
+  @override
+  String get skAlignCenterX => '左右中央揃え';
+
+  @override
+  String get skAlignRight => '右揃え';
+
+  @override
+  String get skAlignTop => '上揃え';
+
+  @override
+  String get skAlignMiddle => '上下中央揃え';
+
+  @override
+  String get skAlignBottom => '下揃え';
+
+  @override
+  String get skDistributeH => '左右に等間隔で配置';
+
+  @override
+  String get skDistributeV => '上下に等間隔で配置';
+
+  @override
+  String get skFitToContent => '内容に合わせる';
+
+  @override
+  String get skZoom100 => '100 %に拡大縮小';
+
+  @override
+  String get skLayers => 'レイヤー';
+
+  @override
+  String get skAddLayer => 'レイヤーを追加';
+
+  @override
+  String skLayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個の要素',
+      zero: '要素なし',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skHideLayer => '非表示';
+
+  @override
+  String get skShowLayer => '表示';
+
+  @override
+  String get skLockLayer => 'ロック';
+
+  @override
+  String get skUnlockLayer => 'ロック解除';
+
+  @override
+  String get skUntitled => '無題のスケッチ';
+
+  @override
+  String skLayerName(int number) {
+    return 'レイヤー $number';
+  }
+
+  @override
+  String skFrameTitle(int number) {
+    return 'フレーム $number';
+  }
+
+  @override
+  String get skLossyTitle => '表示できない画像があります';
+
+  @override
+  String skLossyMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count枚の画像がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyDamaged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count枚の画像が壊れています',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyBoth(String first, String second) {
+    return '$first、$second';
+  }
+
+  @override
+  String skLossyMessage(String parts) {
+    return '$parts。そのまま保存されます（参照と壊れたデータは変更されません）。何も失われませんが、代わりの枠が表示され続けます。';
+  }
+
+  @override
+  String get skLossyConfirm => 'そのまま保存';
+
+  @override
+  String get skActiveLayerMissing => '作業中のレイヤーはもうありません。';
+
+  @override
+  String skLayerLocked(String layer) {
+    return 'レイヤー「$layer」はロックされています。ロックを解除するか、別のレイヤーを選んで描いてください。';
+  }
+
+  @override
+  String skLayerHidden(String layer) {
+    return 'レイヤー「$layer」は非表示です。表示するか、別のレイヤーを選んで描いてください。';
+  }
+
+  @override
+  String get skSelectOneFrame => 'フレームを1つと、それに追加する要素を一緒に選択してください。';
+
+  @override
+  String get skElementLocked => 'この要素はロックされています。';
+
+  @override
+  String get skImageMissing => '画像が見つかりません。代わりの枠は残され、何も削除されていません。';
+
+  @override
+  String get skImageDamaged => '画像が壊れています。代わりの枠は残され、何も削除されていません。';
+
+  @override
+  String skConnectorEnds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count個のコネクタの端が、存在しない、またはコネクタを受け付けないオブジェクトに接続されています。最後に分かっている位置に描画され、そのまま保持されます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skConnectorValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のコネクタのスタイル値はこのバージョンでは未対応です。既定値を表示し、保存時には元の値を保持します。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skRejNotFound => 'この項目はもう存在しません。';
+
+  @override
+  String get skRejAlreadyExists => 'この ID の項目はすでに存在します。';
+
+  @override
+  String get skRejInsideGroup => 'この要素はグループ内にあります。先にグループを解除してください。';
+
+  @override
+  String get skRejNotTopLevel => 'グループ内にない要素にのみ使えます。';
+
+  @override
+  String get skRejConnectorsTopLevel => 'コネクタをグループに入れることはできません。';
+
+  @override
+  String get skRejCannotAttach => 'コネクタは図形、テキスト、付箋、画像にのみ接続できます。';
+
+  @override
+  String get skRejInvalidAnchor => 'この点にはコネクタを接続できません。';
+
+  @override
+  String get skRejNoGeometry => 'この要素には操作できる輪郭がありません。';
+
+  @override
+  String get skRejNotALine => '直線と矢印にのみ使えます。';
+
+  @override
+  String get skRejEndpointsCoincide => '両端を同じ位置に置くことはできません。';
+
+  @override
+  String get skRejNotFinite => 'この位置はキャンバスの外です。';
+
+  @override
+  String get skRejWouldFlip => '図形を0より小さくすることはできません。';
+
+  @override
+  String get skRejRotatedNonUniform => '回転した要素は縦横比を保ったままでのみサイズ変更できます。';
+
+  @override
+  String get skRejFrameNotRotatable => 'フレームは回転できません。';
+
+  @override
+  String get skRejNotAFrame => 'これにはフレームを選んでください。';
+
+  @override
+  String get skRejFrameInFrame => 'フレームを別のフレームの中に入れることはできません。';
+
+  @override
+  String get skRejAlreadyInFrame => 'この要素はすでにフレーム内にあります。';
+
+  @override
+  String get skRejNotInFrame => 'この要素はフレームに入っていません。';
+
+  @override
+  String get skRejFrameNeedsSize => 'ドラッグしてフレームのサイズを決めてください。';
+
+  @override
+  String get skRejNothingSelected => '先に何かを選択してください。';
+
+  @override
+  String get skRejNoExtent => '選択範囲にはサイズがありません。';
+
+  @override
+  String get skRejGroupNeedsTwo => 'グループ化するには2つ以上の要素を選択してください。';
+
+  @override
+  String get skRejDifferentLayers => '選択した要素が異なるレイヤーにあります。';
+
+  @override
+  String get skRejNotAGroup => 'これはグループではありません。';
+
+  @override
+  String get skRejNothingToDuplicate => '複製するものがありません。';
+
+  @override
+  String get skRejAlignNeedsTwo => '整列するには2つ以上の要素を選択してください。';
+
+  @override
+  String get skRejDistributeNeedsThree => '等間隔に配置するには3つ以上の要素を選択してください。';
+
+  @override
+  String get skRejLastLayer => '最後のレイヤーは削除できません。';
+
+  @override
+  String get skRejInvalid => 'この変更はできませんでした。';
+
+  @override
+  String skImportTooLarge(String size, String limit) {
+    return '画像は$size MBで、上限は$limit MBです。';
+  }
+
+  @override
+  String get skImportType => 'このファイルはPNG、JPEG、WebP、GIFのいずれの画像でもありません。';
+
+  @override
+  String get skImportHeader => '画像を読み込めませんでした。ファイルが壊れている可能性があります。';
+
+  @override
+  String skImportPixels(String width, String height, String limit) {
+    return '画像は$width x $heightピクセルで、1辺の上限は$limitピクセルです。';
+  }
+
+  @override
+  String get skPlaceholderMissing => '画像なし';
+
+  @override
+  String get skPlaceholderDamaged => '画像が破損';
+
+  @override
+  String get skPlaceholderUnreadable => '画像を読み込めません';
+
+  @override
+  String skImageNotExported(String id) {
+    return '画像を描画できませんでした（$id）。代わりの枠を描画しました。';
+  }
+
+  @override
+  String get skCanvasLabel => 'スケッチのキャンバス';
+
+  @override
+  String get skTextEditorLabel => 'テキスト';
+
+  @override
+  String get skThisDeviceOnly => 'この端末のみ';
+
+  @override
+  String get skNeedsUpdate =>
+      'このスケッチは新しいバージョンのLifeFlowで保存されました。開くにはLifeFlowを更新してください。内容はそのまま保持されます。';
+
+  @override
+  String get skFileMissing => 'このスケッチのファイルはこの端末になく、読み込めません。';
+
+  @override
   String get navGoals => '目標';
 
   @override

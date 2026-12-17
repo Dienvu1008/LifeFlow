@@ -4,7 +4,9 @@
 // (LF-INV-OUTBOX-001), and the document's version moves.
 //
 //   create           id, title, revisionId, firstBlockId, parentId?, afterId?,
-//                    pdf? (UX19: a file: a PDF document of it)
+//                    pdf? (UX19: a file: a PDF document of it),
+//                    sketch? (S5-2: {file, revisionId}: a sketch's catalog entry,
+//                    with its content row and first revision, in this command)
 //   save             id, revisionId, title, body (an encoded body), deviceId?
 //   move             id, parentId?, folderId?, afterId? (UX28: a top-level
 //                    document's folder; create takes folderId too)
@@ -31,6 +33,7 @@ import 'document_folder_handler.dart' show liveFolder;
 import 'document_pin_rows.dart';
 import 'mind_map_bodies.dart';
 import 'organize_ops.dart' show Keyed, keyAfter, keyAtEnd;
+import 'sketch_command_handler.dart' show createSketchContent;
 
 /// The id of a document's link to a task, an event or a goal.
 String documentLinkIdOf(String documentId, String itemType, String itemId) => '$documentId|$itemType:$itemId';
@@ -73,6 +76,8 @@ String _body(Object? raw) {
 /// file named by `pdf`. UX29: or a mind map, its body given (`mindmap`).
 String _newBody(Command cmd) {
   final blockId = _id(cmd, 'firstBlockId');
+  // S5-2 (ADR-0150): a sketch's entry holds nothing of the drawing.
+  if (cmd.payload['sketch'] != null) return DocumentBody.sketch(blockId).encode();
   final m = cmd.payload['mindmap'];
   if (m != null) {
     final stored = _body(m);
@@ -105,8 +110,12 @@ String _id(Command cmd, String key) {
 }
 
 class DocumentCommandHandler implements CommandHandler {
-  const DocumentCommandHandler({this.clock = const SystemClock()});
+  const DocumentCommandHandler({this.clock = const SystemClock(), this.sketchFileExists});
   final Clock clock;
+
+  /// S5-2: whether a sketch's file is in the profile's store; needed to make a
+  /// sketch (null: this handler makes none).
+  final Future<bool> Function(String hash)? sketchFileExists;
 
   @override
   String get entityType => 'document';
@@ -267,6 +276,11 @@ class DocumentCommandHandler implements CommandHandler {
           ));
       final created = (await (db.select(db.documents)..where((d) => d.id.equals(id))).getSingle());
       final r = await _revision(db, cmd, created, 'save', now);
+      if (cmd.payload['sketch'] != null) {
+        final exists = sketchFileExists;
+        if (exists == null) throw DomainRejection('this handler makes no sketch');
+        await createSketchContent(db: db, cmd: cmd, id: id, ownerId: created.ownerId, now: now, fileExists: exists);
+      }
       return outcome('create', {'title': title, 'parentId': parentId, 'folderId': folderId}, 'DocumentCreated', {'revisionId': r.id});
     }
 
@@ -293,6 +307,11 @@ class DocumentCommandHandler implements CommandHandler {
       return outcome('update', {'tombstone': false, 'with': gone.length - 1}, 'DocumentRestored');
     }
     if (doc.deletedAt != null) throw DomainRejection('the document is in the trash');
+    // S5-2: links and pins would sync as records of a sketch that stays on the
+    // device (until S5-4), so a sketch takes none.
+    if (const {'link', 'unlink', 'pin', 'movePin', 'unpin'}.contains(op) && documentKindOfStored(doc.body) == DocumentKind.sketch) {
+      throw DomainRejection('a sketch takes no links or pins');
+    }
 
     switch (op) {
       case 'save':

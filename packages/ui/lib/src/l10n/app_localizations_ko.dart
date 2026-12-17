@@ -2517,6 +2517,537 @@ class AppLocalizationsKo extends AppLocalizations {
   String get fcExportFailed => '순서도를 내보낼 수 없습니다.';
 
   @override
+  String get skToolPen => '펜';
+
+  @override
+  String get skToolEraser => '획 지우개';
+
+  @override
+  String get skToolSelect => '선택 및 변형';
+
+  @override
+  String get skToolPan => '이동';
+
+  @override
+  String get skToolShape => '도형';
+
+  @override
+  String get skToolText => '텍스트';
+
+  @override
+  String get skToolSticky => '스티커 메모';
+
+  @override
+  String get skToolFrame => '프레임';
+
+  @override
+  String get skToolConnector => '연결선';
+
+  @override
+  String get skShapeRectangle => '직사각형';
+
+  @override
+  String get skShapeRoundedRectangle => '둥근 직사각형';
+
+  @override
+  String get skShapeEllipse => '타원';
+
+  @override
+  String get skShapeTriangle => '삼각형';
+
+  @override
+  String get skShapePolygon => '다각형';
+
+  @override
+  String get skShapeLine => '선';
+
+  @override
+  String get skShapeArrow => '화살표';
+
+  @override
+  String get skShapeFreeform => '자유형';
+
+  @override
+  String get skModeWhiteboard => '화이트보드 모드(스케치로 전환)';
+
+  @override
+  String get skModeSketch => '스케치 모드(화이트보드로 전환)';
+
+  @override
+  String skShapeTool(String kind) {
+    return '도형: $kind';
+  }
+
+  @override
+  String get skInsertImage => '이미지 삽입';
+
+  @override
+  String get skFrames => '프레임';
+
+  @override
+  String get skFrameSelection => '선택 항목 프레임으로 묶기';
+
+  @override
+  String get skAddToFrame => '선택한 프레임에 추가';
+
+  @override
+  String get skRemoveFromFrame => '프레임에서 제거';
+
+  @override
+  String get skDeleteFrameWithContents => '프레임과 내용 삭제';
+
+  @override
+  String get skFillNone => '채우기 없음';
+
+  @override
+  String get skFillLight => '연한 채우기';
+
+  @override
+  String get skFillSolid => '채우기';
+
+  @override
+  String skFillTooltip(String fill) {
+    return '도형 채우기: $fill';
+  }
+
+  @override
+  String skPolygonSidesTooltip(int sides) {
+    return '다각형 변 수: $sides';
+  }
+
+  @override
+  String skPolygonSidesOption(int sides) {
+    return '$sides변';
+  }
+
+  @override
+  String get skRoutingStraight => '직선';
+
+  @override
+  String get skRoutingOrthogonal => '직각';
+
+  @override
+  String skRoutingTooltip(String name) {
+    return '경로: $name';
+  }
+
+  @override
+  String get skHeadNone => '없음';
+
+  @override
+  String get skHeadArrow => '화살표';
+
+  @override
+  String get skHeadTriangle => '삼각형';
+
+  @override
+  String skHeadStartTooltip(String head) {
+    return '시작: $head';
+  }
+
+  @override
+  String skHeadEndTooltip(String head) {
+    return '끝: $head';
+  }
+
+  @override
+  String get skDashSolid => '실선';
+
+  @override
+  String get skDashDashed => '파선';
+
+  @override
+  String get skDashDotted => '점선';
+
+  @override
+  String skDashTooltip(String dash) {
+    return '선: $dash';
+  }
+
+  @override
+  String get skRemoveWaypoints => '경유점 제거';
+
+  @override
+  String skFontSizeTooltip(String size) {
+    return '글꼴 크기: $size';
+  }
+
+  @override
+  String get skBold => '굵게';
+
+  @override
+  String get skAlignStart => '시작';
+
+  @override
+  String get skAlignCenter => '가운데';
+
+  @override
+  String get skAlignEnd => '끝';
+
+  @override
+  String skAlignTooltip(String align) {
+    return '정렬: $align';
+  }
+
+  @override
+  String get skStickyColor => '스티커 메모 색';
+
+  @override
+  String get skBrushPen => '펜';
+
+  @override
+  String get skBrushPencil => '연필';
+
+  @override
+  String get skBrushBasic => '기본';
+
+  @override
+  String get skBrushHighlighter => '형광펜';
+
+  @override
+  String skBrushTooltip(String type) {
+    return '브러시: $type';
+  }
+
+  @override
+  String skColorSwatch(String hex) {
+    return '색상 #$hex';
+  }
+
+  @override
+  String skColorSwatchSelected(String hex) {
+    return '색상 #$hex, 선택됨';
+  }
+
+  @override
+  String skBrushWidth(String width) {
+    return '두께 $width';
+  }
+
+  @override
+  String skBrushOpacity(int percent) {
+    return '불투명도 $percent %';
+  }
+
+  @override
+  String get skUndo => '실행 취소';
+
+  @override
+  String get skRedo => '다시 실행';
+
+  @override
+  String get skDeleteSelection => '선택 항목 삭제';
+
+  @override
+  String get skDuplicate => '복제';
+
+  @override
+  String get skArrange => '정렬';
+
+  @override
+  String get skZToFront => '맨 앞으로';
+
+  @override
+  String get skZForward => '앞으로';
+
+  @override
+  String get skZBackward => '뒤로';
+
+  @override
+  String get skZToBack => '맨 뒤로';
+
+  @override
+  String get skAlignAndDistribute => '정렬 및 분배';
+
+  @override
+  String get skAlignLeft => '왼쪽 맞춤';
+
+  @override
+  String get skAlignCenterX => '가로 가운데 맞춤';
+
+  @override
+  String get skAlignRight => '오른쪽 맞춤';
+
+  @override
+  String get skAlignTop => '위쪽 맞춤';
+
+  @override
+  String get skAlignMiddle => '세로 가운데 맞춤';
+
+  @override
+  String get skAlignBottom => '아래쪽 맞춤';
+
+  @override
+  String get skDistributeH => '가로 간격 균등 분배';
+
+  @override
+  String get skDistributeV => '세로 간격 균등 분배';
+
+  @override
+  String get skFitToContent => '내용에 맞추기';
+
+  @override
+  String get skZoom100 => '100 %로 확대/축소';
+
+  @override
+  String get skLayers => '레이어';
+
+  @override
+  String get skAddLayer => '레이어 추가';
+
+  @override
+  String skLayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '요소 $count개',
+      zero: '요소 없음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skHideLayer => '숨기기';
+
+  @override
+  String get skShowLayer => '표시';
+
+  @override
+  String get skLockLayer => '잠금';
+
+  @override
+  String get skUnlockLayer => '잠금 해제';
+
+  @override
+  String get skUntitled => '제목 없는 스케치';
+
+  @override
+  String skLayerName(int number) {
+    return '레이어 $number';
+  }
+
+  @override
+  String skFrameTitle(int number) {
+    return '프레임 $number';
+  }
+
+  @override
+  String get skLossyTitle => '일부 이미지를 표시할 수 없습니다';
+
+  @override
+  String skLossyMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이미지 $count개가 없습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyDamaged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이미지 $count개가 손상되었습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyBoth(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String skLossyMessage(String parts) {
+    return '$parts. 그대로 저장되므로(참조와 손상된 데이터는 바뀌지 않음) 잃는 것은 없지만 계속 대체 표시로 보입니다.';
+  }
+
+  @override
+  String get skLossyConfirm => '그래도 저장';
+
+  @override
+  String get skActiveLayerMissing => '활성 레이어가 더 이상 없습니다.';
+
+  @override
+  String skLayerLocked(String layer) {
+    return '\"$layer\" 레이어가 잠겨 있습니다. 잠금을 해제하거나 다른 레이어를 선택해 그리세요.';
+  }
+
+  @override
+  String skLayerHidden(String layer) {
+    return '\"$layer\" 레이어가 숨겨져 있습니다. 표시하거나 다른 레이어를 선택해 그리세요.';
+  }
+
+  @override
+  String get skSelectOneFrame => '프레임 하나와 거기에 추가할 요소를 함께 선택하세요.';
+
+  @override
+  String get skElementLocked => '이 요소는 잠겨 있습니다.';
+
+  @override
+  String get skImageMissing => '이미지가 없습니다. 대체 표시는 유지되며 아무것도 삭제되지 않았습니다.';
+
+  @override
+  String get skImageDamaged => '이미지가 손상되었습니다. 대체 표시는 유지되며 아무것도 삭제되지 않았습니다.';
+
+  @override
+  String skConnectorEnds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '연결선 끝 $count개가 없거나 연결선을 받을 수 없는 개체에 붙어 있습니다. 마지막으로 알려진 위치에 그려지고 그대로 유지됩니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skConnectorValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '연결선 스타일 값 $count개는 이 버전에서 지원되지 않습니다. 기본값이 표시되고 저장할 때 원래 값이 유지됩니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skRejNotFound => '이 항목은 더 이상 없습니다.';
+
+  @override
+  String get skRejAlreadyExists => '같은 ID의 항목이 이미 있습니다.';
+
+  @override
+  String get skRejInsideGroup => '이 요소는 그룹 안에 있습니다. 먼저 그룹을 해제하세요.';
+
+  @override
+  String get skRejNotTopLevel => '그룹 안에 있지 않은 요소에서만 사용할 수 있습니다.';
+
+  @override
+  String get skRejConnectorsTopLevel => '연결선은 그룹 안에 넣을 수 없습니다.';
+
+  @override
+  String get skRejCannotAttach => '연결선은 도형, 텍스트, 스티커 메모, 이미지에만 붙일 수 있습니다.';
+
+  @override
+  String get skRejInvalidAnchor => '이 지점에는 연결선을 붙일 수 없습니다.';
+
+  @override
+  String get skRejNoGeometry => '이 요소에는 사용할 윤곽이 없습니다.';
+
+  @override
+  String get skRejNotALine => '직선과 화살표에서만 사용할 수 있습니다.';
+
+  @override
+  String get skRejEndpointsCoincide => '두 끝을 같은 지점에 둘 수 없습니다.';
+
+  @override
+  String get skRejNotFinite => '이 위치는 캔버스 밖입니다.';
+
+  @override
+  String get skRejWouldFlip => '도형을 0보다 작게 만들 수 없습니다.';
+
+  @override
+  String get skRejRotatedNonUniform => '회전된 요소는 비율을 유지한 채로만 크기를 바꿀 수 있습니다.';
+
+  @override
+  String get skRejFrameNotRotatable => '프레임은 회전할 수 없습니다.';
+
+  @override
+  String get skRejNotAFrame => '이 작업에는 프레임을 선택하세요.';
+
+  @override
+  String get skRejFrameInFrame => '프레임을 다른 프레임 안에 넣을 수 없습니다.';
+
+  @override
+  String get skRejAlreadyInFrame => '이 요소는 이미 프레임 안에 있습니다.';
+
+  @override
+  String get skRejNotInFrame => '이 요소는 프레임 안에 없습니다.';
+
+  @override
+  String get skRejFrameNeedsSize => '드래그하여 프레임 크기를 정하세요.';
+
+  @override
+  String get skRejNothingSelected => '먼저 항목을 선택하세요.';
+
+  @override
+  String get skRejNoExtent => '선택 항목에 크기가 없습니다.';
+
+  @override
+  String get skRejGroupNeedsTwo => '그룹으로 묶으려면 요소를 두 개 이상 선택하세요.';
+
+  @override
+  String get skRejDifferentLayers => '선택한 요소가 서로 다른 레이어에 있습니다.';
+
+  @override
+  String get skRejNotAGroup => '그룹이 아닙니다.';
+
+  @override
+  String get skRejNothingToDuplicate => '복제할 항목이 없습니다.';
+
+  @override
+  String get skRejAlignNeedsTwo => '정렬하려면 요소를 두 개 이상 선택하세요.';
+
+  @override
+  String get skRejDistributeNeedsThree => '분배하려면 요소를 세 개 이상 선택하세요.';
+
+  @override
+  String get skRejLastLayer => '마지막 레이어는 삭제할 수 없습니다.';
+
+  @override
+  String get skRejInvalid => '이 변경을 할 수 없습니다.';
+
+  @override
+  String skImportTooLarge(String size, String limit) {
+    return '이미지 크기는 ${size}MB이며 한도는 ${limit}MB입니다.';
+  }
+
+  @override
+  String get skImportType => '이 파일은 PNG, JPEG, WebP, GIF 이미지가 아닙니다.';
+
+  @override
+  String get skImportHeader => '이미지를 읽을 수 없습니다. 파일이 손상되었을 수 있습니다.';
+
+  @override
+  String skImportPixels(String width, String height, String limit) {
+    return '이미지는 $width x $height픽셀이며 한 변의 한도는 $limit픽셀입니다.';
+  }
+
+  @override
+  String get skPlaceholderMissing => '이미지 없음';
+
+  @override
+  String get skPlaceholderDamaged => '이미지 손상됨';
+
+  @override
+  String get skPlaceholderUnreadable => '이미지를 읽을 수 없음';
+
+  @override
+  String skImageNotExported(String id) {
+    return '이미지를 그릴 수 없어($id) 대체 표시를 그렸습니다.';
+  }
+
+  @override
+  String get skCanvasLabel => '스케치 캔버스';
+
+  @override
+  String get skTextEditorLabel => '텍스트';
+
+  @override
+  String get skThisDeviceOnly => '이 기기에만 있음';
+
+  @override
+  String get skNeedsUpdate =>
+      '이 스케치는 더 새로운 LifeFlow 버전에서 저장되었습니다. 열려면 LifeFlow를 업데이트하세요. 내용은 그대로 보관됩니다.';
+
+  @override
+  String get skFileMissing => '이 스케치의 파일이 이 기기에 없거나 읽을 수 없습니다.';
+
+  @override
   String get navGoals => '목표';
 
   @override

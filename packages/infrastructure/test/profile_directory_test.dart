@@ -225,7 +225,7 @@ void main() {
       expect(await store.db.select(store.db.schedules).get(), isEmpty);
     });
 
-    for (final from in [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 21, 22, 23, 24, 25, 26, 27, 28]) {
+    for (final from in [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 21, 22, 23, 24, 25, 26, 27, 28, 29]) {
       test('an existing v$from profile store upgrades to the latest schema, '
           'data intact (ADR-0025, ADR-0029)', () async {
         var dir = await openDirectory(base, keys);
@@ -258,6 +258,10 @@ void main() {
             "'measurements_task_date','focus_sessions_state','execution_records_task','period_results_task',"
             "'milestones_goal','goal_links_goal','goal_links_item','outbox_status')").get();
         expect(idx, hasLength(12));
+        // S5-2 (v30): the sketches' tables and their index, empty, and usable.
+        expect(await db.select(db.sketchDocuments).get(), isEmpty);
+        expect(await db.select(db.sketchRevisions).get(), isEmpty);
+        expect(await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'sketch_revisions_sketch'").get(), hasLength(1));
         // P03 task columns get their defaults on existing rows (ADR-0037).
         final task = (await db.select(db.tasks).get()).single;
         expect((task.targetAggregation, task.isHabit, task.trackedSince), ('sum', false, null));

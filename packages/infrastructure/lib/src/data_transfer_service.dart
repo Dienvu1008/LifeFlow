@@ -18,6 +18,7 @@ import 'profile_directory.dart';
 import 'profile_export.dart';
 import 'profile_restore.dart';
 import 'profile_store.dart';
+import 'sketch_files.dart';
 
 class DriftDataTransferService implements DataTransferService {
   /// [db] is the ACTIVE profile's store; [gateway] its command gateway.
@@ -83,6 +84,8 @@ class DriftDataTransferService implements DataTransferService {
         named.addAll(decodeItemFiles(r.read<String>('files')).map((f) => f.hash));
       }
     }
+    // S5-2 (ADR-0150): the files of its sketches (current, revisions, images).
+    named.addAll(await sketchFileHashes(db, workspaceId: workspaceId));
     final files = _attachmentsOf(profileId);
     final out = <String, Uint8List>{};
     for (final h in named) {

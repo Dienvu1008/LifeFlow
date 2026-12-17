@@ -2568,6 +2568,551 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fcExportFailed => 'Không xuất được lưu đồ.';
 
   @override
+  String get skToolPen => 'Bút';
+
+  @override
+  String get skToolEraser => 'Tẩy nét vẽ';
+
+  @override
+  String get skToolSelect => 'Chọn và biến đổi';
+
+  @override
+  String get skToolPan => 'Kéo khung nhìn';
+
+  @override
+  String get skToolShape => 'Hình';
+
+  @override
+  String get skToolText => 'Chữ';
+
+  @override
+  String get skToolSticky => 'Giấy ghi chú';
+
+  @override
+  String get skToolFrame => 'Khung';
+
+  @override
+  String get skToolConnector => 'Đường nối';
+
+  @override
+  String get skShapeRectangle => 'Hình chữ nhật';
+
+  @override
+  String get skShapeRoundedRectangle => 'Chữ nhật bo góc';
+
+  @override
+  String get skShapeEllipse => 'Hình elip';
+
+  @override
+  String get skShapeTriangle => 'Hình tam giác';
+
+  @override
+  String get skShapePolygon => 'Đa giác';
+
+  @override
+  String get skShapeLine => 'Đường thẳng';
+
+  @override
+  String get skShapeArrow => 'Mũi tên';
+
+  @override
+  String get skShapeFreeform => 'Tự do';
+
+  @override
+  String get skModeWhiteboard => 'Chế độ bảng trắng (chuyển sang Phác thảo)';
+
+  @override
+  String get skModeSketch => 'Chế độ phác thảo (chuyển sang Bảng trắng)';
+
+  @override
+  String skShapeTool(String kind) {
+    return 'Hình: $kind';
+  }
+
+  @override
+  String get skInsertImage => 'Chèn ảnh';
+
+  @override
+  String get skFrames => 'Khung';
+
+  @override
+  String get skFrameSelection => 'Đóng khung phần đã chọn';
+
+  @override
+  String get skAddToFrame => 'Thêm vào khung đã chọn';
+
+  @override
+  String get skRemoveFromFrame => 'Bỏ khỏi khung';
+
+  @override
+  String get skDeleteFrameWithContents => 'Xóa khung cùng nội dung';
+
+  @override
+  String get skFillNone => 'Không tô';
+
+  @override
+  String get skFillLight => 'Tô nhạt';
+
+  @override
+  String get skFillSolid => 'Tô đặc';
+
+  @override
+  String skFillTooltip(String fill) {
+    return 'Tô hình: $fill';
+  }
+
+  @override
+  String skPolygonSidesTooltip(int sides) {
+    return 'Số cạnh đa giác: $sides';
+  }
+
+  @override
+  String skPolygonSidesOption(int sides) {
+    return '$sides cạnh';
+  }
+
+  @override
+  String get skRoutingStraight => 'Thẳng';
+
+  @override
+  String get skRoutingOrthogonal => 'Vuông góc';
+
+  @override
+  String skRoutingTooltip(String name) {
+    return 'Kiểu đi dây: $name';
+  }
+
+  @override
+  String get skHeadNone => 'Không';
+
+  @override
+  String get skHeadArrow => 'Mũi tên';
+
+  @override
+  String get skHeadTriangle => 'Tam giác';
+
+  @override
+  String skHeadStartTooltip(String head) {
+    return 'Đầu: $head';
+  }
+
+  @override
+  String skHeadEndTooltip(String head) {
+    return 'Cuối: $head';
+  }
+
+  @override
+  String get skDashSolid => 'Liền';
+
+  @override
+  String get skDashDashed => 'Nét đứt';
+
+  @override
+  String get skDashDotted => 'Nét chấm';
+
+  @override
+  String skDashTooltip(String dash) {
+    return 'Đường: $dash';
+  }
+
+  @override
+  String get skRemoveWaypoints => 'Xóa điểm uốn';
+
+  @override
+  String skFontSizeTooltip(String size) {
+    return 'Cỡ chữ: $size';
+  }
+
+  @override
+  String get skBold => 'Đậm';
+
+  @override
+  String get skAlignStart => 'Đầu dòng';
+
+  @override
+  String get skAlignCenter => 'Giữa';
+
+  @override
+  String get skAlignEnd => 'Cuối dòng';
+
+  @override
+  String skAlignTooltip(String align) {
+    return 'Căn lề: $align';
+  }
+
+  @override
+  String get skStickyColor => 'Màu giấy ghi chú';
+
+  @override
+  String get skBrushPen => 'Bút';
+
+  @override
+  String get skBrushPencil => 'Bút chì';
+
+  @override
+  String get skBrushBasic => 'Cơ bản';
+
+  @override
+  String get skBrushHighlighter => 'Bút dạ quang';
+
+  @override
+  String skBrushTooltip(String type) {
+    return 'Nét vẽ: $type';
+  }
+
+  @override
+  String skColorSwatch(String hex) {
+    return 'Màu #$hex';
+  }
+
+  @override
+  String skColorSwatchSelected(String hex) {
+    return 'Màu #$hex, đang chọn';
+  }
+
+  @override
+  String skBrushWidth(String width) {
+    return 'Độ dày $width';
+  }
+
+  @override
+  String skBrushOpacity(int percent) {
+    return 'Độ mờ đục $percent %';
+  }
+
+  @override
+  String get skUndo => 'Hoàn tác';
+
+  @override
+  String get skRedo => 'Làm lại';
+
+  @override
+  String get skDeleteSelection => 'Xóa phần đã chọn';
+
+  @override
+  String get skDuplicate => 'Nhân bản';
+
+  @override
+  String get skArrange => 'Sắp xếp lớp';
+
+  @override
+  String get skZToFront => 'Đưa lên trên cùng';
+
+  @override
+  String get skZForward => 'Đưa lên một lớp';
+
+  @override
+  String get skZBackward => 'Đưa xuống một lớp';
+
+  @override
+  String get skZToBack => 'Đưa xuống dưới cùng';
+
+  @override
+  String get skAlignAndDistribute => 'Căn chỉnh và phân bố';
+
+  @override
+  String get skAlignLeft => 'Căn trái';
+
+  @override
+  String get skAlignCenterX => 'Căn giữa theo chiều ngang';
+
+  @override
+  String get skAlignRight => 'Căn phải';
+
+  @override
+  String get skAlignTop => 'Căn trên';
+
+  @override
+  String get skAlignMiddle => 'Căn giữa theo chiều dọc';
+
+  @override
+  String get skAlignBottom => 'Căn dưới';
+
+  @override
+  String get skDistributeH => 'Phân bố đều theo chiều ngang';
+
+  @override
+  String get skDistributeV => 'Phân bố đều theo chiều dọc';
+
+  @override
+  String get skFitToContent => 'Vừa nội dung';
+
+  @override
+  String get skZoom100 => 'Phóng về 100 %';
+
+  @override
+  String get skLayers => 'Lớp';
+
+  @override
+  String get skAddLayer => 'Thêm lớp';
+
+  @override
+  String skLayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đối tượng',
+      zero: 'Chưa có đối tượng',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skHideLayer => 'Ẩn';
+
+  @override
+  String get skShowLayer => 'Hiện';
+
+  @override
+  String get skLockLayer => 'Khóa';
+
+  @override
+  String get skUnlockLayer => 'Mở khóa';
+
+  @override
+  String get skUntitled => 'Bản phác thảo chưa đặt tên';
+
+  @override
+  String skLayerName(int number) {
+    return 'Lớp $number';
+  }
+
+  @override
+  String skFrameTitle(int number) {
+    return 'Khung $number';
+  }
+
+  @override
+  String get skLossyTitle => 'Một số ảnh không hiển thị được';
+
+  @override
+  String skLossyMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Thiếu $count ảnh',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyDamaged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ảnh bị hỏng',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skLossyBoth(String first, String second) {
+    return '$first và $second';
+  }
+
+  @override
+  String skLossyMessage(String parts) {
+    return '$parts. Chúng được lưu nguyên như hiện có (tham chiếu và dữ liệu hỏng giữ nguyên), nên không mất gì, nhưng vẫn hiện khung giữ chỗ.';
+  }
+
+  @override
+  String get skLossyConfirm => 'Vẫn lưu';
+
+  @override
+  String get skActiveLayerMissing => 'Lớp đang dùng không còn nữa.';
+
+  @override
+  String skLayerLocked(String layer) {
+    return 'Lớp \"$layer\" đang bị khóa. Hãy mở khóa hoặc chọn lớp khác để vẽ.';
+  }
+
+  @override
+  String skLayerHidden(String layer) {
+    return 'Lớp \"$layer\" đang bị ẩn. Hãy hiện lớp này hoặc chọn lớp khác để vẽ.';
+  }
+
+  @override
+  String get skSelectOneFrame =>
+      'Hãy chọn một khung cùng các đối tượng cần thêm vào khung đó.';
+
+  @override
+  String get skElementLocked => 'Đối tượng này đang bị khóa.';
+
+  @override
+  String get skImageMissing =>
+      'Thiếu một ảnh. Khung giữ chỗ được giữ lại; không có gì bị xóa.';
+
+  @override
+  String get skImageDamaged =>
+      'Một ảnh bị hỏng. Khung giữ chỗ được giữ lại; không có gì bị xóa.';
+
+  @override
+  String skConnectorEnds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count đầu đường nối gắn vào đối tượng đã mất hoặc không nhận được đường nối; chúng được vẽ ở vị trí cuối cùng đã biết và được giữ lại.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skConnectorValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count giá trị kiểu đường nối không được phiên bản này hỗ trợ; hiện giá trị mặc định và giữ nguyên bản gốc khi lưu.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skRejNotFound => 'Mục này không còn nữa.';
+
+  @override
+  String get skRejAlreadyExists => 'Đã có một mục với mã định danh này.';
+
+  @override
+  String get skRejInsideGroup =>
+      'Đối tượng này nằm trong một nhóm. Hãy bỏ nhóm trước.';
+
+  @override
+  String get skRejNotTopLevel =>
+      'Việc này chỉ áp dụng cho đối tượng không nằm trong nhóm.';
+
+  @override
+  String get skRejConnectorsTopLevel =>
+      'Không thể đặt đường nối vào trong nhóm.';
+
+  @override
+  String get skRejCannotAttach =>
+      'Đường nối chỉ gắn được vào hình, chữ, giấy ghi chú và ảnh.';
+
+  @override
+  String get skRejInvalidAnchor => 'Không thể dùng điểm này để gắn đường nối.';
+
+  @override
+  String get skRejNoGeometry =>
+      'Đối tượng này không có đường viền để thao tác.';
+
+  @override
+  String get skRejNotALine =>
+      'Việc này chỉ áp dụng cho đường thẳng và mũi tên.';
+
+  @override
+  String get skRejEndpointsCoincide => 'Hai đầu không thể nằm cùng một điểm.';
+
+  @override
+  String get skRejNotFinite => 'Vị trí này nằm ngoài khung vẽ.';
+
+  @override
+  String get skRejWouldFlip => 'Không thể thu nhỏ hình nhỏ hơn không.';
+
+  @override
+  String get skRejRotatedNonUniform =>
+      'Đối tượng đã xoay chỉ có thể đổi cỡ theo tỉ lệ.';
+
+  @override
+  String get skRejFrameNotRotatable => 'Không thể xoay khung.';
+
+  @override
+  String get skRejNotAFrame => 'Hãy chọn một khung cho việc này.';
+
+  @override
+  String get skRejFrameInFrame => 'Không thể đặt khung vào trong khung khác.';
+
+  @override
+  String get skRejAlreadyInFrame => 'Đối tượng này đã ở trong khung.';
+
+  @override
+  String get skRejNotInFrame => 'Đối tượng này không nằm trong khung nào.';
+
+  @override
+  String get skRejFrameNeedsSize => 'Hãy kéo để đặt kích thước cho khung.';
+
+  @override
+  String get skRejNothingSelected => 'Hãy chọn một thứ trước.';
+
+  @override
+  String get skRejNoExtent => 'Phần đã chọn không có kích thước.';
+
+  @override
+  String get skRejGroupNeedsTwo => 'Hãy chọn ít nhất hai đối tượng để nhóm.';
+
+  @override
+  String get skRejDifferentLayers =>
+      'Các đối tượng đã chọn nằm ở các lớp khác nhau.';
+
+  @override
+  String get skRejNotAGroup => 'Đây không phải là một nhóm.';
+
+  @override
+  String get skRejNothingToDuplicate => 'Không có gì để nhân bản.';
+
+  @override
+  String get skRejAlignNeedsTwo =>
+      'Hãy chọn ít nhất hai đối tượng để căn chỉnh.';
+
+  @override
+  String get skRejDistributeNeedsThree =>
+      'Hãy chọn ít nhất ba đối tượng để phân bố.';
+
+  @override
+  String get skRejLastLayer => 'Không thể xóa lớp cuối cùng.';
+
+  @override
+  String get skRejInvalid => 'Không thực hiện được thay đổi này.';
+
+  @override
+  String skImportTooLarge(String size, String limit) {
+    return 'Ảnh nặng $size MB; giới hạn là $limit MB.';
+  }
+
+  @override
+  String get skImportType => 'Tệp này không phải ảnh PNG, JPEG, WebP hay GIF.';
+
+  @override
+  String get skImportHeader => 'Không đọc được ảnh; tệp có thể đã hỏng.';
+
+  @override
+  String skImportPixels(String width, String height, String limit) {
+    return 'Ảnh có kích thước $width x $height điểm ảnh; giới hạn là $limit điểm ảnh mỗi cạnh.';
+  }
+
+  @override
+  String get skPlaceholderMissing => 'Thiếu ảnh';
+
+  @override
+  String get skPlaceholderDamaged => 'Ảnh bị hỏng';
+
+  @override
+  String get skPlaceholderUnreadable => 'Không đọc được ảnh';
+
+  @override
+  String skImageNotExported(String id) {
+    return 'Không vẽ được một ảnh ($id); đã vẽ khung giữ chỗ thay thế.';
+  }
+
+  @override
+  String get skCanvasLabel => 'Khung vẽ phác thảo';
+
+  @override
+  String get skTextEditorLabel => 'Chữ';
+
+  @override
+  String get skThisDeviceOnly => 'Chỉ trên thiết bị này';
+
+  @override
+  String get skNeedsUpdate =>
+      'Bản phác thảo này được lưu bởi phiên bản LifeFlow mới hơn. Hãy cập nhật LifeFlow để mở; nó được giữ nguyên.';
+
+  @override
+  String get skFileMissing =>
+      'Tệp của bản phác thảo này không có trên thiết bị này hoặc không đọc được.';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

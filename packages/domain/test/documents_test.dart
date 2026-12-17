@@ -582,6 +582,37 @@ void toggleTests() {
       expect(withLinkTitles(b, (_) => 'T').mapData, '{}');
     });
   });
+  // S5-2 (ADR-0150): a sketch's catalog entry.
+  group('a sketch entry', () {
+    test('its kind is stored and read back, without the drawing; the kind is read without the rest', () {
+      final b = DocumentBody.sketch('b1');
+      final s = b.encode();
+      expect(s, '{"v":1,"kind":"sketch","blocks":[{"id":"b1","type":"paragraph","runs":[]}]}');
+      expect(documentKindOfStored(s), DocumentKind.sketch);
+      final back = DocumentBody.decode(s);
+      expect((back.kind, back.mapData, back.plainText()), (DocumentKind.sketch, null, ''));
+      expect(back.encode(), s);
+      expect(b.validate(), isNull);
+      expect(DocumentKind.sketch.holdsData, isFalse, reason: 'no engine text in the body');
+    });
+
+    test('refused: text in it, a second block, another kind of block, a map', () {
+      expect(DocumentBody([DocBlock('a', BlockType.paragraph, runs: [TextRun('x')])], kind: DocumentKind.sketch).validate(), contains('one empty paragraph'));
+      expect(DocumentBody([DocBlock('a', BlockType.paragraph), DocBlock('b', BlockType.paragraph)], kind: DocumentKind.sketch).validate(), isNotNull);
+      expect(DocumentBody([DocBlock('a', BlockType.heading1)], kind: DocumentKind.sketch).validate(), isNotNull);
+      expect(DocumentBody([DocBlock('a', BlockType.paragraph)], kind: DocumentKind.sketch, mapData: '{}').validate(), isNotNull);
+    });
+
+    test('a build that does not know the kind refuses the entry, so it never writes over it', () {
+      // What an older build does with a kind it has no case for.
+      expect(() => DocumentBody.decode('{"v":1,"kind":"hologram","blocks":[]}'), throwsFormatException);
+      expect(documentKindOfStored('{"v":1,"kind":"hologram","blocks":[]}'), DocumentKind.text, reason: 'read where this app writes it');
+    });
+
+    test('link title updates keep the kind', () {
+      expect(withLinkTitles(DocumentBody.sketch('b1'), (_) => 'T').kind, DocumentKind.sketch);
+    });
+  });
   // UX30 (ADR-0146): a flowchart document.
   group('a flowchart document', () {
     test('its kind, its map and its text are stored and read back; the kind is read without the rest', () {

@@ -24,6 +24,7 @@ import 'package:domain/domain.dart' show decodeItemFiles, relationsOf;
 
 import 'app_database.dart';
 import 'local_store.dart' show DatabaseKeyStore;
+import 'sketch_files.dart';
 
 const _format = 1;
 const _suffix = '.lfa';
@@ -153,6 +154,11 @@ class DriftAttachmentService implements AttachmentService {
           named.add(await _nameOf(k.names, f.hash));
         }
       }
+    }
+    // S5-2 (ADR-0150): the files of sketches: each one's current file and every
+    // revision's, and their images.
+    for (final h in await sketchFileHashes(db)) {
+      named.add(await _nameOf(k.names, h));
     }
     final before = _now().subtract(grace);
     var removed = 0;

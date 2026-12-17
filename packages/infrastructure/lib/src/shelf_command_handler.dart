@@ -428,6 +428,20 @@ class ShelfCommandHandler implements CommandHandler {
           (p.id, p.version)
       ], (rid, v) => (db.update(db.documentPins)..where((x) => x.id.equals(rid)))
           .write(DocumentPinsCompanion(deletedAt: Value(now), deletedBy: Value(by), version: Value(v), updatedAt: Value(now))));
+      // S5-2 (ADR-0150): a sketch's drawing and its saved copies go with it:
+      // their files are named by nobody then, and the sweep takes them.
+      await tomb('sketch', [
+        for (final s in await (db.select(db.sketchDocuments)..where((s) => s.id.equals(item.id) & s.deletedAt.isNull())).get())
+          (s.id, s.version)
+      ], (rid, v) => (db.update(db.sketchDocuments)..where((x) => x.id.equals(rid))).write(SketchDocumentsCompanion(
+          skch: const Value(''), skchSize: const Value(0), assets: const Value('[]'),
+          deletedAt: Value(now), deletedBy: Value(by), version: Value(v), updatedAt: Value(now))));
+      await tomb('sketchRevision', [
+        for (final r in await (db.select(db.sketchRevisions)..where((r) => r.sketchId.equals(item.id) & r.deletedAt.isNull())).get())
+          (r.id, r.version)
+      ], (rid, v) => (db.update(db.sketchRevisions)..where((x) => x.id.equals(rid))).write(SketchRevisionsCompanion(
+          skch: const Value(''), skchSize: const Value(0), assets: const Value('[]'),
+          deletedAt: Value(now), deletedBy: Value(by), version: Value(v), updatedAt: Value(now))));
     }
   }
 }

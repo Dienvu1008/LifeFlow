@@ -1,0 +1,374 @@
+// S5-2 (ADR-0150): sketches, their content and their catalog entry.
+//   create     an entry (a document of kind sketch, no drawing in its body) with
+//              its content row, its first revision and its file, in one command;
+//              in a folder, under a document; a title is needed
+//   save       a new revision with the new file; nothing changed, a file that
+//              is not a sketch of this id, one with images: refused
+//   history    every save is a revision; a restore makes an old one current
+//   local      nothing of a sketch is ever sent: its rows are Restricted, so
+//              the outbox rows are marked local; it takes no links, pins or move
+//              into a space
+//   lifecycle  trash keeps the content and the files; restore brings it back;
+//              delete for good blanks the content and frees the files
+//   files      the sweep keeps what a sketch (or one of its revisions) names
+//              and takes what nobody names; an export carries them
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:application/application.dart';
+import 'package:domain/domain.dart' show DataClassification, DocumentBody, DocumentKind, cloudSyncAllowed;
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:foundation/foundation.dart';
+import 'package:infrastructure/infrastructure.dart';
+import 'package:sketch_engine/sketch_engine.dart' as se;
+import 'package:test/test.dart';
+
+import 'profile_harness.dart';
+
+String ok(CommandResult r) {
+  expect(r, isA<CommandOk>(), reason: r is CommandFailure ? '${r.kind}: ${r.reason}' : '$r');
+  return (r as CommandOk).entityId;
+}
+
+void refused(CommandResult r, [String? why]) {
+  expect(r, isA<CommandFailure>(), reason: '$r');
+  if (why != null) expect((r as CommandFailure).reason, contains(why));
+}
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  late Directory base;
+  late AppDatabase db;
+  late DriftCommandGateway gw;
+  late DriftAttachmentService files;
+  late DriftSketchService sketches;
+  late DriftDocumentService docs;
+  late DriftDocumentQueries q;
+  var now = DateTime.now();
+
+  setUp(() async {
+    base = Directory.systemTemp.createTempSync('lifeflow_sketch_');
+    db = AppDatabase(NativeDatabase.memory());
+    gw = DriftCommandGateway(db, WorkspaceOwnerAuthorization(db));
+    await ProfileStore(db).ensureFirstProfile();
+    now = DateTime.now();
+    files = DriftAttachmentService(db, folder: Directory('${base.path}/p1.files'), keys: MemoryKeys()('k'), now: () => now);
+    sketches = DriftSketchService(db, gw, files: files, deviceId: 'windows');
+    docs = DriftDocumentService(db, gw);
+    q = DriftDocumentQueries(db);
+  });
+  tearDown(() async {
+    await db.close();
+    base.deleteSync(recursive: true);
+  });
+
+  final when = DateTime.utc(2026, 12, 16, 9);
+
+  /// A sketch file of [id] with [shapes] rectangles (a different drawing for each count).
+  Uint8List skch(String id, {int shapes = 0}) {
+    final ids = [for (var i = 0; i < shapes; i++) 's$i'];
+    final scene = se.Scene(
+      layers: [se.Layer(id: 'layer-1', name: 'Layer 1', elementIds: ids)],
+      elements: {for (final e in ids) e: se.ShapeElement(id: e, kind: se.ShapeKind.rectangle, width: 5, height: 5)},
+    );
+    final d = se.SketchDocument(id: id, title: 'x', createdAt: when, updatedAt: when, scene: scene);
+    return se.encodeDocumentBinaryWithReport(d, embedAssets: false).$1;
+  }
+
+  test('a new sketch: an entry without a drawing, its content, its first revision and its file, in one command', () async {
+    final r = await sketches.create(' Floor plan ');
+    final id = ok(r);
+    final entry = (await q.document(id))!;
+    expect((entry.title, entry.body.kind), ('Floor plan', DocumentKind.sketch));
+    expect(entry.body.encode(), DocumentBody.sketch(entry.body.blocks.single.id).encode(), reason: 'no drawing in the body');
+    final row = await (db.select(db.sketchDocuments)).getSingle();
+    expect((row.id, row.version, row.assets), (id, 1, '[]'));
+    expect(row.skch, startsWith('sha256:'));
+    final revs = await sketches.revisions(id);
+    expect([for (final v in revs) (v.sketchVersion, v.reason, v.deviceId)], [(1, SketchRevisionReason.save, 'windows')]);
+    final content = (await sketches.sketch(id))!;
+    expect((content.title, content.version, content.file, content.isTrashed), ('Floor plan', 1, AttachmentAvailability.here, false));
+    final doc = se.decodeDocumentBinary(content.bytes!);
+    expect(doc.id, id, reason: 'the editor gets the host id');
+    expect(doc.scene.elements, isEmpty);
+    expect((await q.watchTree().first).single.kind, DocumentKind.sketch);
+  });
+
+  test('in a folder, under a document; a title is needed', () async {
+    final f = ok(await docs.createFolder('Work'));
+    ok(await sketches.create('In folder', folderId: f));
+    final parent = ok(await docs.create('Notes'));
+    final under = ok(await sketches.create('Under', parentId: parent));
+    final tree = {for (final n in await q.watchTree().first) n.title: (n.folderId, n.parentId)};
+    expect(tree['In folder'], (f, null));
+    expect(tree['Under'], (null, parent));
+    expect((await sketches.sketch(under))!.title, 'Under');
+    refused(await sketches.create('  '));
+    expect(await db.select(db.sketchDocuments).get(), hasLength(2), reason: 'a refused title made nothing');
+  });
+
+  test('a save is a new revision with the new file; the entry is not touched', () async {
+    final id = ok(await sketches.create('Plan'));
+    final entryBefore = (await q.document(id))!;
+    final bytes = skch(id, shapes: 2);
+    ok(await sketches.save(id, bytes));
+    final c = (await sketches.sketch(id))!;
+    expect(c.version, 2);
+    expect(c.bytes, orderedEquals(bytes));
+    ok(await sketches.save(id, skch(id, shapes: 3), reason: SketchSaveReason.autosave));
+    final revs = await sketches.revisions(id);
+    expect([for (final v in revs) (v.sketchVersion, v.reason)],
+        [(3, SketchRevisionReason.autosave), (2, SketchRevisionReason.save), (1, SketchRevisionReason.save)], reason: 'newest first');
+    final entryAfter = (await q.document(id))!;
+    expect((entryAfter.version, entryAfter.body.encode()), (entryBefore.version, entryBefore.body.encode()));
+  });
+
+  test('refused: nothing changed, another sketch\'s file, a file that is not a sketch, images, a missing or trashed sketch', () async {
+    final id = ok(await sketches.create('Plan'));
+    final other = ok(await sketches.create('Other'));
+    final bytes = skch(id, shapes: 1);
+    ok(await sketches.save(id, bytes));
+    refused(await sketches.save(id, bytes), 'nothing changed');
+    refused(await sketches.save(id, skch(other, shapes: 1)), 'another sketch');
+    refused(await sketches.save(id, Uint8List.fromList([1, 2, 3])), 'cannot be read');
+    refused(await sketches.save(id, Uint8List(0)));
+    refused(await sketches.save('missing', bytes), 'not found');
+    ok(await docs.trash(id));
+    refused(await sketches.save(id, skch(id, shapes: 5)), 'trash');
+    expect(await sketches.revisions(id), hasLength(2));
+  });
+
+  test('a save with an image in the drawing is refused until images come', () async {
+    final id = ok(await sketches.create('Plan'));
+    final d = se.decodeDocumentBinary((await sketches.sketch(id))!.bytes!);
+    final withImage = se.SketchDocument(
+      id: id,
+      title: 'x',
+      createdAt: when,
+      updatedAt: when,
+      scene: se.Scene(layers: [se.Layer(id: d.scene.layers.first.id, elementIds: const ['i1'])], elements: {
+        'i1': se.ImageElement(id: 'i1', asset: se.AssetRef('sha256:${'c' * 64}', 'image/png', 10, 10), width: 10, height: 10),
+      }),
+    );
+    final bytes = se.encodeDocumentBinaryWithReport(withImage, embedAssets: false).$1;
+    refused(await sketches.save(id, bytes), 'no images');
+  });
+
+  test('restoring a revision makes it current as a new revision; restoring what is current is refused', () async {
+    final id = ok(await sketches.create('Plan'));
+    final first = (await sketches.revisions(id)).single.id;
+    ok(await sketches.save(id, skch(id, shapes: 2)));
+    refused(await sketches.restoreRevision(id, 'missing'), 'revision not found');
+    ok(await sketches.restoreRevision(id, first));
+    final c = (await sketches.sketch(id))!;
+    expect(se.decodeDocumentBinary(c.bytes!).scene.elements, isEmpty);
+    final revs = await sketches.revisions(id);
+    expect([for (final v in revs) v.reason], [SketchRevisionReason.restore, SketchRevisionReason.save, SketchRevisionReason.save]);
+    expect(c.version, 3);
+    refused(await sketches.restoreRevision(id, revs.first.id), 'already like this');
+    expect(await sketches.revisionContent(first), isNotNull);
+  });
+
+  test('a direct command is not trusted: a file not in the store, a bad reference, images, a second revision id', () async {
+    final id = ok(await sketches.create('Plan'));
+    final ctx = (await ProfileStore(db).commandContext())!;
+    final h = SketchCommandHandler(fileExists: (h) async => false);
+    final cur = (await db.select(db.sketchDocuments).getSingle());
+    Future<CommandResult> run(SketchCommandHandler handler, Map<String, Object?> p, {String op = 'x'}) => gw.execute(
+        Command(
+          operationId: 'op-$op-${p.hashCode}',
+          actor: ctx.actor,
+          workspaceId: ctx.workspaceId,
+          type: 'SaveSketch',
+          payload: {'op': 'save', 'id': id, 'revisionId': 'rv-${p.hashCode}', ...p},
+          expectedVersion: Version(cur.version),
+          issuedAt: Instant(DateTime.utc(2026, 12, 16)),
+        ),
+        handler);
+    final good = {'file': {'hash': 'sha256:${'d' * 64}', 'size': 5}};
+    refused(await run(h, good), 'not in the store');
+    final yes = SketchCommandHandler(fileExists: (_) async => true);
+    refused(await run(yes, {'file': {'hash': 'md5:abc', 'size': 5}}), 'sha256');
+    refused(await run(yes, {'file': {'hash': 'sha256:${'d' * 64}', 'size': 0}}), 'bytes');
+    refused(await run(yes, {'file': {'hash': 'sha256:${'d' * 64}', 'size': 5}, 'assets': ['sha256:${'e' * 64}']}), 'no images');
+    refused(await run(yes, {'file': {'hash': 'sha256:${'d' * 64}', 'size': 5}, 'reason': 'conflict'}), 'save or an autosave');
+    refused(await run(yes, {'op': 'delete', ...good}), 'unknown op');
+    expect(await db.select(db.sketchRevisions).get(), hasLength(1), reason: 'nothing was written');
+    ok(await run(yes, {'file': {'hash': 'sha256:${'d' * 64}', 'size': 5}, 'revisionId': 'once'}, op: 'good'));
+    refused(await run(yes, {'file': {'hash': 'sha256:${'f' * 64}', 'size': 5}, 'revisionId': 'once'}, op: 'again'));
+  });
+
+  test('a fake create is refused: no file, a sketch from a handler that makes none, a document that is not a sketch', () async {
+    final ctx = (await ProfileStore(db).commandContext())!;
+    Future<CommandResult> create(DocumentCommandHandler h, Map<String, Object?> extra, String n) => gw.execute(
+        Command(
+          operationId: 'op-fake-$n',
+          actor: ctx.actor,
+          workspaceId: ctx.workspaceId,
+          type: 'CreateDocument',
+          payload: {'op': 'create', 'id': 'f$n', 'title': 'Fake', 'revisionId': 'r$n', 'firstBlockId': 'b1', ...extra},
+          issuedAt: Instant(DateTime.utc(2026, 12, 16)),
+        ),
+        h);
+    final sketch = {'sketch': {'file': {'hash': 'sha256:${'a' * 64}', 'size': 3}, 'revisionId': 'sr'}};
+    refused(await create(const DocumentCommandHandler(), sketch, '1'), 'makes no sketch');
+    refused(await create(DocumentCommandHandler(sketchFileExists: (_) async => false), sketch, '2'), 'not in the store');
+    expect(await db.select(db.documents).get(), isEmpty, reason: 'the entry was rolled back with the content');
+    final ok1 = await create(DocumentCommandHandler(sketchFileExists: (_) async => true), sketch, '3');
+    ok(ok1);
+    // A save of the entry keeps its kind: it cannot become a text document, nor a text one a sketch.
+    final text = ok(await docs.create('Text'));
+    final skid = 'f3';
+    refused(await docs.save(skid, title: 'Fake', body: DocumentBody([])), 'one block');
+    refused(await docs.save(text, title: 'Text', body: DocumentBody.sketch('b1')), 'keeps its kind');
+    refused(await docs.save(skid, title: 'Fake', body: DocumentBody.empty('b1')), 'keeps its kind');
+    ok(await docs.rename(skid, 'Renamed'));
+    expect((await q.document(skid))!.body.kind, DocumentKind.sketch);
+  });
+
+  test('local only: its rows are Restricted and are marked local, never sent; it cannot move into a space; no links or pins', () async {
+    final id = ok(await sketches.create('Plan'));
+    ok(await sketches.save(id, skch(id, shapes: 1)));
+    // The classes: the content and its revisions, and the entry and its saved copies.
+    for (final k in ['sketch', 'sketchRevision']) {
+      expect(kindClasses[k], DataClassification.restricted, reason: k);
+      expect(dataClassOf(k, const {}), DataClassification.restricted);
+    }
+    final entryRow = (await recordKindByName['document']!.readOne(db, id))!;
+    expect(dataClassOf('document', entryRow), DataClassification.restricted, reason: 'the entry stays here too');
+    final entryRev = (await recordKindByName['documentRevision']!.readAll(db)).first;
+    expect(dataClassOf('documentRevision', entryRev), DataClassification.restricted);
+    final text = ok(await docs.create('Text'));
+    final textRow = (await recordKindByName['document']!.readOne(db, text))!;
+    expect(dataClassOf('document', textRow), DataClassification.confidential, reason: 'a text document syncs as before');
+    expect(sharedSpaceKinds, isNot(contains('sketch')));
+    expect(sharedSpaceKinds, isNot(contains('sketchRevision')));
+    expect(cloudSyncAllowed(dataClassOf('sketch', const {})), isFalse);
+    // Links and pins would be records of a sketch that stays here.
+    final task = ok(await DriftTaskService(db, gw).create('T'));
+    refused(await docs.link(id, DocumentItemType.task, task), 'no links or pins');
+    final day = LocalDate(2026, 12, 21);
+    refused(await docs.pin(id, SchedulePointInput.at(day, TimeOfDayValue(9, 0), 'UTC'), SchedulePointInput.at(day, TimeOfDayValue(10, 0), 'UTC')),
+        'no links or pins');
+  });
+
+  test('trash keeps the content and its files; restore brings it back; delete for good blanks it and frees the files', () async {
+    final id = ok(await sketches.create('Plan'));
+    ok(await sketches.save(id, skch(id, shapes: 1)));
+    final named = await sketchFileHashes(db);
+    expect(named, hasLength(2), reason: 'the first file and the saved one');
+    ok(await docs.trash(id));
+    expect((await sketches.sketch(id))!.isTrashed, isTrue);
+    expect(await sketchFileHashes(db), named, reason: 'trashed: restorable, files kept');
+    ok(await docs.restore(id));
+    expect((await sketches.sketch(id))!.isTrashed, isFalse);
+    // Deleted for good (the shelf's purge): the content and the revisions are blank.
+    ok(await docs.trash(id));
+    ok(await DriftShelfService(db, gw).purge(ShelfKind.document, id));
+    expect(await sketches.sketch(id), isNull, reason: 'a purged sketch has no drawing');
+    expect(await sketchFileHashes(db), isEmpty);
+    final row = await db.select(db.sketchDocuments).getSingle();
+    expect((row.skch, row.skchSize, row.deletedAt != null), ('', 0, true));
+    for (final r in await db.select(db.sketchRevisions).get()) {
+      expect((r.skch, r.deletedAt != null), ('', true));
+    }
+    expect(await sketches.revisions(id), isEmpty);
+  });
+
+  test('the sweep keeps every file a sketch or one of its revisions names, and takes the others', () async {
+    final id = ok(await sketches.create('Plan'));
+    final b2 = skch(id, shapes: 1);
+    ok(await sketches.save(id, b2));
+    ok(await sketches.save(id, skch(id, shapes: 2)));
+    final orphan = await files.add(Uint8List.fromList([9, 9, 9, 9]), name: 'x.bin', mime: 'application/octet-stream');
+    expect(orphan.ref, isNotNull);
+    now = DateTime.now().add(const Duration(days: 3));
+    expect(await files.sweep(), 1, reason: 'only the one nobody names');
+    expect((await files.open(orphan.ref!.hash)).availability, AttachmentAvailability.elsewhere);
+    for (final h in await sketchFileHashes(db)) {
+      expect((await files.open(h)).availability, AttachmentAvailability.here, reason: h);
+    }
+    // The oldest revision's file is still there: it can be restored.
+    final first = (await sketches.revisions(id)).last;
+    expect(await sketches.revisionContent(first.id), isNotNull);
+  });
+
+  test('an export carries a sketch\'s files; the file validates; a restored sketch is read back', () async {
+    final id = ok(await sketches.create('Plan'));
+    ok(await sketches.save(id, skch(id, shapes: 1)));
+    final text = await ProfileExport.build(db);
+    final parsed = ProfileExport.parse(text, currentSchemaVersion: AppDatabase.currentSchemaVersion);
+    expect(parsed.records['sketch']!.single['id'], id);
+    expect(parsed.records['sketchRevision']!, hasLength(2));
+    expect(AppDatabase.currentSchemaVersion, 30);
+    expect(AppDatabase.recordSchemaVersion, 29, reason: 'a sketch changes no synced record');
+  });
+
+  test('a file of schema 29 (no sketches) is read; a file whose sketches are not as a command writes them is refused', () async {
+    final id = ok(await sketches.create('Plan'));
+    final text = ok(await docs.create('Notes'));
+    final good = await ProfileExport.build(db);
+    Map<String, Object?> payload() => ((jsonDecode(good) as Map)['payload'] as Map).cast<String, Object?>();
+    void rejects(void Function(Map<String, Object?> p) tamper, String why) {
+      final p = payload();
+      tamper(p);
+      expect(() => ProfileExport.parse(ProfileExport.seal(p, schemaVersion: AppDatabase.currentSchemaVersion), currentSchemaVersion: AppDatabase.currentSchemaVersion),
+          throwsA(isA<ExportRejected>()), reason: why);
+    }
+
+    List<Map> rows(Map<String, Object?> p, String k) => (p[k] as List).cast<Map>();
+    rejects((p) => rows(p, 'sketchDocuments').single['id'] = text, 'the content of a document that is not a sketch');
+    rejects((p) => p['sketchDocuments'] = [], 'a sketch entry with no content');
+    rejects((p) => rows(p, 'sketchDocuments').single['skch'] = 'md5:abc', 'a file named wrongly');
+    rejects((p) => rows(p, 'sketchDocuments').single['skchSize'] = 0, 'a file of no size');
+    rejects((p) => rows(p, 'sketchDocuments').single['assets'] = '{', 'unreadable images');
+    rejects((p) => rows(p, 'sketchDocuments').single['assets'] = '["md5:x"]', 'an image named wrongly');
+    rejects((p) => rows(p, 'sketchRevisions').single['reason'] = 'conflict2', 'an unknown reason');
+    rejects((p) => rows(p, 'sketchRevisions').single['sketchId'] = 'nobody', 'a revision of nothing');
+    rejects((p) => rows(p, 'sketchRevisions').single['sketchVersion'] = 0, 'no version');
+    rejects((p) => rows(p, 'sketchDocuments').single['skch'] = '', 'no file but not deleted');
+    // Not tampered: it parses; and one of schema 29 has no sketch tables at all.
+    expect(() => ProfileExport.parse(good, currentSchemaVersion: AppDatabase.currentSchemaVersion), returnsNormally);
+    final old = payload()..remove('sketchDocuments')..remove('sketchRevisions');
+    rows(old, 'documents').removeWhere((d) => d['id'] == id);
+    rows(old, 'documentRevisions').removeWhere((r) => r['documentId'] == id);
+    final env = (jsonDecode(ProfileExport.seal(old, schemaVersion: 29)) as Map).cast<String, Object?>();
+    (env['counts'] as Map)
+      ..remove('sketchDocuments')
+      ..remove('sketchRevisions');
+    final back = ProfileExport.parse(jsonEncode(env), currentSchemaVersion: AppDatabase.currentSchemaVersion);
+    expect(back.records['sketch'], isEmpty);
+    expect(back.records['sketchRevision'], isEmpty);
+    expect(back.records['document']!.single['id'], text);
+  });
+
+  test('sketchRowsError: the rules, as a pure function', () {
+    const ws = 'w';
+    final entry = {'id': 's1', 'workspaceId': ws, 'body': DocumentBody.sketch('b').encode()};
+    final h = 'sha256:${'a' * 64}';
+    Map<String, dynamic> sk({String? skch, int size = 5, Object? deleted, String assets = '[]', String id = 's1', String w = ws}) =>
+        {'id': id, 'workspaceId': w, 'skch': skch ?? h, 'skchSize': size, 'assets': assets, 'deletedAt': deleted};
+    Map<String, dynamic> rev({String reason = 'save', Object? version = 1, String? skch}) =>
+        {'id': 'r1', 'sketchId': 's1', 'workspaceId': ws, 'sketchVersion': version, 'skch': skch ?? h, 'skchSize': 5, 'assets': '[]', 'reason': reason, 'deletedAt': null};
+    String? check(List<Map<String, dynamic>> sketches, List<Map<String, dynamic>> revisions, [List<Map<String, dynamic>>? docs]) =>
+        sketchRowsError({'sketch': sketches, 'sketchRevision': revisions, 'document': docs ?? [entry]});
+    expect(check([sk()], [rev()]), isNull);
+    expect(check([], [], [{'id': 't', 'workspaceId': ws, 'body': DocumentBody.empty('b').encode()}]), isNull, reason: 'a store with no sketch');
+    expect(check([sk(skch: '', size: 0, deleted: 5)], [rev(skch: '')]), 'a sketch revision has no file but is not deleted', reason: 'blank only when deleted');
+    expect(check([sk(skch: '', size: 0, deleted: 5)], []), isNull, reason: 'deleted for good: blank');
+    expect(check([sk(skch: '', size: 0)], []), contains('no file'));
+    expect(check([sk()], [rev(reason: 'conflict')]), isNull, reason: 'a conflict copy comes with binary sync');
+    expect(check([sk()], [rev(reason: 'restore')]), isNull);
+    expect(check([sk()], [rev(reason: 'x')]), contains('reason'));
+    expect(check([sk()], [rev(version: 'one')]), contains('version'));
+    expect(check([sk(size: 25 * 1024 * 1024 + 1)], []), contains('file'));
+    expect(check([sk(w: 'other')], []), contains('another workspace'));
+    expect(check([sk(id: 'nope')], []), contains('not a sketch'));
+    expect(check([sk(assets: '[{"hash":"sha256:${'b' * 64}"}]')], []), isNull, reason: 'images as objects');
+    expect(check([sk(assets: '["x"]')], []), contains('image'));
+    expect(check([sk(assets: '5')], []), contains('image'));
+    expect(check([], []), 'a sketch has no content');
+  });
+}
