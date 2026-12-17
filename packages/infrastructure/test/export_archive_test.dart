@@ -179,6 +179,77 @@ void main() {
     expect(se.decodeDocumentBinary(opened.bytes!).scene.elements, hasLength(3));
     expect((await there.revisions(id)).map((x) => x.sketchVersion), [3, 2, 1]);
   });
+  // S5-3 (ADR-0151): the files first, the data after.
+  group('a restore keeps the files before it writes the data', () {
+    test('a file that cannot be kept stops a restore into a clean install: no profile, no folder, no key', () async {
+      await seed();
+      final file = await transfer.exportActiveProfile();
+      final cleanKeys = MemoryKeys();
+      final clean = await cleanInstall(cleanKeys);
+      final before = [for (final p in await clean.list()) p.id];
+      // The folder of the files cannot be made: a plain file is where it goes.
+      clean.attachmentsDir(profileId).parent.createSync(recursive: true);
+      File(clean.attachmentsDir(profileId).path).writeAsStringSync('in the way');
+      final h = TestHost(clean);
+      await h.openActive();
+      cleanups.add(h.close);
+      final r = await DriftDataTransferService(h.db, clean).restoreFile(file.archive!);
+      expect(r, isA<RestoreRejected>(), reason: '$r');
+      expect((r as RestoreRejected).kind, RestoreRejection.storage);
+      expect(r.message, contains('Nothing was changed'));
+      expect([for (final p in await clean.list()) p.id], before, reason: 'no profile was made');
+      expect(cleanKeys.values.containsKey(ProfileDirectory.attachmentKeyName(profileId)), isFalse, reason: 'no key was left');
+    });
+
+    test('into the open profile: a file that cannot be kept changes nothing; the data comes only with the files', () async {
+      final s = await seed();
+      final file = await transfer.exportActiveProfile();
+      final gw = DriftCommandGateway(host.db, WorkspaceOwnerAuthorization(host.db));
+      // A document made after the export: an overwrite would remove it.
+      final later = ok(await DriftDocumentService(host.db, gw).create('After the export'));
+      final before = await documentRows(host.db);
+      // Another file arrives in the archive that the device cannot keep: the folder is a file.
+      final folder = dir.attachmentsDir(profileId);
+      final saved = folder.existsSync() ? folder.renameSync('${folder.path}.moved') : null;
+      File(folder.path).writeAsStringSync('in the way');
+      final r = await transfer.restoreFile(file.archive!, choice: const RestoreChoice.overwrite());
+      File(folder.path).deleteSync();
+      saved?.renameSync(folder.path);
+      expect(r, isA<RestoreRejected>(), reason: '$r');
+      expect(await documentRows(host.db), before, reason: 'the data was not touched');
+      expect((await DriftDocumentQueries(host.db).document(later)), isNotNull);
+      // With room again, the same file restores, and its files are there.
+      final again = await transfer.restoreFile(file.archive!, choice: const RestoreChoice.overwrite());
+      expect(again, isA<RestoredInto>(), reason: '$again');
+      expect((await filesOf(dir, profileId).open(s.photo.hash)).bytes, photo);
+    });
+
+    test('the choice is asked for before any file is written', () async {
+      await seed();
+      final file = await transfer.exportActiveProfile();
+      final folder = dir.attachmentsDir(profileId);
+      if (folder.existsSync()) folder.deleteSync(recursive: true);
+      final r = await transfer.restoreFile(file.archive!);
+      expect(r, isA<RestoreRejected>(), reason: 'into the open profile needs a choice');
+      expect(folder.existsSync(), isFalse, reason: 'nothing written yet');
+    });
+
+    test('a data restore that fails after the files went in takes a new profile\'s folder and key away again', () async {
+      await seed();
+      final file = await transfer.exportActiveProfile();
+      final cleanKeys = MemoryKeys();
+      final clean = await cleanInstall(cleanKeys);
+      final h = TestHost(clean);
+      await h.openActive();
+      cleanups.add(h.close);
+      // The profile's database file is already there (not in the registry): making the profile fails.
+      File(clean.profileFile(profileId).path).writeAsStringSync('in the way');
+      final r = await DriftDataTransferService(h.db, clean).restoreFile(file.archive!);
+      expect(r, isA<RestoreRejected>(), reason: '$r');
+      expect(clean.attachmentsDir(profileId).existsSync(), isFalse, reason: 'the folder made for it is gone');
+      expect(cleanKeys.values.containsKey(ProfileDirectory.attachmentKeyName(profileId)), isFalse, reason: 'and its key');
+    });
+  });
   test('UX7: the .zip carries the files of tasks and events; a clean install gets them', () async {
     final gw = DriftCommandGateway(host.db, WorkspaceOwnerAuthorization(host.db));
     final files = filesOf(dir, profileId, host.db);
