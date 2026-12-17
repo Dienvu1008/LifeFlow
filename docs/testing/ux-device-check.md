@@ -288,3 +288,5 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 237 | Both | In History: open an older version, Restore this version | The sketch is that drawing again, as a new version at the top; nothing was lost | **auto + anh** |
 | 238 | Both | Draw for a long while (more than 20 pauses) | History does not grow without end: the latest 20 autosaves stay, the saves you made stay | **auto + anh** |
 | 239 | Both | Restore a .zip of several hundred MB | It restores, or says it is too large (over 1 GB); on the phone, watch that the app does not close | **anh** |
+| 240 | Both | Documents as a grid with a sketch (a drawing, an empty one) | The sketch card shows its drawing, fitted and centred, with "This device only"; an empty sketch shows the pencil icon; scrolling a grid of many sketches stays smooth | **auto + anh** |
+| 241 | Both | Open a sketch, draw, go back to the grid (and restore an older version from History) | The card shows the drawing again, up to date, without leaving the grid or reopening the app | **auto (sketch_thumbnail_test) + anh** |

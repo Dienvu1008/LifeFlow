@@ -2,6 +2,7 @@
 // FakeDocuments (kind sketch) and a SKCH file here, by id. Calls are recorded
 // (`sketch.create:<title>`, `sketch.save:<id>:<reason>`), as the real service
 // refuses a file that is not a sketch of this id or is what is saved already.
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:application/application.dart';
@@ -24,6 +25,10 @@ class FakeSketches implements SketchService, SketchQueries {
   final revisionFiles = <String, Uint8List>{};
   CommandFailure? failNext;
   var _n = 0;
+  final _changes = StreamController<void>.broadcast(sync: true);
+
+  @override
+  Stream<void> changes() => _changes.stream;
 
   /// The SKCH file of an empty sketch [id].
   static Uint8List emptySketch(String id) {
@@ -40,6 +45,7 @@ class FakeSketches implements SketchService, SketchQueries {
     versions[id] = 1;
     revisionFiles['$id-r1'] = files[id]!;
     revisionList[id] = [SketchRevisionView(id: '$id-r1', sketchVersion: 1, reason: SketchRevisionReason.save, savedAt: Instant(DateTime.utc(2026, 12, 16, 9)))];
+    _changes.add(null);
     return id;
   }
 
@@ -72,6 +78,7 @@ class FakeSketches implements SketchService, SketchQueries {
       SketchRevisionView(id: '$id-r$v', sketchVersion: v, reason: SketchRevisionReason.values.byName(reason.name), savedAt: Instant(DateTime.utc(2026, 12, 16, 9, v))),
       ...?revisionList[id],
     ];
+    _changes.add(null);
     return CommandOk(id, Version(v), const []);
   }
 
@@ -99,6 +106,7 @@ class FakeSketches implements SketchService, SketchQueries {
       SketchRevisionView(id: '$id-r$v', sketchVersion: v, reason: SketchRevisionReason.restore, savedAt: Instant(DateTime.utc(2026, 12, 16, 9, v))),
       ...?revisionList[id],
     ];
+    _changes.add(null);
     return CommandOk(id, Version(v), const []);
   }
 

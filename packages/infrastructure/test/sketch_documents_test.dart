@@ -125,6 +125,27 @@ void main() {
     expect((entryAfter.version, entryAfter.body.encode()), (entryBefore.version, entryBefore.body.encode()));
   });
 
+  test('changes(): fires for a create, a save and a restore, which do not touch the entry; not for a refused save', () async {
+    var n = 0;
+    final sub = sketches.changes().listen((_) => n++);
+    addTearDown(sub.cancel);
+    Future<int> fired(Future<Object?> Function() act) async {
+      final before = n;
+      await act();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      return n - before;
+    }
+
+    late String id;
+    expect(await fired(() async => id = ok(await sketches.create('Plan'))), greaterThan(0), reason: 'create');
+    final entryVersion = (await q.document(id))!.version;
+    expect(await fired(() => sketches.save(id, skch(id, shapes: 1))), greaterThan(0), reason: 'save');
+    expect((await q.document(id))!.version, entryVersion, reason: 'the entry is not touched, so it cannot be the signal');
+    final first = (await sketches.revisions(id)).last.id;
+    expect(await fired(() => sketches.restoreRevision(id, first)), greaterThan(0), reason: 'restore');
+    expect(await fired(() => sketches.save(id, Uint8List.fromList([1, 2, 3]))), 0, reason: 'refused: nothing written');
+  });
+
   test('refused: nothing changed, another sketch\'s file, a file that is not a sketch, images, a missing or trashed sketch', () async {
     final id = ok(await sketches.create('Plan'));
     final other = ok(await sketches.create('Other'));
