@@ -905,6 +905,7 @@
   "skNeedsUpdate": "Este esboço foi salvo por uma versão mais recente do LifeFlow. Atualize o LifeFlow para abri-lo; ele é mantido como está.",
   "skFileMissing": "O arquivo deste esboço não está neste dispositivo ou não pode ser lido.",
   "skReasonAutosave": "Salvo automaticamente",
+  "skNotSavedBanner": "Não guardado: faltam algumas imagens.",
   "navGoals": "Objetivos",
   "navSettings": "Configurações",
   "navProfiles": "Perfis",

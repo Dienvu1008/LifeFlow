@@ -3155,6 +3155,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skReasonAutosave => 'Сохранено автоматически';
 
   @override
+  String get skNotSavedBanner =>
+      'Не сохранено: некоторые изображения отсутствуют.';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

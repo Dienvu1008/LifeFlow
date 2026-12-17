@@ -905,6 +905,7 @@
   "skNeedsUpdate": "此草图由更新版本的 LifeFlow 保存。请更新 LifeFlow 后再打开，内容会原样保留。",
   "skFileMissing": "此设备上没有此草图的文件，或无法读取。",
   "skReasonAutosave": "自动保存",
+  "skNotSavedBanner": "未保存：部分图片缺失。",
   "navGoals": "目标",
   "navSettings": "设置",
   "navProfiles": "档案",

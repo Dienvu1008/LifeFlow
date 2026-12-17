@@ -21,8 +21,12 @@ import 'sketch_command_handler.dart';
 const sketchFileName = 'sketch.skch';
 const sketchFileMime = 'application/x-lifeflow-sketch';
 
+/// An image's id: `sha256:` and 64 lower-case hex digits.
+final _imageId = RegExp(r'^sha256:[0-9a-f]{64}$');
+
 /// S5-3b (ADR-0152; the contract's §5): how long a sketch's autosaves are kept.
 /// A value, not a constant: a person's own setting can replace it.
+
 class SketchRetention {
   const SketchRetention({this.keepAutosaves = 20, this.maxAge = const Duration(days: 30)});
 
@@ -125,17 +129,41 @@ class DriftSketchService implements SketchService, SketchQueries {
       return 'the sketch cannot be read (${e.runtimeType})';
     }
     if (d.id != id) return 'the file is the drawing of another sketch';
-    if (!d.assets.isEmpty || d.scene.elements.values.any((e) => e is se.ImageElement)) {
-      return 'a sketch holds no images in this version';
-    }
     return null;
   }
 
+  /// Keeps the images [newAssets] in the store (S5-3d) and returns the ids of
+  /// the images of the revision; the failure to report otherwise. Each image
+  /// is checked as the editor checks one it imports (a real image, 25 MB and
+  /// 8,192 px at most), and its id must be the hash of its bytes: the id is
+  /// what the SKCH file names and the store keys.
+  Future<({List<String>? ids, CommandFailure? failure})> _keepImages(List<String> assets, Map<String, Uint8List> newAssets) async {
+    CommandFailure fail(String why) => CommandFailure(CommandFailureKind.validationFailed, reason: why);
+    for (final e in newAssets.entries) {
+      if (!assets.contains(e.key)) return (ids: null, failure: fail('an image is given that the drawing does not list'));
+      final r = se.importImage(e.value);
+      if (!r.ok || r.asset == null) return (ids: null, failure: fail('an image cannot be kept (${r.refusalCode?.name ?? 'unreadable'})'));
+      if (r.asset!.ref.id != e.key) return (ids: null, failure: fail('an image is not what its id says'));
+      final kept = await files.add(e.value, name: 'image', mime: r.asset!.ref.mimeType);
+      if (kept.ref == null) return (ids: null, failure: fail('an image could not be kept: ${kept.problem?.name}'));
+      if (kept.ref!.hash != e.key) return (ids: null, failure: fail('an image is not what its id says'));
+    }
+    return (ids: assets, failure: null);
+  }
+
   @override
-  Future<CommandResult> save(String id, Uint8List skch, {SketchSaveReason reason = SketchSaveReason.save}) async {
+  Future<CommandResult> save(
+    String id,
+    Uint8List skch, {
+    SketchSaveReason reason = SketchSaveReason.save,
+    List<String> assets = const [],
+    Map<String, Uint8List> newAssets = const {},
+  }) async {
     final row = await (db.select(db.sketchDocuments)..where((s) => s.id.equals(id))).getSingleOrNull();
     if (row == null || row.deletedAt != null) return const CommandFailure(CommandFailureKind.notFound, reason: 'sketch not found');
     if (_problem(id, skch) case final why?) return CommandFailure(CommandFailureKind.validationFailed, reason: why);
+    final images = await _keepImages(assets, newAssets);
+    if (images.failure != null) return images.failure!;
     final kept = await _keep(skch);
     if (kept.failure != null) return kept.failure!;
     final ref = kept.ref!;
@@ -146,6 +174,7 @@ class DriftSketchService implements SketchService, SketchQueries {
         'id': id,
         'revisionId': _uuid.v7(),
         'file': {'hash': ref.hash, 'size': ref.size},
+        'assets': images.ids,
         'reason': reason.name,
         if (deviceId != null) 'deviceId': deviceId,
       },
@@ -239,6 +268,18 @@ class DriftSketchService implements SketchService, SketchQueries {
     final r = await (db.select(db.sketchRevisions)..where((x) => x.id.equals(revisionId))).getSingleOrNull();
     if (r == null || r.deletedAt != null || r.skch.isEmpty) return null;
     return (await files.open(r.skch)).bytes;
+  }
+
+  @override
+  Future<Map<String, Uint8List>> images(Iterable<String> ids) async {
+    final out = <String, Uint8List>{};
+    for (final id in ids) {
+      if (out.containsKey(id) || !_imageId.hasMatch(id)) continue;
+      final f = await files.open(id);
+      final b = f.bytes;
+      if (b != null) out[id] = b;
+    }
+    return out;
   }
 
   @override

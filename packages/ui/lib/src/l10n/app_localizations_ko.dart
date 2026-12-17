@@ -3051,6 +3051,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skReasonAutosave => '자동 저장됨';
 
   @override
+  String get skNotSavedBanner => '저장되지 않음: 일부 이미지가 없습니다.';
+
+  @override
   String get navGoals => '목표';
 
   @override

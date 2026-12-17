@@ -73,9 +73,22 @@ abstract interface class SketchService {
 
   /// Saves [skch] (the SKCH file, written without image bytes) as the next
   /// revision of sketch [id]. The bytes are decoded and validated first, and
-  /// refused when they are not a good sketch of this id, or hold images
-  /// (those come in a later version), or are what is saved already.
-  Future<CommandResult> save(String id, Uint8List skch, {SketchSaveReason reason = SketchSaveReason.save});
+  /// refused when they are not a good sketch of this id, or are what is saved
+  /// already.
+  ///
+  /// S5-3d: [assets] are the ids (`sha256:` and 64 hex digits, as the Sketch
+  /// packages name an image) of the images this revision shows, all of which
+  /// must be in the store when the save is made; [newAssets] holds the bytes of
+  /// those that are not yet (the service validates each as an image, within the
+  /// limits, and checks that its id is the hash of its bytes). An image the
+  /// drawing refers to but is not in [assets] stays a placeholder.
+  Future<CommandResult> save(
+    String id,
+    Uint8List skch, {
+    SketchSaveReason reason = SketchSaveReason.save,
+    List<String> assets = const [],
+    Map<String, Uint8List> newAssets = const {},
+  });
 
   /// Makes the sketch what revision [revisionId] was, as a new revision.
   Future<CommandResult> restoreRevision(String id, String revisionId);
@@ -91,6 +104,10 @@ abstract interface class SketchQueries {
 
   /// The SKCH file of a revision, or null when it is not on this device.
   Future<Uint8List?> revisionContent(String revisionId);
+
+  /// S5-3d: the bytes of the images [ids] (their `sha256:` ids) that are on
+  /// this device; an image that is not is left out of the result.
+  Future<Map<String, Uint8List>> images(Iterable<String> ids);
 
   /// S5-3c: fires after any sketch is created, saved, restored, or removed. A save
   /// does not touch the document's own row, so a card showing the drawing needs

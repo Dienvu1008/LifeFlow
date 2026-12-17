@@ -3052,6 +3052,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skReasonAutosave => '自動保存';
 
   @override
+  String get skNotSavedBanner => '未保存: 一部の画像がありません。';
+
+  @override
   String get navGoals => '目標';
 
   @override

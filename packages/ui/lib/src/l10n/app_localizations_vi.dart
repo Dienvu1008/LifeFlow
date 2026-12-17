@@ -3116,6 +3116,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get skReasonAutosave => 'Tự động lưu';
 
   @override
+  String get skNotSavedBanner => 'Chưa lưu: một số ảnh bị thiếu.';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

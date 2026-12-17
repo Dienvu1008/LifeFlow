@@ -3037,6 +3037,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skReasonAutosave => '自动保存';
 
   @override
+  String get skNotSavedBanner => '未保存：部分图片缺失。';
+
+  @override
   String get navGoals => '目标';
 
   @override

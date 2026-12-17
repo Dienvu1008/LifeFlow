@@ -905,6 +905,7 @@
   "skNeedsUpdate": "このスケッチは新しいバージョンのLifeFlowで保存されました。開くにはLifeFlowを更新してください。内容はそのまま保持されます。",
   "skFileMissing": "このスケッチのファイルはこの端末になく、読み込めません。",
   "skReasonAutosave": "自動保存",
+  "skNotSavedBanner": "未保存: 一部の画像がありません。",
   "navGoals": "目標",
   "navSettings": "設定",
   "navProfiles": "プロフィール",

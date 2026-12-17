@@ -7,7 +7,6 @@
 // a revision. Until binary sync (S5-4) the sketch is on this device only, and
 // the page says so.
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +18,8 @@ import '../l10n.dart';
 import '../messages.dart';
 import '../providers.dart';
 import '../task_actions.dart' show showMessage;
+import 'document_page.dart' show formatBytes;
+import 'sketch_load.dart';
 
 /// How long after the last change the drawing is saved.
 const sketchIdleSave = Duration(seconds: 2);
@@ -31,6 +32,9 @@ class SketchPageHandle {
 
 /// Why a sketch cannot be opened.
 enum _Problem { none, unreadable, newer, file }
+
+/// What the person said to a save that would leave an image a placeholder.
+enum _Lossy { unasked, accepted, declined }
 
 class SketchDocumentEditor extends ConsumerStatefulWidget {
   const SketchDocumentEditor({super.key, required this.doc, required this.readOnly, required this.handle});
@@ -54,6 +58,10 @@ class _SketchDocumentEditorState extends ConsumerState<SketchDocumentEditor> wit
   Timer? _idle;
   Future<void>? _inFlight;
 
+  /// The images the store is known to hold (a save sends the others' bytes).
+  Set<String> _kept = {};
+  _Lossy _lossy = _Lossy.unasked;
+
   @override
   void initState() {
     super.initState();
@@ -75,7 +83,10 @@ class _SketchDocumentEditorState extends ConsumerState<SketchDocumentEditor> wit
       problem = _Problem.file;
     } else {
       try {
-        c = SketchEditorController(document: se.decodeDocumentBinary(content.bytes!));
+        final loaded = await loadSketch(_queries, content.bytes!);
+        if (!mounted) return;
+        _kept = loaded.kept;
+        c = SketchEditorController(document: loaded.document);
       } on se.UnsupportedFormatVersion {
         problem = _Problem.newer;
       } on se.UnsupportedFeature {
@@ -119,9 +130,11 @@ class _SketchDocumentEditorState extends ConsumerState<SketchDocumentEditor> wit
     _inFlight = done.future;
     try {
       final snap = c.snapshot();
-      final (Uint8List bytes, _) = se.encodeDocumentBinaryWithReport(snap, embedAssets: false);
-      final r = await _service.save(widget.doc.id, bytes, reason: reason);
+      final plan = planSketchSave(snap, _kept);
+      if (plan.lossy && !await _mayLose(plan)) return;
+      final r = await _service.save(widget.doc.id, plan.file, reason: reason, assets: plan.assets, newAssets: plan.newAssets);
       if (r is CommandOk || (r is CommandFailure && (r.reason ?? '').contains('nothing changed'))) {
+        _kept = {..._kept, ...plan.assets};
         c.markSaved(snap);
       } else if (r is CommandFailure && mounted) {
         showMessage(context, describeFailure(r));
@@ -130,6 +143,55 @@ class _SketchDocumentEditorState extends ConsumerState<SketchDocumentEditor> wit
       _inFlight = null;
       done.complete();
     }
+  }
+
+  /// Whether a save that would leave images as placeholders may go on (the
+  /// contract: the host asks before it overwrites). Asked once; "Save anyway"
+  /// holds for the rest of the session. Without an answer (the app leaving the
+  /// front, the page being left) nothing is saved over the previous version.
+  Future<bool> _mayLose(SketchSavePlan plan) async {
+    if (_lossy == _Lossy.accepted) return true;
+    if (_lossy == _Lossy.declined || !mounted) return false;
+    // Not while the app is leaving the front: nobody is there to answer.
+    final life = WidgetsBinding.instance.lifecycleState;
+    if (life != null && life != AppLifecycleState.resumed) return false;
+    final l = SketchLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.lossySaveTitle),
+        content: Text(l.lossySaveMessage(missing: plan.missing, damaged: plan.damaged)),
+        actions: [
+          TextButton(key: const Key('sketch-lossy-cancel'), onPressed: () => Navigator.of(ctx).pop(false), child: Text(ctx.l10n.cancel)),
+          FilledButton(key: const Key('sketch-lossy-save'), onPressed: () => Navigator.of(ctx).pop(true), child: Text(l.lossySaveConfirm)),
+        ],
+      ),
+    );
+    if (!mounted) return false;
+    setState(() => _lossy = ok == true ? _Lossy.accepted : _Lossy.declined);
+    return ok == true;
+  }
+
+  /// "Save anyway" from the banner, after the person declined at first.
+  Future<void> _acceptLoss() async {
+    setState(() => _lossy = _Lossy.accepted);
+    await _save();
+  }
+
+  /// Picks an image file and puts it in the drawing; the editor checks it by
+  /// its content (type, size, 25 MB and 8,192 px) and says why when it refuses.
+  Future<void> _insertImage() async {
+    final c = _c;
+    if (c == null || widget.readOnly) return;
+    PickedFile? f;
+    try {
+      f = await ref.read(fileGatewayProvider).pickFile(maxBytes: c.assetLimits.maxBytes);
+    } on FileTooLarge {
+      if (mounted) showMessage(context, context.l10n.docFileTooLarge(formatBytes(c.assetLimits.maxBytes)));
+      return;
+    }
+    if (f == null || !mounted) return;
+    c.insertImage(f.bytes, name: f.name);
   }
 
   @override
@@ -147,14 +209,18 @@ class _SketchDocumentEditorState extends ConsumerState<SketchDocumentEditor> wit
     c?.removeListener(_onChanged);
     // Leaving the page saves it (S5-0 contract: the editor's close).
     if (c != null && !widget.readOnly && c.isDirty) {
-      final snap = c.snapshot();
-      final (bytes, _) = se.encodeDocumentBinaryWithReport(snap, embedAssets: false);
+      final plan = planSketchSave(c.snapshot(), _kept);
       final previous = _inFlight;
       final id = widget.doc.id;
-      unawaited(() async {
-        if (previous != null) await previous;
-        await _service.save(id, bytes);
-      }());
+      final service = _service;
+      // A drawing that would lose an image is not saved over the previous
+      // version unless the person said so (the contract); it cannot be asked now.
+      if (!plan.lossy || _lossy == _Lossy.accepted) {
+        unawaited(() async {
+          if (previous != null) await previous;
+          await service.save(id, plan.file, assets: plan.assets, newAssets: plan.newAssets);
+        }());
+      }
     }
     widget.handle.flush = null;
     c?.dispose();
@@ -185,7 +251,18 @@ class _SketchDocumentEditorState extends ConsumerState<SketchDocumentEditor> wit
           ),
         ]),
       ),
-      if (!widget.readOnly) SketchToolbar(key: const Key('sketch-toolbar'), controller: c),
+      if (_lossy == _Lossy.declined)
+        Material(
+          color: Theme.of(context).colorScheme.errorContainer,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+            child: Row(children: [
+              Expanded(child: Text(l.skNotSavedBanner, key: const Key('sketch-not-saved'), style: Theme.of(context).textTheme.labelMedium)),
+              TextButton(key: const Key('sketch-lossy-banner-save'), onPressed: _acceptLoss, child: Text(SketchLocalizations.of(context).lossySaveConfirm)),
+            ]),
+          ),
+        ),
+      if (!widget.readOnly) SketchToolbar(key: const Key('sketch-toolbar'), controller: c, onInsertImage: _insertImage),
       const Divider(height: 1),
       Expanded(
         child: IgnorePointer(

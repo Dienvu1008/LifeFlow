@@ -1304,6 +1304,7 @@
   "skFileMissing": "The file of this sketch is not on this device or cannot be read.",
   "@skReasonAutosave": {"description":"S5-2: the sketch editor (the Sketch packages); its words."},
   "skReasonAutosave": "Saved automatically",
+  "skNotSavedBanner": "Not saved: some images are missing.",
   "navGoals": "Goals",
   "navSettings": "Settings",
   "navProfiles": "Profiles",

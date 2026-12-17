@@ -157,12 +157,28 @@ void main() {
 
     ok(await sketches.save(id, drawing(2)));
     ok(await sketches.save(id, drawing(3)));
+    // S5-3d: an image, kept in the store under its own id and named by the revision.
+    final photo = Uint8List(33)
+      ..setAll(0, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 7, 0, 0, 0, 5, 8]);
+    final asset = se.importImage(photo).asset!;
+    final withImage = se.SketchDocument(
+      id: id,
+      title: 'x',
+      createdAt: when,
+      updatedAt: when,
+      scene: se.Scene(
+        layers: [se.Layer(id: 'layer-1', name: 'Layer 1', elementIds: const ['i1'])],
+        elements: {'i1': se.ImageElement(id: 'i1', asset: asset.ref, width: 7, height: 5)},
+      ),
+      assets: se.AssetStore.empty.put(asset),
+    );
+    ok(await sketches.save(id, se.encodeDocumentBinaryWithReport(withImage, embedAssets: false).$1, assets: [asset.ref.id], newAssets: {asset.ref.id: photo}));
     final hashes = {for (final r in await host.db.select(host.db.sketchRevisions).get()) r.skch};
-    expect(hashes, hasLength(3), reason: 'the first drawing and two saves');
+    expect(hashes, hasLength(4), reason: 'the first drawing and three saves');
     final file = await transfer.exportActiveProfile();
-    expect(file.fileCount, 3);
+    expect(file.fileCount, 5, reason: 'four sketch files and the image');
     final names = [for (final f in ZipDecoder().decodeBytes(file.archive!).files) f.name]..sort();
-    expect(names, [...[for (final h in hashes) 'attachments/${h.substring(7)}']..sort(), 'lifeflow-export.json']..sort());
+    expect(names, [...[for (final h in [...hashes, asset.ref.id]) 'attachments/${h.substring(7)}']..sort(), 'lifeflow-export.json']..sort());
     final cleanKeys = MemoryKeys();
     final clean = await cleanInstall(cleanKeys);
     final h = TestHost(clean);
@@ -175,9 +191,10 @@ void main() {
     expect([for (final x in await store.db.select(store.db.sketchRevisions).get()) x.skch].toSet(), hashes);
     final there = DriftSketchService(store.db, DriftCommandGateway(store.db, WorkspaceOwnerAuthorization(store.db)), files: filesOf(clean, profileId));
     final opened = (await there.sketch(id))!;
-    expect((opened.title, opened.version, opened.file), ('Floor plan', 3, AttachmentAvailability.here));
-    expect(se.decodeDocumentBinary(opened.bytes!).scene.elements, hasLength(3));
-    expect((await there.revisions(id)).map((x) => x.sketchVersion), [3, 2, 1]);
+    expect((opened.title, opened.version, opened.file), ('Floor plan', 4, AttachmentAvailability.here));
+    expect(se.decodeDocumentBinary(opened.bytes!).scene.elements, hasLength(1));
+    expect((await there.images([asset.ref.id]))[asset.ref.id], orderedEquals(photo), reason: 'the image came back with the sketch');
+    expect((await there.revisions(id)).map((x) => x.sketchVersion), [4, 3, 2, 1]);
   });
   test('the largest export file a restore picks is 1 GB, on every platform (ADR-0152)', () {
     expect(maxExportFileBytes, 1024 * 1024 * 1024);

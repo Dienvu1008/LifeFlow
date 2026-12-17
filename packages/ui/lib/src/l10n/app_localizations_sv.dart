@@ -3136,6 +3136,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get skReasonAutosave => 'Sparades automatiskt';
 
   @override
+  String get skNotSavedBanner => 'Inte sparad: vissa bilder saknas.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

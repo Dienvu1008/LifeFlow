@@ -3132,6 +3132,9 @@ class AppLocalizationsNb extends AppLocalizations {
   String get skReasonAutosave => 'Lagret automatisk';
 
   @override
+  String get skNotSavedBanner => 'Ikke lagret: noen bilder mangler.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

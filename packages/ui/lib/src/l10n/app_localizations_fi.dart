@@ -3134,6 +3134,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get skReasonAutosave => 'Tallennettu automaattisesti';
 
   @override
+  String get skNotSavedBanner => 'Ei tallennettu: joitakin kuvia puuttuu.';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

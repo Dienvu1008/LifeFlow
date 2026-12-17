@@ -905,6 +905,7 @@
   "skNeedsUpdate": "Bản phác thảo này được lưu bởi phiên bản LifeFlow mới hơn. Hãy cập nhật LifeFlow để mở; nó được giữ nguyên.",
   "skFileMissing": "Tệp của bản phác thảo này không có trên thiết bị này hoặc không đọc được.",
   "skReasonAutosave": "Tự động lưu",
+  "skNotSavedBanner": "Chưa lưu: một số ảnh bị thiếu.",
   "navGoals": "Mục tiêu",
   "navSettings": "Cài đặt",
   "navProfiles": "Hồ sơ",
