@@ -280,3 +280,6 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 231 | Both | Draw, wait 2 s, leave the page, come back; then draw and switch to another app and back | The drawing is there each time; History is not shown yet (the saves are kept) | **auto + anh** |
 | 232 | Both | Documents: Grid; put the sketch in a folder, in the trash, back; rename it; delete it for good | The card shows the pen icon and "This device only"; a sketch in the trash is shown and cannot be changed; deleted for good it is gone | **auto + anh** |
 | 233 | Both | With sync on and a second device: sync | The other device does not show the sketch (it stays on this device); text documents sync as before | **auto (sync_review_test) + anh** |
+| | | **S5-3a: a restore keeps the files first (ADR-0151)** | | |
+| 234 | Both | Export with the files (.zip); on a clean install (or after deleting a photo's file) restore it | The documents, photos and sketches are all there and open; nothing says "on another device" | **auto (export_archive_test) + anh** |
+| 235 | Android | Fill the storage nearly full, then restore a large .zip | A message says the files could not be kept and nothing was changed; the data is as it was | **anh** |

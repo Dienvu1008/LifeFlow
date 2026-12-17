@@ -104,6 +104,14 @@ class DriftDataTransferService implements DataTransferService {
     }
   }
 
+  /// S5-3 (ADR-0151): the files go in FIRST, the data after. A restore that
+  /// writes the records and then fails to keep a file leaves records naming
+  /// files that are not there (a photo "on another device", a sketch that
+  /// cannot open). The files are content-addressed, in the profile's own
+  /// store, and named by no record yet, so writing them first changes nothing
+  /// a person sees: if one cannot be kept, nothing has changed; if the data
+  /// then fails, only unnamed files are left (the sweep takes them, and a new
+  /// profile's folder and key are removed here).
   @override
   Future<RestoreOutcome> restoreFile(Uint8List file, {RestoreChoice? choice}) async {
     final ({String text, Map<String, Uint8List> files}) read;
@@ -112,23 +120,52 @@ class DriftDataTransferService implements DataTransferService {
     } on ExportRejected catch (e) {
       return RestoreRejected(e.kind, e.message);
     }
-    final outcome = await restore(read.text, choice: choice);
-    if (read.files.isEmpty) return outcome;
-    // The files go to the profile the data went to, encrypted with its key.
-    final String? target = switch (outcome) {
-      Restored(:final profile) => profile.id,
-      RestoredInto() => (await ProfileStore(db).getActiveProfile())?.profileId.value,
-      _ => null,
+    if (read.files.isEmpty) return restore(read.text, choice: choice);
+    final ParsedExport parsed;
+    try {
+      parsed = _parse(read.text);
+    } on ExportRejected catch (e) {
+      return RestoreRejected(e.kind, e.message);
+    }
+    final t = await _target(parsed);
+    // Where the files belong: the profile the data goes to. Another profile
+    // of this device is refused by restore(), and an answer still to be given
+    // (into the open profile) is asked for first: nothing is written yet.
+    final String? target = switch (t.kind) {
+      _Target.newProfile => t.data.profileId,
+      _Target.active => choice == null ? null : (await ProfileStore(db).getActiveProfile())?.profileId.value,
+      _Target.other => null,
     };
-    if (target == null) return outcome;
-    final files = _attachmentsOf(target);
+    if (target == null) return restore(read.text, choice: choice);
+    final made = t.kind == _Target.newProfile && !directory.attachmentsDir(target).existsSync();
+    Future<void> cleanUp() async {
+      // A new profile's folder and key exist only for this restore.
+      if (!made) return;
+      final dir = directory.attachmentsDir(target);
+      if (dir.existsSync()) dir.deleteSync(recursive: true);
+      await directory.attachmentKeys(target).delete();
+    }
+
+    final store = _attachmentsOf(target);
     for (final e in read.files.entries) {
       // Kept under its hash; the name and type stay in the documents.
-      await files.add(e.value, name: e.key.substring('sha256:'.length), mime: 'application/octet-stream');
+      final r = await store.add(e.value, name: e.key.substring('sha256:'.length), mime: 'application/octet-stream');
+      if (r.ref == null) {
+        await cleanUp();
+        return const RestoreRejected(RestoreRejection.storage,
+            'The files could not be kept on this device. Nothing was changed.');
+      }
     }
+    final RestoreOutcome outcome;
+    try {
+      outcome = await restore(read.text, choice: choice);
+    } catch (_) {
+      await cleanUp();
+      rethrow;
+    }
+    if (outcome is RestoreRejected || outcome is RestoreHierarchyConflict) await cleanUp();
     return outcome;
   }
-
   /// Where a validated file belongs. The active profile when the file is its
   /// data (same profile, or the same account exported on another device);
   /// another profile on this device when that one matches; otherwise new.
