@@ -3129,6 +3129,9 @@ class AppLocalizationsNb extends AppLocalizations {
       'Filen til denne skissen er ikke på denne enheten eller kan ikke leses.';
 
   @override
+  String get skReasonAutosave => 'Lagret automatisk';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

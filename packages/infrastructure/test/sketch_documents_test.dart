@@ -344,6 +344,108 @@ void main() {
     expect(back.records['document']!.single['id'], text);
   });
 
+  group('the history is trimmed (ADR-0152)', () {
+    SketchRevisionRow rev(int v, String reason, DateTime at, {bool deleted = false}) => SketchRevisionRow(
+        id: 'r$v', workspaceId: 'w', ownerId: 'o', version: 1, createdAt: at, updatedAt: at, deletedAt: deleted ? at : null,
+        sketchId: 's', sketchVersion: v, skch: 'sha256:${'a' * 64}', skchSize: 5, assets: '[]', reason: reason);
+    final today = DateTime.utc(2026, 12, 20);
+    List<int> gone(List<SketchRevisionRow> rows, {int keep = 2, int days = 30}) =>
+        [for (final r in SketchCommandHandler.prunable(rows, keep: keep, maxAge: Duration(days: days), now: today)) r.sketchVersion]..sort();
+
+    test('the newest revision and every one that is not an autosave are never pruned', () {
+      final old = today.subtract(const Duration(days: 90));
+      expect(gone([rev(1, 'save', old), rev(2, 'restore', old), rev(3, 'conflict', old), rev(4, 'save', old)]), isEmpty);
+      expect(gone([rev(1, 'autosave', old), rev(2, 'autosave', old)]), [1], reason: 'the newest stays, though old and an autosave');
+      expect(gone([rev(1, 'autosave', old)]), isEmpty, reason: 'the only one is the newest');
+      expect(gone([]), isEmpty);
+    });
+
+    test('of the autosaves the latest few are kept, and none older than the age', () {
+      final day = today.subtract(const Duration(days: 1));
+      final autos = [for (var v = 1; v <= 6; v++) rev(v, 'autosave', day.add(Duration(minutes: v)))];
+      expect(gone(autos, keep: 2), [1, 2, 3], reason: '6 is the newest; of 1-5 the latest 2 (4, 5) stay');
+      expect(gone(autos, keep: 5), isEmpty);
+      final aged = [rev(1, 'autosave', today.subtract(const Duration(days: 31))), rev(2, 'autosave', day), rev(3, 'autosave', day)];
+      expect(gone(aged, keep: 20), [1], reason: 'one is older than 30 days');
+      expect(gone(aged, keep: 20, days: 40), isEmpty, reason: 'the age is a setting');
+      expect(gone([rev(1, 'autosave', day, deleted: true), rev(2, 'autosave', day), rev(3, 'save', day)], keep: 20), isEmpty, reason: 'a deleted one is not counted');
+    });
+
+    test('saves trim it, after the new one is committed: the latest 20 autosaves stay, saves on purpose stay, the files are freed', () async {
+      final id = ok(await sketches.create('Plan'));
+      for (var i = 1; i <= 24; i++) {
+        ok(await sketches.save(id, skch(id, shapes: i), reason: SketchSaveReason.autosave));
+      }
+      ok(await sketches.save(id, skch(id, shapes: 30)));
+      final revs = await sketches.revisions(id);
+      expect([for (final r in revs) r.reason].where((r) => r == SketchRevisionReason.autosave), hasLength(20));
+      expect(revs.first.reason, SketchRevisionReason.save, reason: 'the save on purpose is the newest');
+      expect(revs.where((r) => r.reason == SketchRevisionReason.save), hasLength(2), reason: 'the first drawing and the save');
+      // The 4 oldest autosaves are gone for good: blank, deleted, their files named by nobody.
+      final rows = await db.select(db.sketchRevisions).get();
+      final blank = rows.where((r) => r.deletedAt != null);
+      expect(blank, hasLength(4));
+      for (final r in blank) {
+        expect((r.skch, r.skchSize, r.assets), ('', 0, '[]'));
+      }
+      expect(await sketchFileHashes(db), hasLength(22), reason: 'the first, the 20 autosaves and the save');
+      now = DateTime.now().add(const Duration(days: 3));
+      expect(await files.sweep(), 4, reason: 'only the files of the pruned autosaves');
+      expect(se.decodeDocumentBinary((await sketches.sketch(id))!.bytes!).scene.elements, hasLength(30));
+      // Each pruned revision has its outbox row, kept local like the rest.
+      final outbox = await (db.select(db.outbox)..where((o) => o.entityType.equals('sketchRevision'))..where((o) => o.operationType.equals('delete'))).get();
+      expect(outbox, hasLength(4));
+    });
+
+    test('the retention is a value: another one trims differently; a fake clock ages the autosaves', () async {
+      final at = _TestClock(Instant(DateTime.utc(2026, 11, 1)));
+      final s = DriftSketchService(db, gw, files: files, clock: at, retention: const SketchRetention(keepAutosaves: 3, maxAge: Duration(days: 10)));
+      final id = ok(await s.create('Plan'));
+      for (var i = 1; i <= 3; i++) {
+        at.t = Instant(DateTime.utc(2026, 11, 1, i));
+        ok(await s.save(id, skch(id, shapes: i), reason: SketchSaveReason.autosave));
+      }
+      expect((await s.revisions(id)).where((r) => r.reason == SketchRevisionReason.autosave), hasLength(3));
+      // 20 days later one more: the three older ones are past 10 days (not past the default 30); the newest stays.
+      at.t = Instant(DateTime.utc(2026, 11, 21));
+      ok(await s.save(id, skch(id, shapes: 4), reason: SketchSaveReason.autosave));
+      final left = (await s.revisions(id)).where((r) => r.reason == SketchRevisionReason.autosave).toList();
+      expect([for (final r in left) r.sketchVersion], [5], reason: 'only the new one: the others are past 10 days');
+    });
+
+    test('a direct prune is not trusted: a bad policy, nothing to prune, a sketch in the trash', () async {
+      final id = ok(await sketches.create('Plan'));
+      ok(await sketches.save(id, skch(id, shapes: 1), reason: SketchSaveReason.autosave));
+      ok(await sketches.save(id, skch(id, shapes: 2), reason: SketchSaveReason.autosave));
+      ok(await sketches.save(id, skch(id, shapes: 3), reason: SketchSaveReason.autosave));
+      final ctx = (await ProfileStore(db).commandContext())!;
+      final handler = SketchCommandHandler(fileExists: (_) async => true);
+      Future<CommandResult> prune(Map<String, Object?> p) async {
+        final cur = await db.select(db.sketchDocuments).getSingle();
+        return gw.execute(
+            Command(
+              operationId: 'op-prune-${p.hashCode}',
+              actor: ctx.actor,
+              workspaceId: ctx.workspaceId,
+              type: 'PruneSketchHistory',
+              payload: {'op': 'prune', 'id': id, ...p},
+              expectedVersion: Version(cur.version),
+              issuedAt: Instant(DateTime.utc(2026, 12, 16)),
+            ),
+            handler);
+      }
+
+      refused(await prune({'keep': 0, 'maxAgeDays': 30}), 'at least one');
+      refused(await prune({'keep': 5, 'maxAgeDays': 0}), 'at least one');
+      refused(await prune({'keep': '5', 'maxAgeDays': 30}), 'at least one');
+      refused(await prune({'keep': 5, 'maxAgeDays': 30}), 'nothing to prune');
+      ok(await prune({'keep': 1, 'maxAgeDays': 30}));
+      expect(await db.select(db.sketchRevisions).get().then((r) => r.where((x) => x.deletedAt != null)), hasLength(1));
+      ok(await docs.trash(id));
+      refused(await prune({'keep': 1, 'maxAgeDays': 30}), 'trash');
+    });
+  });
+
   test('sketchRowsError: the rules, as a pure function', () {
     const ws = 'w';
     final entry = {'id': 's1', 'workspaceId': ws, 'body': DocumentBody.sketch('b').encode()};
@@ -371,4 +473,12 @@ void main() {
     expect(check([sk(assets: '5')], []), contains('image'));
     expect(check([], []), 'a sketch has no content');
   });
+}
+
+/// A clock the test moves.
+class _TestClock implements Clock {
+  _TestClock(this.t);
+  Instant t;
+  @override
+  Instant now() => t;
 }

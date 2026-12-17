@@ -775,7 +775,11 @@ class PickedFile {
 
 /// P05a T9 (ADR-0074): the largest export file picked for a restore: a
 /// `.zip` with its files (the JSON inside stays under its own 64 MB cap).
-const maxExportFileBytes = 256 * 1024 * 1024;
+/// S5-3b (ADR-0152): 1 GB (was 256 MB; sketches and their images grow it), the
+/// same on Android and Windows. The archive is still held in memory, so on a
+/// phone a file near the limit may not fit; reading and writing it on disk, as
+/// a stream, is to come.
+const maxExportFileBytes = 1024 * 1024 * 1024;
 
 class FileTooLarge implements Exception {
   const FileTooLarge();

@@ -3135,6 +3135,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'O arquivo deste esboço não está neste dispositivo ou não pode ser lido.';
 
   @override
+  String get skReasonAutosave => 'Salvo automaticamente';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

@@ -5546,6 +5546,12 @@ abstract class AppLocalizations {
   /// **'The file of this sketch is not on this device or cannot be read.'**
   String get skFileMissing;
 
+  /// S5-2: the sketch editor (the Sketch packages); its words.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved automatically'**
+  String get skReasonAutosave;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

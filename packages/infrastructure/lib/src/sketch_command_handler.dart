@@ -8,6 +8,8 @@
 //   save             id, revisionId, file {hash, size}, assets?, reason?,
 //                    deviceId?   (reason: save | autosave)
 //   restoreRevision  id, revisionId (the new one), fromRevisionId
+//   prune            id, keep, maxAgeDays: the autosaves beyond the latest $keep,
+//                    and the ones older than the age, are deleted (S5-3b, below)
 //
 // The SKCH file is in the profile's encrypted file store; the command names it
 // by hash and the handler checks that it is there (and not that it is a good
@@ -104,6 +106,7 @@ class SketchCommandHandler implements CommandHandler {
     final sketch = await (db.select(db.sketchDocuments)..where((s) => s.id.equals(id))).getSingleOrNull();
     if (sketch == null || sketch.workspaceId != ws || sketch.deletedAt != null) throw DomainRejection('sketch not found');
 
+    if (op == 'prune') return _prune(db, cmd, newVersion, sketch, id, now);
     final String hash;
     final int size;
     final String assets;
@@ -162,6 +165,53 @@ class SketchCommandHandler implements CommandHandler {
       events: [
         DomainEvent('SketchRevised', {'id': id, 'revisionId': rid, if (op == 'restoreRevision') 'restored': cmd.payload['fromRevisionId']})
       ],
+    );
+  }
+
+  /// S5-3b (ADR-0152; the contract's §5): which revisions an autosave history
+  /// keeps. Never pruned: the newest revision (the current drawing's own),
+  /// and every revision that is not an autosave (a save on purpose, a restore,
+  /// a conflict copy). Of the autosaves the latest [keep] are kept, and none
+  /// older than [maxAge].
+  static List<SketchRevisionRow> prunable(List<SketchRevisionRow> all, {required int keep, required Duration maxAge, required DateTime now}) {
+    final live = [...all.where((r) => r.deletedAt == null)]..sort((a, b) => b.sketchVersion.compareTo(a.sketchVersion));
+    if (live.isEmpty) return const [];
+    final autosaves = [for (final r in live.skip(1)) if (r.reason == 'autosave') r];
+    final cutoff = now.subtract(maxAge);
+    return [
+      for (final (i, r) in autosaves.indexed)
+        if (i >= keep || r.createdAt.isBefore(cutoff)) r,
+    ];
+  }
+
+  Future<HandlerOutcome> _prune(AppDatabase db, Command cmd, Version newVersion, SketchRecord sketch, String id, DateTime now) async {
+    final keep = cmd.payload['keep'];
+    final days = cmd.payload['maxAgeDays'];
+    if (keep is! int || keep < 1 || days is! int || days < 1) throw DomainRejection('a history keeps at least one autosave, for at least a day');
+    final rows = await (db.select(db.sketchRevisions)..where((r) => r.sketchId.equals(id))).get();
+    final gone = prunable(rows, keep: keep, maxAge: Duration(days: days), now: now);
+    if (gone.isEmpty) throw DomainRejection('nothing to prune');
+    final by = cmd.actor.toString();
+    for (final r in gone) {
+      final next = r.copyWith(
+        skch: '',
+        skchSize: 0,
+        assets: '[]',
+        deletedAt: Value(now),
+        deletedBy: Value(by),
+        version: r.version + 1,
+        updatedAt: now,
+      );
+      await db.into(db.sketchRevisions).insertOnConflictUpdate(next.toCompanion(false));
+      await _outbox(db, cmd, 'sketchRevision', r.id, 'delete', r.version, next.toJson(), now);
+    }
+    // The sketch's own row moves with it, as a link does a document's (its drawing is the same).
+    await (db.update(db.sketchDocuments)..where((s) => s.id.equals(id))).write(SketchDocumentsCompanion(version: Value(newVersion.value)));
+    return HandlerOutcome(
+      entityId: id,
+      operationType: 'update',
+      changeSet: {'id': id, 'pruned': gone.length},
+      events: [DomainEvent('SketchRevisionsPruned', {'id': id, 'count': gone.length})],
     );
   }
 }

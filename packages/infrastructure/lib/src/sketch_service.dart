@@ -21,9 +21,25 @@ import 'sketch_command_handler.dart';
 const sketchFileName = 'sketch.skch';
 const sketchFileMime = 'application/x-lifeflow-sketch';
 
+/// S5-3b (ADR-0152; the contract's §5): how long a sketch's autosaves are kept.
+/// A value, not a constant: a person's own setting can replace it.
+class SketchRetention {
+  const SketchRetention({this.keepAutosaves = 20, this.maxAge = const Duration(days: 30)});
+
+  /// The latest autosaves kept (the newest revision and every save made on
+  /// purpose, a restore or a conflict copy are kept besides, always).
+  final int keepAutosaves;
+
+  /// No autosave older than this is kept.
+  final Duration maxAge;
+}
+
 class DriftSketchService implements SketchService, SketchQueries {
-  DriftSketchService(this.db, this.gateway, {required this.files, this.clock = const SystemClock(), this.deviceId})
+  DriftSketchService(this.db, this.gateway,
+      {required this.files, this.clock = const SystemClock(), this.deviceId, this.retention = const SketchRetention()})
       : _store = ProfileStore(db);
+
+  final SketchRetention retention;
 
   final AppDatabase db;
   final CommandGateway gateway;
@@ -123,7 +139,7 @@ class DriftSketchService implements SketchService, SketchQueries {
     final kept = await _keep(skch);
     if (kept.failure != null) return kept.failure!;
     final ref = kept.ref!;
-    return _run(
+    final r = await _run(
       'SaveSketch',
       {
         'op': 'save',
@@ -136,6 +152,28 @@ class DriftSketchService implements SketchService, SketchQueries {
       SketchCommandHandler(fileExists: _exists, clock: clock),
       expected: Version(row.version),
     );
+    // Only after a newer revision is committed: the history is trimmed.
+    if (r is CommandOk) await _prune(id);
+    return r;
+  }
+
+  /// Trims the autosaves past the retention, when there are any. A failure
+  /// here never fails a save: the history is only longer.
+  Future<void> _prune(String id) async {
+    try {
+      final rows = await (db.select(db.sketchRevisions)..where((r) => r.sketchId.equals(id))).get();
+      if (SketchCommandHandler.prunable(rows, keep: retention.keepAutosaves, maxAge: retention.maxAge, now: clock.now().utc).isEmpty) return;
+      final row = await (db.select(db.sketchDocuments)..where((s) => s.id.equals(id))).getSingleOrNull();
+      if (row == null) return;
+      await _run(
+        'PruneSketchHistory',
+        {'op': 'prune', 'id': id, 'keep': retention.keepAutosaves, 'maxAgeDays': retention.maxAge.inDays},
+        SketchCommandHandler(fileExists: _exists, clock: clock),
+        expected: Version(row.version),
+      );
+    } on Object {
+      // kept as it is
+    }
   }
 
   @override

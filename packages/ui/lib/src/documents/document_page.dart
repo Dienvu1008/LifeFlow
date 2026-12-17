@@ -49,6 +49,7 @@ import 'pdf_page.dart' show PdfPage, openPdfPage;
 import '../screens/tasks_screen.dart' show showTextDialog;
 import 'mind_map_page.dart' show MindMapDocumentEditor, MindMapExportFormat, MindMapPageHandle, exportMindMap;
 import 'flowchart_page.dart' show FlowchartDocumentEditor, FlowchartExportFormat, FlowchartPageHandle, exportFlowchart;
+import 'sketch_history_page.dart' show SketchHistoryPage;
 import 'sketch_page.dart' show SketchDocumentEditor, SketchPageHandle;
 import 'document_preview.dart';
 import 'quill_adapter.dart';
@@ -129,6 +130,9 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
 
   /// S5-2 (ADR-0150): a sketch's editor (saves itself).
   final _sketch = SketchPageHandle();
+
+  /// S5-3b: counts the restores of a sketch, so its editor opens again on what was restored.
+  int _sketchEpoch = 0;
   SaveState _state = SaveState.saved;
   Future<void>? _inFlight;
   bool _picking = false;
@@ -721,9 +725,16 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
     if (!mounted) return;
     switch (a) {
       case _PageAction.history:
-        final restored = await Navigator.of(context)
-            .push<bool>(MaterialPageRoute(builder: (_) => DocumentHistoryPage(documentId: d.id, canRestore: !_readOnly)));
-        if (restored == true) await _load();
+        // S5-3b: a sketch's history is its own (the entry's revisions hold no drawing).
+        final sketch = d.body.kind == DocumentKind.sketch;
+        final restored = await Navigator.of(context).push<bool>(MaterialPageRoute(
+            builder: (_) => sketch
+                ? SketchHistoryPage(sketchId: d.id, canRestore: !_readOnly && !d.isTrashed)
+                : DocumentHistoryPage(documentId: d.id, canRestore: !_readOnly)));
+        if (restored == true) {
+          if (sketch) setState(() => _sketchEpoch++);
+          await _load();
+        }
       case _PageAction.link:
         final item = await showDialog<({DocumentItemType type, String id})>(context: context, builder: (_) => const ItemLinkPicker());
         if (item == null || !mounted) return;
@@ -888,16 +899,19 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
   /// and trash.
   List<MenuOption> _documentOptions(DocumentView d, bool canEdit) {
     final l = context.l10n;
+    // S5-2: a sketch takes no links (it stays on this device).
+    final links = d.body.kind != DocumentKind.sketch;
     return [
-      MenuOption(
-        key: const Key('doc-links'),
-        label: l.docLinksMenu,
-        icon: Icons.link,
-        onSelected: () => showLinksSheet(context, d, canEdit: canEdit && !d.isTrashed),
-      ),
+      if (links)
+        MenuOption(
+          key: const Key('doc-links'),
+          label: l.docLinksMenu,
+          icon: Icons.link,
+          onSelected: () => showLinksSheet(context, d, canEdit: canEdit && !d.isTrashed),
+        ),
       MenuOption(label: l.docHistory, onSelected: () => _act(_PageAction.history)),
       if (canEdit && !d.isTrashed) ...[
-        MenuOption(label: l.docLinkItem, onSelected: () => _act(_PageAction.link)),
+        if (links) MenuOption(label: l.docLinkItem, onSelected: () => _act(_PageAction.link)),
         MenuOption(key: const Key('doc-move-under'), label: l.docMoveUnder, onSelected: () => _act(_PageAction.moveUnder)),
         if (moveLabel(context, ref) case final m?) MenuOption(label: m, onSelected: () => _act(_PageAction.space)),
         MenuOption(label: l.shelfArchive, onSelected: () => _act(_PageAction.archive)),
@@ -992,7 +1006,7 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
         d,
         canEdit,
         exports: const [],
-        editor: SketchDocumentEditor(key: ValueKey('sketch-${d.id}'), doc: d, readOnly: _viewOnly || d.isTrashed, handle: _sketch),
+        editor: SketchDocumentEditor(key: ValueKey('sketch-${d.id}-$_sketchEpoch'), doc: d, readOnly: _viewOnly || d.isTrashed, handle: _sketch),
       );
 
   /// The page of a document shown in an engine's editor (UX29, UX30): the

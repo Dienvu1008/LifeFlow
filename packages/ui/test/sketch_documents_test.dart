@@ -25,6 +25,7 @@ import 'package:ui/src/providers.dart' show initialLanguageProvider;
 
 import 'documents_flow_test.dart' show openDocuments, pumpApp, tapKey, world;
 import 'documents_grid_flow_test.dart' as grid show pumpApp, world;
+import 'fake_sketches.dart' show FakeSketches;
 import 'fake_world.dart' show FakeWorld, appWith;
 
 Future<String> newSketch(WidgetTester tester, FakeWorld w, String title) async {
@@ -195,6 +196,96 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect([for (final c in w.calls) if (c.startsWith('sketch.save')) c], isEmpty);
+  });
+
+  group('the history of a sketch (ADR-0152)', () {
+    Future<void> openHistory(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('doc-page-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('History').last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('its menu has History and no links; the history lists what was saved, newest first, with why', (tester) async {
+      final w = world();
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      final id = await newSketch(tester, w, 'Plan');
+      controller(tester).rename('One');
+      await tester.pump(sketchIdleSave + const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('doc-page-menu')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('doc-links')), findsNothing, reason: 'a sketch takes no links');
+      expect(find.text('Link an item'), findsNothing);
+      expect(find.text('History'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 600));
+      await tester.pumpAndSettle();
+      controller(tester).rename('Two');
+      await tester.pump();
+      await openHistory(tester);
+      expect(find.byKey(const Key('sketch-history')), findsOneWidget);
+      expect(saves(w, id), hasLength(2), reason: 'what was shown was saved before the history opened');
+      expect(find.byKey(ValueKey('sketch-revision-$id-r3')), findsOneWidget);
+      final rows = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
+      expect([for (final r in rows) (r.title as Text).data], ['Version 3', 'Version 2', 'Version 1']);
+      expect(find.textContaining('Saved automatically'), findsOneWidget, reason: 'the pause saved one on its own');
+      expect(find.textContaining('Saved ·'), findsNWidgets(2), reason: 'the first drawing and the one saved on leaving to the history');
+    });
+
+    testWidgets('a revision is shown as it was and cannot be changed; restoring it makes it the sketch again, as a new version', (tester) async {
+      final w = world();
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      final id = await newSketch(tester, w, 'Plan');
+      controller(tester).rename('Changed');
+      await tester.pump(sketchIdleSave + const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+      await openHistory(tester);
+      await tester.tap(find.byKey(ValueKey('sketch-revision-$id-r1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sketch-revision-canvas')), findsOneWidget);
+      expect(tester.widget<IgnorePointer>(find.ancestor(of: find.byKey(const Key('sketch-revision-canvas')), matching: find.byType(IgnorePointer)).first).ignoring, isTrue);
+      expect(find.byKey(const Key('sketch-toolbar')), findsNothing);
+      await tester.tap(find.byKey(const Key('sketch-revision-restore')));
+      await tester.pumpAndSettle();
+      expect(w.calls, contains('sketch.restoreRevision:$id:$id-r1'));
+      expect(find.text('Restored as a new version.'), findsOneWidget);
+      // Back on the sketch, which is what the revision was.
+      expect(find.byKey(const Key('sketch-canvas')), findsOneWidget);
+      expect(controller(tester).documentInfo.title, 'x', reason: 'the first drawing\'s own title');
+      expect(controller(tester).isDirty, isFalse);
+      expect(w.sketches.versions[id], 3);
+      expect(saves(w, id), hasLength(1), reason: 'restoring is not a save');
+    });
+
+    testWidgets('a revision that cannot be read is said; a sketch in the trash can be looked at, not restored', (tester) async {
+      final w = world();
+      final id = w.sketches.put('Old');
+      w.sketches.revisionFiles['$id-r1'] = Uint8List.fromList([1, 2, 3]);
+      await pumpApp(tester, w);
+      await openDocuments(tester);
+      unawaited(openDocumentPage(tester.element(find.byType(Scaffold).first), id));
+      await tester.pumpAndSettle();
+      await openHistory(tester);
+      await tester.tap(find.byKey(ValueKey('sketch-revision-$id-r1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sketch-revision-unreadable')), findsOneWidget);
+      expect(find.byKey(const Key('sketch-revision-restore')), findsNothing, reason: 'nothing to restore from');
+      await tester.pageBack();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      w.sketches.revisionFiles['$id-r1'] = FakeSketches.emptySketch(id); // a readable one now
+      w.documents.docs[id]!.trashed = true;
+      unawaited(openDocumentPage(tester.element(find.byType(Scaffold).first), id));
+      await tester.pumpAndSettle();
+      await openHistory(tester);
+      await tester.tap(find.byKey(ValueKey('sketch-revision-$id-r1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sketch-revision-restore')), findsNothing, reason: 'in the trash: looked at only');
+    });
   });
 
   testWidgets('a folder\'s menu: New sketch, in it', (tester) async {

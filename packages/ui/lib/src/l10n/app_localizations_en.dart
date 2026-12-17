@@ -3120,6 +3120,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The file of this sketch is not on this device or cannot be read.';
 
   @override
+  String get skReasonAutosave => 'Saved automatically';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

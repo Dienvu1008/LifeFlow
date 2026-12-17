@@ -3048,6 +3048,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skFileMissing => '이 스케치의 파일이 이 기기에 없거나 읽을 수 없습니다.';
 
   @override
+  String get skReasonAutosave => '자동 저장됨';
+
+  @override
   String get navGoals => '목표';
 
   @override

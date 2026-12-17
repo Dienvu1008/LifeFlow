@@ -904,6 +904,7 @@
   "skThisDeviceOnly": "이 기기에만 있음",
   "skNeedsUpdate": "이 스케치는 더 새로운 LifeFlow 버전에서 저장되었습니다. 열려면 LifeFlow를 업데이트하세요. 내용은 그대로 보관됩니다.",
   "skFileMissing": "이 스케치의 파일이 이 기기에 없거나 읽을 수 없습니다.",
+  "skReasonAutosave": "자동 저장됨",
   "navGoals": "목표",
   "navSettings": "설정",
   "navProfiles": "프로필",

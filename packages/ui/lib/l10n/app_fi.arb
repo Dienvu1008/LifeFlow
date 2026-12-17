@@ -904,6 +904,7 @@
   "skThisDeviceOnly": "Vain tällä laitteella",
   "skNeedsUpdate": "Tämän piirroksen on tallentanut LifeFlow\u0027n uudempi versio. Päivitä LifeFlow avataksesi sen; se säilyy sellaisenaan.",
   "skFileMissing": "Tämän piirroksen tiedosto ei ole tällä laitteella tai sitä ei voi lukea.",
+  "skReasonAutosave": "Tallennettu automaattisesti",
   "navGoals": "Tavoitteet",
   "navSettings": "Asetukset",
   "navProfiles": "Profiilit",

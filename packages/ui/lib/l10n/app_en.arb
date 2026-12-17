@@ -1302,6 +1302,8 @@
   "skThisDeviceOnly": "This device only",
   "skNeedsUpdate": "This sketch was saved by a newer version of LifeFlow. Update LifeFlow to open it; it is kept as it is.",
   "skFileMissing": "The file of this sketch is not on this device or cannot be read.",
+  "@skReasonAutosave": {"description":"S5-2: the sketch editor (the Sketch packages); its words."},
+  "skReasonAutosave": "Saved automatically",
   "navGoals": "Goals",
   "navSettings": "Settings",
   "navProfiles": "Profiles",

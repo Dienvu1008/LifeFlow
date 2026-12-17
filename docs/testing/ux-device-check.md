@@ -283,3 +283,8 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | | | **S5-3a: a restore keeps the files first (ADR-0151)** | | |
 | 234 | Both | Export with the files (.zip); on a clean install (or after deleting a photo's file) restore it | The documents, photos and sketches are all there and open; nothing says "on another device" | **auto (export_archive_test) + anh** |
 | 235 | Android | Fill the storage nearly full, then restore a large .zip | A message says the files could not be kept and nothing was changed; the data is as it was | **anh** |
+| | | **S5-3b: the history of a sketch (ADR-0152)** | | |
+| 236 | Both | A sketch: draw, wait, draw more; menu, History | Versions newest first, each saying why (saved, saved automatically) and when; a tap shows that drawing | **auto (sketch_documents_test) + anh** |
+| 237 | Both | In History: open an older version, Restore this version | The sketch is that drawing again, as a new version at the top; nothing was lost | **auto + anh** |
+| 238 | Both | Draw for a long while (more than 20 pauses) | History does not grow without end: the latest 20 autosaves stay, the saves you made stay | **auto + anh** |
+| 239 | Both | Restore a .zip of several hundred MB | It restores, or says it is too large (over 1 GB); on the phone, watch that the app does not close | **anh** |
