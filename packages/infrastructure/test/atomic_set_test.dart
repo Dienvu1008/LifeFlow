@@ -158,6 +158,8 @@ void main() {
   final sketchHandler = SketchCommandHandler(fileExists: (_) async => true);
   final skchA = 'sha256:${'a' * 64}';
   final skchB = 'sha256:${'b' * 64}';
+  final skchC = 'sha256:${'c' * 64}';
+  final skchD = 'sha256:${'d' * 64}';
   const measurementHandler = MeasurementCommandHandler();
   const closeHandler = PeriodCloseHandler();
   const goalHandler = GoalCommandHandler();
@@ -362,6 +364,17 @@ void main() {
       ('sketch.restoreRevision', sketchHandler, 'sketch', 'sk1',
           (v, op) => command('RestoreSketchRevision',
               {'op': 'restoreRevision', 'id': 'sk1', 'revisionId': 'sr3', 'fromRevisionId': 'sr1'}, opId: op, expected: v)),
+      // S5-3b (ADR-0152): two more autosaves, then the history is trimmed to the latest one.
+      ('sketch.save(autosave 2)', sketchHandler, 'sketch', 'sk1',
+          (v, op) => command('SaveSketch', {
+                'op': 'save', 'id': 'sk1', 'revisionId': 'sr4', 'file': {'hash': skchC, 'size': 12}, 'reason': 'autosave',
+              }, opId: op, expected: v)),
+      ('sketch.save(autosave 3)', sketchHandler, 'sketch', 'sk1',
+          (v, op) => command('SaveSketch', {
+                'op': 'save', 'id': 'sk1', 'revisionId': 'sr5', 'file': {'hash': skchD, 'size': 13}, 'reason': 'autosave',
+              }, opId: op, expected: v)),
+      ('sketch.prune', sketchHandler, 'sketch', 'sk1',
+          (v, op) => command('PruneSketchHistory', {'op': 'prune', 'id': 'sk1', 'keep': 1, 'maxAgeDays': 30}, opId: op, expected: v)),
       ('sketch.trash', docHandler, 'document', 'sk1',
           (v, op) => command('TrashDocument', {'op': 'trash', 'id': 'sk1'}, opId: op, expected: v)),
       ('sketch.restore', docHandler, 'document', 'sk1',

@@ -3140,6 +3140,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'El archivo de este boceto no está en este dispositivo o no se puede leer.';
 
   @override
+  String get skReasonAutosave => 'Guardado automáticamente';
+
+  @override
   String get navGoals => 'Metas';
 
   @override

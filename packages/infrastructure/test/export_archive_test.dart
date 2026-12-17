@@ -179,6 +179,10 @@ void main() {
     expect(se.decodeDocumentBinary(opened.bytes!).scene.elements, hasLength(3));
     expect((await there.revisions(id)).map((x) => x.sketchVersion), [3, 2, 1]);
   });
+  test('the largest export file a restore picks is 1 GB, on every platform (ADR-0152)', () {
+    expect(maxExportFileBytes, 1024 * 1024 * 1024);
+    expect(maxAttachmentBytes, 25 * 1024 * 1024, reason: 'one file of a document is still at most 25 MB');
+  });
   // S5-3 (ADR-0151): the files first, the data after.
   group('a restore keeps the files before it writes the data', () {
     test('a file that cannot be kept stops a restore into a clean install: no profile, no folder, no key', () async {

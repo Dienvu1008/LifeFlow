@@ -3148,6 +3148,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le fichier de ce croquis n\'est pas sur cet appareil ou ne peut pas être lu.';
 
   @override
+  String get skReasonAutosave => 'Enregistré automatiquement';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

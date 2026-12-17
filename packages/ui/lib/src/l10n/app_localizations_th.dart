@@ -3091,6 +3091,9 @@ class AppLocalizationsTh extends AppLocalizations {
       'ไม่พบไฟล์ของสเก็ตช์นี้บนอุปกรณ์เครื่องนี้ หรืออ่านไม่ได้';
 
   @override
+  String get skReasonAutosave => 'บันทึกอัตโนมัติ';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

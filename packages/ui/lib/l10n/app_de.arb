@@ -904,6 +904,7 @@
   "skThisDeviceOnly": "Nur auf diesem Gerät",
   "skNeedsUpdate": "Diese Skizze wurde von einer neueren Version von LifeFlow gespeichert. Aktualisieren Sie LifeFlow, um sie zu öffnen; sie bleibt unverändert erhalten.",
   "skFileMissing": "Die Datei dieser Skizze ist nicht auf diesem Gerät oder kann nicht gelesen werden.",
+  "skReasonAutosave": "Automatisch gespeichert",
   "navGoals": "Ziele",
   "navSettings": "Einstellungen",
   "navProfiles": "Profile",

@@ -3034,6 +3034,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skFileMissing => '此设备上没有此草图的文件，或无法读取。';
 
   @override
+  String get skReasonAutosave => '自动保存';
+
+  @override
   String get navGoals => '目标';
 
   @override

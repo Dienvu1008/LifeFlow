@@ -3049,6 +3049,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skFileMissing => 'このスケッチのファイルはこの端末になく、読み込めません。';
 
   @override
+  String get skReasonAutosave => '自動保存';
+
+  @override
   String get navGoals => '目標';
 
   @override

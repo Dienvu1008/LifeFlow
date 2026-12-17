@@ -3113,6 +3113,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tệp của bản phác thảo này không có trên thiết bị này hoặc không đọc được.';
 
   @override
+  String get skReasonAutosave => 'Tự động lưu';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

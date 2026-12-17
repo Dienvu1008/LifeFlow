@@ -19,6 +19,9 @@ class FakeSketches implements SketchService, SketchQueries {
   final files = <String, Uint8List>{};
   final versions = <String, int>{};
   final revisionList = <String, List<SketchRevisionView>>{};
+
+  /// The file of each revision, by its id.
+  final revisionFiles = <String, Uint8List>{};
   CommandFailure? failNext;
   var _n = 0;
 
@@ -35,6 +38,7 @@ class FakeSketches implements SketchService, SketchQueries {
     documents.put(title, parentId: parentId, folderId: folderId, id: id, body: DocumentBody.sketch('b1'));
     files[id] = (file ?? emptySketch)(id);
     versions[id] = 1;
+    revisionFiles['$id-r1'] = files[id]!;
     revisionList[id] = [SketchRevisionView(id: '$id-r1', sketchVersion: 1, reason: SketchRevisionReason.save, savedAt: Instant(DateTime.utc(2026, 12, 16, 9)))];
     return id;
   }
@@ -63,6 +67,7 @@ class FakeSketches implements SketchService, SketchQueries {
     files[id] = skch;
     final v = (versions[id] ?? 1) + 1;
     versions[id] = v;
+    revisionFiles['$id-r$v'] = skch;
     revisionList[id] = [
       SketchRevisionView(id: '$id-r$v', sketchVersion: v, reason: SketchRevisionReason.values.byName(reason.name), savedAt: Instant(DateTime.utc(2026, 12, 16, 9, v))),
       ...?revisionList[id],
@@ -81,7 +86,20 @@ class FakeSketches implements SketchService, SketchQueries {
   @override
   Future<CommandResult> restoreRevision(String id, String revisionId) async {
     calls.add('sketch.restoreRevision:$id:$revisionId');
-    return CommandOk(id, Version(versions[id] ?? 1), const []);
+    final f = failNext;
+    failNext = null;
+    if (f != null) return f;
+    final bytes = revisionFiles[revisionId];
+    if (bytes == null) return const CommandFailure(CommandFailureKind.notFound, reason: 'revision not found');
+    files[id] = bytes;
+    final v = (versions[id] ?? 1) + 1;
+    versions[id] = v;
+    revisionFiles['$id-r$v'] = bytes;
+    revisionList[id] = [
+      SketchRevisionView(id: '$id-r$v', sketchVersion: v, reason: SketchRevisionReason.restore, savedAt: Instant(DateTime.utc(2026, 12, 16, 9, v))),
+      ...?revisionList[id],
+    ];
+    return CommandOk(id, Version(v), const []);
   }
 
   @override
@@ -104,5 +122,5 @@ class FakeSketches implements SketchService, SketchQueries {
   Future<List<SketchRevisionView>> revisions(String id) async => [...?revisionList[id]];
 
   @override
-  Future<Uint8List?> revisionContent(String revisionId) async => null;
+  Future<Uint8List?> revisionContent(String revisionId) async => revisionFiles[revisionId];
 }

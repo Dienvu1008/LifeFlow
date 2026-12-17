@@ -3152,6 +3152,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Файла этого эскиза нет на этом устройстве, или его нельзя прочитать.';
 
   @override
+  String get skReasonAutosave => 'Сохранено автоматически';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

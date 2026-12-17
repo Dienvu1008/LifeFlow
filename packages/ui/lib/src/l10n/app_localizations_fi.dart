@@ -3131,6 +3131,9 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tämän piirroksen tiedosto ei ole tällä laitteella tai sitä ei voi lukea.';
 
   @override
+  String get skReasonAutosave => 'Tallennettu automaattisesti';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

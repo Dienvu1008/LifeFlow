@@ -904,6 +904,7 @@
   "skThisDeviceOnly": "Endast på den här enheten",
   "skNeedsUpdate": "Den här skissen sparades av en nyare version av LifeFlow. Uppdatera LifeFlow för att öppna den; den behålls som den är.",
   "skFileMissing": "Filen för den här skissen finns inte på den här enheten eller kan inte läsas.",
+  "skReasonAutosave": "Sparades automatiskt",
   "navGoals": "Mål",
   "navSettings": "Inställningar",
   "navProfiles": "Profiler",

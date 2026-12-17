@@ -3133,6 +3133,9 @@ class AppLocalizationsSv extends AppLocalizations {
       'Filen för den här skissen finns inte på den här enheten eller kan inte läsas.';
 
   @override
+  String get skReasonAutosave => 'Sparades automatiskt';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

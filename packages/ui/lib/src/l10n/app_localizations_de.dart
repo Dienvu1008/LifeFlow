@@ -3148,6 +3148,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Datei dieser Skizze ist nicht auf diesem Gerät oder kann nicht gelesen werden.';
 
   @override
+  String get skReasonAutosave => 'Automatisch gespeichert';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

@@ -904,6 +904,7 @@
   "skThisDeviceOnly": "Solo en este dispositivo",
   "skNeedsUpdate": "Este boceto lo guardó una versión más reciente de LifeFlow. Actualiza LifeFlow para abrirlo; se conserva tal cual.",
   "skFileMissing": "El archivo de este boceto no está en este dispositivo o no se puede leer.",
+  "skReasonAutosave": "Guardado automáticamente",
   "navGoals": "Metas",
   "navSettings": "Ajustes",
   "navProfiles": "Perfiles",
