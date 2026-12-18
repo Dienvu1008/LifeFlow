@@ -3081,6 +3081,28 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get dataPreparingExport => '正在准备导出…';
+
+  @override
+  String get dataReadingFile => '正在读取文件…';
+
+  @override
+  String get dataRestoring => '正在恢复…';
+
+  @override
+  String get dataExportBigTitle => '大型导出';
+
+  @override
+  String dataExportBigBody(int mb) {
+    return '此导出约 $mb MB。它会先写入此设备，再复制到你选择的位置。要继续吗？';
+  }
+
+  @override
+  String dataExportOverLimit(int limit, int mb) {
+    return '此导出约 $mb MB，超过恢复可接受的 $limit MB。你可以保存它，但此版本无法恢复它。要继续吗？';
+  }
+
+  @override
   String get navGoals => '目标';
 
   @override

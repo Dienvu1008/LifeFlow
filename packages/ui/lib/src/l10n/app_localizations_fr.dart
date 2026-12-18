@@ -3195,6 +3195,28 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get dataPreparingExport => 'Préparation de l\'export…';
+
+  @override
+  String get dataReadingFile => 'Lecture du fichier…';
+
+  @override
+  String get dataRestoring => 'Restauration…';
+
+  @override
+  String get dataExportBigTitle => 'Un export volumineux';
+
+  @override
+  String dataExportBigBody(int mb) {
+    return 'Cet export fera environ $mb Mo. Il est d\'abord écrit sur cet appareil, puis copié là où vous le choisissez. Continuer ?';
+  }
+
+  @override
+  String dataExportOverLimit(int limit, int mb) {
+    return 'Cet export fera environ $mb Mo, plus que les $limit Mo qu\'accepte une restauration. Vous pouvez l\'enregistrer, mais cette version ne pourra pas le restaurer. Continuer ?';
+  }
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

@@ -568,8 +568,18 @@ class FakeWorld
   bool pickTooLarge = false;
   bool pickThrows = false;
 
-  /// P05a T9: when set, the export is a .zip with these bytes.
+  /// P05a T9: when set, the export is a .zip with these bytes (S5-3f: kept
+  /// by the fake under a path of its own, as the app writes it on disk).
   Uint8List? exportArchive;
+
+  /// S5-3f: what the size estimate says (default: small).
+  int exportEstimate = 1000;
+
+  /// When set, the estimate waits for it (a slow export, for the note).
+  Completer<int>? estimateGate;
+
+  /// The files the fake holds by path: the exports it wrote, the file picked.
+  final fakeFiles = <String, Uint8List>{};
 
   /// What inspect returns; default: a profile not on this device.
   RestorePreview? nextPreview;
@@ -588,7 +598,8 @@ class FakeWorld
           suggestedName: 'lifeflow-test-2026-11-07.lifeflow.zip',
           contents: '{"fake":"export"}',
           taskCount: _mine().length,
-          archive: zip,
+          archivePath: (fakeFiles['fake://exports/1.zip'] = zip).isEmpty ? null : 'fake://exports/1.zip',
+          archiveBytes: zip.length,
           fileCount: 1);
     }
     return ExportFile(
@@ -600,6 +611,27 @@ class FakeWorld
   // P05a T9: a picked file; the fake's files are JSON text.
   @override
   Future<RestorePreview> inspectFile(Uint8List file) => inspect(utf8.decode(file));
+
+  @override
+  Future<RestorePreview> inspectPath(String path) => inspect(utf8.decode(fakeFiles[path]!));
+
+  @override
+  Future<RestoreOutcome> restorePath(String path, {RestoreChoice? choice}) => restore(utf8.decode(fakeFiles[path]!), choice: choice);
+
+  @override
+  Future<int> estimateExport() async {
+    calls.add('estimate');
+    if (estimateGate case final g?) return g.future;
+    return exportEstimate;
+  }
+
+  @override
+  Future<void> discardExport(ExportFile file) async {
+    final p = file.archivePath;
+    if (p == null) return;
+    calls.add('discard:$p');
+    fakeFiles.remove(p);
+  }
 
   @override
   Future<RestoreOutcome> restoreFile(Uint8List file, {RestoreChoice? choice}) =>
@@ -650,11 +682,27 @@ class FakeWorld
   }
 
   @override
-  Future<Uint8List?> pickExport({required int maxBytes}) async {
+  Future<String?> pickExportPath({required int maxBytes}) async {
     calls.add('pick');
     if (pickTooLarge) throw const FileTooLarge();
     if (pickThrows) throw StateError('disk error');
-    return pickResult == null ? null : Uint8List.fromList(utf8.encode(pickResult!));
+    if (pickResult == null) return null;
+    const path = 'fake://picked/export';
+    fakeFiles[path] = Uint8List.fromList(utf8.encode(pickResult!));
+    return path;
+  }
+
+  @override
+  Future<bool> saveFileFrom(String suggestedName, String path, {String mime = 'application/octet-stream'}) async {
+    calls.add('saveFrom:$suggestedName');
+    if (saveResult) savedFiles[suggestedName] = fakeFiles[path]!;
+    return saveResult;
+  }
+
+  @override
+  Future<void> releaseExport(String path) async {
+    calls.add('release:$path');
+    fakeFiles.remove(path);
   }
 
   /// P05a T8: what "Attach a file" picks (null = cancelled), and what was

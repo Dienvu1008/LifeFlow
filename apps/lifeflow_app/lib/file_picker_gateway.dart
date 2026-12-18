@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:application/application.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 
 /// Platform file dialogs for export / restore (UC-20a). The only place that
 /// touches the file_picker plugin; `ui` sees the [FileGateway] port.
@@ -23,22 +25,76 @@ class FilePickerGateway implements FileGateway {
     return saved != null;
   }
 
+  // S5-3f (ADR-0156): an export is read from a file, never into memory here.
+  // On Android the picker hands a copy in the app's cache (it cannot give the
+  // person's own file a path); on Windows, the person's own file.
   @override
-  Future<Uint8List?> pickExport({required int maxBytes}) async {
+  Future<String?> pickExportPath({required int maxBytes}) async {
     final file = await FilePicker.pickFile(dialogTitle: 'Choose a LifeFlow export');
     if (file == null) return null; // cancelled
-
-    // Check the size BEFORE reading it into memory (SR-14).
+    // Check the size BEFORE anything reads it (SR-14).
     final size = file.lengthSync() ?? await file.length();
-    if (size != null && size > maxBytes) throw const FileTooLarge();
-
-    final bytes = await file.readAsBytes();
-    if (bytes.length > maxBytes) throw const FileTooLarge();
-    // A .json or a .zip export (P05a T9); the reader tells which, and
-    // rejects anything else.
-    return bytes;
+    final path = file.path;
+    if (size != null && size > maxBytes) {
+      if (path != null) await releaseExport(path);
+      throw const FileTooLarge();
+    }
+    if (path != null && path.isNotEmpty && File(path).existsSync()) return path;
+    // No path this app can read: copied, as a stream, into the app's cache.
+    final dir = await Directory.systemTemp.createTemp('lifeflow_pick_');
+    final copy = File('${dir.path}${Platform.pathSeparator}export');
+    var written = 0;
+    final sink = copy.openWrite();
+    try {
+      await for (final chunk in file.readAsByteStream()) {
+        written += chunk.length;
+        if (written > maxBytes) throw const FileTooLarge();
+        sink.add(chunk);
+      }
+    } finally {
+      await sink.close();
+    }
+    _copies.add(copy.path);
+    return copy.path;
   }
 
+  /// The copies this gateway made itself (removed on release).
+  static final _copies = <String>{};
+
+  @override
+  Future<void> releaseExport(String path) async {
+    if (_copies.remove(path)) {
+      final f = File(path);
+      if (f.existsSync()) f.parent.deleteSync(recursive: true);
+      return;
+    }
+    // On Android every picked file is the picker's copy in the app's cache; on
+    // other systems it is the person's own file and is never touched.
+    if (Platform.isAndroid) await FilePicker.clearTemporaryFiles();
+  }
+
+  static const _files = MethodChannel('app.lifeflow/files');
+
+  // S5-3f (ADR-0156): a file copied, as a stream, where the person chooses.
+  // Android: the system's "save as" and a copy into what it gives back, in the
+  // app's own code (MainActivity), as the picker would take the bytes in memory.
+  // Elsewhere: the picker's save dialog gives a path, and the file is copied.
+  @override
+  Future<bool> saveFileFrom(String suggestedName, String path, {String mime = 'application/octet-stream'}) async {
+    if (Platform.isAndroid) {
+      return await _files.invokeMethod<bool>('saveFileFrom', {'path': path, 'name': suggestedName, 'mime': mime}) ?? false;
+    }
+    final uri = await FilePicker.saveFile(fileName: suggestedName, bytes: Uint8List(0), mimeType: mime);
+    if (uri == null) return false;
+    final target = File(uri.toFilePath());
+    try {
+      await File(path).openRead().pipe(target.openWrite());
+    } catch (_) {
+      if (target.existsSync()) target.deleteSync();
+      rethrow;
+    }
+    return true;
+  }
   // P05a T8 (ADR-0073): a file for a document, and a copy of one saved out.
   @override
   Future<PickedFile?> pickFile({required int maxBytes}) async {

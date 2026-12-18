@@ -10,7 +10,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sketch_engine/sketch_engine.dart' as se;
@@ -26,7 +25,7 @@ class SketchExportLimits {
     this.maxRgbaBytes = maxExportBytes,
     this.peakFactor = 2,
     this.warnFileBytes = 100 * 1024 * 1024,
-    this.maxFileBytes = maxExportFileBytes,
+    this.maxFileBytes = sketchFileMaxBytes,
   });
 
   /// The most pixels on a side of a PNG.
@@ -45,6 +44,11 @@ class SketchExportLimits {
   /// A file larger than this is refused: it is made in memory.
   final int maxFileBytes;
 }
+
+/// The most a Sketch file export may be: 1 GB. It is made in memory (the
+/// Sketch packages' encoder), so it does not follow the 2 GB of a backup,
+/// which is written on disk (ADR-0156).
+const sketchFileMaxBytes = 1024 * 1024 * 1024;
 
 /// The limits the exports use (a value, so a test or a setting can change it).
 final sketchExportLimitsProvider = Provider<SketchExportLimits>((ref) => const SketchExportLimits());

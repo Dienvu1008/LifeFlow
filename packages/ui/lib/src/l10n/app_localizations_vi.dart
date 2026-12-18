@@ -3160,6 +3160,28 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get dataPreparingExport => 'Đang chuẩn bị bản xuất…';
+
+  @override
+  String get dataReadingFile => 'Đang đọc tệp…';
+
+  @override
+  String get dataRestoring => 'Đang khôi phục…';
+
+  @override
+  String get dataExportBigTitle => 'Bản xuất lớn';
+
+  @override
+  String dataExportBigBody(int mb) {
+    return 'Bản xuất này khoảng $mb MB. Nó được ghi trên thiết bị này trước, rồi sao chép tới nơi bạn chọn. Tiếp tục?';
+  }
+
+  @override
+  String dataExportOverLimit(int limit, int mb) {
+    return 'Bản xuất này khoảng $mb MB, vượt mức $limit MB mà việc khôi phục nhận. Bạn vẫn lưu được, nhưng phiên bản này không khôi phục được nó. Tiếp tục?';
+  }
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

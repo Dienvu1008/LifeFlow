@@ -196,9 +196,184 @@ void main() {
     expect((await there.images([asset.ref.id]))[asset.ref.id], orderedEquals(photo), reason: 'the image came back with the sketch');
     expect((await there.revisions(id)).map((x) => x.sketchVersion), [4, 3, 2, 1]);
   });
-  test('the largest export file a restore picks is 1 GB, on every platform (ADR-0152)', () {
-    expect(maxExportFileBytes, 1024 * 1024 * 1024);
+  test('the largest export file a restore picks is 2 GB, on every platform; above 100 MB an export asks first (ADR-0156)', () {
+    expect(maxExportFileBytes, 2 * 1024 * 1024 * 1024);
+    expect(exportWarnBytes, 100 * 1024 * 1024);
     expect(maxAttachmentBytes, 25 * 1024 * 1024, reason: 'one file of a document is still at most 25 MB');
+  });
+
+  // S5-3f (ADR-0156): the .zip on disk, one file at a time.
+  group('the .zip on disk', () {
+    /// [n] files of [size] bytes each, kept in the store and named by one document.
+    Future<List<AttachmentRef>> manyFiles(int n, int size) async {
+      final gw = DriftCommandGateway(host.db, WorkspaceOwnerAuthorization(host.db));
+      final docs = DriftDocumentService(host.db, gw, deviceId: 'windows');
+      final files = filesOf(dir, profileId, host.db);
+      final refs = <AttachmentRef>[];
+      for (var i = 0; i < n; i++) {
+        final b = Uint8List(size)..fillRange(0, size, i % 256);
+        b[0] = i ~/ 256;
+        refs.add((await files.add(b, name: 'f$i.bin', mime: 'application/octet-stream')).ref!);
+      }
+      final doc = ok(await docs.create('Files'));
+      ok(await docs.save(doc, title: 'Files', body: DocumentBody([for (final (i, r) in refs.indexed) DocBlock('b$i', BlockType.attachment, attachment: r)])));
+      return refs;
+    }
+
+    test('the export is a file in the app\'s exports folder; its size is said; discard removes it', () async {
+      await seed();
+      final file = await transfer.exportActiveProfile();
+      final path = file.archivePath!;
+      expect(File(path).parent.path, '${dir.baseDir.path}${Platform.pathSeparator}exports');
+      expect(file.archiveBytes, File(path).lengthSync());
+      expect(isZipFile(path), isTrue);
+      await transfer.discardExport(file);
+      expect(File(path).existsSync(), isFalse);
+      // A JSON export and a path outside the folder are left alone.
+      final outside = File('${base.path}${Platform.pathSeparator}mine.zip')..writeAsBytesSync([1]);
+      await transfer.discardExport(ExportFile(suggestedName: 'x', contents: '', taskCount: 0, archivePath: outside.path));
+      expect(outside.existsSync(), isTrue, reason: 'only the exports folder is ever cleaned');
+    });
+
+    test('what an interrupted export left is removed by the next one', () async {
+      await seed();
+      final exports = Directory('${dir.baseDir.path}${Platform.pathSeparator}exports')..createSync(recursive: true);
+      final stale = File('${exports.path}${Platform.pathSeparator}old.zip')..writeAsBytesSync([1, 2, 3]);
+      final file = await transfer.exportActiveProfile();
+      expect(stale.existsSync(), isFalse);
+      expect(exports.listSync().map((e) => e.path), [file.archivePath]);
+    });
+
+    test('restored from the file on disk, every file and the data come back; inspect reads it the same', () async {
+      final s = await seed();
+      final before = await documentRows(host.db);
+      final file = await transfer.exportActiveProfile();
+      final clean = await cleanInstall(MemoryKeys());
+      final h = TestHost(clean);
+      await h.openActive();
+      cleanups.add(h.close);
+      final there = DriftDataTransferService(h.db, clean);
+      expect(await there.inspectPath(file.archivePath!), isA<RestoreAsNewProfile>());
+      expect(await there.restorePath(file.archivePath!), isA<Restored>());
+      final store = await clean.openProfile(profileId);
+      cleanups.add(store.db.close);
+      expect(await documentRows(store.db), before);
+      expect((await filesOf(clean, profileId, store.db).open(s.photo.hash)).bytes, orderedEquals(photo));
+      expect((await filesOf(clean, profileId, store.db).open(s.pdf.hash)).bytes, orderedEquals(pdf));
+    });
+
+    test('a plain JSON export is read from its path too; a missing path is not an export', () async {
+      final text = (await transfer.exportActiveProfile()).contents;
+      final p = File('${base.path}${Platform.pathSeparator}e.json')..writeAsStringSync(text);
+      expect(await transfer.inspectPath(p.path), isA<RestoreIdentical>());
+      final missing = await transfer.inspectPath('${base.path}${Platform.pathSeparator}nope.zip');
+      expect((missing as RestoreRejected).kind, RestoreRejection.notAnExport);
+      expect(await transfer.restorePath('${base.path}${Platform.pathSeparator}nope.zip'), isA<RestoreRejected>());
+    });
+
+    test('many files: written and read one at a time, in order; the estimate is close to the file', () async {
+      final refs = await manyFiles(40, 256 * 1024);
+      final estimate = await transfer.estimateExport();
+      final file = await transfer.exportActiveProfile();
+      expect(file.fileCount, 40);
+      expect(estimate, greaterThanOrEqualTo(file.archiveBytes), reason: 'never below the file: $estimate vs ${file.archiveBytes}');
+      expect(estimate - file.archiveBytes, lessThan(file.archiveBytes ~/ 50), reason: 'within 2 %');
+      expect(estimate, greaterThanOrEqualTo(40 * 256 * 1024));
+      final src = ExportSource.openPath(file.archivePath!);
+      addTearDown(src.close);
+      expect(src.hashes.toSet(), {for (final r in refs) r.hash});
+      // The next file is read only after the last one was used.
+      final seen = <String>[];
+      var busy = false;
+      await src.forEachFile((h, b) async {
+        expect(busy, isFalse, reason: 'one at a time');
+        busy = true;
+        expect(b.length, 256 * 1024);
+        await Future<void>.delayed(Duration.zero);
+        seen.add(h);
+        busy = false;
+      });
+      expect(seen, hasLength(40));
+      // Read twice from the same source (inspect, then restore).
+      var again = 0;
+      await src.forEachFile((_, __) async => again++);
+      expect(again, 40);
+    });
+
+    test('a file on disk damaged in the middle: inspect says so before any choice, and a restore into a clean install leaves nothing', () async {
+      await manyFiles(5, 4096);
+      final file = await transfer.exportActiveProfile();
+      final bytes = File(file.archivePath!).readAsBytesSync();
+      // Flip a byte inside the third file's content (stored, so its bytes are as they are).
+      final a = ZipDecoder().decodeBytes(bytes);
+      final third = a.files.where((f) => f.name.startsWith('attachments/')).elementAt(2).readBytes()!;
+      final at = _indexOf(bytes, third.sublist(0, 64));
+      expect(at, greaterThan(0));
+      bytes[at + 100] ^= 0xFF;
+      final damaged = File('${base.path}${Platform.pathSeparator}damaged.zip')..writeAsBytesSync(bytes);
+      final clean = await cleanInstall(MemoryKeys());
+      final h = TestHost(clean);
+      await h.openActive();
+      cleanups.add(h.close);
+      final there = DriftDataTransferService(h.db, clean);
+      final p = await there.inspectPath(damaged.path);
+      expect((p as RestoreRejected).kind, RestoreRejection.corrupted);
+      final r = await there.restorePath(damaged.path);
+      expect((r as RestoreRejected).kind, RestoreRejection.corrupted);
+      expect(clean.attachmentsDir(profileId).existsSync(), isFalse, reason: 'the new profile\'s folder is removed');
+      expect(await clean.attachmentKeys(profileId).read(), isNull, reason: 'and its key');
+      expect((await clean.list()).map((e) => e.id), isNot(contains(profileId)));
+    });
+
+    test('a JSON export is read up to its limit, and refused one byte above it', () async {
+      final text = (await transfer.exportActiveProfile()).contents;
+      // The same export with spaces after it, up to the limit (JSON allows them).
+      final pad = maxExportBytes - utf8.encode(text).length;
+      final at = File('${base.path}${Platform.pathSeparator}at.json')..writeAsStringSync(text + ' ' * pad);
+      expect(at.lengthSync(), maxExportBytes);
+      expect(await transfer.inspectPath(at.path), isA<RestoreIdentical>(), reason: 'at the limit it is read');
+      final over = File('${base.path}${Platform.pathSeparator}over.json')..writeAsStringSync('$text${' ' * (pad + 1)}');
+      final r = await transfer.inspectPath(over.path);
+      expect((r as RestoreRejected).kind, RestoreRejection.notAnExport, reason: 'one byte above, refused before it is read');
+    });
+    test('an export whose write fails leaves no file behind', () async {
+      final p = '${base.path}${Platform.pathSeparator}w.zip';
+      await expectLater(
+          writeExportArchive(p, '{}', ['sha256:${'a' * 64}'], (_) async => throw const FileSystemException('disk full')),
+          throwsA(isA<FileSystemException>()));
+      expect(File(p).existsSync(), isFalse);
+      // A file that is no longer here is left out, not an error, and the next ones are still written.
+      final kept = Uint8List.fromList([7, 7, 7]);
+      final hk = attachmentHashOf(kept);
+      final gone = 'sha256:${'0' * 64}';
+      expect(gone.compareTo(hk), lessThan(0), reason: 'the missing one comes first');
+      expect(await writeExportArchive(p, '{}', [hk, gone], (h) async => h == hk ? kept : null), 1);
+      final s1 = ExportSource.openPath(p);
+      expect(s1.hashes, [hk]);
+      s1.close();
+      expect(await writeExportArchive(p, '{}', ['sha256:${'a' * 64}'], (_) async => null), 0);
+      final s = ExportSource.openPath(p);
+      expect(s.fileCount, 0);
+      s.close();
+    });
+
+    test('an entry that says it is larger than a file can be is refused before it is read', () async {
+      final big = Uint8List(maxAttachmentBytes + 1);
+      final name = 'attachments/${attachmentHashOf(big).substring(7)}';
+      final json = utf8.encode((await transfer.exportActiveProfile()).contents);
+      final a = Archive()
+        ..addFile(ArchiveFile.noCompress('lifeflow-export.json', json.length, json))
+        ..addFile(ArchiveFile.noCompress(name, big.length, big));
+      final p = File('${base.path}${Platform.pathSeparator}big.zip')..writeAsBytesSync(ZipEncoder().encodeBytes(a));
+      final r = await transfer.inspectPath(p.path);
+      expect((r as RestoreRejected).kind, RestoreRejection.notAnExport, reason: 'by its declared size, not after reading it (that would say "damaged")');
+    });
+    test('sizeOf: the content\'s size without reading it; null when not here', () async {
+      final files = filesOf(dir, profileId, host.db);
+      final r = (await files.add(pdf, name: 'a.pdf', mime: 'application/pdf')).ref!;
+      expect(await files.sizeOf(r.hash), pdf.length);
+      expect(await files.sizeOf(attachmentHashOf([1, 2, 3])), isNull);
+    });
   });
   // S5-3 (ADR-0151): the files first, the data after.
   group('a restore keeps the files before it writes the data', () {
@@ -388,4 +563,21 @@ void main() {
       expect(base.parent.listSync().whereType<File>().where((f) => f.path.endsWith('evil.txt')), isEmpty);
     });
   });
+}
+
+/// S5-3f: the export's .zip is a file on disk; the tests read it whole.
+extension on ExportFile {
+  Uint8List? get archive => archivePath == null ? null : File(archivePath!).readAsBytesSync();
+}
+
+/// Where [needle] first is in [hay], or -1.
+int _indexOf(List<int> hay, List<int> needle) {
+  outer:
+  for (var i = 0; i + needle.length <= hay.length; i++) {
+    for (var j = 0; j < needle.length; j++) {
+      if (hay[i + j] != needle[j]) continue outer;
+    }
+    return i;
+  }
+  return -1;
 }

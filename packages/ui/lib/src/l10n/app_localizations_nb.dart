@@ -3176,6 +3176,28 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
+  String get dataPreparingExport => 'Forbereder eksporten …';
+
+  @override
+  String get dataReadingFile => 'Leser filen …';
+
+  @override
+  String get dataRestoring => 'Gjenoppretter …';
+
+  @override
+  String get dataExportBigTitle => 'En stor eksport';
+
+  @override
+  String dataExportBigBody(int mb) {
+    return 'Denne eksporten blir omtrent $mb MB. Den skrives først på denne enheten og kopieres så dit du velger. Fortsette?';
+  }
+
+  @override
+  String dataExportOverLimit(int limit, int mb) {
+    return 'Denne eksporten blir omtrent $mb MB, mer enn de $limit MB en gjenoppretting tar. Du kan lagre den, men denne versjonen kan ikke gjenopprette den. Fortsette?';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override

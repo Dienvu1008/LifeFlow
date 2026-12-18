@@ -5624,6 +5624,42 @@ abstract class AppLocalizations {
   /// **'Too large to export: about {mb} MB; the most is {limit} MB.'**
   String skExportFileTooBig(int limit, int mb);
 
+  /// No description provided for @dataPreparingExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the export…'**
+  String get dataPreparingExport;
+
+  /// No description provided for @dataReadingFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the file…'**
+  String get dataReadingFile;
+
+  /// No description provided for @dataRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring…'**
+  String get dataRestoring;
+
+  /// No description provided for @dataExportBigTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A large export'**
+  String get dataExportBigTitle;
+
+  /// No description provided for @dataExportBigBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This export will be about {mb} MB. It is written on this device first, then copied where you choose. Continue?'**
+  String dataExportBigBody(int mb);
+
+  /// No description provided for @dataExportOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This export will be about {mb} MB, more than the {limit} MB a restore takes. You can save it, but this version cannot restore it. Continue?'**
+  String dataExportOverLimit(int limit, int mb);
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

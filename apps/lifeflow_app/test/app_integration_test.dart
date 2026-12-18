@@ -101,11 +101,37 @@ class MemoryFiles implements FileGateway {
     return true;
   }
 
+  /// S5-3f: what is picked is written to a real file, as the picker gives one.
   @override
-  Future<Uint8List?> pickExport({required int maxBytes}) async {
-    if (pickBytes != null) return pickBytes;
-    final t = pickOverride ?? saved;
-    return t == null ? null : Uint8List.fromList(utf8.encode(t));
+  Future<String?> pickExportPath({required int maxBytes}) async {
+    final Uint8List bytes;
+    if (pickBytes != null) {
+      bytes = pickBytes!;
+    } else {
+      final t = pickOverride ?? saved;
+      if (t == null) return null;
+      bytes = Uint8List.fromList(utf8.encode(t));
+    }
+    final dir = Directory.systemTemp.createTempSync('lifeflow_it_pick_');
+    final f = File('${dir.path}${Platform.pathSeparator}picked')..writeAsBytesSync(bytes);
+    return f.path;
+  }
+
+  @override
+  Future<void> releaseExport(String path) async {
+    released.add(path);
+    final f = File(path);
+    if (f.existsSync()) f.parent.deleteSync(recursive: true);
+  }
+
+  /// The files let go of.
+  final released = <String>[];
+
+  @override
+  Future<bool> saveFileFrom(String suggestedName, String path, {String mime = 'application/octet-stream'}) async {
+    savedName = suggestedName;
+    savedBytes = File(path).readAsBytesSync();
+    return true;
   }
 
   /// What the next "choose an export" returns as bytes (a .zip).
@@ -746,7 +772,7 @@ void main() {
     await settle(tester);
     await tester.pumpAndSettle();
     expect(w.files.savedName, endsWith('.lifeflow.zip'));
-    final zip = readExportFile(w.files.savedBytes!);
+    final zip = await readExportFile(w.files.savedBytes!);
     expect(zip.files.values.single, utf8.encode('bí mật'), reason: 'decrypted in the file the person chose to make');
     expect(zip.text, contains('Ghi chú họp'));
     await finish(tester, w);

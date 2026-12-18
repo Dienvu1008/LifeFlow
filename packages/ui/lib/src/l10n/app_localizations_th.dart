@@ -3138,6 +3138,28 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get dataPreparingExport => 'กำลังเตรียมการส่งออก…';
+
+  @override
+  String get dataReadingFile => 'กำลังอ่านไฟล์…';
+
+  @override
+  String get dataRestoring => 'กำลังกู้คืน…';
+
+  @override
+  String get dataExportBigTitle => 'การส่งออกขนาดใหญ่';
+
+  @override
+  String dataExportBigBody(int mb) {
+    return 'การส่งออกนี้มีขนาดประมาณ $mb MB จะเขียนลงอุปกรณ์นี้ก่อน แล้วคัดลอกไปยังที่ที่คุณเลือก ดำเนินการต่อหรือไม่';
+  }
+
+  @override
+  String dataExportOverLimit(int limit, int mb) {
+    return 'การส่งออกนี้มีขนาดประมาณ $mb MB เกิน $limit MB ที่การกู้คืนรับได้ คุณบันทึกได้ แต่เวอร์ชันนี้กู้คืนไม่ได้ ดำเนินการต่อหรือไม่';
+  }
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

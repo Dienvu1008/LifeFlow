@@ -3200,6 +3200,28 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get dataPreparingExport => 'Подготовка экспорта…';
+
+  @override
+  String get dataReadingFile => 'Чтение файла…';
+
+  @override
+  String get dataRestoring => 'Восстановление…';
+
+  @override
+  String get dataExportBigTitle => 'Большой экспорт';
+
+  @override
+  String dataExportBigBody(int mb) {
+    return 'Этот экспорт займёт около $mb МБ. Сначала он записывается на это устройство, затем копируется в выбранное место. Продолжить?';
+  }
+
+  @override
+  String dataExportOverLimit(int limit, int mb) {
+    return 'Этот экспорт займёт около $mb МБ — больше $limit МБ, которые принимает восстановление. Его можно сохранить, но эта версия не сможет его восстановить. Продолжить?';
+  }
+
+  @override
   String get navGoals => 'Цели';
 
   @override
