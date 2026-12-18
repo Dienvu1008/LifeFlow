@@ -307,3 +307,4 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 256 | Both | With sync on, make a sketch on one device; sync both | The other device lists it (with its title); opening it says the file is not on this device (until S5-4b) | **auto (sketch_sync_test) + anh** |
 | 257 | Both | Restore the same backup on two devices, change one sketch on each, sync both | Sync: Changes to review names the sketch; its History shows a "Conflict" version; Take the other shows that drawing | **auto + anh** |
 | 258 | Both | Try to move a sketch into a shared space; ask the assistant about a sketch's title | The move is refused; the assistant does not see the sketch | **auto + anh** |
+| 259 | Both | Delete a document (and a sketch) for good from the Trash; export the profile; restore the file on another device or a clean install | It restores; the deleted items do not come back | **auto (purged_export_test) + anh** |
