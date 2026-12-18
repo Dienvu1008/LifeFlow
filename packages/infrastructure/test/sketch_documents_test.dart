@@ -18,7 +18,7 @@ import 'dart:typed_data';
 
 import 'package:application/application.dart';
 import 'package:domain/domain.dart' show DataClassification, DocumentBody, DocumentKind, cloudSyncAllowed;
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:foundation/foundation.dart';
 import 'package:infrastructure/infrastructure.dart';
@@ -337,25 +337,24 @@ void main() {
     expect((await q.document(skid))!.body.kind, DocumentKind.sketch);
   });
 
-  test('local only: its rows are Restricted and are marked local, never sent; it cannot move into a space; no links or pins', () async {
+  test('personal: its rows sync (Confidential, ADR-0157) but never move into a space; no links or pins', () async {
     final id = ok(await sketches.create('Plan'));
     ok(await sketches.save(id, skch(id, shapes: 1)));
-    // The classes: the content and its revisions, and the entry and its saved copies.
+    // The classes: the content and its revisions, as a document and its saved copies.
     for (final k in ['sketch', 'sketchRevision']) {
-      expect(kindClasses[k], DataClassification.restricted, reason: k);
-      expect(dataClassOf(k, const {}), DataClassification.restricted);
+      expect(kindClasses[k], DataClassification.confidential, reason: k);
+      expect(cloudSyncAllowed(dataClassOf(k, const {})), isTrue);
     }
     final entryRow = (await recordKindByName['document']!.readOne(db, id))!;
-    expect(dataClassOf('document', entryRow), DataClassification.restricted, reason: 'the entry stays here too');
+    expect(dataClassOf('document', entryRow), DataClassification.confidential, reason: 'the entry syncs with it');
+    expect(isSketchRecord('document', entryRow), isTrue, reason: 'and stays personal');
     final entryRev = (await recordKindByName['documentRevision']!.readAll(db)).first;
-    expect(dataClassOf('documentRevision', entryRev), DataClassification.restricted);
+    expect(isSketchRecord('documentRevision', entryRev), isTrue);
     final text = ok(await docs.create('Text'));
     final textRow = (await recordKindByName['document']!.readOne(db, text))!;
-    expect(dataClassOf('document', textRow), DataClassification.confidential, reason: 'a text document syncs as before');
+    expect(isSketchRecord('document', textRow), isFalse, reason: 'a text document is not a sketch');
     expect(sharedSpaceKinds, isNot(contains('sketch')));
-    expect(sharedSpaceKinds, isNot(contains('sketchRevision')));
-    expect(cloudSyncAllowed(dataClassOf('sketch', const {})), isFalse);
-    // Links and pins would be records of a sketch that stays here.
+    expect(sharedSpaceKinds, isNot(contains('sketchRevision')));    // Links and pins would be records of a sketch that stays here.
     final task = ok(await DriftTaskService(db, gw).create('T'));
     refused(await docs.link(id, DocumentItemType.task, task), 'no links or pins');
     final day = LocalDate(2026, 12, 21);
@@ -500,6 +499,23 @@ void main() {
       expect(gone([]), isEmpty);
     });
 
+    test('S5-4a: a revision of the drawing shown now is never pruned, even when another is numbered higher', () {
+      // After a sync the highest number can be a conflict copy of the drawing that gave way.
+      final at = today.subtract(const Duration(days: 1));
+      final shown = 'sha256:${'5' * 64}';
+      final first = rev(1, 'autosave', at);
+      final rows = [
+        SketchRevisionRow(
+            id: first.id, workspaceId: 'w', ownerId: 'o', version: 1, createdAt: at, updatedAt: at,
+            sketchId: 's', sketchVersion: 1, skch: shown, skchSize: 5, assets: '[]', reason: 'autosave'),
+        rev(2, 'autosave', at),
+        rev(3, 'conflict', at),
+      ];
+      final kept = SketchCommandHandler.prunable(rows, keep: 1, maxAge: const Duration(days: 30), now: today, current: shown);
+      expect(kept, isEmpty, reason: 'the newest is the conflict copy; the shown drawing and one autosave stay');
+      final without = SketchCommandHandler.prunable(rows, keep: 1, maxAge: const Duration(days: 30), now: today);
+      expect([for (final r in without) r.sketchVersion], [1], reason: 'without the current drawing, the oldest autosave would go');
+    });
     test('of the autosaves the latest few are kept, and none older than the age', () {
       final day = today.subtract(const Duration(days: 1));
       final autos = [for (var v = 1; v <= 6; v++) rev(v, 'autosave', day.add(Duration(minutes: v)))];
@@ -583,6 +599,31 @@ void main() {
       expect(await db.select(db.sketchRevisions).get().then((r) => r.where((x) => x.deletedAt != null)), hasLength(1));
       ok(await docs.trash(id));
       refused(await prune({'keep': 1, 'maxAgeDays': 30}), 'trash');
+    });
+    test('S5-4a: a direct prune keeps the revision of the drawing shown, though another is numbered higher', () async {
+      final id = ok(await sketches.create('Plan'));
+      ok(await sketches.save(id, skch(id, shapes: 1), reason: SketchSaveReason.autosave));
+      ok(await sketches.save(id, skch(id, shapes: 2), reason: SketchSaveReason.autosave));
+      ok(await sketches.save(id, skch(id, shapes: 3), reason: SketchSaveReason.autosave));
+      // As after a sync: the sketch shows the drawing of revision 2, and a later one exists.
+      final shown = (await db.select(db.sketchRevisions).get()).singleWhere((r) => r.sketchVersion == 2);
+      await (db.update(db.sketchDocuments)..where((s) => s.id.equals(id)))
+          .write(SketchDocumentsCompanion(skch: Value(shown.skch), skchSize: Value(shown.skchSize)));
+      final ctx = (await ProfileStore(db).commandContext())!;
+      final cur = await db.select(db.sketchDocuments).getSingle();
+      await gw.execute(
+          Command(
+            operationId: 'op-prune-shown',
+            actor: ctx.actor,
+            workspaceId: ctx.workspaceId,
+            type: 'PruneSketchHistory',
+            payload: {'op': 'prune', 'id': id, 'keep': 1, 'maxAgeDays': 30},
+            expectedVersion: Version(cur.version),
+            issuedAt: Instant(DateTime.utc(2026, 12, 16)),
+          ),
+          SketchCommandHandler(fileExists: (_) async => true));
+      final after = (await db.select(db.sketchRevisions).get()).singleWhere((r) => r.id == shown.id);
+      expect((after.deletedAt, after.skch), (null, shown.skch), reason: 'the drawing shown keeps its revision');
     });
   });
 

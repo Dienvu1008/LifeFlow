@@ -22,11 +22,48 @@ import 'package:uuid/uuid.dart';
 import '../app_database.dart';
 import '../command_gateway.dart';
 import '../record_kinds.dart';
+import '../sketch_rows.dart' show sketchRowError;
 
 const syncApplyAction = 'ApplySyncChanges';
 
 class SyncApplyHandler implements CommandHandler {
   const SyncApplyHandler();
+
+  /// A revision of sketch [sketchId] showing the drawing [other] (its file,
+  /// size and images), reason `conflict`; nothing when [other] names no file
+  /// (a sketch deleted for good) or is not as a command writes it.
+  Future<void> _keepConflictCopy(AppDatabase db, Command cmd, Map<String, dynamic> other, String sketchId, DateTime now) async {
+    final sketch = await (db.select(db.sketchDocuments)..where((s) => s.id.equals(sketchId))).getSingleOrNull();
+    if (sketch == null || sketch.workspaceId != cmd.workspaceId) return;
+    final skch = other['skch'], size = other['skchSize'], assets = other['assets'];
+    if (skch is! String || size is! int || assets is! String) return;
+    final revision = SketchRevisionRow(
+      id: const Uuid().v7(),
+      workspaceId: cmd.workspaceId,
+      ownerId: sketch.ownerId,
+      version: 1,
+      createdAt: now,
+      updatedAt: now,
+      sketchId: sketchId,
+      sketchVersion: sketch.version,
+      skch: skch,
+      skchSize: size,
+      assets: assets,
+      reason: 'conflict',
+    );
+    if (sketchRowError('sketchRevision', revision.toJson()) != null) return;
+    await db.into(db.sketchRevisions).insert(revision.toCompanion(false));
+    await db.into(db.outbox).insert(OutboxCompanion.insert(
+          operationId: cmd.operationId,
+          entityId: revision.id,
+          entityType: 'sketchRevision',
+          workspaceId: cmd.workspaceId,
+          actorId: cmd.actor.toString(),
+          operationType: 'create',
+          payload: jsonEncode(revision.toJson()),
+          createdAt: now,
+        ));
+  }
 
   @override
   String get entityType => 'syncBatch';
@@ -139,6 +176,14 @@ class SyncApplyHandler implements CommandHandler {
             createdAt: now,
           ));
       reviews++;
+      // S5-4a (ADR-0157; the S5-0 contract §5): the drawing that gave way is
+      // kept as a revision of its own, reason `conflict`. It is a revision
+      // already on its device, but maybe an autosave, which the history trims;
+      // a conflict copy is never trimmed, and its files stay while it names
+      // them. It syncs like any revision.
+      if (m['kind'] == 'sketch' && m['field'] == '*' && m['reason'] == 'changedOnBoth' && m['other'] is Map) {
+        await _keepConflictCopy(db, cmd, (m['other'] as Map).cast<String, dynamic>(), m['recordId'] as String, now);
+      }
     }
 
     final updated = await (db.update(db.syncState)..where((s) => s.workspaceId.equals(cmd.workspaceId)))

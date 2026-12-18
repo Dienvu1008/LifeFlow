@@ -3222,6 +3222,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get syReviewSketch =>
+      'Оба устройства изменили этот рисунок. Показан более новый; другой сохранён в истории наброска как копия при конфликте.';
+
+  @override
   String get navGoals => 'Цели';
 
   @override
@@ -3614,6 +3618,7 @@ class AppLocalizationsRu extends AppLocalizations {
         'aiSession': 'Сессия ассистента',
         'aiMessage': 'Сообщение ассистента',
         'aiProposal': 'Предложение ассистента',
+        'sketch': 'Набросок',
         'other': 'Элемент',
       },
     );

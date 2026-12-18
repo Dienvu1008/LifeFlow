@@ -3202,6 +3202,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get syReviewSketch =>
+      'Båda enheterna ändrade den här teckningen. Den nyare visas; den andra finns kvar i skissens historik som en konfliktkopia.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override
@@ -3587,6 +3591,7 @@ class AppLocalizationsSv extends AppLocalizations {
         'aiSession': 'Assistentsession',
         'aiMessage': 'Assistentmeddelande',
         'aiProposal': 'Assistentförslag',
+        'sketch': 'Skiss',
         'other': 'Objekt',
       },
     );

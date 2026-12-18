@@ -19,6 +19,7 @@ import 'package:uuid/uuid.dart';
 import '../app_database.dart';
 import '../command_gateway.dart';
 import '../record_kinds.dart';
+import '../sketch_rows.dart' show sketchRowError;
 
 const resolveSyncReviewAction = 'ResolveSyncReview';
 
@@ -73,6 +74,10 @@ class SyncReviewHandler implements CommandHandler {
         kind.checkRows([next]);
         // P05a T4: a document's body taken back must be one this app reads.
         if (kind.name == 'document') DocumentBody.decode(next['body'] as String);
+        // S5-4a (ADR-0157): a sketch's drawing taken back names a file.
+        if (kind.name == 'sketch' && ((next['skch'] as String).isEmpty || sketchRowError('sketch', next) != null)) {
+          throw const FormatException('not a drawing');
+        }
       } catch (_) {
         throw DomainRejection('the other value cannot be read');
       }
@@ -113,6 +118,35 @@ class SyncReviewHandler implements CommandHandler {
               actorId: cmd.actor.toString(),
               operationType: 'create',
               payload: jsonEncode(rev.toJson()),
+              createdAt: now,
+            ));
+      }
+      if (kind.name == 'sketch') {
+        // S5-4a (ADR-0157): every drawing a sketch shows is a revision; this
+        // one is the conflict copy put back, as a restore.
+        final revision = SketchRevisionRow(
+          id: const Uuid().v7(),
+          workspaceId: cmd.workspaceId,
+          ownerId: next['ownerId'] as String,
+          version: 1,
+          createdAt: now,
+          updatedAt: now,
+          sketchId: review.recordId,
+          sketchVersion: base + 1,
+          skch: next['skch'] as String,
+          skchSize: next['skchSize'] as int,
+          assets: next['assets'] as String,
+          reason: 'restore',
+        );
+        await db.into(db.sketchRevisions).insert(revision.toCompanion(false));
+        await db.into(db.outbox).insert(OutboxCompanion.insert(
+              operationId: cmd.operationId,
+              entityId: revision.id,
+              entityType: 'sketchRevision',
+              workspaceId: cmd.workspaceId,
+              actorId: cmd.actor.toString(),
+              operationType: 'create',
+              payload: jsonEncode(revision.toJson()),
               createdAt: now,
             ));
       }

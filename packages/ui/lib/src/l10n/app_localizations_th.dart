@@ -3160,6 +3160,10 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get syReviewSketch =>
+      'ทั้งสองอุปกรณ์แก้ไขภาพวาดนี้ แสดงฉบับที่ใหม่กว่า อีกฉบับเก็บไว้ในประวัติของภาพร่างเป็นสำเนาที่ขัดแย้ง';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override
@@ -3539,6 +3543,7 @@ class AppLocalizationsTh extends AppLocalizations {
         'aiSession': 'เซสชันผู้ช่วย',
         'aiMessage': 'ข้อความผู้ช่วย',
         'aiProposal': 'ข้อเสนอของผู้ช่วย',
+        'sketch': 'ภาพร่าง',
         'other': 'รายการ',
       },
     );

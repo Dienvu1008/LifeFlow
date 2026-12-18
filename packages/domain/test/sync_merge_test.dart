@@ -177,4 +177,53 @@ void main() {
       expect([m.row['title'], m.row['body']], anyOf(equals(['T2', 'B']), equals(['T', 'B2'])));
     });
   });
+  // S5-4a (ADR-0157): a sketch's drawing is one value; its revisions are append-only.
+  group('sketches', () {
+    Map<String, dynamic> sketch(String skch, int size, String assets, {int version = 2, int updatedAt = 2, int? deletedAt}) => {
+          'id': 's', 'workspaceId': 'w', 'ownerId': 'o', 'version': version, 'createdAt': 0, 'updatedAt': updatedAt,
+          'deletedAt': deletedAt, 'deletedBy': null, 'skch': skch, 'skchSize': size, 'assets': assets,
+        };
+    final base = sketch('sha256:base', 1, '[]', version: 1, updatedAt: 1);
+
+    test('changed on both: the newer drawing whole (its file, size and images together); the other for review', () {
+      // Here only the file changed; there the file and the images. Field by
+      // field would mix this file with those images.
+      final here = sketch('sha256:here', 5, '[]', updatedAt: 3);
+      final there = sketch('sha256:there', 7, '[{"hash":"sha256:img"}]', updatedAt: 2);
+      final m = mergeRecord('sketch', base, here, there, localDevice: 'a', remoteDevice: 'b');
+      expect((m.row['skch'], m.row['skchSize'], m.row['assets']), ('sha256:here', 5, '[]'));
+      expect(m.row['version'], 3);
+      final r = m.reviews.single;
+      expect((r.field, r.reason), ('*', SyncReviewReason.changedOnBoth));
+      expect(r.other, {'skch': 'sha256:there', 'skchSize': 7, 'assets': '[{"hash":"sha256:img"}]'});
+      final m2 = mergeRecord('sketch', base, there, here, localDevice: 'b', remoteDevice: 'a');
+      expect((m2.row['skch'], m2.row['assets']), ('sha256:here', '[]'), reason: 'the same on the other device');
+    });
+
+    test('changed on one side only: that side, no review', () {
+      final there = sketch('sha256:there', 7, '[]');
+      final m = mergeRecord('sketch', base, {...base}, there, localDevice: 'a', remoteDevice: 'b');
+      expect(m.row['skch'], 'sha256:there');
+      expect(m.reviews, isEmpty);
+    });
+
+    test('a revision is never mixed: a trimmed one (blank and deleted) wins over the same one kept', () {
+      Map<String, dynamic> rev({String skch = 'sha256:x', int size = 3, int? deletedAt}) => {
+            'id': 'r', 'workspaceId': 'w', 'ownerId': 'o', 'version': deletedAt == null ? 1 : 2, 'createdAt': 0, 'updatedAt': 1,
+            'deletedAt': deletedAt, 'deletedBy': null, 'sketchId': 's', 'sketchVersion': 2, 'skch': skch, 'skchSize': size,
+            'assets': '[]', 'reason': 'autosave', 'deviceId': 'a',
+          };
+      final kept = rev(), trimmed = rev(skch: '', size: 0, deletedAt: 5);
+      // Changed differently on both sides (only a damaged or forged copy
+      // can be): one side whole, never this file with that reason.
+      final a = {...rev(), 'skch': 'sha256:a', 'version': 2}, b = {...rev(), 'reason': 'save', 'version': 2};
+      final mixed = mergeRecord('sketchRevision', rev(), a, b, localDevice: 'a', remoteDevice: 'b').row;
+      expect([a, b].any((s) => s['skch'] == mixed['skch'] && s['reason'] == mixed['reason']), isTrue, reason: '$mixed');
+      for (final (l, r) in [(kept, trimmed), (trimmed, kept)]) {
+        final m = mergeRecord('sketchRevision', kept, l, r, localDevice: 'a', remoteDevice: 'b');
+        expect((m.row['skch'], m.row['deletedAt']), ('', 5));
+        expect(m.reviews, isEmpty);
+      }
+    });
+  });
 }

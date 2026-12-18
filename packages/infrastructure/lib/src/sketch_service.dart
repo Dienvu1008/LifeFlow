@@ -190,10 +190,12 @@ class DriftSketchService implements SketchService, SketchQueries {
   /// here never fails a save: the history is only longer.
   Future<void> _prune(String id) async {
     try {
-      final rows = await (db.select(db.sketchRevisions)..where((r) => r.sketchId.equals(id))).get();
-      if (SketchCommandHandler.prunable(rows, keep: retention.keepAutosaves, maxAge: retention.maxAge, now: clock.now().utc).isEmpty) return;
       final row = await (db.select(db.sketchDocuments)..where((s) => s.id.equals(id))).getSingleOrNull();
       if (row == null) return;
+      final rows = await (db.select(db.sketchRevisions)..where((r) => r.sketchId.equals(id))).get();
+      if (SketchCommandHandler.prunable(rows, keep: retention.keepAutosaves, maxAge: retention.maxAge, now: clock.now().utc, current: row.skch).isEmpty) {
+        return;
+      }
       await _run(
         'PruneSketchHistory',
         {'op': 'prune', 'id': id, 'keep': retention.keepAutosaves, 'maxAgeDays': retention.maxAge.inDays},

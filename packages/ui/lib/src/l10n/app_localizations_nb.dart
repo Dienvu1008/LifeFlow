@@ -3198,6 +3198,10 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
+  String get syReviewSketch =>
+      'Begge enhetene endret denne tegningen. Den nyeste vises; den andre beholdes i skissens historikk som en konfliktkopi.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override
@@ -3586,6 +3590,7 @@ class AppLocalizationsNb extends AppLocalizations {
         'aiSession': 'Assistentøkt',
         'aiMessage': 'Assistentmelding',
         'aiProposal': 'Assistentforslag',
+        'sketch': 'Skisse',
         'other': 'Element',
       },
     );

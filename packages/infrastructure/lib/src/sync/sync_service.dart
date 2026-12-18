@@ -406,13 +406,23 @@ Future<SyncReviewView> syncReviewViewOf(AppDatabase db, SyncReviewRow r) async {
     kept = text(kept);
     other = text(other);
   }
+  // S5-4a (ADR-0157): a sketch's two drawings are files, not text: the page
+  // says so and its History shows both (the other is a conflict copy). Its
+  // title is its catalog entry's.
+  String? title;
+  if (r.kind == 'sketch') {
+    kept = other = null;
+    title = (await (db.select(db.documents)..where((d) => d.id.equals(r.recordId))).getSingleOrNull())?.title;
+  } else {
+    title = await _titleOf(db, row);
+  }
   return SyncReviewView(
     id: r.id,
     recordKind: r.kind,
     recordId: r.recordId,
     reason: reason,
     field: r.field,
-    title: await _titleOf(db, row),
+    title: title,
     kept: reason == SyncReviewKind.changedOnBoth ? describeReviewValue(kept, against: other) : '',
     other: reason == SyncReviewKind.changedOnBoth ? describeReviewValue(other, against: kept) : '',
     canTakeOther: reason == SyncReviewKind.changedOnBoth && row != null && row['deletedAt'] == null,

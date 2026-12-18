@@ -20,30 +20,6 @@ String? sketchRowsError(Map<String, List<Map<String, dynamic>>> records) {
   };
   final sketchIds = <String>{};
 
-  /// A file reference: a hash, or empty on a row deleted for good.
-  String? fileError(Map<String, dynamic> r, String what) {
-    final skch = r['skch'];
-    final size = r['skchSize'];
-    if (skch is! String || size is! int) return 'a $what names its file wrongly';
-    if (skch.isEmpty) {
-      return r['deletedAt'] != null && size == 0 ? null : 'a $what has no file but is not deleted';
-    }
-    if (!_hash.hasMatch(skch) || size < 1 || size > maxAttachmentBytes) return 'a $what names a file wrongly';
-    final assets = r['assets'];
-    if (assets is! String) return 'a $what has unreadable images';
-    try {
-      final list = jsonDecode(assets);
-      if (list is! List) return 'a $what has unreadable images';
-      for (final a in list) {
-        final h = a is Map ? a['hash'] : a;
-        if (h is! String || !_hash.hasMatch(h)) return 'a $what names an image wrongly';
-      }
-    } on FormatException {
-      return 'a $what has unreadable images';
-    }
-    return null;
-  }
-
   for (final s in sketches) {
     final id = s['id'] as String;
     sketchIds.add(id);
@@ -52,19 +28,54 @@ String? sketchRowsError(Map<String, List<Map<String, dynamic>>> records) {
       return 'a sketch is the content of a document that is not a sketch';
     }
     if (s['workspaceId'] != entry['workspaceId']) return 'a sketch is in another workspace than its entry';
-    if (fileError(s, 'sketch') case final why?) return why;
+    if (sketchRowError('sketch', s) case final why?) return why;
   }
   for (final r in revisions) {
-    if (!sketchRevisionReasons.contains(r['reason']) && r['reason'] != 'conflict') return 'a sketch revision has an unknown reason';
-    final v = r['sketchVersion'];
-    if (v is! int || v < 1) return 'a sketch revision has no version';
-    if (fileError(r, 'sketch revision') case final why?) return why;
+    if (sketchRowError('sketchRevision', r) case final why?) return why;
+
   }
   // Every sketch entry has its content (a purged one has its blank row).
   for (final d in documents.values) {
     if (documentKindOfStored(d['body'] as String) == DocumentKind.sketch && !sketchIds.contains(d['id'])) {
       return 'a sketch has no content';
     }
+  }
+  return null;
+}
+
+/// S5-4a (ADR-0157): why one row of a sketch ([kind] `sketch` or
+/// `sketchRevision`) is not as a command writes it, or null. A file and an
+/// export are checked with it, and so is every row a sync pulls.
+String? sketchRowError(String kind, Map<String, dynamic> r) {
+  if (kind == 'sketchRevision') {
+    if (!sketchRevisionReasons.contains(r['reason']) && r['reason'] != 'conflict') return 'a sketch revision has an unknown reason';
+    final v = r['sketchVersion'];
+    if (v is! int || v < 1) return 'a sketch revision has no version';
+    if (r['sketchId'] is! String) return 'a sketch revision is of no sketch';
+  }
+  return _fileError(r, kind == 'sketch' ? 'sketch' : 'sketch revision');
+}
+
+/// A file reference: a hash, or empty on a row deleted for good.
+String? _fileError(Map<String, dynamic> r, String what) {
+  final skch = r['skch'];
+  final size = r['skchSize'];
+  if (skch is! String || size is! int) return 'a $what names its file wrongly';
+  if (skch.isEmpty) {
+    return r['deletedAt'] != null && size == 0 ? null : 'a $what has no file but is not deleted';
+  }
+  if (!_hash.hasMatch(skch) || size < 1 || size > maxAttachmentBytes) return 'a $what names a file wrongly';
+  final assets = r['assets'];
+  if (assets is! String) return 'a $what has unreadable images';
+  try {
+    final list = jsonDecode(assets);
+    if (list is! List) return 'a $what has unreadable images';
+    for (final a in list) {
+      final h = a is Map ? a['hash'] : a;
+      if (h is! String || !_hash.hasMatch(h)) return 'a $what names an image wrongly';
+    }
+  } on FormatException {
+    return 'a $what has unreadable images';
   }
   return null;
 }

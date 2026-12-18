@@ -5660,6 +5660,12 @@ abstract class AppLocalizations {
   /// **'This export will be about {mb} MB, more than the {limit} MB a restore takes. You can save it, but this version cannot restore it. Continue?'**
   String dataExportOverLimit(int limit, int mb);
 
+  /// No description provided for @syReviewSketch.
+  ///
+  /// In en, this message translates to:
+  /// **'Both devices changed this drawing. The newer one is shown; the other is kept in the sketch\'s History as a conflict copy.'**
+  String get syReviewSketch;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:
@@ -6293,7 +6299,7 @@ abstract class AppLocalizations {
   /// No description provided for @syRecordKind.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, task{Task} event{Event} taskList{List} calendar{Calendar} schedule{Schedule} reminder{Reminder} exception{Change to one occurrence} goal{Goal} milestone{Milestone} goalLink{Goal link} focusSession{Focus session} periodResult{Habit result} workspaceSettings{Settings} document{Document} documentRevision{Document version} documentLink{Document link} aiSession{Assistant session} aiMessage{Assistant message} aiProposal{Assistant proposal} other{Item}}'**
+  /// **'{kind, select, task{Task} event{Event} taskList{List} calendar{Calendar} schedule{Schedule} reminder{Reminder} exception{Change to one occurrence} goal{Goal} milestone{Milestone} goalLink{Goal link} focusSession{Focus session} periodResult{Habit result} workspaceSettings{Settings} document{Document} documentRevision{Document version} documentLink{Document link} aiSession{Assistant session} aiMessage{Assistant message} aiProposal{Assistant proposal} sketch{Sketch} other{Item}}'**
   String syRecordKind(String kind);
 
   /// No description provided for @syRecordOf.

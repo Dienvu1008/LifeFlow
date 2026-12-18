@@ -190,10 +190,15 @@ class SketchCommandHandler implements CommandHandler {
   /// and every revision that is not an autosave (a save on purpose, a restore,
   /// a conflict copy). Of the autosaves the latest [keep] are kept, and none
   /// older than [maxAge].
-  static List<SketchRevisionRow> prunable(List<SketchRevisionRow> all, {required int keep, required Duration maxAge, required DateTime now}) {
+  ///
+  /// S5-4a (ADR-0157): nor a revision of the drawing the sketch shows now
+  /// ([current], its file): after a sync the highest-numbered revision can be
+  /// the other side's conflict copy, not the drawing shown.
+  static List<SketchRevisionRow> prunable(List<SketchRevisionRow> all,
+      {required int keep, required Duration maxAge, required DateTime now, String? current}) {
     final live = [...all.where((r) => r.deletedAt == null)]..sort((a, b) => b.sketchVersion.compareTo(a.sketchVersion));
     if (live.isEmpty) return const [];
-    final autosaves = [for (final r in live.skip(1)) if (r.reason == 'autosave') r];
+    final autosaves = [for (final r in live.skip(1)) if (r.reason == 'autosave' && r.skch != current) r];
     final cutoff = now.subtract(maxAge);
     return [
       for (final (i, r) in autosaves.indexed)
@@ -206,7 +211,7 @@ class SketchCommandHandler implements CommandHandler {
     final days = cmd.payload['maxAgeDays'];
     if (keep is! int || keep < 1 || days is! int || days < 1) throw DomainRejection('a history keeps at least one autosave, for at least a day');
     final rows = await (db.select(db.sketchRevisions)..where((r) => r.sketchId.equals(id))).get();
-    final gone = prunable(rows, keep: keep, maxAge: Duration(days: days), now: now);
+    final gone = prunable(rows, keep: keep, maxAge: Duration(days: days), now: now, current: sketch.skch);
     if (gone.isEmpty) throw DomainRejection('nothing to prune');
     final by = cmd.actor.toString();
     for (final r in gone) {

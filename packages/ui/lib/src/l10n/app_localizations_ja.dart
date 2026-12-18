@@ -3118,6 +3118,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get syReviewSketch =>
+      '両方の端末でこの図が変更されました。新しい方を表示しています。もう一方は競合コピーとしてスケッチの履歴に残っています。';
+
+  @override
   String get navGoals => '目標';
 
   @override
@@ -3490,6 +3494,7 @@ class AppLocalizationsJa extends AppLocalizations {
         'aiSession': 'アシスタントのセッション',
         'aiMessage': 'アシスタントのメッセージ',
         'aiProposal': 'アシスタントの提案',
+        'sketch': 'スケッチ',
         'other': '項目',
       },
     );

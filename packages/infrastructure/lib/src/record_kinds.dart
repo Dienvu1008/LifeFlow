@@ -170,7 +170,8 @@ final List<RecordKind> recordKinds = [
   _kind('documentPin', 'documentPins', (db) => db.documentPins, DocumentPinRow.fromJson,
       (d) => d.toCompanion(false)),
   // S5-2 (schema v30, ADR-0150): a sketch's content after its catalog entry (a
-  // document), its revisions after it. Restricted: never leaves the device.
+  // document), its revisions after it. S5-4a (ADR-0157): they sync, as a
+  // document does; they stay personal (never in a space) and AI never reads them.
   _kind('sketch', 'sketchDocuments', (db) => db.sketchDocuments, SketchRecord.fromJson, (d) => d.toCompanion(false)),
   _kind('sketchRevision', 'sketchRevisions', (db) => db.sketchRevisions, SketchRevisionRow.fromJson, (d) => d.toCompanion(false)),
   // P06 T3 (schema v18, ADR-0082; the owner's D7): the assistant's history,
@@ -290,10 +291,12 @@ const kindClasses = <String, DataClassification>{
   'documentLink': DataClassification.personal,
   // UX25 (ADR-0141): when a document is to be read, as an extra time.
   'documentPin': DataClassification.personal,
-  // S5-2 (ADR-0150): a drawing, as a document's body; and Restricted until binary
-  // sync (S5-4), so no sync, space move or AI request ever takes it.
-  'sketch': DataClassification.restricted,
-  'sketchRevision': DataClassification.restricted,
+  // S5-2 (ADR-0150): a drawing, as a document's body. S5-4a (ADR-0157):
+  // Confidential, as a document and its revisions, so it syncs (end to end
+  // encrypted). It stays personal and out of AI by [isSketchRecord], not by
+  // its class.
+  'sketch': DataClassification.confidential,
+  'sketchRevision': DataClassification.confidential,
   // P06 T3 (ADR-0082; D7): what a person asked, what the assistant said and
   // proposed hold their notes and documents: Confidential, as notes.
   'aiSession': DataClassification.confidential,
@@ -308,10 +311,16 @@ DataClassification dataClassOf(String kind, Row row) {
   final c = kindClasses[kind];
   if (c == null) return DataClassification.restricted;
   if (kind == 'measurement' && !personalMeasurementSources.contains(row['source'])) return DataClassification.restricted;
-  // S5-2 (ADR-0150): a sketch's catalog entry and its saved copies stay on the
-  // device with the drawing (the entry is a document whose body says so).
-  if ((kind == 'document' || kind == 'documentRevision') && row['body'] is String && documentKindOfStored(row['body'] as String) == DocumentKind.sketch) {
-    return DataClassification.restricted;
-  }
   return c;
+}
+
+/// S5-4a (ADR-0157): whether [row] of [kind] is a sketch's: its content, a
+/// revision, or its catalog entry and that entry's saved copies (documents
+/// whose body says sketch). A sketch stays personal (it never moves into a
+/// shared space) and the assistant never reads it, whatever its class.
+bool isSketchRecord(String kind, Row row) {
+  if (kind == 'sketch' || kind == 'sketchRevision') return true;
+  if (kind != 'document' && kind != 'documentRevision') return false;
+  final body = row['body'];
+  return body is String && documentKindOfStored(body) == DocumentKind.sketch;
 }
