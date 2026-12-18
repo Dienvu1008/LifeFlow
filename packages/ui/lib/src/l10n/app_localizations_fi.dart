@@ -3137,6 +3137,47 @@ class AppLocalizationsFi extends AppLocalizations {
   String get skNotSavedBanner => 'Ei tallennettu: joitakin kuvia puuttuu.';
 
   @override
+  String get skExportPng => 'Vie PNG-tiedostona';
+
+  @override
+  String get skExportSkch => 'Vie Sketch-tiedostona';
+
+  @override
+  String get skExportSizeTitle => 'Valitse koko';
+
+  @override
+  String skExportSize(String scale, int width, int height) {
+    return '$scale× · $width × $height px';
+  }
+
+  @override
+  String skExportTooBig(int limit, int side) {
+    return 'Liian suuri: yli $side px sivulla tai $limit Mt pikseleitä';
+  }
+
+  @override
+  String get skExportEmpty => 'Ei viedä mitään: luonnos on tyhjä.';
+
+  @override
+  String get skExportFailed => 'Vienti ei onnistunut.';
+
+  @override
+  String get skExportBigTitle => 'Suuri tiedosto';
+
+  @override
+  String skExportBigBody(int mb) {
+    return 'Tiedoston koko on noin $mb Mt. Se luodaan muistissa ja voi kestää hetken. Jatketaanko?';
+  }
+
+  @override
+  String get skExportContinue => 'Vie';
+
+  @override
+  String skExportFileTooBig(int limit, int mb) {
+    return 'Liian suuri vietäväksi: noin $mb Mt; enintään $limit Mt.';
+  }
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

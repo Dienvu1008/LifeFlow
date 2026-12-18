@@ -50,6 +50,7 @@ import '../screens/tasks_screen.dart' show showTextDialog;
 import 'mind_map_page.dart' show MindMapDocumentEditor, MindMapExportFormat, MindMapPageHandle, exportMindMap;
 import 'flowchart_page.dart' show FlowchartDocumentEditor, FlowchartExportFormat, FlowchartPageHandle, exportFlowchart;
 import 'sketch_history_page.dart' show SketchHistoryPage;
+import 'sketch_export.dart' show exportSketchFile, exportSketchPng;
 import 'sketch_page.dart' show SketchDocumentEditor, SketchPageHandle;
 import 'document_preview.dart';
 import 'quill_adapter.dart';
@@ -1005,7 +1006,26 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
         context,
         d,
         canEdit,
-        exports: const [],
+        exports: [
+          MenuOption(
+            key: const ValueKey('sk-export-png'),
+            label: context.l10n.skExportPng,
+            icon: Icons.image_outlined,
+            onSelected: () {
+              final now = _sketch.controller;
+              if (now != null) exportSketchPng(context, ref, now, d.title);
+            },
+          ),
+          MenuOption(
+            key: const ValueKey('sk-export-skch'),
+            label: context.l10n.skExportSkch,
+            icon: Icons.draw_outlined,
+            onSelected: () {
+              final now = _sketch.controller;
+              if (now != null) exportSketchFile(context, ref, now, d.title);
+            },
+          ),
+        ],
         editor: SketchDocumentEditor(key: ValueKey('sketch-${d.id}-$_sketchEpoch'), doc: d, readOnly: _viewOnly || d.isTrashed, handle: _sketch),
       );
 

@@ -3040,6 +3040,47 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skNotSavedBanner => '未保存：部分图片缺失。';
 
   @override
+  String get skExportPng => '导出为 PNG';
+
+  @override
+  String get skExportSkch => '导出为 Sketch 文件';
+
+  @override
+  String get skExportSizeTitle => '选择尺寸';
+
+  @override
+  String skExportSize(String scale, int width, int height) {
+    return '$scale× · $width × $height px';
+  }
+
+  @override
+  String skExportTooBig(int limit, int side) {
+    return '太大：边长超过 $side 像素或像素数据超过 $limit MB';
+  }
+
+  @override
+  String get skExportEmpty => '没有可导出的内容：草图为空。';
+
+  @override
+  String get skExportFailed => '无法导出。';
+
+  @override
+  String get skExportBigTitle => '大文件';
+
+  @override
+  String skExportBigBody(int mb) {
+    return '此文件约 $mb MB。它在内存中生成，可能需要一些时间。要继续吗？';
+  }
+
+  @override
+  String get skExportContinue => '导出';
+
+  @override
+  String skExportFileTooBig(int limit, int mb) {
+    return '太大无法导出：约 $mb MB；上限为 $limit MB。';
+  }
+
+  @override
   String get navGoals => '目标';
 
   @override

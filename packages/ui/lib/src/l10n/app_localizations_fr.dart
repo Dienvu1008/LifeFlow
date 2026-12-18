@@ -3154,6 +3154,47 @@ class AppLocalizationsFr extends AppLocalizations {
   String get skNotSavedBanner => 'Non enregistré : des images manquent.';
 
   @override
+  String get skExportPng => 'Exporter en PNG';
+
+  @override
+  String get skExportSkch => 'Exporter en fichier Sketch';
+
+  @override
+  String get skExportSizeTitle => 'Choisir une taille';
+
+  @override
+  String skExportSize(String scale, int width, int height) {
+    return '$scale× · $width × $height px';
+  }
+
+  @override
+  String skExportTooBig(int limit, int side) {
+    return 'Trop grand : plus de $side px par côté ou $limit Mo de pixels';
+  }
+
+  @override
+  String get skExportEmpty => 'Rien à exporter : le croquis est vide.';
+
+  @override
+  String get skExportFailed => 'L\'export n\'a pas pu être fait.';
+
+  @override
+  String get skExportBigTitle => 'Un gros fichier';
+
+  @override
+  String skExportBigBody(int mb) {
+    return 'Ce fichier fera environ $mb Mo. Il est créé en mémoire et peut prendre du temps. Continuer ?';
+  }
+
+  @override
+  String get skExportContinue => 'Exporter';
+
+  @override
+  String skExportFileTooBig(int limit, int mb) {
+    return 'Trop gros pour l\'export : environ $mb Mo ; le maximum est $limit Mo.';
+  }
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

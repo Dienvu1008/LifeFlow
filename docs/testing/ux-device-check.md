@@ -295,3 +295,7 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 244 | Both | In History, open a version that has a photo; Restore this version | The version shows its photo; restored, the sketch has the photo again as a new version | **auto + anh** |
 | 245 | Both | Export everything to a .zip and restore it on a clean install | The sketch comes back with its photos | **auto (export_archive_test) + anh** |
 | 246 | Android | Insert a photo from the gallery and one just taken with the camera; a sketch with several 12 MP photos | The picker returns them; the sketch opens and saves without the app closing or becoming slow (memory is not measured) | **anh** |
+| 247 | Both | A sketch with a few strokes: menu, Export as PNG, choose 2× | The file is saved where you choose; it opens as a white page with the drawing, at the size listed | **auto (sketch_export_test) + anh** |
+| 248 | Both | A very large sketch (strokes spread far apart): Export as PNG | Sizes that are too large are listed as such and cannot be chosen; the others work; the app does not close | **auto + anh** |
+| 249 | Android | The largest PNG the list allows, on the phone | It is made, or the app is left open and says it could not; note the size at which the phone fails (the limits are not measured) | **anh** |
+| 250 | Both | A sketch with photos: Export as Sketch file; open the file in the Sketch app or import it | The photos are in the file; with a photo missing, the question comes first | **auto + anh** |

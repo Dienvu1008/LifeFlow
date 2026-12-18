@@ -28,6 +28,9 @@ const sketchIdleSave = Duration(seconds: 2);
 /// (before a rename, the trash, a move).
 class SketchPageHandle {
   Future<void> Function()? flush;
+
+  /// The editor, for the exports (S5-3e); null until the sketch is open.
+  SketchEditorController? controller;
 }
 
 /// Why a sketch cannot be opened.
@@ -87,6 +90,7 @@ class _SketchDocumentEditorState extends ConsumerState<SketchDocumentEditor> wit
         if (!mounted) return;
         _kept = loaded.kept;
         c = SketchEditorController(document: loaded.document);
+        widget.handle.controller = c;
       } on se.UnsupportedFormatVersion {
         problem = _Problem.newer;
       } on se.UnsupportedFeature {
@@ -223,6 +227,7 @@ class _SketchDocumentEditorState extends ConsumerState<SketchDocumentEditor> wit
       }
     }
     widget.handle.flush = null;
+    widget.handle.controller = null;
     c?.dispose();
     super.dispose();
   }

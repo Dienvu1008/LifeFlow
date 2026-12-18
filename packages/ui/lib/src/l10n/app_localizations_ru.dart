@@ -3159,6 +3159,47 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не сохранено: некоторые изображения отсутствуют.';
 
   @override
+  String get skExportPng => 'Экспорт в PNG';
+
+  @override
+  String get skExportSkch => 'Экспорт в файл Sketch';
+
+  @override
+  String get skExportSizeTitle => 'Выберите размер';
+
+  @override
+  String skExportSize(String scale, int width, int height) {
+    return '$scale× · $width × $height px';
+  }
+
+  @override
+  String skExportTooBig(int limit, int side) {
+    return 'Слишком большой: больше $side px по стороне или $limit МБ пикселей';
+  }
+
+  @override
+  String get skExportEmpty => 'Нечего экспортировать: набросок пуст.';
+
+  @override
+  String get skExportFailed => 'Не удалось выполнить экспорт.';
+
+  @override
+  String get skExportBigTitle => 'Большой файл';
+
+  @override
+  String skExportBigBody(int mb) {
+    return 'Файл будет около $mb МБ. Он создаётся в памяти и может занять время. Продолжить?';
+  }
+
+  @override
+  String get skExportContinue => 'Экспортировать';
+
+  @override
+  String skExportFileTooBig(int limit, int mb) {
+    return 'Слишком большой для экспорта: около $mb МБ; максимум $limit МБ.';
+  }
+
+  @override
   String get navGoals => 'Цели';
 
   @override

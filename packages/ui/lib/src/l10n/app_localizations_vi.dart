@@ -3119,6 +3119,47 @@ class AppLocalizationsVi extends AppLocalizations {
   String get skNotSavedBanner => 'Chưa lưu: một số ảnh bị thiếu.';
 
   @override
+  String get skExportPng => 'Xuất ra PNG';
+
+  @override
+  String get skExportSkch => 'Xuất ra tệp Sketch';
+
+  @override
+  String get skExportSizeTitle => 'Chọn kích thước';
+
+  @override
+  String skExportSize(String scale, int width, int height) {
+    return '$scale× · $width × $height px';
+  }
+
+  @override
+  String skExportTooBig(int limit, int side) {
+    return 'Quá lớn: vượt $side px mỗi cạnh hoặc $limit MB điểm ảnh';
+  }
+
+  @override
+  String get skExportEmpty => 'Không có gì để xuất: bản phác thảo đang trống.';
+
+  @override
+  String get skExportFailed => 'Không thể xuất được.';
+
+  @override
+  String get skExportBigTitle => 'Một tệp lớn';
+
+  @override
+  String skExportBigBody(int mb) {
+    return 'Tệp này khoảng $mb MB. Nó được tạo trong bộ nhớ và có thể mất một lúc. Tiếp tục?';
+  }
+
+  @override
+  String get skExportContinue => 'Xuất';
+
+  @override
+  String skExportFileTooBig(int limit, int mb) {
+    return 'Quá lớn để xuất: khoảng $mb MB; tối đa $limit MB.';
+  }
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override
