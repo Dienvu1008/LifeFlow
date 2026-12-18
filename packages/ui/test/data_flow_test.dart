@@ -1,4 +1,5 @@
 // Export / restore in the UI (UC-20a, OQ-DATA-3 option a, GS-20).
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:application/application.dart';
@@ -49,7 +50,7 @@ void main() {
 
       await tester.tap(find.widgetWithText(FilledButton, 'Export'));
       await tester.pumpAndSettle();
-      expect(w.calls, ['export', 'save:lifeflow-test-2026-11-07.lifeflow.json']);
+      expect(w.calls, ['estimate', 'export', 'save:lifeflow-test-2026-11-07.lifeflow.json']);
       expect(find.text('Exported 2 tasks.'), findsOneWidget);
     });
 
@@ -61,7 +62,7 @@ void main() {
       expect(find.textContaining('documents with all their versions'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Export'));
       await tester.pumpAndSettle();
-      expect(w.calls, ['export', 'saveBytes:lifeflow-test-2026-11-07.lifeflow.zip']);
+      expect(w.calls, ['estimate', 'export', 'saveFrom:lifeflow-test-2026-11-07.lifeflow.zip', 'discard:fake://exports/1.zip']);
       expect(w.savedFiles['lifeflow-test-2026-11-07.lifeflow.zip'], [0x50, 0x4b, 0x03, 0x04]);
     });
 
@@ -117,7 +118,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
       await tester.pumpAndSettle();
-      expect(w.calls, ['pick', 'inspect:x']);
+      expect(w.calls, ['pick', 'inspect:x', 'release:fake://picked/export']);
       expect(w.profiles, hasLength(1));
     });
   });
@@ -316,6 +317,98 @@ void main() {
       await tester.tap(find.text('Restore from a file'));
       await tester.pumpAndSettle();
       expect(find.text('The file could not be read.'), findsOneWidget);
+    });
+  });
+  // S5-3f (ADR-0156): the .zip on disk; a large export is said first.
+  group('S5-3f: a large export, and the files on disk', () {
+    Future<void> startExport(WidgetTester tester, FakeWorld w) async {
+      await openProfiles(tester, w);
+      await tester.tap(find.text('Export this profile'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Export'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('at 100 MB nothing is asked; above it the size is said, and Export goes on', (tester) async {
+      final w = world()
+        ..exportEstimate = 100 * 1024 * 1024
+        ..exportArchive = Uint8List.fromList([0x50, 0x4b, 0x03, 0x04]);
+      await startExport(tester, w);
+      expect(find.byKey(const Key('data-export-big')), findsNothing, reason: 'exactly 100 MB');
+      expect(w.calls, contains('saveFrom:lifeflow-test-2026-11-07.lifeflow.zip'));
+      final w2 = world()
+        ..exportEstimate = 100 * 1024 * 1024 + 1
+        ..exportArchive = Uint8List.fromList([0x50, 0x4b, 0x03, 0x04]);
+      await startExport(tester, w2);
+      expect(find.byKey(const Key('data-export-big')), findsOneWidget);
+      expect(find.textContaining('about 101 MB'), findsOneWidget);
+      expect(w2.calls, ['estimate'], reason: 'nothing is written before the answer');
+      await tester.tap(find.byKey(const Key('data-export-big-go')));
+      await tester.pumpAndSettle();
+      expect(w2.calls, ['estimate', 'export', 'saveFrom:lifeflow-test-2026-11-07.lifeflow.zip', 'discard:fake://exports/1.zip']);
+    });
+
+    testWidgets('Cancel on the size: nothing is written and it is said', (tester) async {
+      final w = world()..exportEstimate = 500 * 1024 * 1024;
+      await startExport(tester, w);
+      await tester.tap(find.text('Cancel').last);
+      await tester.pumpAndSettle();
+      expect(w.calls, ['estimate']);
+      expect(find.text('Export cancelled. Nothing was saved.'), findsOneWidget);
+    });
+
+    testWidgets('above the restore limit the person is told it cannot be restored here', (tester) async {
+      final w = world()..exportEstimate = maxExportFileBytes + 1;
+      await startExport(tester, w);
+      expect(find.textContaining('more than the 2048 MB a restore takes'), findsOneWidget);
+    });
+
+    testWidgets('a cancelled save still removes the archive from the app\'s folder', (tester) async {
+      final w = world()
+        ..exportArchive = Uint8List.fromList([0x50, 0x4b, 0x03, 0x04])
+        ..saveResult = false;
+      await startExport(tester, w);
+      expect(w.calls.last, 'discard:fake://exports/1.zip');
+      expect(w.fakeFiles, isEmpty);
+      expect(find.text('Export cancelled. Nothing was saved.'), findsOneWidget);
+    });
+
+    testWidgets('the file picked is let go after a restore, and after one that is cancelled', (tester) async {
+      final w = world()..pickResult = 'x';
+      await openProfiles(tester, w);
+      await tester.tap(find.text('Restore from a file'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Restore'));
+      await tester.pumpAndSettle();
+      expect(w.calls, ['pick', 'inspect:x', 'restore:x:-'], reason: 'kept while the result is shown');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(w.calls, ['pick', 'inspect:x', 'restore:x:-', 'release:fake://picked/export']);
+      expect(w.fakeFiles, isEmpty);
+    });
+
+    testWidgets('while it works, a note says so and cannot be dismissed', (tester) async {
+      final w = world();
+      final gate = Completer<int>();
+      w.estimateGate = gate;
+      await openProfiles(tester, w);
+      await tester.tap(find.text('Export this profile'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Export'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const Key('data-busy')), findsOneWidget);
+      expect(find.text('Preparing the export…'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pump();
+      expect(find.byKey(const Key('data-busy')), findsOneWidget, reason: 'not dismissed by a tap outside');
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.byKey(const Key('data-busy')), findsOneWidget, reason: 'nor by Back');
+      gate.complete(1000);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('data-busy')), findsNothing);
+      expect(w.calls, contains('export'));
     });
   });
 }

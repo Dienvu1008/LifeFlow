@@ -1,4 +1,6 @@
 // P01 T7/T7b: export / restore for the UI (UC-20a, ADR-0025).
+import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:application/application.dart';
@@ -45,23 +47,76 @@ class DriftDataTransferService implements DataTransferService {
     final name = 'lifeflow-${_slug(profile?.displayName ?? '')}-${_date(now)}.lifeflow';
     // P05a T9 (C11, ADR-0074): the files its documents name, when they are
     // on this device, go beside it in a .zip; without any, plain JSON.
-    final files = profile == null ? const <String, Uint8List>{} : await _filesNamedIn(personal, profile.profileId.value);
-    if (files.isEmpty) return ExportFile(suggestedName: '$name.json', contents: text, taskCount: taskCount);
+    if (profile == null) return ExportFile(suggestedName: '$name.json', contents: text, taskCount: taskCount);
+    final store = _attachmentsOf(profile.profileId.value);
+    final here = <String>[];
+    for (final h in await _hashesNamedIn(personal)) {
+      if (await store.availability(h) == AttachmentAvailability.here) here.add(h);
+    }
+    if (here.isEmpty) return ExportFile(suggestedName: '$name.json', contents: text, taskCount: taskCount);
+    // S5-3f (ADR-0156): written to a file of the app's own folder one file at
+    // a time; only one file of the store is in memory at once.
+    final dir = _exportsDir()..createSync(recursive: true);
+    _clearExports(dir); // what an interrupted export left
+    final path = '${dir.path}${Platform.pathSeparator}${_uuid.v4()}.zip';
+    final count = await writeExportArchive(path, text, here, (h) async => (await store.open(h)).bytes);
     return ExportFile(
       suggestedName: '$name.zip',
       contents: text,
       taskCount: taskCount,
-      archive: buildExportArchive(text, files),
-      fileCount: files.length,
+      archivePath: path,
+      archiveBytes: File(path).lengthSync(),
+      fileCount: count,
     );
+  }
+
+  /// Where exports are written before the person saves them: the app's own
+  /// folder, never a shared one (an export is the data in the clear).
+  Directory _exportsDir() => Directory('${directory.baseDir.path}${Platform.pathSeparator}exports');
+
+  void _clearExports(Directory dir) {
+    if (!dir.existsSync()) return;
+    for (final e in dir.listSync()) {
+      try {
+        e.deleteSync(recursive: true);
+      } on FileSystemException {
+        // in use (being saved): left for the next export
+      }
+    }
+  }
+
+  @override
+  Future<void> discardExport(ExportFile file) async {
+    final p = file.archivePath;
+    if (p == null) return;
+    final f = File(p);
+    // Only a file of the exports folder is ever removed here.
+    if (f.parent.absolute.path != _exportsDir().absolute.path) return;
+    if (f.existsSync()) f.deleteSync();
+  }
+
+  @override
+  Future<int> estimateExport() async {
+    final profile = await ProfileStore(db).getActiveProfile();
+    final text = await ProfileExport.build(db, now: _clock());
+    var total = utf8.encode(text).length;
+    if (profile == null) return total;
+    final store = _attachmentsOf(profile.profileId.value);
+    for (final h in await _hashesNamedIn(await ProfileStore(db).personalWorkspaceId())) {
+      final n = await store.sizeOf(h);
+      // An entry's own header and its line in the directory, each with its
+      // 76-character name: 30 + 46 + 2 x 76 = 228 bytes; rounded up.
+      if (n != null) total += n + 256;
+    }
+    return total;
   }
 
   DriftAttachmentService _attachmentsOf(String profileId, {AppDatabase? store}) =>
       DriftAttachmentService(store, folder: directory.attachmentsDir(profileId), keys: directory.attachmentKeys(profileId));
 
-  /// The readable files of this device that the documents and revisions of
-  /// [workspaceId] name, by hash.
-  Future<Map<String, Uint8List>> _filesNamedIn(String? workspaceId, String profileId) async {
+  /// The files the documents, revisions, tasks, events and sketches of
+  /// [workspaceId] name, by hash (whether they are on this device or not).
+  Future<Set<String>> _hashesNamedIn(String? workspaceId) async {
     if (workspaceId == null) return const {};
     final named = <String>{};
     for (final table in const ['documents', 'document_revisions']) {
@@ -86,23 +141,46 @@ class DriftDataTransferService implements DataTransferService {
     }
     // S5-2 (ADR-0150): the files of its sketches (current, revisions, images).
     named.addAll(await sketchFileHashes(db, workspaceId: workspaceId));
-    final files = _attachmentsOf(profileId);
-    final out = <String, Uint8List>{};
-    for (final h in named) {
-      final c = await files.open(h);
-      if (c.bytes != null) out[h] = c.bytes!;
-    }
-    return out;
+    return named;
   }
 
   @override
-  Future<RestorePreview> inspectFile(Uint8List file) async {
+  Future<RestorePreview> inspectFile(Uint8List file) => _inspect(() => ExportSource.openBytes(file));
+
+  @override
+  Future<RestorePreview> inspectPath(String path) => _inspect(() => ExportSource.openPath(path));
+
+  /// The preview of an export. S5-3f: every file of a `.zip` is read and
+  /// checked against its name here, one at a time, so a damaged file is said
+  /// before the person chooses anything.
+  Future<RestorePreview> _inspect(ExportSource Function() open) async {
+    final ExportSource s;
     try {
-      return await inspect(readExportFile(file).text);
+      s = open();
     } on ExportRejected catch (e) {
       return RestoreRejected(e.kind, e.message);
+    } on FileSystemException {
+      return const RestoreRejected(RestoreRejection.notAnExport, 'The file could not be read.');
+    }
+    try {
+      await s.verifyFiles();
+      return await inspect(s.text);
+    } on ExportRejected catch (e) {
+      return RestoreRejected(e.kind, e.message);
+    } on FileSystemException {
+      return const RestoreRejected(RestoreRejection.corrupted, 'The file could not be read.');
+    } finally {
+      s.close();
     }
   }
+
+  @override
+  Future<RestoreOutcome> restoreFile(Uint8List file, {RestoreChoice? choice}) =>
+      _restoreFrom(() => ExportSource.openBytes(file), choice: choice);
+
+  @override
+  Future<RestoreOutcome> restorePath(String path, {RestoreChoice? choice}) =>
+      _restoreFrom(() => ExportSource.openPath(path), choice: choice);
 
   /// S5-3 (ADR-0151): the files go in FIRST, the data after. A restore that
   /// writes the records and then fails to keep a file leaves records naming
@@ -112,59 +190,77 @@ class DriftDataTransferService implements DataTransferService {
   /// a person sees: if one cannot be kept, nothing has changed; if the data
   /// then fails, only unnamed files are left (the sweep takes them, and a new
   /// profile's folder and key are removed here).
-  @override
-  Future<RestoreOutcome> restoreFile(Uint8List file, {RestoreChoice? choice}) async {
-    final ({String text, Map<String, Uint8List> files}) read;
+  ///
+  /// S5-3f (ADR-0156): the files are read from the source one at a time, each
+  /// checked against its name, kept, and let go. A file found damaged half
+  /// way stops the restore as one that cannot be kept does.
+  Future<RestoreOutcome> _restoreFrom(ExportSource Function() open, {RestoreChoice? choice}) async {
+    final ExportSource src;
     try {
-      read = readExportFile(file);
+      src = open();
     } on ExportRejected catch (e) {
       return RestoreRejected(e.kind, e.message);
+    } on FileSystemException {
+      return const RestoreRejected(RestoreRejection.notAnExport, 'The file could not be read.');
     }
-    if (read.files.isEmpty) return restore(read.text, choice: choice);
-    final ParsedExport parsed;
     try {
-      parsed = _parse(read.text);
-    } on ExportRejected catch (e) {
-      return RestoreRejected(e.kind, e.message);
-    }
-    final t = await _target(parsed);
-    // Where the files belong: the profile the data goes to. Another profile
-    // of this device is refused by restore(), and an answer still to be given
-    // (into the open profile) is asked for first: nothing is written yet.
-    final String? target = switch (t.kind) {
-      _Target.newProfile => t.data.profileId,
-      _Target.active => choice == null ? null : (await ProfileStore(db).getActiveProfile())?.profileId.value,
-      _Target.other => null,
-    };
-    if (target == null) return restore(read.text, choice: choice);
-    final made = t.kind == _Target.newProfile && !directory.attachmentsDir(target).existsSync();
-    Future<void> cleanUp() async {
-      // A new profile's folder and key exist only for this restore.
-      if (!made) return;
-      final dir = directory.attachmentsDir(target);
-      if (dir.existsSync()) dir.deleteSync(recursive: true);
-      await directory.attachmentKeys(target).delete();
-    }
-
-    final store = _attachmentsOf(target);
-    for (final e in read.files.entries) {
-      // Kept under its hash; the name and type stay in the documents.
-      final r = await store.add(e.value, name: e.key.substring('sha256:'.length), mime: 'application/octet-stream');
-      if (r.ref == null) {
-        await cleanUp();
-        return const RestoreRejected(RestoreRejection.storage,
-            'The files could not be kept on this device. Nothing was changed.');
+      if (src.fileCount == 0) return await restore(src.text, choice: choice);
+      final ParsedExport parsed;
+      try {
+        parsed = _parse(src.text);
+      } on ExportRejected catch (e) {
+        return RestoreRejected(e.kind, e.message);
       }
+      final t = await _target(parsed);
+      // Where the files belong: the profile the data goes to. Another profile
+      // of this device is refused by restore(), and an answer still to be
+      // given (into the open profile) is asked for first: nothing is written.
+      final String? target = switch (t.kind) {
+        _Target.newProfile => t.data.profileId,
+        _Target.active => choice == null ? null : (await ProfileStore(db).getActiveProfile())?.profileId.value,
+        _Target.other => null,
+      };
+      if (target == null) return await restore(src.text, choice: choice);
+      final made = t.kind == _Target.newProfile && !directory.attachmentsDir(target).existsSync();
+      Future<void> cleanUp() async {
+        // A new profile's folder and key exist only for this restore.
+        if (!made) return;
+        final dir = directory.attachmentsDir(target);
+        if (dir.existsSync()) dir.deleteSync(recursive: true);
+        await directory.attachmentKeys(target).delete();
+      }
+
+      final store = _attachmentsOf(target);
+      var kept = true;
+      try {
+        await src.forEachFile((hash, bytes) async {
+          if (!kept) return;
+          // Kept under its hash; the name and type stay in the documents.
+          final r = await store.add(bytes, name: hash.substring('sha256:'.length), mime: 'application/octet-stream');
+          if (r.ref == null) kept = false;
+        });
+      } on ExportRejected catch (e) {
+        await cleanUp();
+        return RestoreRejected(e.kind, e.message);
+      } on FileSystemException {
+        kept = false;
+      }
+      if (!kept) {
+        await cleanUp();
+        return const RestoreRejected(RestoreRejection.storage, 'The files could not be kept on this device. Nothing was changed.');
+      }
+      final RestoreOutcome outcome;
+      try {
+        outcome = await restore(src.text, choice: choice);
+      } catch (_) {
+        await cleanUp();
+        rethrow;
+      }
+      if (outcome is RestoreRejected || outcome is RestoreHierarchyConflict) await cleanUp();
+      return outcome;
+    } finally {
+      src.close();
     }
-    final RestoreOutcome outcome;
-    try {
-      outcome = await restore(read.text, choice: choice);
-    } catch (_) {
-      await cleanUp();
-      rethrow;
-    }
-    if (outcome is RestoreRejected || outcome is RestoreHierarchyConflict) await cleanUp();
-    return outcome;
   }
   /// Where a validated file belongs. The active profile when the file is its
   /// data (same profile, or the same account exported on another device);

@@ -3167,6 +3167,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get dataPreparingExport => 'Preparing the export…';
+
+  @override
+  String get dataReadingFile => 'Reading the file…';
+
+  @override
+  String get dataRestoring => 'Restoring…';
+
+  @override
+  String get dataExportBigTitle => 'A large export';
+
+  @override
+  String dataExportBigBody(int mb) {
+    return 'This export will be about $mb MB. It is written on this device first, then copied where you choose. Continue?';
+  }
+
+  @override
+  String dataExportOverLimit(int limit, int mb) {
+    return 'This export will be about $mb MB, more than the $limit MB a restore takes. You can save it, but this version cannot restore it. Continue?';
+  }
+
+  @override
   String get navGoals => 'Goals';
 
   @override

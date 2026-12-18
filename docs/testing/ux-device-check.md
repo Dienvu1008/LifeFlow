@@ -299,3 +299,8 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 248 | Both | A very large sketch (strokes spread far apart): Export as PNG | Sizes that are too large are listed as such and cannot be chosen; the others work; the app does not close | **auto + anh** |
 | 249 | Android | The largest PNG the list allows, on the phone | It is made, or the app is left open and says it could not; note the size at which the phone fails (the limits are not measured) | **anh** |
 | 250 | Both | A sketch with photos: Export as Sketch file; open the file in the Sketch app or import it | The photos are in the file; with a photo missing, the question comes first | **auto + anh** |
+| 251 | Android | Export a profile with files: Save in Downloads (and in Google Drive) | The system's "save as" opens; the .zip is saved there, whole (it opens as a zip); Cancel saves nothing | **anh** |
+| 252 | Android | Restore the .zip just saved (on the phone, and on a clean install) | Everything comes back; the app does not close; afterwards the app's cache does not keep a copy (Settings, App info, Storage) | **anh** |
+| 253 | Both | Export a profile of more than 100 MB (photos, sketches) | The size is said first; Export goes on, Cancel writes nothing; a note shows while it works | **auto (data_flow_test) + anh** |
+| 254 | Both | Restore a .zip of 1 to 2 GB | It is restored, or says why; the app stays open; note how long it takes and whether the phone slows down | **anh** |
+| 255 | Windows | Export, then look in the app's data folder (exports) | The .zip is not left there after it is saved (or cancelled) | **auto (export_archive_test) + anh** |

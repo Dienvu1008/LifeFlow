@@ -3095,6 +3095,28 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get dataPreparingExport => '내보내기를 준비하는 중…';
+
+  @override
+  String get dataReadingFile => '파일을 읽는 중…';
+
+  @override
+  String get dataRestoring => '복원하는 중…';
+
+  @override
+  String get dataExportBigTitle => '큰 내보내기';
+
+  @override
+  String dataExportBigBody(int mb) {
+    return '이 내보내기는 약 ${mb}MB입니다. 먼저 이 기기에 기록한 뒤 선택한 위치로 복사합니다. 계속할까요?';
+  }
+
+  @override
+  String dataExportOverLimit(int limit, int mb) {
+    return '이 내보내기는 약 ${mb}MB로 복원이 받는 ${limit}MB를 넘습니다. 저장은 할 수 있지만 이 버전에서는 복원할 수 없습니다. 계속할까요?';
+  }
+
+  @override
   String get navGoals => '목표';
 
   @override

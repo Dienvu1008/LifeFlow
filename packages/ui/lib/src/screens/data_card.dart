@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'dart:async';
 
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
@@ -88,10 +88,41 @@ Future<void> startExport(BuildContext context, WidgetRef ref) async {
     ),
   );
   if (ok != true || !context.mounted) return;
-
+  final l = context.l10n;
+  final service = ref.read(dataTransferServiceProvider);
   try {
-    final file = await ref.read(dataTransferServiceProvider).exportActiveProfile();
-    final saved = await saveExportFile(ref, file);
+    // S5-3f (ADR-0156): how large it will be, first; a large one is said.
+    final estimate = await runBusy(context, l.dataPreparingExport, service.estimateExport());
+    if (!context.mounted) return;
+    if (estimate > exportWarnBytes) {
+      final mb = (estimate / (1024 * 1024)).ceil();
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          key: const Key('data-export-big'),
+          title: Text(l.dataExportBigTitle),
+          content: Text(estimate > maxExportFileBytes
+              ? l.dataExportOverLimit(maxExportFileBytes ~/ (1024 * 1024), mb)
+              : l.dataExportBigBody(mb)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.l10n.cancel)),
+            FilledButton(key: const Key('data-export-big-go'), onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.l10n.exportLabel)),
+          ],
+        ),
+      );
+      if (go != true || !context.mounted) {
+        if (context.mounted) _snack(context, 'Export cancelled. Nothing was saved.');
+        return;
+      }
+    }
+    final file = await runBusy(context, l.dataPreparingExport, service.exportActiveProfile());
+    final bool saved;
+    try {
+      saved = await saveExportFile(ref, file);
+    } finally {
+      // The archive is the data in the clear: it does not stay in the app's folder.
+      await service.discardExport(file);
+    }
     if (!context.mounted) return;
     _snack(
         context,
@@ -108,16 +139,44 @@ Future<void> startExport(BuildContext context, WidgetRef ref) async {
 /// (P05a T9, C11), else the JSON text. False when cancelled.
 Future<bool> saveExportFile(WidgetRef ref, ExportFile file) {
   final files = ref.read(fileGatewayProvider);
-  final zip = file.archive;
+  final zip = file.archivePath;
   return zip == null
       ? files.saveText(file.suggestedName, file.contents)
-      : files.saveBytes(file.suggestedName, zip, mime: 'application/zip');
+      : files.saveFileFrom(file.suggestedName, zip, mime: 'application/zip');
+}
+
+/// S5-3f (ADR-0156): [work] with a note that it is under way, which cannot be
+/// dismissed (not by a tap outside, not by Back): a large export or restore
+/// takes a while.
+Future<T> runBusy<T>(BuildContext context, String label, Future<T> work) async {
+  final nav = Navigator.of(context, rootNavigator: true);
+  var open = true;
+  unawaited(showDialog<void>(
+    context: context,
+    builder: (_) => PopScope(
+      canPop: false,
+      child: AlertDialog(
+        key: const Key('data-busy'),
+        content: Row(children: [
+          const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3)),
+          const SizedBox(width: 16),
+          Expanded(child: Text(label)),
+        ]),
+      ),
+    ),
+  ).whenComplete(() => open = false));
+  try {
+    return await work;
+  } finally {
+    if (open) nav.pop();
+  }
 }
 
 Future<void> startRestore(BuildContext context, WidgetRef ref) async {
-  final Uint8List? text;
+  final String? text;
+  final gateway = ref.read(fileGatewayProvider);
   try {
-    text = await ref.read(fileGatewayProvider).pickExport(maxBytes: maxExportFileBytes);
+    text = await gateway.pickExportPath(maxBytes: maxExportFileBytes);
   } on FileTooLarge {
     if (context.mounted) {
       await _result(context, 'Cannot restore',
@@ -130,10 +189,18 @@ Future<void> startRestore(BuildContext context, WidgetRef ref) async {
     }
     return;
   }
-  if (text == null || !context.mounted) return; // cancelled
+  if (text == null) return; // cancelled
+  try {
+    if (context.mounted) await _restoreFrom(context, ref, text);
+  } finally {
+    // A copy the picker made (Android) does not stay in the app's cache.
+    await gateway.releaseExport(text);
+  }
+}
 
+Future<void> _restoreFrom(BuildContext context, WidgetRef ref, String text) async {
   final service = ref.read(dataTransferServiceProvider);
-  final preview = await service.inspectFile(text);
+  final preview = await runBusy(context, context.l10n.dataReadingFile, service.inspectPath(text));
   if (!context.mounted) return;
 
   switch (preview) {
@@ -177,10 +244,10 @@ Future<void> startRestore(BuildContext context, WidgetRef ref) async {
   }
 }
 
-Future<void> _apply(BuildContext context, WidgetRef ref, Uint8List text,
+Future<void> _apply(BuildContext context, WidgetRef ref, String text,
     RestoreChoice? choice) async {
   final service = ref.read(dataTransferServiceProvider);
-  var outcome = await service.restoreFile(text, choice: choice);
+  RestoreOutcome outcome = await runBusy<RestoreOutcome>(context, context.l10n.dataRestoring, service.restorePath(text, choice: choice));
   if (!context.mounted) return;
 
   if (outcome case RestoreHierarchyConflict(:final taskTitles)) {
@@ -191,7 +258,7 @@ Future<void> _apply(BuildContext context, WidgetRef ref, Uint8List text,
       }
       return;
     }
-    outcome = await service.restoreFile(text, choice: choice!.withDeviceParents());
+    outcome = await runBusy<RestoreOutcome>(context, context.l10n.dataRestoring, service.restorePath(text, choice: choice!.withDeviceParents()));
     if (!context.mounted) return;
   }
 

@@ -3096,6 +3096,28 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get dataPreparingExport => '書き出しを準備しています…';
+
+  @override
+  String get dataReadingFile => 'ファイルを読み込んでいます…';
+
+  @override
+  String get dataRestoring => '復元しています…';
+
+  @override
+  String get dataExportBigTitle => '大きな書き出し';
+
+  @override
+  String dataExportBigBody(int mb) {
+    return 'この書き出しは約 $mb MB です。まずこの端末に書き込み、選んだ場所にコピーします。続行しますか?';
+  }
+
+  @override
+  String dataExportOverLimit(int limit, int mb) {
+    return 'この書き出しは約 $mb MB で、復元できる上限 $limit MB を超えます。保存はできますが、このバージョンでは復元できません。続行しますか?';
+  }
+
+  @override
   String get navGoals => '目標';
 
   @override

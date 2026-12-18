@@ -522,7 +522,8 @@ class ExportFile {
     required this.suggestedName,
     required this.contents,
     required this.taskCount,
-    this.archive,
+    this.archivePath,
+    this.archiveBytes = 0,
     this.fileCount = 0,
   });
 
@@ -537,10 +538,18 @@ class ExportFile {
 
   /// P05a T9 (C11, ADR-0074): when documents have files on this device, the
   /// export is a `.zip` with [contents] and the files beside it (decrypted);
-  /// what is saved is then these bytes. Null: a plain JSON file, as before.
-  final Uint8List? archive;
+  /// what is saved is then that file. Null: a plain JSON file, as before.
+  ///
+  /// S5-3f (ADR-0156): the `.zip` is a file on disk, in the app's own folder,
+  /// written one entry at a time (it can be larger than memory). It holds the
+  /// data in the clear: it is copied where the person chooses and then
+  /// removed ([DataTransferService.discardExport]).
+  final String? archivePath;
 
-  /// How many files [archive] holds.
+  /// The size of the file at [archivePath], in bytes.
+  final int archiveBytes;
+
+  /// How many files the archive holds.
   final int fileCount;
 }
 
@@ -732,6 +741,22 @@ abstract interface class DataTransferService {
   /// are kept, encrypted, in the restored profile; each must match its hash.
   Future<RestoreOutcome> restoreFile(Uint8List file, {RestoreChoice? choice});
 
+  /// S5-3f (ADR-0156): [inspectFile] for the file at [path], read from disk:
+  /// the JSON, and every file of a `.zip` checked one at a time.
+  Future<RestorePreview> inspectPath(String path);
+
+  /// S5-3f: [restoreFile] for the file at [path], read from disk one file at
+  /// a time (a `.zip` can be larger than memory).
+  Future<RestoreOutcome> restorePath(String path, {RestoreChoice? choice});
+
+  /// S5-3f: about how many bytes [exportActiveProfile] would write: the JSON
+  /// and the files on this device it would carry. Reads no file's content.
+  Future<int> estimateExport();
+
+  /// S5-3f: removes the archive of [file] from the app's folder (it holds
+  /// the data in the clear). Nothing for a JSON export.
+  Future<void> discardExport(ExportFile file);
+
   /// Restores [text]. A profile that is not on this device is created with its
   /// original ids ([choice] is ignored). The active profile needs a [choice];
   /// the change is one atomic command, audited, and can be undone.
@@ -751,9 +776,17 @@ abstract interface class FileGateway {
   Future<bool> saveText(String suggestedName, String text);
 
   /// Lets the user choose a LifeFlow export (`.json` or, P05a T9, `.zip`)
-  /// and returns its bytes, or null if cancelled. Throws [FileTooLarge]
-  /// above [maxBytes] instead of reading a huge file.
-  Future<Uint8List?> pickExport({required int maxBytes});
+  /// and returns the path of a file this app can read, or null if cancelled.
+  /// Throws [FileTooLarge] above [maxBytes]. S5-3f (ADR-0156): the file is
+  /// not read into memory here (on Android the picker gives a copy in the
+  /// app's cache; [releaseExport] removes it).
+  Future<String?> pickExportPath({required int maxBytes});
+  /// S5-3f: lets the user choose where to save the file at [path] (an
+  /// export's `.zip`), and copies it there as a stream. False if cancelled.
+  Future<bool> saveFileFrom(String suggestedName, String path, {String mime = 'application/octet-stream'});
+  /// S5-3f: lets go of the file [pickExportPath] gave (a copy the picker made
+  /// is removed; the person's own file is never touched).
+  Future<void> releaseExport(String path);
 
   /// P05a T8: lets the user choose a file to attach to a document; null if
   /// cancelled. Throws [FileTooLarge] above [maxBytes], before reading it.
@@ -776,10 +809,14 @@ class PickedFile {
 /// P05a T9 (ADR-0074): the largest export file picked for a restore: a
 /// `.zip` with its files (the JSON inside stays under its own 64 MB cap).
 /// S5-3b (ADR-0152): 1 GB (was 256 MB; sketches and their images grow it), the
-/// same on Android and Windows. The archive is still held in memory, so on a
-/// phone a file near the limit may not fit; reading and writing it on disk, as
-/// a stream, is to come.
-const maxExportFileBytes = 1024 * 1024 * 1024;
+/// same on Android and Windows.
+/// S5-3f (ADR-0156): 2 GB, the owner's choice: the archive is now read and
+/// written on disk, one file at a time, so memory no longer bounds it.
+const maxExportFileBytes = 2 * 1024 * 1024 * 1024;
+
+/// S5-3f (ADR-0156): above this an export says how large it will be and asks
+/// first (the owner's requirement).
+const exportWarnBytes = 100 * 1024 * 1024;
 
 class FileTooLarge implements Exception {
   const FileTooLarge();

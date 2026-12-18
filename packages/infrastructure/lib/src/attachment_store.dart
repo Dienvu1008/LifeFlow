@@ -90,13 +90,33 @@ class DriftAttachmentService implements AttachmentService {
       final box = await _aes.encrypt(bytes, secretKey: (await _keysOf())!.seal, aad: _aad(hash));
       // Written aside, then renamed: a file is whole or not there.
       final part = File('${file.path}.part');
-      await part.writeAsBytes([_format, ...box.concatenation()], flush: true);
+      // S5-3f (ADR-0156): one byte buffer, not a list of ints (a list of 25 M
+      // ints is 200 MB while it lives; a restore keeps files one after another).
+      final sealed = box.concatenation();
+      final out = Uint8List(1 + sealed.length)
+        ..[0] = _format
+        ..setRange(1, 1 + sealed.length, sealed);
+      await part.writeAsBytes(out, flush: true);
       await part.rename(file.path);
       return AttachmentAdded.ok(ref);
     } on FileSystemException {
       return const AttachmentAdded.failed(AttachmentProblem.failed);
     }
   }
+
+  /// S5-3f (ADR-0156): the size of the file of [hash] on this device, without
+  /// reading it: what is on disk less the format byte, the nonce and the tag.
+  /// Null when it is not here.
+  Future<int?> sizeOf(String hash) async {
+    final f = await _fileOf(hash);
+    if (f == null || !f.existsSync()) return null;
+    final n = f.lengthSync() - _overhead;
+    return n < 0 ? null : n;
+  }
+
+  /// The bytes a kept file has besides its content: the format byte, a
+  /// 12-byte nonce and a 16-byte tag.
+  static const _overhead = 1 + 12 + 16;
 
   @override
   Future<AttachmentAvailability> availability(String hash) async {

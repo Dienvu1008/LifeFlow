@@ -3178,6 +3178,28 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get dataPreparingExport => 'Valmistellaan vientiä…';
+
+  @override
+  String get dataReadingFile => 'Luetaan tiedostoa…';
+
+  @override
+  String get dataRestoring => 'Palautetaan…';
+
+  @override
+  String get dataExportBigTitle => 'Suuri vienti';
+
+  @override
+  String dataExportBigBody(int mb) {
+    return 'Tämän viennin koko on noin $mb Mt. Se kirjoitetaan ensin tälle laitteelle ja kopioidaan sitten valitsemaasi paikkaan. Jatketaanko?';
+  }
+
+  @override
+  String dataExportOverLimit(int limit, int mb) {
+    return 'Tämän viennin koko on noin $mb Mt, enemmän kuin palautuksen $limit Mt. Voit tallentaa sen, mutta tämä versio ei voi palauttaa sitä. Jatketaanko?';
+  }
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

@@ -3180,6 +3180,28 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get dataPreparingExport => 'Förbereder exporten …';
+
+  @override
+  String get dataReadingFile => 'Läser filen …';
+
+  @override
+  String get dataRestoring => 'Återställer …';
+
+  @override
+  String get dataExportBigTitle => 'En stor export';
+
+  @override
+  String dataExportBigBody(int mb) {
+    return 'Exporten blir cirka $mb MB. Den skrivs först på den här enheten och kopieras sedan dit du väljer. Fortsätta?';
+  }
+
+  @override
+  String dataExportOverLimit(int limit, int mb) {
+    return 'Exporten blir cirka $mb MB, mer än de $limit MB en återställning tar. Du kan spara den, men den här versionen kan inte återställa den. Fortsätta?';
+  }
+
+  @override
   String get navGoals => 'Mål';
 
   @override
