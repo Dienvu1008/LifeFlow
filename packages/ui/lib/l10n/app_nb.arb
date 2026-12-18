@@ -905,6 +905,7 @@
   "skNeedsUpdate": "Denne skissen ble lagret av en nyere versjon av LifeFlow. Oppdater LifeFlow for å åpne den; den beholdes som den er.",
   "skFileMissing": "Filen til denne skissen er ikke på denne enheten eller kan ikke leses.",
   "skReasonAutosave": "Lagret automatisk",
+  "skNotSavedBanner": "Ikke lagret: noen bilder mangler.",
   "navGoals": "Mål",
   "navSettings": "Innstillinger",
   "navProfiles": "Profiler",

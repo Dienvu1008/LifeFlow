@@ -9,13 +9,13 @@ import 'dart:typed_data';
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sketch_engine/sketch_engine.dart' as se;
 import 'package:sketch_flutter/sketch_flutter.dart';
 
 import '../l10n.dart';
 import '../providers.dart';
 import '../task_actions.dart' show reportResult, showMessage;
 import '../widgets/readable_width.dart';
+import 'sketch_load.dart';
 
 String _reasonLabel(BuildContext context, SketchRevisionReason r) {
   final l = context.l10n;
@@ -100,7 +100,7 @@ class _SketchRevisionPageState extends ConsumerState<SketchRevisionPage> {
     SketchEditorController? c;
     if (bytes != null) {
       try {
-        c = SketchEditorController(document: se.decodeDocumentBinary(bytes));
+        c = SketchEditorController(document: (await loadSketch(ref.read(sketchQueriesProvider), bytes)).document);
       } on Object {
         c = null; // newer or damaged: said below, never opened
       }

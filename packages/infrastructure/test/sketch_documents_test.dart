@@ -161,22 +161,102 @@ void main() {
     expect(await sketches.revisions(id), hasLength(2));
   });
 
-  test('a save with an image in the drawing is refused until images come', () async {
-    final id = ok(await sketches.create('Plan'));
-    final d = se.decodeDocumentBinary((await sketches.sketch(id))!.bytes!);
-    final withImage = se.SketchDocument(
-      id: id,
-      title: 'x',
-      createdAt: when,
-      updatedAt: when,
-      scene: se.Scene(layers: [se.Layer(id: d.scene.layers.first.id, elementIds: const ['i1'])], elements: {
-        'i1': se.ImageElement(id: 'i1', asset: se.AssetRef('sha256:${'c' * 64}', 'image/png', 10, 10), width: 10, height: 10),
-      }),
+  /// A PNG: a real header (its size) and nothing after it. Enough for the
+  /// engine's own checks; [tag] makes the bytes (and so the hash) differ.
+  Uint8List png(int w, int h, [int tag = 0]) {
+    final b = ByteData(33);
+    for (final (i, v) in [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A].indexed) {
+      b.setUint8(i, v);
+    }
+    b.setUint32(8, 13);
+    for (final (i, v) in 'IHDR'.codeUnits.indexed) {
+      b.setUint8(12 + i, v);
+    }
+    b.setUint32(16, w);
+    b.setUint32(20, h);
+    b.setUint8(24, 8);
+    b.setUint8(32, tag);
+    return b.buffer.asUint8List();
+  }
+
+  /// A sketch file of [id] with one image element showing [image] (its bytes
+  /// are not in the file, as the host saves it: `embedAssets: false`).
+  Uint8List skchWithImage(String id, Uint8List image) {
+    final a = se.importImage(image).asset!;
+    final scene = se.Scene(
+      layers: [se.Layer(id: 'layer-1', name: 'Layer 1', elementIds: const ['i1'])],
+      elements: {'i1': se.ImageElement(id: 'i1', asset: a.ref, width: 10, height: 10)},
     );
-    final bytes = se.encodeDocumentBinaryWithReport(withImage, embedAssets: false).$1;
-    refused(await sketches.save(id, bytes), 'no images');
+    final d = se.SketchDocument(id: id, title: 'x', createdAt: when, updatedAt: when, scene: scene, assets: se.AssetStore.empty.put(a));
+    return se.encodeDocumentBinaryWithReport(d, embedAssets: false).$1;
+  }
+
+  String idOf(Uint8List image) => se.importImage(image).asset!.ref.id;
+
+  test('the store and the Sketch packages name an image alike: the id is the store\'s own hash of the bytes', () {
+    for (final b in [png(1, 1), png(40, 30), png(9, 9, 200)]) {
+      expect(idOf(b), attachmentHashOf(b));
+    }
   });
 
+  test('a save with images: the bytes are kept once in the store, the revision names them, the file holds none (S5-3d)', () async {
+    final id = ok(await sketches.create('Plan'));
+    final p = png(40, 30);
+    final aid = idOf(p);
+    ok(await sketches.save(id, skchWithImage(id, p), assets: [aid], newAssets: {aid: p}));
+    final row = await db.select(db.sketchDocuments).getSingle();
+    expect(jsonDecode(row.assets), [{'hash': aid}]);
+    final revs = await db.select(db.sketchRevisions).get();
+    expect([for (final r in revs) r.assets].where((a) => a != '[]'), [row.assets], reason: 'the first revision has none, the second names it');
+    expect((await files.open(aid)).bytes, orderedEquals(p), reason: 'in the store under the id the Sketch packages gave it');
+    expect((await sketches.images([aid, 'sha256:${'0' * 64}', 'not a hash']))[aid], orderedEquals(p));
+    expect((await sketches.images([aid, 'sha256:${'0' * 64}', 'not a hash'])).keys, [aid], reason: 'what is not here is left out');
+    expect((await sketches.sketch(id))!.bytes!.length, lessThan(2000), reason: 'a file without image bytes');
+    // The next save names it again without sending the bytes.
+    ok(await sketches.save(id, skch(id, shapes: 1), assets: [aid], reason: SketchSaveReason.autosave));
+    expect(jsonDecode((await db.select(db.sketchDocuments).getSingle()).assets), [{'hash': aid}]);
+  });
+
+  test('images refused: not an image, not what the id says, not listed, not in the store, too large, too wide, too many, named twice', () async {
+    final id = ok(await sketches.create('Plan'));
+    final p = png(40, 30);
+    final aid = idOf(p);
+    final bytes = skchWithImage(id, p);
+    refused(await sketches.save(id, bytes, assets: [aid], newAssets: {aid: Uint8List.fromList([1, 2, 3, 4])}), 'cannot be kept');
+    final other = idOf(png(5, 5));
+    refused(await sketches.save(id, bytes, assets: [other], newAssets: {other: p}), 'not what its id says');
+    refused(await sketches.save(id, bytes, assets: const [], newAssets: {aid: p}), 'does not list');
+    refused(await sketches.save(id, bytes, assets: [aid]), 'not in the store');
+    refused(await sketches.save(id, bytes, assets: ['md5:x']), 'sha256');
+    refused(await sketches.save(id, bytes, assets: [aid, aid], newAssets: {aid: p}), 'once');
+    final wide = png(8193, 10);
+    refused(await sketches.save(id, bytes, assets: ['sha256:${'a' * 64}'], newAssets: {'sha256:${'a' * 64}': wide}), 'cannot be kept');
+    final tooMany = [for (var i = 0; i < maxSketchImages + 1; i++) 'sha256:${i.toRadixString(16).padLeft(64, '0')}'];
+    refused(await sketches.save(id, bytes, assets: tooMany), 'at most');
+    expect(await sketches.revisions(id), hasLength(1), reason: 'nothing was saved');
+    expect(await db.select(db.sketchDocuments).getSingle().then((r) => r.assets), '[]');
+  });
+
+  test('a drawing that shows an image the store has not: saved, the image stays a placeholder and is not named', () async {
+    final id = ok(await sketches.create('Plan'));
+    ok(await sketches.save(id, skchWithImage(id, png(20, 20))));
+    expect((await db.select(db.sketchDocuments).getSingle()).assets, '[]');
+    final d = se.decodeDocumentBinary((await sketches.sketch(id))!.bytes!);
+    expect(d.assets.all.single.status, se.AssetStatus.missing);
+    expect(se.referencedAssetIds(d.scene), hasLength(1), reason: 'the reference is kept');
+  });
+
+  test('an image is read back: decoded with the store as its source, it is whole', () async {
+    final id = ok(await sketches.create('Plan'));
+    final p = png(40, 30);
+    final aid = idOf(p);
+    ok(await sketches.save(id, skchWithImage(id, p), assets: [aid], newAssets: {aid: p}));
+    final bytes = (await sketches.sketch(id))!.bytes!;
+    final map = await sketches.images(se.decodeDocumentBinary(bytes).assets.all.map((a) => a.ref.id));
+    final d = se.decodeDocumentBinary(bytes, assetSource: _MapSource(map));
+    expect(d.assets[aid]!.status, se.AssetStatus.ok);
+    expect(d.assets[aid]!.bytes, orderedEquals(p));
+  });
   test('restoring a revision makes it current as a new revision; restoring what is current is refused', () async {
     final id = ok(await sketches.create('Plan'));
     final first = (await sketches.revisions(id)).single.id;
@@ -192,7 +272,7 @@ void main() {
     expect(await sketches.revisionContent(first), isNotNull);
   });
 
-  test('a direct command is not trusted: a file not in the store, a bad reference, images, a second revision id', () async {
+  test('a direct command is not trusted: a file not in the store, a bad reference, images that are not in the store, a second revision id', () async {
     final id = ok(await sketches.create('Plan'));
     final ctx = (await ProfileStore(db).commandContext())!;
     final h = SketchCommandHandler(fileExists: (h) async => false);
@@ -213,7 +293,13 @@ void main() {
     final yes = SketchCommandHandler(fileExists: (_) async => true);
     refused(await run(yes, {'file': {'hash': 'md5:abc', 'size': 5}}), 'sha256');
     refused(await run(yes, {'file': {'hash': 'sha256:${'d' * 64}', 'size': 0}}), 'bytes');
-    refused(await run(yes, {'file': {'hash': 'sha256:${'d' * 64}', 'size': 5}, 'assets': ['sha256:${'e' * 64}']}), 'no images');
+    refused(await run(yes, {'file': {'hash': 'sha256:${'d' * 64}', 'size': 5}, 'assets': 'x'}), 'a list');
+    refused(await run(yes, {'file': {'hash': 'sha256:${'d' * 64}', 'size': 5}, 'assets': ['md5:x']}), 'sha256');
+    refused(await run(yes, {'file': {'hash': 'sha256:${'d' * 64}', 'size': 5}, 'assets': ['sha256:${'e' * 64}', 'sha256:${'e' * 64}']}), 'once');
+    final onlyFile = SketchCommandHandler(fileExists: (h) async => h == 'sha256:${'d' * 64}');
+    final many = [for (var i = 0; i < maxSketchImages + 1; i++) 'sha256:${i.toRadixString(16).padLeft(64, '0')}'];
+    refused(await run(yes, {'file': {'hash': 'sha256:${'d' * 64}', 'size': 5}, 'assets': many}), 'at most');
+    refused(await run(onlyFile, {'file': {'hash': 'sha256:${'d' * 64}', 'size': 5}, 'assets': ['sha256:${'e' * 64}']}), 'image of the sketch is not in the store');
     refused(await run(yes, {'file': {'hash': 'sha256:${'d' * 64}', 'size': 5}, 'reason': 'conflict'}), 'save or an autosave');
     refused(await run(yes, {'op': 'delete', ...good}), 'unknown op');
     expect(await db.select(db.sketchRevisions).get(), hasLength(1), reason: 'nothing was written');
@@ -236,6 +322,8 @@ void main() {
     final sketch = {'sketch': {'file': {'hash': 'sha256:${'a' * 64}', 'size': 3}, 'revisionId': 'sr'}};
     refused(await create(const DocumentCommandHandler(), sketch, '1'), 'makes no sketch');
     refused(await create(DocumentCommandHandler(sketchFileExists: (_) async => false), sketch, '2'), 'not in the store');
+    final withImage = {'sketch': {'file': {'hash': 'sha256:${'a' * 64}', 'size': 3}, 'revisionId': 'sr', 'assets': ['sha256:${'b' * 64}']}};
+    refused(await create(DocumentCommandHandler(sketchFileExists: (h) async => h == 'sha256:${'a' * 64}'), withImage, '2b'), 'image of the sketch is not in the store');
     expect(await db.select(db.documents).get(), isEmpty, reason: 'the entry was rolled back with the content');
     final ok1 = await create(DocumentCommandHandler(sketchFileExists: (_) async => true), sketch, '3');
     ok(ok1);
@@ -316,6 +404,37 @@ void main() {
     expect(await sketches.revisionContent(first.id), isNotNull);
   });
 
+  test('the sweep keeps an image while any revision names it, and frees it once the history that named it is trimmed (S5-3d)', () async {
+    final trim = DriftSketchService(db, gw, files: files, retention: const SketchRetention(keepAutosaves: 1));
+    final id = ok(await sketches.create('Plan'));
+    final p = png(40, 30);
+    final aid = idOf(p);
+    ok(await sketches.save(id, skchWithImage(id, p), assets: [aid], newAssets: {aid: p}, reason: SketchSaveReason.autosave));
+    ok(await sketches.save(id, skch(id, shapes: 1), reason: SketchSaveReason.autosave));
+    ok(await sketches.save(id, skch(id, shapes: 2), reason: SketchSaveReason.autosave));
+    now = DateTime.now().add(const Duration(days: 3));
+    await files.sweep();
+    expect((await files.open(aid)).availability, AttachmentAvailability.here, reason: 'the revision that showed it is still in the history');
+    expect(await sketchFileHashes(db), contains(aid));
+    ok(await trim.save(id, skch(id, shapes: 3), reason: SketchSaveReason.autosave));
+    expect(await sketchFileHashes(db), isNot(contains(aid)), reason: 'its revision is pruned, nothing names it');
+    now = DateTime.now().add(const Duration(days: 6));
+    await files.sweep();
+    expect((await files.open(aid)).availability, AttachmentAvailability.elsewhere);
+  });
+
+  test('a restored revision names the images it showed, and they are there', () async {
+    final id = ok(await sketches.create('Plan'));
+    final p = png(40, 30);
+    final aid = idOf(p);
+    ok(await sketches.save(id, skchWithImage(id, p), assets: [aid], newAssets: {aid: p}));
+    final withImage = (await sketches.revisions(id)).first.id;
+    ok(await sketches.save(id, skch(id, shapes: 1)));
+    expect((await db.select(db.sketchDocuments).getSingle()).assets, '[]');
+    ok(await sketches.restoreRevision(id, withImage));
+    expect(jsonDecode((await db.select(db.sketchDocuments).getSingle()).assets), [{'hash': aid}]);
+    expect((await sketches.images([aid]))[aid], orderedEquals(p));
+  });
   test('an export carries a sketch\'s files; the file validates; a restored sketch is read back', () async {
     final id = ok(await sketches.create('Plan'));
     ok(await sketches.save(id, skch(id, shapes: 1)));
@@ -502,4 +621,11 @@ class _TestClock implements Clock {
   Instant t;
   @override
   Instant now() => t;
+}
+/// An image source over what the store gave (the host's, as a sketch reads it).
+class _MapSource implements se.AssetSource {
+  _MapSource(this.map);
+  final Map<String, Uint8List> map;
+  @override
+  Uint8List? bytesFor(se.AssetRef ref, {String? hostKey}) => map[ref.id];
 }

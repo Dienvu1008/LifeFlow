@@ -3094,6 +3094,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get skReasonAutosave => 'บันทึกอัตโนมัติ';
 
   @override
+  String get skNotSavedBanner => 'ยังไม่ได้บันทึก: รูปภาพบางส่วนหายไป';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override

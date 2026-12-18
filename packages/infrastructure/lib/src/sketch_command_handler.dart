@@ -44,13 +44,27 @@ const sketchRevisionReasons = {'save', 'autosave', 'restore'};
   return (hash: hash, size: size);
 }
 
-/// The image files a command names. None until images come (S5-3).
-String sketchAssetsOf(Object? raw) {
-  if (raw == null) return '[]';
+/// The most images one drawing keeps.
+const maxSketchImages = 500;
+
+/// The image files a command names (S5-3d): a list of `sha256:` hashes, each
+/// once, kept as objects (`{"hash": ...}`) so a size or a type can join later.
+/// Each must be in the store when the handler checks it.
+List<String> sketchAssetHashesOf(Object? raw) {
+  if (raw == null) return const [];
   if (raw is! List) throw DomainRejection('the images are a list');
-  if (raw.isNotEmpty) throw DomainRejection('a sketch holds no images in this version');
-  return '[]';
+  if (raw.length > maxSketchImages) throw DomainRejection('a sketch holds at most $maxSketchImages images');
+  final out = <String>[];
+  for (final h in raw) {
+    if (h is! String || !_fileHash.hasMatch(h)) throw DomainRejection('an image is named by its sha256');
+    if (out.contains(h)) throw DomainRejection('an image is named once');
+    out.add(h);
+  }
+  return out;
 }
+
+/// [sketchAssetHashesOf] as the column holds it.
+String sketchAssetsOf(Object? raw) => jsonEncode([for (final h in sketchAssetHashesOf(raw)) {'hash': h}]);
 
 class SketchCommandHandler implements CommandHandler {
   const SketchCommandHandler({required this.fileExists, this.clock = const SystemClock()});
@@ -116,6 +130,9 @@ class SketchCommandHandler implements CommandHandler {
         final f = sketchFileOf(cmd.payload['file']);
         (hash, size) = (f.hash, f.size);
         assets = sketchAssetsOf(cmd.payload['assets']);
+        for (final a in sketchAssetHashesOf(cmd.payload['assets'])) {
+          if (!await fileExists(a)) throw DomainRejection('an image of the sketch is not in the store');
+        }
         reason = (cmd.payload['reason'] as String?) ?? 'save';
         if (reason != 'save' && reason != 'autosave') throw DomainRejection('a save is a save or an autosave');
         if (hash == sketch.skch) throw DomainRejection('nothing changed');
@@ -234,6 +251,9 @@ Future<void> createSketchContent({
   if (rid is! String || rid.isEmpty) throw DomainRejection('revisionId is needed');
   if (!await fileExists(f.hash)) throw DomainRejection('the file of the sketch is not in the store');
   final assets = sketchAssetsOf(sk['assets']);
+  for (final a in sketchAssetHashesOf(sk['assets'])) {
+    if (!await fileExists(a)) throw DomainRejection('an image of the sketch is not in the store');
+  }
   final ws = cmd.workspaceId;
   final row = SketchRecord(
     id: id,

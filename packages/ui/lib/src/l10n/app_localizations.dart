@@ -5552,6 +5552,12 @@ abstract class AppLocalizations {
   /// **'Saved automatically'**
   String get skReasonAutosave;
 
+  /// No description provided for @skNotSavedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved: some images are missing.'**
+  String get skNotSavedBanner;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

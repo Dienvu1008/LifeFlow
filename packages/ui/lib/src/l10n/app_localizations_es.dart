@@ -3143,6 +3143,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get skReasonAutosave => 'Guardado automáticamente';
 
   @override
+  String get skNotSavedBanner => 'Sin guardar: faltan algunas imágenes.';
+
+  @override
   String get navGoals => 'Metas';
 
   @override

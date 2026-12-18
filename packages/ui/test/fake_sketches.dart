@@ -24,6 +24,15 @@ class FakeSketches implements SketchService, SketchQueries {
   /// The file of each revision, by its id.
   final revisionFiles = <String, Uint8List>{};
   CommandFailure? failNext;
+
+  /// S5-3d: the images in the store, by id (as `sha256:` and the hash).
+  final imageStore = <String, Uint8List>{};
+
+  /// The images each revision names, by revision id; and what each save was
+  /// given (its ids, and the ids whose bytes came with it), for the tests.
+  final revisionAssets = <String, List<String>>{};
+  final assetsOf = <String, List<String>>{};
+  final saves = <({String id, List<String> assets, List<String> sent})>[];
   var _n = 0;
   final _changes = StreamController<void>.broadcast(sync: true);
 
@@ -59,7 +68,13 @@ class FakeSketches implements SketchService, SketchQueries {
   }
 
   @override
-  Future<CommandResult> save(String id, Uint8List skch, {SketchSaveReason reason = SketchSaveReason.save}) async {
+  Future<CommandResult> save(
+    String id,
+    Uint8List skch, {
+    SketchSaveReason reason = SketchSaveReason.save,
+    List<String> assets = const [],
+    Map<String, Uint8List> newAssets = const {},
+  }) async {
     final f = failNext;
     failNext = null;
     if (f != null) return f;
@@ -68,12 +83,28 @@ class FakeSketches implements SketchService, SketchQueries {
     if (se.decodeDocumentBinary(skch).id != id) {
       return const CommandFailure(CommandFailureKind.validationFailed, reason: 'the file is the drawing of another sketch');
     }
-    if (_same(files[id]!, skch)) return const CommandFailure(CommandFailureKind.validationFailed, reason: 'nothing changed');
+    for (final e in newAssets.entries) {
+      if (!assets.contains(e.key)) return const CommandFailure(CommandFailureKind.validationFailed, reason: 'an image is given that the drawing does not list');
+      final r = se.importImage(e.value);
+      if (!r.ok || r.asset!.ref.id != e.key) return const CommandFailure(CommandFailureKind.validationFailed, reason: 'an image cannot be kept');
+    }
+    for (final a in assets) {
+      if (!newAssets.containsKey(a) && !imageStore.containsKey(a)) {
+        return const CommandFailure(CommandFailureKind.validationFailed, reason: 'an image of the sketch is not in the store');
+      }
+    }
+    if (_same(files[id]!, skch) && _sameIds(assetsOf[id] ?? const [], assets)) {
+      return const CommandFailure(CommandFailureKind.validationFailed, reason: 'nothing changed');
+    }
+    imageStore.addAll(newAssets);
+    saves.add((id: id, assets: [...assets], sent: [...newAssets.keys]));
+    assetsOf[id] = [...assets];
     calls.add('sketch.save:$id:${reason.name}');
     files[id] = skch;
     final v = (versions[id] ?? 1) + 1;
     versions[id] = v;
     revisionFiles['$id-r$v'] = skch;
+    revisionAssets['$id-r$v'] = [...assets];
     revisionList[id] = [
       SketchRevisionView(id: '$id-r$v', sketchVersion: v, reason: SketchRevisionReason.values.byName(reason.name), savedAt: Instant(DateTime.utc(2026, 12, 16, 9, v))),
       ...?revisionList[id],
@@ -81,6 +112,8 @@ class FakeSketches implements SketchService, SketchQueries {
     _changes.add(null);
     return CommandOk(id, Version(v), const []);
   }
+
+  bool _sameIds(List<String> a, List<String> b) => a.length == b.length && a.every(b.contains);
 
   bool _same(Uint8List a, Uint8List b) {
     if (a.length != b.length) return false;
@@ -99,9 +132,11 @@ class FakeSketches implements SketchService, SketchQueries {
     final bytes = revisionFiles[revisionId];
     if (bytes == null) return const CommandFailure(CommandFailureKind.notFound, reason: 'revision not found');
     files[id] = bytes;
+    assetsOf[id] = [...?revisionAssets[revisionId]];
     final v = (versions[id] ?? 1) + 1;
     versions[id] = v;
     revisionFiles['$id-r$v'] = bytes;
+    revisionAssets['$id-r$v'] = [...?revisionAssets[revisionId]];
     revisionList[id] = [
       SketchRevisionView(id: '$id-r$v', sketchVersion: v, reason: SketchRevisionReason.restore, savedAt: Instant(DateTime.utc(2026, 12, 16, 9, v))),
       ...?revisionList[id],
@@ -125,6 +160,9 @@ class FakeSketches implements SketchService, SketchQueries {
       isTrashed: d.trashed,
     );
   }
+
+  @override
+  Future<Map<String, Uint8List>> images(Iterable<String> ids) async => {for (final i in ids) if (imageStore[i] != null) i: imageStore[i]!};
 
   @override
   Future<List<SketchRevisionView>> revisions(String id) async => [...?revisionList[id]];

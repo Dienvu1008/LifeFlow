@@ -905,6 +905,7 @@
   "skNeedsUpdate": "Ce croquis a été enregistré par une version plus récente de LifeFlow. Mettez LifeFlow à jour pour l\u0027ouvrir ; il est conservé tel quel.",
   "skFileMissing": "Le fichier de ce croquis n\u0027est pas sur cet appareil ou ne peut pas être lu.",
   "skReasonAutosave": "Enregistré automatiquement",
+  "skNotSavedBanner": "Non enregistré : des images manquent.",
   "navGoals": "Objectifs",
   "navSettings": "Paramètres",
   "navProfiles": "Profils",
