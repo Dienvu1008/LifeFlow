@@ -47,13 +47,18 @@ class SyncMerge {
 const _statusRank = ['inbox', 'todo', 'inProgress', 'cancelled', 'done'];
 
 /// Kinds whose content is one value: merging halves of it is unsafe.
-const _wholeValueKinds = {'schedule', 'extraTime', 'reminder', 'exception', 'periodResult', 'focusSession', 'workspaceSettings'};
+/// S5-4a (ADR-0157): a sketch's content is which drawing it shows (its file,
+/// the file's size and its images), which only make sense together: the
+/// newer stays whole and the other is a review item; a drawing is never
+/// merged (the S5-0 contract §6). Each side's drawing is a revision already.
+const _wholeValueKinds = {'schedule', 'extraTime', 'reminder', 'exception', 'periodResult', 'focusSession', 'workspaceSettings', 'sketch'};
 
 /// Kinds that are never changed after they are made (append-only, EXEC-001):
 /// the same id on both sides is the same fact, so either copy will do.
 /// P05a T4 (ADR-0069): a document's revisions are written once (DOC-006).
 /// P06 T3 (ADR-0082): an assistant's or a person's message is written once.
-const _appendOnlyKinds = {'measurement', 'executionRecord', 'documentRevision', 'aiMessage'};
+/// S5-4a (ADR-0157): a sketch's revisions too (a pruned one is a delete).
+const _appendOnlyKinds = {'measurement', 'executionRecord', 'documentRevision', 'aiMessage', 'sketchRevision'};
 
 /// Fields that are one value with a review when both sides changed them.
 /// P05a T4 (ADR-0069): a document's body changed on both sides: the newer

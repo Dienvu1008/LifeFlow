@@ -3217,6 +3217,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get syReviewSketch =>
+      'Les deux appareils ont modifié ce dessin. Le plus récent est affiché ; l\'autre est gardé dans l\'historique du croquis comme copie en conflit.';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override
@@ -3608,6 +3612,7 @@ class AppLocalizationsFr extends AppLocalizations {
         'aiSession': 'Session de l’assistant',
         'aiMessage': 'Message de l’assistant',
         'aiProposal': 'Proposition de l’assistant',
+        'sketch': 'Croquis',
         'other': 'Élément',
       },
     );

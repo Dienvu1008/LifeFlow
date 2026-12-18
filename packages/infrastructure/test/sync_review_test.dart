@@ -275,15 +275,13 @@ void main() {
   });
 
   // S5-2 (ADR-0150): a sketch stays on the device until binary sync (S5-4).
-  test('a sketch is never sent: not its entry, its content nor its revisions; a text document beside it syncs', () async {
+  test('S5-4a (ADR-0157): a sketch is sent, sealed: its entry, its content and its revisions', () async {
     final (a, b) = await pair();
     final files = DriftAttachmentService(a.db, folder: Directory('${dir.path}/a.files'), keys: MemoryKeys()('k'));
     final sketches = DriftSketchService(a.db, a.gw, files: files);
-    final docs = DriftDocumentService(a.db, a.gw);
     final sketch = ok(await sketches.create('Floor plan'));
-    final text = ok(await docs.create('Shopping'));
     final r = await a.sync.syncNow();
-    expect(r.withheld, 4, reason: 'the entry, its revision, the content, its first revision');
+    expect(r.withheld, 0);
     final ws = (await recordKindByName['document']!.readOne(a.db, sketch))!['workspaceId'] as String;
     final sealer = await RecordSealer.of((await a.sync.keyring.keyOf(ws))!);
     final onServer = server.dump(ws).map((x) => x.id).toSet();
@@ -295,21 +293,13 @@ void main() {
       ('sketch', sketch),
       ('sketchRevision', sketchRevision),
     ]) {
-      expect(onServer, isNot(contains(await sealer.serverId(kind, id))), reason: '$kind $id is not even sealed');
-      final rows = await (a.db.select(a.db.outbox)..where((o) => o.entityId.equals(id))..where((o) => o.entityType.equals(kind))).get();
-      expect(rows.map((o) => o.status).toSet(), {'local'}, reason: '$kind $id');
+      expect(onServer, contains(await sealer.serverId(kind, id)), reason: '$kind $id');
     }
-    for (final (kind, id) in [('document', text)]) {
-      expect(onServer, contains(await sealer.serverId(kind, id)), reason: 'a text document syncs as before');
-    }
-    expect((await a.sync.status()).pending, 0, reason: 'nothing waits for the sketch');
-    // The other device has the text document and no trace of the sketch.
+    expect((await a.sync.status()).pending, 0);
     await b.sync.syncNow();
-    expect([for (final d in await recordKindByName['document']!.readAll(b.db)) d['id']], [text]);
-    expect(await recordKindByName['sketch']!.readAll(b.db), isEmpty);
-    expect(await recordKindByName['sketchRevision']!.readAll(b.db), isEmpty);
-  });
-  test('the status is watched: a waiting edit and a running sync show', () async {
+    expect(await recordKindByName['sketch']!.readAll(b.db), hasLength(1));
+    expect(await recordKindByName['sketchRevision']!.readAll(b.db), hasLength(1));
+  });  test('the status is watched: a waiting edit and a running sync show', () async {
     final (a, _) = await pair();
     final seen = <SyncStatus>[];
     final sub = a.sync.watchStatus().listen(seen.add);

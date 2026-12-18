@@ -529,6 +529,20 @@ void main() {
           (v, op) => command(resolveSyncReviewAction, {'op': 'resolve', 'id': 'rv-keep', 'take': 'kept'}, opId: op, expected: v)),
       ('syncReview.takeOther', reviewHandler, 'syncReview', 'rv-other',
           (v, op) => command(resolveSyncReviewAction, {'op': 'resolve', 'id': 'rv-other', 'take': 'other'}, opId: op, expected: v)),
+      // S5-4a (ADR-0157): a sketch changed on both devices: the review item
+      // and the conflict copy of the drawing that gave way, in one commit;
+      // then that drawing taken back, with its restore revision.
+      ('sync.apply(sketch conflict)', syncHandler, 'syncBatch', wsId,
+          (v, op) => command(syncApplyAction, {
+                'op': 'apply', 'id': wsId, 'cursor': 8,
+                'changes': const [],
+                'reviews': [
+                  {'kind': 'sketch', 'recordId': 'sk1', 'field': '*', 'kept': {'skch': skchD, 'skchSize': 13, 'assets': '[]'},
+                   'other': {'skch': skchA, 'skchSize': 10, 'assets': '[]'}, 'reason': 'changedOnBoth'},
+                ],
+              }, opId: op, expected: v)),
+      ('syncReview.takeOther(sketch)', reviewHandler, 'syncReview', 'rv-sketch',
+          (v, op) => command(resolveSyncReviewAction, {'op': 'resolve', 'id': 'rv-sketch', 'take': 'other'}, opId: op, expected: v)),
       // P04 T4 (ADR-0057): turning sync off and on, joining the account's
       // workspace and undoing it (sync is on since 'sync.apply'). Last: the
       // join moves the workspace.
@@ -665,10 +679,15 @@ void main() {
   test('every handler operation writes the whole atomic set, and a failure '
       'after the handler leaves nothing (FF-ARCH-06, GS-06/07)', () async {
     for (final (label, handler, table, id, build) in steps) {
-      if (label == 'sync.apply') {
+      if (label.startsWith('sync.apply')) {
         await db.into(db.syncState).insertOnConflictUpdate(SyncStateCompanion.insert(workspaceId: wsId, deviceId: 'dev'));
       }
-      if (label.startsWith('syncReview.')) {
+      if (label == 'syncReview.takeOther(sketch)') {
+        await db.into(db.syncReviews).insertOnConflictUpdate(SyncReviewsCompanion.insert(
+            id: id, workspaceId: wsId, kind: 'sketch', recordId: 'sk1', field: '*',
+            kept: '{"skch":"$skchD","skchSize":13,"assets":"[]"}', other: '{"skch":"$skchB","skchSize":11,"assets":"[]"}',
+            reason: 'changedOnBoth', createdAt: DateTime.utc(2026, 12, 18)));
+      } else if (label.startsWith('syncReview.')) {
         await db.into(db.syncReviews).insertOnConflictUpdate(SyncReviewsCompanion.insert(
             id: id, workspaceId: wsId, kind: 'workspaceSettings', recordId: wsId, field: '*',
             kept: '{"manualResults":"target"}', other: '{"manualResults":"tick"}',
@@ -696,7 +715,7 @@ void main() {
               label.startsWith('focus.start') ||
               label.startsWith('measurement.') ||
               label == 'period.close' ||
-              label == 'sync.apply' ||
+              label.startsWith('sync.apply') ||
               label.startsWith('syncSetup.') ||
               label.startsWith('syncReview.')
           ? null

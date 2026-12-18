@@ -3209,6 +3209,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get syReviewSketch =>
+      'Ambos dispositivos cambiaron este dibujo. Se muestra el más reciente; el otro se guarda en el Historial del boceto como copia en conflicto.';
+
+  @override
   String get navGoals => 'Metas';
 
   @override
@@ -3598,6 +3602,7 @@ class AppLocalizationsEs extends AppLocalizations {
         'aiSession': 'Sesión del asistente',
         'aiMessage': 'Mensaje del asistente',
         'aiProposal': 'Propuesta del asistente',
+        'sketch': 'Boceto',
         'other': 'Elemento',
       },
     );

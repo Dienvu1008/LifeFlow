@@ -3200,6 +3200,10 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get syReviewSketch =>
+      'Molemmat laitteet muuttivat tätä piirrosta. Uudempi näytetään; toinen säilyy luonnoksen historiassa ristiriitakopiona.';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override
@@ -3587,6 +3591,7 @@ class AppLocalizationsFi extends AppLocalizations {
         'aiSession': 'Avustajan istunto',
         'aiMessage': 'Avustajan viesti',
         'aiProposal': 'Avustajan ehdotus',
+        'sketch': 'Luonnos',
         'other': 'Kohde',
       },
     );

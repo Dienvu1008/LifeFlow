@@ -3117,6 +3117,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get syReviewSketch =>
+      '두 기기 모두 이 그림을 변경했습니다. 최신 그림이 표시되고, 다른 하나는 충돌 사본으로 스케치 기록에 보관됩니다.';
+
+  @override
   String get navGoals => '목표';
 
   @override
@@ -3491,6 +3495,7 @@ class AppLocalizationsKo extends AppLocalizations {
         'aiSession': '어시스턴트 세션',
         'aiMessage': '어시스턴트 메시지',
         'aiProposal': '어시스턴트 제안',
+        'sketch': '스케치',
         'other': '항목',
       },
     );

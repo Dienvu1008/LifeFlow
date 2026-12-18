@@ -214,6 +214,22 @@ void main() {
     expect(find.byKey(const Key('sync-no-reviews')), findsOneWidget);
   });
 
+  testWidgets('S5-4a: a sketch changed on both devices says where the other drawing is, and can be taken', (tester) async {
+    final sync = FakeSync(on: true)..lastResult = SyncOutcome.upToDate;
+    sync.reviewItems.add(SyncReviewView(
+        id: 'k', recordKind: 'sketch', recordId: 'sk', reason: SyncReviewKind.changedOnBoth, field: '*',
+        title: 'Floor plan', canTakeOther: true, createdAt: DateTime(2026)));
+    await pumpApp(tester, world(), sync);
+    await openSync(tester);
+    await tester.ensureVisible(find.byKey(const Key('review-k')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sketch: Floor plan'), findsOneWidget);
+    expect(find.byKey(const Key('review-sketch-k')), findsOneWidget);
+    expect(find.textContaining('conflict copy'), findsOneWidget);
+    expect(find.text('Kept'), findsNothing, reason: 'no file names shown as values');
+    await tapKey(tester, 'review-other-k');
+    expect(sync.calls, contains('resolve:k:other'));
+  });
   testWidgets('When to sync, Sync now and the update notice', (tester) async {
     final w = world();
     final sync = FakeSync(on: true)

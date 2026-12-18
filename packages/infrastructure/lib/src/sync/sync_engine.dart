@@ -24,6 +24,7 @@ import 'package:uuid/uuid.dart';
 
 import '../app_database.dart';
 import '../record_kinds.dart';
+import '../sketch_rows.dart' show sketchRowError;
 import 'sealing.dart';
 import 'sync_apply_handler.dart';
 
@@ -251,6 +252,15 @@ class SyncEngine {
     final kinds = recordKinds.map((k) => "'${k.name}'").join(',');
     await db.customStatement(
         "UPDATE outbox SET status = 'local' WHERE status = 'pending' AND entity_type NOT IN ($kinds)");
+    // S5-4a (ADR-0157): a sketch's rows were kept here (marked local) before
+    // sketches could sync; they go now. Only the personal sync: a sketch is
+    // never in a space.
+    if (space == null) {
+      await db.customStatement(
+          "UPDATE outbox SET status = 'pending' WHERE status = 'local' AND workspace_id = ? "
+          "AND entity_type IN ('sketch', 'sketchRevision', 'document', 'documentRevision')",
+          [workspaceId]);
+    }
     var conflicts = await _pushMovedAway();
     if (_keyChanged) return conflicts;
     final touched = await db.customSelect(
@@ -506,6 +516,12 @@ class SyncEngine {
     }
     final id = env['id'] as String;
     final remoteRow = (env['row'] as Map).cast<String, dynamic>();
+    // S5-4a (ADR-0157): a sketch's row is checked as a command writes it
+    // (its file and images named by hash); one that is not is not taken.
+    if ((kind.name == 'sketch' || kind.name == 'sketchRevision') && sketchRowError(kind.name, remoteRow) != null) {
+      reviews.add({'kind': kind.name, 'recordId': id, 'field': '*', 'kept': null, 'other': null, 'reason': 'unreadable'});
+      return true;
+    }
     // P04b T11: what a space does not hold (B2), and a record of this id in
     // another workspace of this store (a member cannot overwrite a personal
     // record, nor one of another space, by naming its id), are not taken.

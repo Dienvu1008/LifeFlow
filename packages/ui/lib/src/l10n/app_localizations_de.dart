@@ -3217,6 +3217,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get syReviewSketch =>
+      'Beide Geräte haben diese Zeichnung geändert. Die neuere wird gezeigt; die andere bleibt im Verlauf der Skizze als Konfliktkopie.';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override
@@ -3608,6 +3612,7 @@ class AppLocalizationsDe extends AppLocalizations {
         'aiSession': 'Assistent-Sitzung',
         'aiMessage': 'Assistent-Nachricht',
         'aiProposal': 'Assistent-Vorschlag',
+        'sketch': 'Skizze',
         'other': 'Eintrag',
       },
     );

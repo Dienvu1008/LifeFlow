@@ -315,6 +315,8 @@ Future<MoveSet> moveSetOf(AppDatabase db, String kind, String id) async {
     final r = rows[i];
     if (!sharedSpaceKinds.contains(k)) blocker ??= 'a ${k} stays personal';
     if (!cloudSyncAllowed(dataClassOf(k, r))) blocker ??= 'restricted data never moves';
+    // S5-4a (ADR-0157): a sketch syncs between one's own devices only.
+    if (isSketchRecord(k, r)) blocker ??= 'a sketch stays personal';
     if (k == 'task' && (r['isHabit'] == true || r['targetType'] != null)) {
       blocker ??= 'a tracked task moves only after its tracking is turned off';
     }

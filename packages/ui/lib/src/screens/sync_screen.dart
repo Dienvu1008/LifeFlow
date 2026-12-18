@@ -346,7 +346,13 @@ class ReviewCard extends StatelessWidget {
             SyncReviewKind.deletedAndEdited => l.syReviewDeleted,
             SyncReviewKind.unreadable => l.syReviewUnreadable,
           }),
-          if (r.reason == SyncReviewKind.changedOnBoth) ...[
+          // S5-4a (ADR-0157): two drawings are not text; the sketch's History shows both.
+          if (r.reason == SyncReviewKind.changedOnBoth && r.recordKind == 'sketch')
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(l.syReviewSketch, key: Key('review-sketch-${r.id}')),
+            )
+          else if (r.reason == SyncReviewKind.changedOnBoth) ...[
             value(l.syKeptValue, r.kept),
             value(l.syOtherValue, r.other),
           ],

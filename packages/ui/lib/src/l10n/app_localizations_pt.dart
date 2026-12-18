@@ -3204,6 +3204,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get syReviewSketch =>
+      'Ambos os dispositivos alteraram este desenho. O mais recente é mostrado; o outro fica no Histórico do esboço como cópia em conflito.';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override
@@ -3593,6 +3597,7 @@ class AppLocalizationsPt extends AppLocalizations {
         'aiSession': 'Sessão do Assistente',
         'aiMessage': 'Mensagem do Assistente',
         'aiProposal': 'Proposta do Assistente',
+        'sketch': 'Esboço',
         'other': 'Item',
       },
     );

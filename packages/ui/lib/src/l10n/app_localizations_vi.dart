@@ -3182,6 +3182,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get syReviewSketch =>
+      'Cả hai thiết bị đều sửa bản vẽ này. Bản mới hơn đang được hiển thị; bản kia được giữ trong Lịch sử của bản phác thảo dưới dạng bản xung đột.';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override
@@ -3566,6 +3570,7 @@ class AppLocalizationsVi extends AppLocalizations {
         'aiSession': 'Phiên Trợ lý',
         'aiMessage': 'Tin nhắn Trợ lý',
         'aiProposal': 'Đề xuất của Trợ lý',
+        'sketch': 'Bản phác thảo',
         'other': 'Mục',
       },
     );

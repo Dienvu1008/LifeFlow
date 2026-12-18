@@ -87,6 +87,8 @@ class DriftAiContextBuilder implements AiContextBuilder {
       if (kind == null) continue;
       final row = await kind.readOne(db, ref.id);
       if (row == null || row['workspaceId'] != ws || row['deletedAt'] != null) continue;
+      // S5-4a (ADR-0157): never a sketch (its content, its revisions, its entry).
+      if (isSketchRecord(ref.kind, row)) continue;
       add(AiContextItem(
         ref: ref,
         classification: dataClassOf(ref.kind, row),
@@ -124,7 +126,8 @@ class DriftAiContextBuilder implements AiContextBuilder {
         for (final (id, marked) in await searchDocumentPassagesIn(db, space, words, limit: maxSearchHits, anyWord: any)) {
           if (docs >= maxSearchHits) break;
           final d = await (db.select(db.documents)..where((x) => x.id.equals(id))).getSingleOrNull();
-          if (d == null) continue;
+          // S5-4a (ADR-0157): the assistant never reads a sketch, not even its title.
+          if (d == null || isSketchRecord('document', {'body': d.body})) continue;
           docs++;
           add(AiContextItem(
               ref: RecordRef('document', id),

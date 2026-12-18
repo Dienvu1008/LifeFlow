@@ -304,3 +304,6 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 253 | Both | Export a profile of more than 100 MB (photos, sketches) | The size is said first; Export goes on, Cancel writes nothing; a note shows while it works | **auto (data_flow_test) + anh** |
 | 254 | Both | Restore a .zip of 1 to 2 GB | It is restored, or says why; the app stays open; note how long it takes and whether the phone slows down | **anh** |
 | 255 | Windows | Export, then look in the app's data folder (exports) | The .zip is not left there after it is saved (or cancelled) | **auto (export_archive_test) + anh** |
+| 256 | Both | With sync on, make a sketch on one device; sync both | The other device lists it (with its title); opening it says the file is not on this device (until S5-4b) | **auto (sketch_sync_test) + anh** |
+| 257 | Both | Restore the same backup on two devices, change one sketch on each, sync both | Sync: Changes to review names the sketch; its History shows a "Conflict" version; Take the other shows that drawing | **auto + anh** |
+| 258 | Both | Try to move a sketch into a shared space; ask the assistant about a sketch's title | The move is refused; the assistant does not see the sketch | **auto + anh** |

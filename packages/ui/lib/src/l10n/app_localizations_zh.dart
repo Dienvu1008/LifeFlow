@@ -3103,6 +3103,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get syReviewSketch => '两台设备都修改了此绘图。显示的是较新的版本；另一个作为冲突副本保留在草图的历史记录中。';
+
+  @override
   String get navGoals => '目标';
 
   @override
@@ -3468,6 +3471,7 @@ class AppLocalizationsZh extends AppLocalizations {
         'aiSession': '助手会话',
         'aiMessage': '助手消息',
         'aiProposal': '助手建议',
+        'sketch': '草图',
         'other': '项目',
       },
     );
