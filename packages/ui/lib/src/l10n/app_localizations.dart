@@ -5558,6 +5558,72 @@ abstract class AppLocalizations {
   /// **'Not saved: some images are missing.'**
   String get skNotSavedBanner;
 
+  /// No description provided for @skExportPng.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as PNG'**
+  String get skExportPng;
+
+  /// No description provided for @skExportSkch.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as Sketch file'**
+  String get skExportSkch;
+
+  /// No description provided for @skExportSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a size'**
+  String get skExportSizeTitle;
+
+  /// No description provided for @skExportSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{scale}× · {width} × {height} px'**
+  String skExportSize(String scale, int width, int height);
+
+  /// No description provided for @skExportTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Too large: more than {side} px a side or {limit} MB of pixels'**
+  String skExportTooBig(int limit, int side);
+
+  /// No description provided for @skExportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to export: the sketch is empty.'**
+  String get skExportEmpty;
+
+  /// No description provided for @skExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The export could not be made.'**
+  String get skExportFailed;
+
+  /// No description provided for @skExportBigTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A large file'**
+  String get skExportBigTitle;
+
+  /// No description provided for @skExportBigBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This file will be about {mb} MB. It is made in memory and may take a while. Continue?'**
+  String skExportBigBody(int mb);
+
+  /// No description provided for @skExportContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get skExportContinue;
+
+  /// No description provided for @skExportFileTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Too large to export: about {mb} MB; the most is {limit} MB.'**
+  String skExportFileTooBig(int limit, int mb);
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

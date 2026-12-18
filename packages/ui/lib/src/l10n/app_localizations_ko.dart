@@ -3054,6 +3054,47 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skNotSavedBanner => '저장되지 않음: 일부 이미지가 없습니다.';
 
   @override
+  String get skExportPng => 'PNG로 내보내기';
+
+  @override
+  String get skExportSkch => 'Sketch 파일로 내보내기';
+
+  @override
+  String get skExportSizeTitle => '크기 선택';
+
+  @override
+  String skExportSize(String scale, int width, int height) {
+    return '$scale× · $width × $height px';
+  }
+
+  @override
+  String skExportTooBig(int limit, int side) {
+    return '너무 큼: 한 변 ${side}px 또는 픽셀 ${limit}MB 초과';
+  }
+
+  @override
+  String get skExportEmpty => '내보낼 내용이 없습니다: 스케치가 비어 있습니다.';
+
+  @override
+  String get skExportFailed => '내보내지 못했습니다.';
+
+  @override
+  String get skExportBigTitle => '큰 파일';
+
+  @override
+  String skExportBigBody(int mb) {
+    return '이 파일은 약 ${mb}MB입니다. 메모리에서 만들어지므로 시간이 걸릴 수 있습니다. 계속할까요?';
+  }
+
+  @override
+  String get skExportContinue => '내보내기';
+
+  @override
+  String skExportFileTooBig(int limit, int mb) {
+    return '내보내기에는 너무 큼: 약 ${mb}MB, 최대 ${limit}MB.';
+  }
+
+  @override
   String get navGoals => '목표';
 
   @override

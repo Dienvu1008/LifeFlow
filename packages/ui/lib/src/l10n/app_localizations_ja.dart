@@ -3055,6 +3055,47 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skNotSavedBanner => '未保存: 一部の画像がありません。';
 
   @override
+  String get skExportPng => 'PNGとして書き出す';
+
+  @override
+  String get skExportSkch => 'Sketchファイルとして書き出す';
+
+  @override
+  String get skExportSizeTitle => 'サイズを選択';
+
+  @override
+  String skExportSize(String scale, int width, int height) {
+    return '$scale× · $width × $height px';
+  }
+
+  @override
+  String skExportTooBig(int limit, int side) {
+    return '大きすぎます: 1辺 $side px または $limit MB のピクセルを超えています';
+  }
+
+  @override
+  String get skExportEmpty => '書き出す内容がありません: スケッチが空です。';
+
+  @override
+  String get skExportFailed => '書き出せませんでした。';
+
+  @override
+  String get skExportBigTitle => '大きなファイル';
+
+  @override
+  String skExportBigBody(int mb) {
+    return 'このファイルは約 $mb MB になります。メモリ上で作成するため時間がかかることがあります。続行しますか?';
+  }
+
+  @override
+  String get skExportContinue => '書き出す';
+
+  @override
+  String skExportFileTooBig(int limit, int mb) {
+    return '大きすぎて書き出せません: 約 $mb MB、上限は $limit MB です。';
+  }
+
+  @override
   String get navGoals => '目標';
 
   @override
