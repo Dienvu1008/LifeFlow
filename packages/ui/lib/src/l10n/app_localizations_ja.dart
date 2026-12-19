@@ -3122,6 +3122,39 @@ class AppLocalizationsJa extends AppLocalizations {
       '両方の端末でこの図が変更されました。新しい方を表示しています。もう一方は競合コピーとしてスケッチの履歴に残っています。';
 
   @override
+  String get syFilesNoRoomTitle => 'サーバーに図を保存する空きがありません';
+
+  @override
+  String get syFilesNoRoomBody =>
+      'サーバーのストレージがいっぱいです。スケッチはこの端末に残り、待機します。ほかはすべて同期されます。完全に削除したスケッチは30日後にサーバーから消えます。より大きなプランにすると空きが増えます。';
+
+  @override
+  String get syFilesUnreachableTitle => '図の送信を待っています';
+
+  @override
+  String get syFilesUnreachableBody =>
+      'サーバーのファイル保存先に接続できませんでした。スケッチはこの端末に残り、次の同期で送られます。ほかはすべて同期されました。';
+
+  @override
+  String get syFilesFailedTitle => 'サーバーが図を受け付けませんでした';
+
+  @override
+  String get syFilesFailedBody =>
+      'ファイル用の設定がまだかもしれません。スケッチはこの端末に残り、待機します。ほかはすべて同期されます。';
+
+  @override
+  String syFilesRoom(String used) {
+    return 'サーバー上の図: $used';
+  }
+
+  @override
+  String get syFilesRoomHint => '無料プランのファイル容量は合計1 GBです。';
+
+  @override
+  String get syFilesRoomNearlyFull =>
+      'まもなくいっぱいです。無料プランのファイル容量は合計1 GBです。不要になったスケッチを削除して空きを作ってください。';
+
+  @override
   String get navGoals => '目標';
 
   @override

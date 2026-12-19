@@ -181,6 +181,32 @@ void contract(String name, Future<Accounts> Function() open) {
         await expectFailure(files(acc.a).putFile(ws, 'not-an-id', sealed), RemoteFailureKind.refused);
       });
 
+      // S5-4d (ADR-0161): the room taken, and removing the files no record names.
+      test('listed with their sizes; removed by id (one not there is no error); another account lists and removes nothing', () async {
+        final a = files(acc.a);
+        expect(await a.listFiles(ws), isEmpty);
+        await a.putFile(ws, id(920), sealed);
+        await a.putFile(ws, id(921), Uint8List.fromList([1, 2, 3]));
+        expect(await a.listFiles(ws), {id(920): sealed.length, id(921): 3});
+        // As Storage: B sees none of them (or is told they are not B's).
+        try {
+          expect(await files(acc.b).listFiles(ws), isEmpty);
+        } on RemoteFailure catch (e) {
+          expect(e.kind, RemoteFailureKind.notYours);
+        }
+        try {
+          await files(acc.b).deleteFiles(ws, [id(920)]);
+        } on RemoteFailure catch (e) {
+          expect(e.kind, RemoteFailureKind.notYours);
+        }
+        expect((await a.listFiles(ws)).keys, containsAll([id(920), id(921)]), reason: 'B removed nothing');
+        await a.deleteFiles(ws, [id(921), id(922)]);
+        expect(await a.listFiles(ws), {id(920): sealed.length});
+        await a.deleteFiles(ws, const []);
+        expect(await a.getFile(ws, id(920)), orderedEquals(sealed), reason: 'the other file is intact');
+        await a.deleteAllFiles(ws);
+      });
+
       test('deleting every file of the workspace, then the workspace', () async {
         final a = files(acc.a);
         for (var i = 0; i < 3; i++) {

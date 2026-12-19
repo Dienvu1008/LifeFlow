@@ -246,16 +246,19 @@ class _SketchDocumentEditorState extends ConsumerState<SketchDocumentEditor> wit
       return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(text, key: const Key('sketch-unreadable'), textAlign: TextAlign.center)));
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        child: Row(children: [
-          const Icon(Icons.devices_other_outlined, size: 16),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(l.skThisDeviceOnly, key: const Key('sketch-local-only'), style: Theme.of(context).textTheme.labelMedium),
-          ),
-        ]),
-      ),
+      // S5-4d (ADR-0161): said only while sync is off (with it on, the sketch
+      // syncs with everything else).
+      if (!(ref.watch(syncStatusProvider).valueOrNull?.on ?? false))
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: Row(children: [
+            const Icon(Icons.devices_other_outlined, size: 16),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(l.skThisDeviceOnly, key: const Key('sketch-local-only'), style: Theme.of(context).textTheme.labelMedium),
+            ),
+          ]),
+        ),
       if (_lossy == _Lossy.declined)
         Material(
           color: Theme.of(context).colorScheme.errorContainer,

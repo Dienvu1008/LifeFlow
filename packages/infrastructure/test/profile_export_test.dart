@@ -155,6 +155,7 @@ void main() {
         'document_pins', // UX25 (schema v28): a record kind
         'document_folders', // UX28 (schema v29): a record kind
         ...['sketch_documents', 'sketch_revisions'], // S5-2 (schema v30): record kinds, Restricted
+        'sync_file_orphans', // S5-4d (schema v31): this device's view of the server's files (not exported)
       });
       expect(host.db.allTables.length,
           exportedTables.length + notExportedTables.length);

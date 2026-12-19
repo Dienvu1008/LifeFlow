@@ -616,8 +616,29 @@ class SyncState extends Table {
   IntColumn get cursor => integer().withDefault(const Constant(0))();
   DateTimeColumn get lastSyncAt => dateTime().nullable()();
   TextColumn get lastResult => text().nullable()();
+
+  /// S5-4d (schema v31, ADR-0161): why the last sync could not put a
+  /// sketch's files (unreachable | noRoom | failed); null when it could.
+  TextColumn get filesProblem => text().nullable()();
+
+  /// S5-4d: the bytes this workspace's files take on the server, when last
+  /// counted, and when that was (the server is cleaned at most once a day).
+  IntColumn get filesBytes => integer().nullable()();
+  DateTimeColumn get filesCheckedAt => dateTime().nullable()();
   @override
   Set<Column> get primaryKey => {workspaceId};
+}
+
+/// S5-4d (schema v31, ADR-0161): a file on the server that no record of this
+/// device names, since [firstSeen]. After a grace it is removed from the
+/// server. Device bookkeeping: not exported, not synced.
+@DataClassName('SyncFileOrphanRow')
+class SyncFileOrphans extends Table {
+  TextColumn get workspaceId => text()();
+  TextColumn get fileId => text()();
+  DateTimeColumn get firstSeen => dateTime()();
+  @override
+  Set<Column> get primaryKey => {workspaceId, fileId};
 }
 
 /// P04 T3 (schema v11, ADR-0056): "Changes to review" (p04-plan.md D9): a

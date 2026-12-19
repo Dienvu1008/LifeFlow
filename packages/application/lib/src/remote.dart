@@ -165,6 +165,19 @@ abstract interface class RemoteFiles {
   /// S5-4c (ADR-0160): every file of the workspace, removed ("Delete my data
   /// from the server"; before the workspace itself, which names who may).
   Future<void> deleteAllFiles(String workspaceId);
+
+  /// S5-4d (ADR-0161): every file of the workspace, by id, with its size in
+  /// bytes (to count the room taken and find files no record names).
+  Future<Map<String, int>> listFiles(String workspaceId);
+
+  /// S5-4d: the files [fileIds] removed (those not there are no error).
+  Future<void> deleteFiles(String workspaceId, Iterable<String> fileIds);
+}
+
+/// S5-4d (ADR-0161): the server has no room for the file (the plan's
+/// storage is full, or the file is above its limit).
+class NoRoomForFiles extends RemoteFailure {
+  const NoRoomForFiles(String detail) : super(RemoteFailureKind.refused, detail);
 }
 
 /// The most records one push may carry.

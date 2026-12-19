@@ -3204,6 +3204,40 @@ class AppLocalizationsFi extends AppLocalizations {
       'Molemmat laitteet muuttivat tätä piirrosta. Uudempi näytetään; toinen säilyy luonnoksen historiassa ristiriitakopiona.';
 
   @override
+  String get syFilesNoRoomTitle => 'Palvelimella ei ole tilaa piirroksille';
+
+  @override
+  String get syFilesNoRoomBody =>
+      'Palvelimen tallennustila on täynnä. Luonnokset jäävät tälle laitteelle odottamaan; kaikki muu synkronoidaan. Pysyvästi poistetut luonnokset poistuvat palvelimelta 30 päivän kuluttua, tai suurempi paketti antaa lisää tilaa.';
+
+  @override
+  String get syFilesUnreachableTitle => 'Piirrokset odottavat lähettämistä';
+
+  @override
+  String get syFilesUnreachableBody =>
+      'Palvelimen tiedostotallennukseen ei saatu yhteyttä. Luonnokset jäävät tälle laitteelle ja lähtevät seuraavassa synkronoinnissa; kaikki muu synkronoitiin.';
+
+  @override
+  String get syFilesFailedTitle => 'Palvelin ei ottanut piirroksia vastaan';
+
+  @override
+  String get syFilesFailedBody =>
+      'Sitä ei ehkä ole vielä määritetty tiedostoille. Luonnokset jäävät tälle laitteelle odottamaan; kaikki muu synkronoidaan.';
+
+  @override
+  String syFilesRoom(String used) {
+    return 'Piirrokset palvelimella: $used';
+  }
+
+  @override
+  String get syFilesRoomHint =>
+      'Ilmainen paketti sisältää yhteensä 1 Gt tiedostoja.';
+
+  @override
+  String get syFilesRoomNearlyFull =>
+      'Melkein täynnä: ilmainen paketti sisältää yhteensä 1 Gt tiedostoja. Poista luonnokset, joita et enää tarvitse, niin tilaa vapautuu.';
+
+  @override
   String get navGoals => 'Tavoitteet';
 
   @override

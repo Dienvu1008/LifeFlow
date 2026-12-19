@@ -108,7 +108,7 @@ void main() {
       };
 
   test('a new store has the v5 tables; tasks default to sum and not a habit', () async {
-    expect(AppDatabase.currentSchemaVersion, 30, reason: "v30 adds the sketches' tables");
+    expect(AppDatabase.currentSchemaVersion, 31, reason: "v31 adds the server files' state");
     expect(AppDatabase.recordSchemaVersion, 29, reason: "v29 added the document folder kind; v30 changes no synced record (sketches stay on the device)");
     final id = (await svc.tasks.create('Plain') as CommandOk).entityId;
     final t = await (host.db.select(host.db.tasks)..where((x) => x.id.equals(id))).getSingle();

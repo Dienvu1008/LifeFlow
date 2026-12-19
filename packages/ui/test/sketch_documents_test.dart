@@ -26,6 +26,7 @@ import 'package:ui/src/providers.dart' show initialLanguageProvider;
 import 'documents_flow_test.dart' show openDocuments, pumpApp, tapKey, world;
 import 'documents_grid_flow_test.dart' as grid show pumpApp, world;
 import 'fake_sketches.dart' show FakeSketches;
+import 'fake_sync.dart' show FakeSync;
 import 'fake_world.dart' show FakeWorld, appWith;
 
 Future<String> newSketch(WidgetTester tester, FakeWorld w, String title) async {
@@ -313,6 +314,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('S5-4d: with sync on, neither the card nor the page says "This device only"; with it off, both do', (tester) async {
+    final w = grid.world(layout: DocumentsLayout.grid);
+    final id = w.sketches.put('Floor plan');
+    final sync = FakeSync(on: true)..lastResult = SyncOutcome.upToDate;
+    addTearDown(sync.dispose);
+    await grid.pumpApp(tester, w, sync: sync);
+    final card = find.byKey(ValueKey('doc-card-$id'));
+    expect(find.descendant(of: card, matching: find.byKey(const Key('doc-card-sketch'))), findsOneWidget);
+    expect(find.text('This device only'), findsNothing);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sketch-canvas')), findsOneWidget);
+    expect(find.byKey(const Key('sketch-local-only')), findsNothing);
+    sync
+      ..on = false
+      ..changed();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sketch-local-only')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
   group('the editor\'s words in LifeFlow\'s languages', () {
     const en = SketchLocalizationsEn();
     SketchLocalizations of(String code) => lifeFlowSketchLocalizations(Locale(code));

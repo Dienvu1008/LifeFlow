@@ -3221,6 +3221,41 @@ class AppLocalizationsDe extends AppLocalizations {
       'Beide Geräte haben diese Zeichnung geändert. Die neuere wird gezeigt; die andere bleibt im Verlauf der Skizze als Konfliktkopie.';
 
   @override
+  String get syFilesNoRoomTitle => 'Kein Platz auf dem Server für Zeichnungen';
+
+  @override
+  String get syFilesNoRoomBody =>
+      'Der Speicher des Servers ist voll. Skizzen bleiben auf diesem Gerät und warten; alles andere wird synchronisiert. Endgültig gelöschte Skizzen verlassen den Server 30 Tage später, oder ein größerer Tarif gibt mehr Platz.';
+
+  @override
+  String get syFilesUnreachableTitle => 'Zeichnungen warten auf das Senden';
+
+  @override
+  String get syFilesUnreachableBody =>
+      'Der Dateispeicher des Servers war nicht erreichbar. Skizzen bleiben auf diesem Gerät und gehen bei der nächsten Synchronisierung; alles andere wurde synchronisiert.';
+
+  @override
+  String get syFilesFailedTitle =>
+      'Der Server hat keine Zeichnungen angenommen';
+
+  @override
+  String get syFilesFailedBody =>
+      'Er ist vielleicht noch nicht für Dateien eingerichtet. Skizzen bleiben auf diesem Gerät und warten; alles andere wird synchronisiert.';
+
+  @override
+  String syFilesRoom(String used) {
+    return 'Zeichnungen auf dem Server: $used';
+  }
+
+  @override
+  String get syFilesRoomHint =>
+      'Ein kostenloser Tarif fasst insgesamt 1 GB an Dateien.';
+
+  @override
+  String get syFilesRoomNearlyFull =>
+      'Fast voll: Ein kostenloser Tarif fasst insgesamt 1 GB an Dateien. Löschen Sie Skizzen, die Sie nicht mehr brauchen, um Platz zu schaffen.';
+
+  @override
   String get navGoals => 'Ziele';
 
   @override

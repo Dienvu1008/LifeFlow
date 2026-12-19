@@ -441,7 +441,7 @@ void main() {
     final parsed = ProfileExport.parse(text, currentSchemaVersion: AppDatabase.currentSchemaVersion);
     expect(parsed.records['sketch']!.single['id'], id);
     expect(parsed.records['sketchRevision']!, hasLength(2));
-    expect(AppDatabase.currentSchemaVersion, 30);
+    expect(AppDatabase.currentSchemaVersion, 31);
     expect(AppDatabase.recordSchemaVersion, 29, reason: 'a sketch changes no synced record');
   });
 

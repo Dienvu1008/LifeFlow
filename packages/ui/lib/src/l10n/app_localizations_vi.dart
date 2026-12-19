@@ -3186,6 +3186,39 @@ class AppLocalizationsVi extends AppLocalizations {
       'Cả hai thiết bị đều sửa bản vẽ này. Bản mới hơn đang được hiển thị; bản kia được giữ trong Lịch sử của bản phác thảo dưới dạng bản xung đột.';
 
   @override
+  String get syFilesNoRoomTitle => 'Máy chủ hết chỗ cho bản vẽ';
+
+  @override
+  String get syFilesNoRoomBody =>
+      'Bộ nhớ của máy chủ đã đầy. Các bản phác thảo ở lại trên thiết bị này và chờ; mọi thứ khác vẫn đồng bộ. Bản phác thảo đã xóa hẳn sẽ rời máy chủ sau 30 ngày, hoặc một gói lớn hơn cho thêm chỗ.';
+
+  @override
+  String get syFilesUnreachableTitle => 'Bản vẽ đang chờ gửi';
+
+  @override
+  String get syFilesUnreachableBody =>
+      'Không kết nối được tới kho tệp của máy chủ. Các bản phác thảo ở lại trên thiết bị này và được gửi ở lần đồng bộ sau; mọi thứ khác đã đồng bộ.';
+
+  @override
+  String get syFilesFailedTitle => 'Máy chủ không nhận bản vẽ';
+
+  @override
+  String get syFilesFailedBody =>
+      'Có thể máy chủ chưa được thiết lập cho tệp. Các bản phác thảo ở lại trên thiết bị này và chờ; mọi thứ khác vẫn đồng bộ.';
+
+  @override
+  String syFilesRoom(String used) {
+    return 'Bản vẽ trên máy chủ: $used';
+  }
+
+  @override
+  String get syFilesRoomHint => 'Gói miễn phí chứa tổng cộng 1 GB tệp.';
+
+  @override
+  String get syFilesRoomNearlyFull =>
+      'Sắp đầy: gói miễn phí chứa tổng cộng 1 GB tệp. Hãy xóa những bản phác thảo không còn cần để có thêm chỗ.';
+
+  @override
   String get navGoals => 'Mục tiêu';
 
   @override

@@ -140,6 +140,9 @@ class HttpRemoteGateway implements RemoteGateway, SpaceGateway, RemoteFiles {
   }
 
   RemoteFailure _storageFailure(int status) => switch (status) {
+        // S5-4d (ADR-0161): too large for the bucket (413), or the plan's
+        // storage full (a Free project over its quota is restricted: 402).
+        402 || 413 || 507 => NoRoomForFiles('files: status $status'),
         401 => RemoteFailure(RemoteFailureKind.signedOut, 'files: status $status'),
         403 => RemoteFailure(RemoteFailureKind.notYours, 'files: status $status'),
         408 || 429 || >= 500 => RemoteFailure(RemoteFailureKind.unavailable, 'files: status $status'),
@@ -175,6 +178,36 @@ class HttpRemoteGateway implements RemoteGateway, SpaceGateway, RemoteFiles {
       out.addAll(r.cast<String>());
     }
     return out;
+  }
+
+  @override
+  Future<Map<String, int>> listFiles(String workspaceId) async {
+    final out = <String, int>{};
+    for (var offset = 0;; offset += 1000) {
+      final res = await _storageSend('POST', _storage('object/list/$syncFilesBucket'),
+          json: {'prefix': workspaceId, 'limit': 1000, 'offset': offset});
+      final s = _storageStatus(res);
+      if (s < 200 || s >= 300) throw _storageFailure(s);
+      final page = jsonDecode(res.body) as List;
+      for (final o in page.cast<Map>()) {
+        final name = o['name'];
+        if (name is! String || !RegExp(r'^[0-9a-f]{64}$').hasMatch(name)) continue;
+        final size = (o['metadata'] as Map?)?['size'];
+        out[name] = size is int ? size : int.tryParse('$size') ?? 0;
+      }
+      if (page.length < 1000) return out;
+    }
+  }
+
+  @override
+  Future<void> deleteFiles(String workspaceId, Iterable<String> fileIds) async {
+    final names = [for (final id in fileIds) _object(workspaceId, id)];
+    for (var i = 0; i < names.length; i += 1000) {
+      final part = names.sublist(i, i + 1000 > names.length ? names.length : i + 1000);
+      final res = await _storageSend('DELETE', _storage('object/$syncFilesBucket'), json: {'prefixes': part});
+      final s = _storageStatus(res);
+      if (s < 200 || s >= 300) throw _storageFailure(s);
+    }
   }
 
   @override

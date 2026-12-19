@@ -3208,6 +3208,40 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ambos os dispositivos alteraram este desenho. O mais recente é mostrado; o outro fica no Histórico do esboço como cópia em conflito.';
 
   @override
+  String get syFilesNoRoomTitle => 'Sem espaço no servidor para desenhos';
+
+  @override
+  String get syFilesNoRoomBody =>
+      'O armazenamento do servidor está cheio. Os esboços ficam neste dispositivo e aguardam; todo o resto é sincronizado. Esboços excluídos definitivamente saem do servidor 30 dias depois, ou um plano maior dá mais espaço.';
+
+  @override
+  String get syFilesUnreachableTitle => 'Desenhos aguardam envio';
+
+  @override
+  String get syFilesUnreachableBody =>
+      'Não foi possível acessar o armazenamento de arquivos do servidor. Os esboços ficam neste dispositivo e vão na próxima sincronização; todo o resto foi sincronizado.';
+
+  @override
+  String get syFilesFailedTitle => 'O servidor não aceitou os desenhos';
+
+  @override
+  String get syFilesFailedBody =>
+      'Talvez ainda não esteja configurado para arquivos. Os esboços ficam neste dispositivo e aguardam; todo o resto é sincronizado.';
+
+  @override
+  String syFilesRoom(String used) {
+    return 'Desenhos no servidor: $used';
+  }
+
+  @override
+  String get syFilesRoomHint =>
+      'Um plano gratuito guarda 1 GB de arquivos no total.';
+
+  @override
+  String get syFilesRoomNearlyFull =>
+      'Quase cheio: um plano gratuito guarda 1 GB de arquivos no total. Exclua os esboços de que não precisa mais para liberar espaço.';
+
+  @override
   String get navGoals => 'Objetivos';
 
   @override

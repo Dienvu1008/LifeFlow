@@ -3193,6 +3193,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Both devices changed this drawing. The newer one is shown; the other is kept in the sketch\'s History as a conflict copy.';
 
   @override
+  String get syFilesNoRoomTitle => 'No room on the server for drawings';
+
+  @override
+  String get syFilesNoRoomBody =>
+      'The server\'s storage is full. Sketches stay on this device and wait; everything else syncs. Sketches deleted for good leave the server 30 days later, or a larger plan gives more room.';
+
+  @override
+  String get syFilesUnreachableTitle => 'Drawings wait to be sent';
+
+  @override
+  String get syFilesUnreachableBody =>
+      'The server\'s file storage could not be reached. Sketches stay on this device and go at the next sync; everything else synced.';
+
+  @override
+  String get syFilesFailedTitle => 'The server did not take drawings';
+
+  @override
+  String get syFilesFailedBody =>
+      'It may not be set up for files yet. Sketches stay on this device and wait; everything else syncs.';
+
+  @override
+  String syFilesRoom(String used) {
+    return 'Drawings on the server: $used';
+  }
+
+  @override
+  String get syFilesRoomHint => 'A free plan holds 1 GB of files in all.';
+
+  @override
+  String get syFilesRoomNearlyFull =>
+      'Nearly full: a free plan holds 1 GB of files in all. Delete sketches you no longer need to make room.';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

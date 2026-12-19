@@ -26,14 +26,15 @@ FakeWorld world({DocumentsLayout layout = DocumentsLayout.list}) {
   return w;
 }
 
-Future<void> pumpApp(WidgetTester tester, FakeWorld w, {FakeSpaces? spaces, Size size = const Size(1000, 1200), double textScale = 1}) async {
+Future<void> pumpApp(WidgetTester tester, FakeWorld w,
+    {FakeSpaces? spaces, Size size = const Size(1000, 1200), double textScale = 1, SyncService? sync}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   addTearDown(w.dispose);
-  await tester.pumpWidget(appWith(w, spaces: spaces, sharing: spaces, spaceSync: spaces));
+  await tester.pumpWidget(appWith(w, spaces: spaces, sharing: spaces, spaceSync: spaces, sync: sync));
   await tester.pumpAndSettle();
   await goToTab(tester, 'Documents');
 }

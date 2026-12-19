@@ -47,7 +47,7 @@ part 'app_database.g.dart';
     TimeChecklists, SeriesVariations, Reminders,
     FocusSessions, ExecutionRecords, Measurements, PeriodResults, Goals,
     Milestones, GoalLinks,
-    WorkspaceSettings, SyncBase, SyncState, SyncReviews,
+    WorkspaceSettings, SyncBase, SyncState, SyncReviews, SyncFileOrphans,
     SpaceMembers, SyncParked, MemberCards,
     DocumentFolders, Documents, DocumentRevisions, DocumentLinks, DocumentPins, SketchDocuments, SketchRevisions, SearchPending,
     DocumentLinkIndex,
@@ -59,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// The schema this build writes (and the newest export it accepts).
-  static const currentSchemaVersion = 30;
+  static const currentSchemaVersion = 31;
 
   /// The last schema that changed a synced record's shape: what a sealed
   /// record says it is (ADR-0056). v12 changed only the local outbox. v13
@@ -107,6 +107,15 @@ class AppDatabase extends _$AppDatabase {
           await _createSketchIndexes();
         },
         onUpgrade: (m, from, to) async {
+          if (from < 31) {
+            // S5-4d (ADR-0161): the state of a sketch's files on the server.
+            await m.createTable(syncFileOrphans);
+            if (from >= 10) {
+              await m.addColumn(syncState, syncState.filesProblem);
+              await m.addColumn(syncState, syncState.filesBytes);
+              await m.addColumn(syncState, syncState.filesCheckedAt);
+            }
+          }
           if (from < 30) {
             // S5-2 (ADR-0150): sketches.
             await m.createTable(sketchDocuments);

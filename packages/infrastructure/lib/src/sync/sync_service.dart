@@ -34,7 +34,14 @@ class DriftSyncService implements SyncService {
     this.log,
     this.files,
     this.fileStore,
+    this.clock,
+    this.orphanGrace = const Duration(days: 30),
   }) : _store = ProfileStore(db);
+
+  /// For tests: the engine's clock, and how long a file no record names stays
+  /// on the server (S5-4d, ADR-0161).
+  final DateTime Function()? clock;
+  final Duration orphanGrace;
 
   /// S5-4b (ADR-0159): the server's files and this profile's own store. Both
   /// set: a sketch's files sync with its records; otherwise they stay here.
@@ -108,6 +115,8 @@ class DriftSyncService implements SyncService {
       reviews: reviews,
       canUndoJoin: snap != null,
       syncing: _running != null,
+      filesProblem: SyncFilesProblem.values.where((p) => p.name == s.filesProblem).firstOrNull,
+      filesBytes: files == null ? null : s.filesBytes,
     );
   }
 
@@ -344,6 +353,8 @@ class DriftSyncService implements SyncService {
       workspaceId: s.workspaceId,
       deviceId: s.deviceId,
       files: _fileSync(sealer, s.workspaceId),
+      orphanGrace: orphanGrace,
+      clock: clock,
     );
     return engine.sync();
   }

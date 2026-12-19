@@ -90,6 +90,15 @@ class MemoryRemoteServer {
   /// (the records still can).
   bool filesUnavailable = false;
 
+  /// S5-4d: the server refuses files (as one whose storage is not set up).
+  bool filesRefused = false;
+
+  /// S5-4d: the most bytes of files the server holds in all (null: no limit),
+  /// as a plan's storage.
+  int? fileQuotaBytes;
+
+  int get _fileBytes => _workspaces.values.fold(0, (n, w) => n + w.files.values.fold(0, (m, b) => m + b.length));
+
   /// For tests: the sealed files a workspace holds, as an operator sees them.
   /// Files left behind by a deleted workspace are there too: as in Storage,
   /// deleting the workspace's row does not delete its objects.
@@ -178,6 +187,7 @@ class MemoryRemoteGateway implements RemoteGateway, SpaceGateway, RemoteFiles {
 
   void _filesReachable() {
     if (server.filesUnavailable) throw const RemoteFailure(RemoteFailureKind.unavailable, 'files unreachable');
+    if (server.filesRefused) throw const RemoteFailure(RemoteFailureKind.refused, 'files not set up');
   }
 
   @override
@@ -185,7 +195,10 @@ class MemoryRemoteGateway implements RemoteGateway, SpaceGateway, RemoteFiles {
     final w = _writable(workspaceId);
     _filesReachable();
     if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(fileId)) throw const RemoteFailure(RemoteFailureKind.refused, 'bad file id');
-    w.files.putIfAbsent(fileId, () => Uint8List.fromList(sealed));
+    if (w.files.containsKey(fileId)) return;
+    final quota = server.fileQuotaBytes;
+    if (quota != null && server._fileBytes + sealed.length > quota) throw const NoRoomForFiles('files: no room');
+    w.files[fileId] = Uint8List.fromList(sealed);
   }
 
   @override
@@ -210,6 +223,22 @@ class MemoryRemoteGateway implements RemoteGateway, SpaceGateway, RemoteFiles {
     final w = _own(workspaceId);
     _filesReachable();
     w.files.clear();
+  }
+
+  @override
+  Future<Map<String, int>> listFiles(String workspaceId) async {
+    final w = _own(workspaceId);
+    _filesReachable();
+    return {for (final e in w.files.entries) e.key: e.value.length};
+  }
+
+  @override
+  Future<void> deleteFiles(String workspaceId, Iterable<String> fileIds) async {
+    final w = _own(workspaceId);
+    _filesReachable();
+    for (final id in fileIds) {
+      w.files.remove(id);
+    }
   }
 
   /// A space the caller owns, as private.must_own.
