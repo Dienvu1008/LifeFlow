@@ -7,10 +7,13 @@
 //                  to another id or replayed as another version
 //   server id      HMAC-SHA-256 of kind and local id: 64 hex characters that
 //                  say nothing about the record
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+
+import '../off_ui.dart';
 
 final _aes = AesGcm.with256bits();
 final _hkdf = Hkdf(hmac: Hmac.sha256(), outputLength: 32);
@@ -69,10 +72,14 @@ class RecordSealer {
 
   List<int> _fileAad(String fileId) => utf8.encode('lifeflow file v1:$fileId');
 
+  /// The file key's bytes, for the work done on another isolate (S5-5b2).
+  List<int>? _fileKeyBytes;
+  Future<List<int>> _fileKey() async => _fileKeyBytes ??= await _files.extractBytes();
+
   /// A file's bytes sealed for [fileId]: format byte 1, then AES-256-GCM.
+  /// S5-5b2 (ADR-0164): a large file is sealed on another isolate.
   Future<Uint8List> sealFile(String fileId, List<int> bytes) async {
-    final box = await _aes.encrypt(bytes, secretKey: _files, aad: _fileAad(fileId));
-    final c = box.concatenation();
+    final c = await aesGcmSeal(await _fileKey(), bytes is Uint8List ? bytes : Uint8List.fromList(bytes), _fileAad(fileId));
     return Uint8List(1 + c.length)
       ..[0] = 1
       ..setRange(1, 1 + c.length, c);
@@ -81,18 +88,13 @@ class RecordSealer {
   /// The bytes of [sealed], which must be the file of [hash] sealed for
   /// [fileId] with this key; [SealBroken] otherwise ([hashOf] gives a
   /// content's hash, as the store names it).
-  Future<Uint8List> openFile(String fileId, String hash, List<int> sealed, String Function(List<int>) hashOf) async {
+  /// S5-5b2: a large file is opened, and may be hashed, on another isolate.
+  Future<Uint8List> openFile(String fileId, String hash, List<int> sealed, FutureOr<String> Function(Uint8List) hashOf) async {
     if (sealed.isEmpty || sealed.first != 1) throw const SealBroken('a file sealed by a newer version of LifeFlow');
-    final Uint8List clear;
-    try {
-      final box = SecretBox.fromConcatenation(sealed.sublist(1), nonceLength: 12, macLength: 16, copy: false);
-      clear = Uint8List.fromList(await _aes.decrypt(box, secretKey: _files, aad: _fileAad(fileId)));
-    } on SecretBoxAuthenticationError {
-      throw const SealBroken('wrong key, another file, or changed bytes');
-    } on ArgumentError {
-      throw const SealBroken('not a sealed file');
-    }
-    if (hashOf(clear) != hash) throw const SealBroken('not the file it is named for');
+    final raw = sealed is Uint8List ? sealed : Uint8List.fromList(sealed);
+    final clear = await aesGcmOpen(await _fileKey(), Uint8List.sublistView(raw, 1), _fileAad(fileId));
+    if (clear == null) throw const SealBroken('wrong key, another file, changed bytes, or not a sealed file');
+    if (await hashOf(clear) != hash) throw const SealBroken('not the file it is named for');
     return clear;
   }
 

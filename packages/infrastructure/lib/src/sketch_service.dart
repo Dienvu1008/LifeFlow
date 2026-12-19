@@ -13,6 +13,7 @@ import 'package:uuid/uuid.dart';
 
 import 'app_database.dart';
 import 'document_command_handler.dart';
+import 'off_ui.dart';
 import 'profile_store.dart';
 import 'sketch_command_handler.dart';
 
@@ -130,19 +131,6 @@ class DriftSketchService implements SketchService, SketchQueries {
     );
   }
 
-  /// Why [bytes] cannot be the SKCH file of sketch [id], or null.
-  String? _problem(String id, Uint8List bytes) {
-    if (bytes.isEmpty || bytes.length > maxAttachmentBytes) return 'a sketch file is 1 byte to $maxAttachmentBytes bytes';
-    final se.SketchDocument d;
-    try {
-      d = se.decodeDocumentBinary(bytes);
-    } on Object catch (e) {
-      // Only the kind of error: a decoder can quote what it was reading.
-      return 'the sketch cannot be read (${e.runtimeType})';
-    }
-    if (d.id != id) return 'the file is the drawing of another sketch';
-    return null;
-  }
 
   /// Keeps the images [newAssets] in the store (S5-3d) and returns the ids of
   /// the images of the revision; the failure to report otherwise. Each image
@@ -173,7 +161,7 @@ class DriftSketchService implements SketchService, SketchQueries {
   }) async {
     final row = await (db.select(db.sketchDocuments)..where((s) => s.id.equals(id))).getSingleOrNull();
     if (row == null || row.deletedAt != null) return const CommandFailure(CommandFailureKind.notFound, reason: 'sketch not found');
-    if (_problem(id, skch) case final why?) return CommandFailure(CommandFailureKind.validationFailed, reason: why);
+    if (await sketchFileProblem(id, skch) case final why?) return CommandFailure(CommandFailureKind.validationFailed, reason: why);
     final images = await _keepImages(assets, newAssets);
     if (images.failure != null) return images.failure!;
     final kept = await _keep(skch);
@@ -298,4 +286,22 @@ class DriftSketchService implements SketchService, SketchQueries {
 
   @override
   Stream<void> changes() => db.tableUpdates(TableUpdateQuery.onAllTables([db.sketchDocuments, db.sketchRevisions])).map((_) {});
+}
+
+/// Why [bytes] cannot be the SKCH file of sketch [id], or null. S5-5b2
+/// (ADR-0164): the check decodes the whole file (0.6 s for 10,000 strokes on
+/// the Note10+), so a large file is read on another isolate.
+Future<String?> sketchFileProblem(String id, Uint8List bytes) => offUi(bytes.length, () => _sketchFileProblem(id, bytes));
+
+String? _sketchFileProblem(String id, Uint8List bytes) {
+  if (bytes.isEmpty || bytes.length > maxAttachmentBytes) return 'a sketch file is 1 byte to $maxAttachmentBytes bytes';
+  final se.SketchDocument d;
+  try {
+    d = se.decodeDocumentBinary(bytes);
+  } on Object catch (e) {
+    // Only the kind of error: a decoder can quote what it was reading.
+    return 'the sketch cannot be read (${e.runtimeType})';
+  }
+  if (d.id != id) return 'the file is the drawing of another sketch';
+  return null;
 }

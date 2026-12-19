@@ -6,6 +6,7 @@
 // (the package's `AssetSource`); saving finds which images the drawing shows,
 // sends the bytes of those the store has not yet, and says whether the save
 // would lose an image (the contract: the host asks before it overwrites).
+import 'dart:isolate';
 import 'dart:typed_data';
 import 'package:application/application.dart';
 import 'package:sketch_engine/sketch_engine.dart' as se;
@@ -26,15 +27,31 @@ class _StoreSource implements se.AssetSource {
   Uint8List? bytesFor(se.AssetRef ref, {String? hostKey}) => bytes[ref.id];
 }
 
+/// S5-5b2 (ADR-0164): from this size a sketch file is decoded on another
+/// isolate, and from [sketchOffUiElements] elements a drawing is encoded on one:
+/// on the Note10+ a 10,000-stroke drawing took 0.6 s to decode and 0.75 s to
+/// encode, which the page would otherwise wait on. Below, starting an isolate
+/// costs more than the work.
+const sketchOffUiBytes = 256 * 1024;
+const sketchOffUiElements = 300;
+
+/// [file] decoded (with [images] as the store's images), on another isolate
+/// when [large]. Only bytes are sent; the decoder's errors come back as they are.
+Future<se.SketchDocument> _decode(Uint8List file, Map<String, Uint8List>? images, {required bool large}) {
+  se.SketchDocument work() => se.decodeDocumentBinary(file, assetSource: images == null ? null : _StoreSource(images));
+  return large ? Isolate.run(work) : Future.sync(work);
+}
+
 /// Decodes [file] with the images [queries] holds. Throws what the decoder
 /// throws for a file that is newer or damaged (the caller says so); an image
 /// that is not on this device is a placeholder, never an error.
 Future<LoadedSketch> loadSketch(SketchQueries queries, Uint8List file) async {
-  final bare = se.decodeDocumentBinary(file);
+  final large = file.length >= sketchOffUiBytes;
+  final bare = await _decode(file, null, large: large);
   final ids = [for (final a in bare.assets.all) a.ref.id];
   if (ids.isEmpty) return LoadedSketch(bare, const {});
   final found = await queries.images(ids);
-  final document = se.decodeDocumentBinary(file, assetSource: _StoreSource(found));
+  final document = await _decode(file, found, large: large || found.values.any((b) => b.length >= sketchOffUiBytes));
   return LoadedSketch(document, {for (final a in document.assets.all) if (a.usable) a.ref.id});
 }
 
@@ -59,6 +76,22 @@ class SketchSavePlan {
 /// The plan for saving [snap]; [kept] are the images the store holds already.
 SketchSavePlan planSketchSave(se.SketchDocument snap, Set<String> kept) {
   final (file, report) = se.encodeDocumentBinaryWithReport(snap, embedAssets: false);
+  return _planOf(snap, kept, file, report);
+}
+
+/// S5-5b2 (ADR-0164): [planSketchSave], with a large drawing encoded on another
+/// isolate (the page goes on drawing meanwhile).
+Future<SketchSavePlan> planSketchSaveOffUi(se.SketchDocument snap, Set<String> kept) async {
+  if (snap.scene.elements.length < sketchOffUiElements) return planSketchSave(snap, kept);
+  final (file, report) = await _encode(snap);
+  return _planOf(snap, kept, file, report);
+}
+
+/// Only the drawing is sent to the other isolate; the file comes back.
+Future<(Uint8List, se.AssetSaveReport)> _encode(se.SketchDocument snap) =>
+    Isolate.run(() => se.encodeDocumentBinaryWithReport(snap, embedAssets: false));
+
+SketchSavePlan _planOf(se.SketchDocument snap, Set<String> kept, Uint8List file, se.AssetSaveReport report) {
   final assets = <String>[];
   final fresh = <String, Uint8List>{};
   final shown = se.referencedAssetIds(snap.scene).toSet();
