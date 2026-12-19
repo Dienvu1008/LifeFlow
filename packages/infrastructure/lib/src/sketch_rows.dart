@@ -24,7 +24,11 @@ String? sketchRowsError(Map<String, List<Map<String, dynamic>>> records) {
     final id = s['id'] as String;
     sketchIds.add(id);
     final entry = documents[id];
-    if (entry == null || documentKindOfStored(entry['body'] as String) != DocumentKind.sketch) {
+    // A sketch deleted for good: its entry is a tombstone (no longer says
+    // sketch) and its own row must be blank and deleted too.
+    final purged = entry != null && entry['purgedAt'] != null;
+    if (purged && (s['skch'] != '' || s['deletedAt'] == null)) return 'a sketch deleted for good still names its drawing';
+    if (entry == null || (!purged && documentKindOfStored(entry['body'] as String) != DocumentKind.sketch)) {
       return 'a sketch is the content of a document that is not a sketch';
     }
     if (s['workspaceId'] != entry['workspaceId']) return 'a sketch is in another workspace than its entry';

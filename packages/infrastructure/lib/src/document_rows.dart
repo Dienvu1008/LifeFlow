@@ -29,6 +29,14 @@ String? documentRowsError(Map<String, List<Row>> records) {
 
   final parent = <String, String?>{};
   for (final d in records['document'] ?? const <Row>[]) {
+    // A document deleted for good is a tombstone (its row stays so the
+    // delete syncs): exactly the blank title and body a purge writes, and
+    // nothing else is checked. One marked purged with content is refused.
+    if (d['purgedAt'] != null) {
+      if (!isPurgedDocument(d)) return 'a document deleted for good still holds content';
+      parent[d['id'] as String] = d['parentId'] as String?;
+      continue;
+    }
     final t = d['title'];
     if (t is! String || documentTitleError(t) != null) return 'a document has no valid title';
     final why = body(d['body']);
@@ -44,6 +52,11 @@ String? documentRowsError(Map<String, List<Row>> records) {
     }
   }
   for (final r in records['documentRevision'] ?? const <Row>[]) {
+    // A purge blanks every revision too (deleted, with its reason kept).
+    if (r['deletedAt'] != null && isPurgedDocument(r)) {
+      if (!const {'save', 'conflict', 'restore'}.contains(r['reason'])) return 'a revision has an unknown reason';
+      continue;
+    }
     final why = body(r['body']);
     if (why != null) return 'a revision: $why';
     if (!const {'save', 'conflict', 'restore'}.contains(r['reason'])) return 'a revision has an unknown reason';
@@ -57,3 +70,10 @@ String? documentRowsError(Map<String, List<Row>> records) {
   }
   return null;
 }
+
+/// The blank body a purge writes into a document and each of its revisions.
+final _purgedBody = DocumentBody([]).encode();
+
+/// Whether [row] (a document or a revision) holds what a purge leaves: no
+/// title and the blank body.
+bool isPurgedDocument(Row row) => row['title'] == '' && row['body'] == _purgedBody;
