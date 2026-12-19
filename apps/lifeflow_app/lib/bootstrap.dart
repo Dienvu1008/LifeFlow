@@ -207,14 +207,17 @@ Future<AppWiring> openSession({
     // the PDFs not read yet are, and the text of files gone is dropped.
     final pdfs = PdfTextIndex(db, store);
     final attachments = PdfIndexingAttachments(store, pdfs);
-    final sketches = DriftSketchService(db, gateway, files: store, deviceId: platform.name);
+    // S5-4c (ADR-0160): a sketch's file not on this device is asked of the
+    // sync (an older revision opened); the sync service is made below.
+    DriftSyncService? syncService;
+    final sketches = DriftSketchService(db, gateway,
+        files: store, deviceId: platform.name, fetchFile: (hash) async => await syncService?.fetchFile(hash) ?? false);
     // No folder yet: no file was ever kept in this profile, nothing to read.
     final fileWork = store.sweep().then((_) => store.folder.existsSync() ? pdfs.catchUp() : 0).then((_) {}, onError: (Object e) => onWarning?.call('[attachments] $e'));
 
     // P04 T5 (D4, D8): sync of this profile, if the build has a server. The
     // first automatic sync is not awaited: opening never waits for the
     // network (LF-INV-SEC-002).
-    DriftSyncService? syncService;
     SyncScheduler? scheduler;
     SyncScheduler? spaceScheduler;
     DriftSpaceSyncService? spaceSyncService;
@@ -234,6 +237,10 @@ Future<AppWiring> openSession({
         keyring: keyring,
         transfer: transfer,
         log: (line) => onWarning?.call(line),
+        // S5-4c (ADR-0160): a sketch's files sync with it when the server
+        // keeps files (the project's Storage, migration 20261218000001).
+        files: remote is RemoteFiles ? remote as RemoteFiles : null,
+        fileStore: store,
       );
       scheduler = SyncScheduler(
           service: syncService, when: settings.syncWhen, onError: (e) => onWarning?.call('[sync] $e'));

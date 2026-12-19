@@ -91,7 +91,12 @@ class MemoryRemoteServer {
   bool filesUnavailable = false;
 
   /// For tests: the sealed files a workspace holds, as an operator sees them.
-  Map<String, Uint8List> fileDump(String workspaceId) => {...?_workspaces[workspaceId]?.files};
+  /// Files left behind by a deleted workspace are there too: as in Storage,
+  /// deleting the workspace's row does not delete its objects.
+  Map<String, Uint8List> fileDump(String workspaceId) => {...?_orphanFiles[workspaceId], ...?_workspaces[workspaceId]?.files};
+
+  /// Files of workspaces deleted while they still held some (unreachable).
+  final _orphanFiles = <String, Map<String, Uint8List>>{};
 
   /// For tests: changes a byte of a kept file, as damage or an operator would.
   void tamperFile(String workspaceId, String fileId) {
@@ -128,6 +133,8 @@ class MemoryRemoteServer {
       s.members[account]?.status == MemberStatus.active && s.members.containsKey(other));
 
   void _deleteWorkspace(String workspaceId) {
+    final files = _workspaces[workspaceId]?.files;
+    if (files != null && files.isNotEmpty) _orphanFiles[workspaceId] = {...files};
     _workspaces.remove(workspaceId);
     _spaces.remove(workspaceId);
     _invitations.removeWhere((_, i) => i.workspaceId == workspaceId);
@@ -184,8 +191,9 @@ class MemoryRemoteGateway implements RemoteGateway, SpaceGateway, RemoteFiles {
   @override
   Future<Uint8List?> getFile(String workspaceId, String fileId) async {
     final a = _account();
-    if (server._roleIn(workspaceId, a) == null) throw const RemoteFailure(RemoteFailureKind.notYours, 'unknown workspace');
     _filesReachable();
+    // As Storage: a file the caller may not read is not there for them.
+    if (server._roleIn(workspaceId, a) == null) return null;
     final b = server._workspaces[workspaceId]!.files[fileId];
     return b == null ? null : Uint8List.fromList(b);
   }
@@ -195,6 +203,13 @@ class MemoryRemoteGateway implements RemoteGateway, SpaceGateway, RemoteFiles {
     final w = _writable(workspaceId);
     _filesReachable();
     return {for (final id in fileIds) if (!w.files.containsKey(id)) id};
+  }
+
+  @override
+  Future<void> deleteAllFiles(String workspaceId) async {
+    final w = _own(workspaceId);
+    _filesReachable();
+    w.files.clear();
   }
 
   /// A space the caller owns, as private.must_own.

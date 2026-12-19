@@ -150,6 +150,49 @@ void contract(String name, Future<Accounts> Function() open) {
       expect((s.deleted, s.sealed != null, s.seq), (true, true, 2));
     });
 
+    // S5-4c (ADR-0160): the files of a workspace (sealed sketch files).
+    group('files', () {
+      RemoteFiles files(RemoteGateway g) => g as RemoteFiles;
+      final sealed = Uint8List.fromList(List.generate(70000, (i) => (i * 31) % 256));
+
+      test('put once, read back exactly; the missing ones are named; put again keeps the first', () async {
+        final a = files(acc.a);
+        final f1 = id(901), f2 = id(902);
+        expect(await a.missingFiles(ws, [f1, f2]), {f1, f2});
+        await a.putFile(ws, f1, sealed);
+        expect(await a.missingFiles(ws, [f1, f2]), {f2});
+        expect(await a.getFile(ws, f1), orderedEquals(sealed));
+        expect(await a.getFile(ws, f2), isNull, reason: 'not there: null, not an error');
+        await a.putFile(ws, f1, Uint8List.fromList([1, 2, 3]));
+        expect(await a.getFile(ws, f1), orderedEquals(sealed), reason: 'written once');
+        expect(await a.missingFiles(ws, const []), isEmpty);
+      });
+
+      test('another account reads, writes and asks nothing of the workspace\'s files; no session, nothing', () async {
+        await files(acc.a).putFile(ws, id(903), sealed);
+        expect(await files(acc.b).getFile(ws, id(903)), isNull, reason: 'not there for B');
+        await expectFailure(files(acc.b).putFile(ws, id(904), sealed), RemoteFailureKind.notYours);
+        await expectFailure(files(acc.b).missingFiles(ws, [id(903)]), RemoteFailureKind.notYours);
+        await expectFailure(files(acc.signedOut).getFile(ws, id(903)), RemoteFailureKind.signedOut);
+        expect(await files(acc.a).getFile(ws, id(903)), orderedEquals(sealed), reason: 'A\'s file is intact');
+      });
+
+      test('a file id that is not 64 hex characters is refused', () async {
+        await expectFailure(files(acc.a).putFile(ws, 'not-an-id', sealed), RemoteFailureKind.refused);
+      });
+
+      test('deleting every file of the workspace, then the workspace', () async {
+        final a = files(acc.a);
+        for (var i = 0; i < 3; i++) {
+          await a.putFile(ws, id(910 + i), sealed);
+        }
+        await a.deleteAllFiles(ws);
+        expect(await a.missingFiles(ws, [for (var i = 0; i < 3; i++) id(910 + i)]), hasLength(3));
+        await a.deleteAllFiles(ws);
+        await acc.a.deleteWorkspace(ws);
+      });
+    });
+
     test('deleting the workspace deletes its records', () async {
       await acc.a.push(ws, 'pc', [rec(randomId()), rec(randomId())]);
       await acc.a.deleteWorkspace(ws);

@@ -161,6 +161,10 @@ abstract interface class RemoteFiles {
   /// Of [fileIds], those the server has not (asked before putting, so a
   /// file named by many records is sent once).
   Future<Set<String>> missingFiles(String workspaceId, Iterable<String> fileIds);
+
+  /// S5-4c (ADR-0160): every file of the workspace, removed ("Delete my data
+  /// from the server"; before the workspace itself, which names who may).
+  Future<void> deleteAllFiles(String workspaceId);
 }
 
 /// The most records one push may carry.

@@ -11,7 +11,11 @@ import 'dart:typed_data';
 import 'package:application/application.dart';
 import 'package:http/http.dart' as http;
 
-class HttpRemoteGateway implements RemoteGateway, SpaceGateway {
+/// S5-4c (ADR-0160): the private bucket of sealed files (migration
+/// 20261218000001_sync_files.sql); an object is `<workspace id>/<file id>`.
+const syncFilesBucket = 'sync-files';
+
+class HttpRemoteGateway implements RemoteGateway, SpaceGateway, RemoteFiles {
   HttpRemoteGateway({
     required this.baseUrl,
     required this.anonKey,
@@ -87,6 +91,106 @@ class HttpRemoteGateway implements RemoteGateway, SpaceGateway {
       return RemoteFailure(RemoteFailureKind.unavailable, 'status ${res.statusCode}');
     }
     return RemoteFailure(RemoteFailureKind.refused, 'status ${res.statusCode} ${code ?? ''}');
+  }
+
+  // --- S5-4c (ADR-0160): files, through Supabase Storage ----------------------
+  // Storage's own row-level policies decide who reads, writes and deletes:
+  // the workspace's owner (or a space's editor) only, as for its records.
+
+  Uri _storage(String path) => Uri.parse('$baseUrl/storage/v1/$path');
+
+  String _object(String workspaceId, String fileId) {
+    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(fileId)) throw const RemoteFailure(RemoteFailureKind.refused, 'bad file id');
+    return '$workspaceId/$fileId';
+  }
+
+  /// One Storage request; its answer, or a [RemoteFailure] (never content).
+  Future<http.Response> _storageSend(String method, Uri uri, {List<int>? bytes, Object? json, Map<String, String>? extra}) async {
+    final headers = await _headers();
+    final req = http.Request(method, uri)
+      ..headers.addAll(headers)
+      ..headers.addAll(extra ?? const {});
+    if (bytes != null) {
+      req.headers['Content-Type'] = 'application/octet-stream';
+      req.bodyBytes = bytes;
+    } else if (json != null) {
+      req.headers['Content-Type'] = 'application/json';
+      req.body = jsonEncode(json);
+    }
+    try {
+      return await http.Response.fromStream(await _client.send(req).timeout(timeout));
+    } on TimeoutException {
+      throw const RemoteFailure(RemoteFailureKind.unavailable, 'timeout');
+    } on SocketException {
+      throw const RemoteFailure(RemoteFailureKind.unavailable, 'no connection');
+    } on http.ClientException {
+      throw const RemoteFailure(RemoteFailureKind.unavailable, 'connection failed');
+    }
+  }
+
+  /// Storage answers some errors as 400 with the real status in its body.
+  int _storageStatus(http.Response res) {
+    if (res.statusCode != 400) return res.statusCode;
+    try {
+      final s = (jsonDecode(res.body) as Map)['statusCode'];
+      return int.tryParse('$s') ?? 400;
+    } catch (_) {
+      return 400;
+    }
+  }
+
+  RemoteFailure _storageFailure(int status) => switch (status) {
+        401 => RemoteFailure(RemoteFailureKind.signedOut, 'files: status $status'),
+        403 => RemoteFailure(RemoteFailureKind.notYours, 'files: status $status'),
+        408 || 429 || >= 500 => RemoteFailure(RemoteFailureKind.unavailable, 'files: status $status'),
+        _ => RemoteFailure(RemoteFailureKind.refused, 'files: status $status'),
+      };
+
+  @override
+  Future<void> putFile(String workspaceId, String fileId, Uint8List sealed) async {
+    final res = await _storageSend('POST', _storage('object/$syncFilesBucket/${_object(workspaceId, fileId)}'),
+        bytes: sealed, extra: const {'x-upsert': 'false'});
+    final status = _storageStatus(res);
+    // Written once: an object already there is the same file (its id is its content's).
+    if (status >= 200 && status < 300 || status == 409) return;
+    throw _storageFailure(status);
+  }
+
+  @override
+  Future<Uint8List?> getFile(String workspaceId, String fileId) async {
+    final res = await _storageSend('GET', _storage('object/authenticated/$syncFilesBucket/${_object(workspaceId, fileId)}'));
+    final status = _storageStatus(res);
+    if (status >= 200 && status < 300) return res.bodyBytes;
+    if (status == 404) return null;
+    throw _storageFailure(status);
+  }
+
+  @override
+  Future<Set<String>> missingFiles(String workspaceId, Iterable<String> fileIds) async {
+    final ids = fileIds.toList();
+    final out = <String>{};
+    for (var i = 0; i < ids.length; i += 1000) {
+      final part = ids.sublist(i, i + 1000 > ids.length ? ids.length : i + 1000);
+      final r = await _rpc('missing_sync_files', {'p_workspace': workspaceId, 'p_ids': part}) as List;
+      out.addAll(r.cast<String>());
+    }
+    return out;
+  }
+
+  @override
+  Future<void> deleteAllFiles(String workspaceId) async {
+    // Listed and removed a page at a time (the server lists at most 1000).
+    while (true) {
+      final list = await _storageSend('POST', _storage('object/list/$syncFilesBucket'),
+          json: {'prefix': workspaceId, 'limit': 1000, 'offset': 0});
+      final ls = _storageStatus(list);
+      if (ls < 200 || ls >= 300) throw _storageFailure(ls);
+      final names = [for (final o in jsonDecode(list.body) as List) '$workspaceId/${(o as Map)['name']}'];
+      if (names.isEmpty) return;
+      final del = await _storageSend('DELETE', _storage('object/$syncFilesBucket'), json: {'prefixes': names});
+      final ds = _storageStatus(del);
+      if (ds < 200 || ds >= 300) throw _storageFailure(ds);
+    }
   }
 
   @override

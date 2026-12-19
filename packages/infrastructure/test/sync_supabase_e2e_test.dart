@@ -12,6 +12,7 @@
 // (as remote_contract_test.dart; CI job supabase-db).
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:application/application.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -20,6 +21,7 @@ import 'package:foundation/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:infrastructure/infrastructure.dart';
 import 'package:test/test.dart';
+import 'package:sketch_engine/sketch_engine.dart' as se;
 import 'package:uuid/uuid.dart';
 
 import 'profile_harness.dart' show MemoryKeys;
@@ -30,12 +32,23 @@ String ok(CommandResult r) {
 }
 
 class Device {
-  Device(this.db, RemoteGateway remote)
+  Device(this.db, RemoteGateway remote, Directory dir, String name)
       : gw = DriftCommandGateway(db, WorkspaceOwnerAuthorization(db)) {
     tasks = DriftTaskService(db, gw);
     plan = DriftTaskScheduling(db, gw);
-    sync = DriftSyncService(db: db, gateway: gw, remote: remote, keyring: WorkspaceKeyring(MemoryKeys().call));
+    // S5-4c (ADR-0160): a sketch's files through Storage.
+    files = DriftAttachmentService(db, folder: Directory('${dir.path}/$name.files'), keys: MemoryKeys()('k-$name'));
+    sync = DriftSyncService(
+        db: db,
+        gateway: gw,
+        remote: remote,
+        keyring: WorkspaceKeyring(MemoryKeys().call),
+        files: remote as RemoteFiles,
+        fileStore: files);
+    sketches = DriftSketchService(db, gw, files: files, deviceId: name, fetchFile: sync.fetchFile);
   }
+  late final DriftAttachmentService files;
+  late final DriftSketchService sketches;
   final AppDatabase db;
   final DriftCommandGateway gw;
   late final DriftTaskService tasks;
@@ -87,7 +100,7 @@ void main() {
     final db = AppDatabase(NativeDatabase(File('${dir.path}/$name.db')));
     open.add(db);
     await ProfileStore(db).ensureFirstProfile();
-    return Device(db, HttpRemoteGateway(baseUrl: url, anonKey: anon, accessToken: () async => token, client: client));
+    return Device(db, HttpRemoteGateway(baseUrl: url, anonKey: anon, accessToken: () async => token, client: client), dir, name);
   }
 
   /// Windows turns sync on with a recovery key; Android joins with the words.
@@ -218,5 +231,32 @@ void main() {
     await other.now();
     expect(await text(other, id), taken);
     expect((await DriftDocumentQueries(other.db).revisions(id)).first.reason, RevisionReason.conflict);
+  });
+  // S5-4c (ADR-0160): a sketch with its image, end to end through Storage.
+  test('S5-4c: a sketch and its image reach the other device through Storage; an older drawing when opened; deleting the server data takes the files', () async {
+    final (windows, android) = await pair();
+    final id = ok(await windows.sketches.create('Floor plan'));
+    final when = DateTime.utc(2026, 12, 18);
+    se.SketchDocument doc(se.Scene scene, [se.AssetStore? assets]) =>
+        se.SketchDocument(id: id, title: 'x', createdAt: when, updatedAt: when, scene: scene, assets: assets ?? se.AssetStore.empty);
+    final png = Uint8List(33)
+      ..setAll(0, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 40, 0, 0, 0, 30, 8]);
+    final image = se.importImage(png).asset!;
+    final withImage = se.encodeDocumentBinaryWithReport(
+        doc(se.Scene(layers: [se.Layer(id: 'l', name: 'L', elementIds: const ['i'])], elements: {'i': se.ImageElement(id: 'i', asset: image.ref, width: 4, height: 3)}),
+            se.AssetStore.empty.put(image)),
+        embedAssets: false).$1;
+    ok(await windows.sketches.save(id, withImage, assets: [image.ref.id], newAssets: {image.ref.id: png}));
+    final first = (await windows.db.select(windows.db.sketchRevisions).get()).singleWhere((r) => r.sketchVersion == 1);
+    final up = await windows.now();
+    expect(up.filesUp, 3, reason: 'two drawings and the image');
+    final down = await android.now();
+    expect(down.filesDown, 2, reason: 'the drawing shown and its image');
+    final there = (await android.sketches.sketch(id))!;
+    expect(there.bytes, orderedEquals(withImage));
+    expect((await android.sketches.images([image.ref.id]))[image.ref.id], orderedEquals(png));
+    expect(await android.files.availability(first.skch), AttachmentAvailability.elsewhere);
+    expect(await android.sketches.revisionContent(first.id), isNotNull, reason: 'taken from Storage when opened');
+    expect((await windows.sync.deleteServerData()).problem, isNull);
   });
 }
