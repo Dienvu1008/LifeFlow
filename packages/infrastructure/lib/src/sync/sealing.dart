@@ -31,9 +31,12 @@ Future<SecretKey> newWorkspaceKey() => _aes.newSecretKey();
 
 /// Seals and opens the records of one workspace.
 class RecordSealer {
-  RecordSealer._(this._seal, this._ids, this.keyId);
+  RecordSealer._(this._seal, this._ids, this.keyId, this._files);
   final SecretKey _seal;
   final SecretKey _ids;
+
+  /// S5-4b (ADR-0159): files are sealed with a key of their own.
+  final SecretKey _files;
 
   /// A fingerprint of the workspace key (64 hex characters), kept with the
   /// workspace on the server: it tells a device whether its key is the one
@@ -45,6 +48,7 @@ class RecordSealer {
         await _hkdf.deriveKey(secretKey: workspaceKey, info: utf8.encode('lifeflow sync ids v1')),
         _hex(await (await _hkdf.deriveKey(secretKey: workspaceKey, info: utf8.encode('lifeflow sync key id v1')))
             .extractBytes()),
+        await _hkdf.deriveKey(secretKey: workspaceKey, info: utf8.encode('lifeflow sync file v1')),
       );
 
   /// The server's id of a local record (the S-03 format: 64 hex characters).
@@ -56,6 +60,40 @@ class RecordSealer {
   Future<Uint8List> seal(String serverId, int version, Map<String, Object?> content) async {
     final box = await _aes.encrypt(utf8.encode(jsonEncode(content)), secretKey: _seal, aad: _aad(serverId, version));
     return box.concatenation();
+  }
+
+  /// S5-4b (ADR-0159): the server's id of a file of the store (its
+  /// `sha256:` hash): it says nothing of the content, so the server cannot
+  /// tell whether a known picture is there.
+  Future<String> fileId(String hash) => serverId('file', hash);
+
+  List<int> _fileAad(String fileId) => utf8.encode('lifeflow file v1:$fileId');
+
+  /// A file's bytes sealed for [fileId]: format byte 1, then AES-256-GCM.
+  Future<Uint8List> sealFile(String fileId, List<int> bytes) async {
+    final box = await _aes.encrypt(bytes, secretKey: _files, aad: _fileAad(fileId));
+    final c = box.concatenation();
+    return Uint8List(1 + c.length)
+      ..[0] = 1
+      ..setRange(1, 1 + c.length, c);
+  }
+
+  /// The bytes of [sealed], which must be the file of [hash] sealed for
+  /// [fileId] with this key; [SealBroken] otherwise ([hashOf] gives a
+  /// content's hash, as the store names it).
+  Future<Uint8List> openFile(String fileId, String hash, List<int> sealed, String Function(List<int>) hashOf) async {
+    if (sealed.isEmpty || sealed.first != 1) throw const SealBroken('a file sealed by a newer version of LifeFlow');
+    final Uint8List clear;
+    try {
+      final box = SecretBox.fromConcatenation(sealed.sublist(1), nonceLength: 12, macLength: 16, copy: false);
+      clear = Uint8List.fromList(await _aes.decrypt(box, secretKey: _files, aad: _fileAad(fileId)));
+    } on SecretBoxAuthenticationError {
+      throw const SealBroken('wrong key, another file, or changed bytes');
+    } on ArgumentError {
+      throw const SealBroken('not a sealed file');
+    }
+    if (hashOf(clear) != hash) throw const SealBroken('not the file it is named for');
+    return clear;
   }
 
   Future<Map<String, dynamic>> open(String serverId, int version, List<int> sealed) async {

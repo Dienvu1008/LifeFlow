@@ -147,6 +147,22 @@ abstract interface class RemoteGateway {
   Future<int> purge(String workspaceId, DateTime before);
 }
 
+/// S5-4b (ADR-0159): the files of a workspace on the server (the owner's
+/// exception to C3: a sketch's drawing and its images). Each is sealed on the
+/// device with the workspace key and kept under an id the server cannot read
+/// (a keyed hash of its content hash). Written once: putting an id that is
+/// there already keeps what is there. Failures are [RemoteFailure]s.
+abstract interface class RemoteFiles {
+  Future<void> putFile(String workspaceId, String fileId, Uint8List sealed);
+
+  /// The sealed bytes of [fileId]; null when the server has none.
+  Future<Uint8List?> getFile(String workspaceId, String fileId);
+
+  /// Of [fileIds], those the server has not (asked before putting, so a
+  /// file named by many records is sent once).
+  Future<Set<String>> missingFiles(String workspaceId, Iterable<String> fileIds);
+}
+
 /// The most records one push may carry.
 const maxPushBatch = 500;
 

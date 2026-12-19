@@ -18,6 +18,7 @@ import '../record_kinds.dart';
 import 'passphrase_policy.dart';
 import 'recovery_key.dart';
 import 'sealing.dart';
+import 'file_sync.dart';
 import 'sync_engine.dart';
 import 'sync_review_handler.dart';
 import 'sync_setup_handler.dart';
@@ -31,7 +32,14 @@ class DriftSyncService implements SyncService {
     required this.keyring,
     this.transfer,
     this.log,
+    this.files,
+    this.fileStore,
   }) : _store = ProfileStore(db);
+
+  /// S5-4b (ADR-0159): the server's files and this profile's own store. Both
+  /// set: a sketch's files sync with its records; otherwise they stay here.
+  final RemoteFiles? files;
+  final AttachmentService? fileStore;
 
   /// P04 T6: every sync that did not end up to date, for the device's local
   /// log (counts and the kind of failure; never content or a key).
@@ -327,15 +335,39 @@ class DriftSyncService implements SyncService {
     if (s == null) return SyncReport(SyncOutcome.notOn);
     final key = await keyring.keyOf(s.workspaceId);
     if (key == null) return SyncReport(SyncOutcome.keyChanged, detail: 'no key on this device');
+    final sealer = await RecordSealer.of(key);
     final engine = SyncEngine(
       db: db,
       gateway: gateway,
       remote: remote,
-      sealer: await RecordSealer.of(key),
+      sealer: sealer,
       workspaceId: s.workspaceId,
       deviceId: s.deviceId,
+      files: _fileSync(sealer, s.workspaceId),
     );
     return engine.sync();
+  }
+
+  SketchFileSync? _fileSync(RecordSealer sealer, String workspaceId) {
+    final remote = files, store = fileStore;
+    if (remote == null || store == null) return null;
+    return SketchFileSync(remote: remote, store: store, sealer: sealer, workspaceId: workspaceId);
+  }
+
+  /// S5-4b (ADR-0159): takes one file of a sketch from the server now (an
+  /// older revision opened, an image of it): true when it is here. False when
+  /// sync is off, files do not sync, or the server cannot give it.
+  Future<bool> fetchFile(String hash) async {
+    try {
+      final s = await _state();
+      if (s == null) return false;
+      final key = await keyring.keyOf(s.workspaceId);
+      if (key == null) return false;
+      final f = _fileSync(await RecordSealer.of(key), s.workspaceId);
+      return f != null && await f.fetch(hash);
+    } on RemoteFailure {
+      return false;
+    }
   }
 
   @override

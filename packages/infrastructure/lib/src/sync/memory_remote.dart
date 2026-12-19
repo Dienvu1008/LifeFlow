@@ -22,6 +22,9 @@ class _Workspace {
   RemoteWorkspace info;
   int lastSeq = 0;
   final records = <String, _Row>{};
+
+  /// S5-4b (ADR-0159): sealed files, by file id; written once.
+  final files = <String, Uint8List>{};
   bool get isSpace => info.unlockKind == 'space';
 }
 
@@ -83,6 +86,19 @@ class MemoryRemoteServer {
   /// The next push is stored, then its answer is lost (the device retries).
   bool loseNextAnswer = false;
 
+  /// S5-4b: makes the file calls fail as if the files could not be reached
+  /// (the records still can).
+  bool filesUnavailable = false;
+
+  /// For tests: the sealed files a workspace holds, as an operator sees them.
+  Map<String, Uint8List> fileDump(String workspaceId) => {...?_workspaces[workspaceId]?.files};
+
+  /// For tests: changes a byte of a kept file, as damage or an operator would.
+  void tamperFile(String workspaceId, String fileId) {
+    final b = _workspaces[workspaceId]!.files[fileId]!;
+    b[b.length - 1] ^= 0xff;
+  }
+
   /// For tests: ages a record's last change (e.g. past the retention).
   void age(String workspaceId, String id, Duration by) {
     final r = _workspaces[workspaceId]!.records[id]!;
@@ -118,7 +134,7 @@ class MemoryRemoteServer {
   }
 }
 
-class MemoryRemoteGateway implements RemoteGateway, SpaceGateway {
+class MemoryRemoteGateway implements RemoteGateway, SpaceGateway, RemoteFiles {
   MemoryRemoteGateway(this.server, {this.accountId});
   final MemoryRemoteServer server;
 
@@ -149,6 +165,36 @@ class MemoryRemoteGateway implements RemoteGateway, SpaceGateway {
       throw const RemoteFailure(RemoteFailureKind.notYours, 'unknown workspace');
     }
     return server._workspaces[workspaceId]!;
+  }
+
+  // --- S5-4b (ADR-0159): files ------------------------------------------------
+
+  void _filesReachable() {
+    if (server.filesUnavailable) throw const RemoteFailure(RemoteFailureKind.unavailable, 'files unreachable');
+  }
+
+  @override
+  Future<void> putFile(String workspaceId, String fileId, Uint8List sealed) async {
+    final w = _writable(workspaceId);
+    _filesReachable();
+    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(fileId)) throw const RemoteFailure(RemoteFailureKind.refused, 'bad file id');
+    w.files.putIfAbsent(fileId, () => Uint8List.fromList(sealed));
+  }
+
+  @override
+  Future<Uint8List?> getFile(String workspaceId, String fileId) async {
+    final a = _account();
+    if (server._roleIn(workspaceId, a) == null) throw const RemoteFailure(RemoteFailureKind.notYours, 'unknown workspace');
+    _filesReachable();
+    final b = server._workspaces[workspaceId]!.files[fileId];
+    return b == null ? null : Uint8List.fromList(b);
+  }
+
+  @override
+  Future<Set<String>> missingFiles(String workspaceId, Iterable<String> fileIds) async {
+    final w = _writable(workspaceId);
+    _filesReachable();
+    return {for (final id in fileIds) if (!w.files.containsKey(id)) id};
   }
 
   /// A space the caller owns, as private.must_own.
