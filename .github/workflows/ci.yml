@@ -89,6 +89,36 @@ jobs:
           flutter analyze
           flutter test -r github
 
+  # S5-5b (ADR-0163): the release builds of both platforms, so a change that
+  # breaks one of them is seen here and not first on a device.
+  release-builds:
+    needs: static-and-unit
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            build: windows
+          - os: ubuntu-latest
+            build: apk
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        if: matrix.build == 'apk'
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.2
+      - name: Release build (${{ matrix.build }})
+        working-directory: apps/lifeflow_app
+        run: |
+          flutter pub get
+          flutter build ${{ matrix.build }} --release
+
   # P04 (p04-plan.md D3): the sync server schema and its allow/deny tests
   # (RLS, R-PERMISSION) on a local Supabase database in Docker.
   supabase-db:
