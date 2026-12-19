@@ -391,6 +391,16 @@ void main() {
       expect((await b.sync.syncNow()).filesDown, 0, reason: 'what is here is not taken again');
     });
 
+    test('S5-4c: "Delete my data from the server" takes the files too, before the workspace', () async {
+      final (a, _) = await pair();
+      final id = ok(await a.sketches.create('Plan'));
+      await a.sync.syncNow();
+      final ws = (await a.sketch(id)).workspaceId;
+      expect(server.fileDump(ws), isNotEmpty);
+      expect((await a.sync.deleteServerData()).problem, isNull);
+      expect(server.fileDump(ws), isEmpty);
+    });
+
     test('upload: a file not on this device is passed over, and the ones after it still go', () async {
       final (a, _) = await pair();
       final id = ok(await a.sketches.create('Plan'));
@@ -421,15 +431,18 @@ void main() {
       }
     });
 
-    test('files first: when the files cannot be put, no record is pushed; the next sync sends both', () async {
+    test('files first: when the files cannot be put, the sketch waits and everything else goes; the next sync sends it', () async {
       final (a, b) = await pair();
       final id = ok(await a.sketches.create('Plan'));
+      final task = ok(await DriftTaskService(a.db, a.gw).create('Call the bank'));
       server.filesUnavailable = true;
       final r = await a.sync.syncNow();
       expect(r.outcome, SyncOutcome.offline);
-      expect((await a.sync.status()).pending, greaterThan(0), reason: 'still to send');
+      expect(r.detail, startsWith('files'));
+      expect((await a.sync.status()).pending, greaterThan(0), reason: 'the sketch is still to send');
       await b.sync.syncNow();
-      expect(await b.db.select(b.db.sketchDocuments).get(), isEmpty, reason: 'no record without its file');
+      expect(await b.db.select(b.db.sketchDocuments).get(), isEmpty, reason: 'no sketch record without its file');
+      expect(await recordKindByName['task']!.readOne(b.db, task), isNotNull, reason: 'a task never waits for a drawing');
       server.filesUnavailable = false;
       await a.sync.syncNow();
       await b.sync.syncNow();

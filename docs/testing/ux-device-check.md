@@ -308,3 +308,7 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 257 | Both | Restore the same backup on two devices, change one sketch on each, sync both | Sync: Changes to review names the sketch; its History shows a "Conflict" version; Take the other shows that drawing | **auto + anh** |
 | 258 | Both | Try to move a sketch into a shared space; ask the assistant about a sketch's title | The move is refused; the assistant does not see the sketch | **auto + anh** |
 | 259 | Both | Delete a document (and a sketch) for good from the Trash; export the profile; restore the file on another device or a clean install | It restores; the deleted items do not come back | **auto (purged_export_test) + anh** |
+| 260 | Both | After the migration is applied: make a sketch with a photo on Windows; sync both | On the phone the sketch opens with its drawing and photo (no "not on this device") | **auto (sync_supabase_e2e_test) + anh** |
+| 261 | Both | On the phone, open History and an older version of that sketch | It opens (taken from the server when opened) | **auto + anh** |
+| 262 | Both | Before the migration is applied (or with no connection to Storage): make a task and a sketch; sync | The task reaches the other device; the sketch waits; Sync says it could not finish | **auto (sketch_sync_test) + anh** |
+| 263 | Both | Sync settings: Delete my data from the server | Done; the Storage bucket in the dashboard has no folder of that workspace left | **auto (remote_contract_test) + anh** |

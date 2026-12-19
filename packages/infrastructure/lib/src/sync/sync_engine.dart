@@ -102,11 +102,15 @@ class SyncEngine {
   int _pushed = 0, _pulled = 0, _merged = 0, _reviews = 0, _failed = 0, _withheld = 0, _refused = 0;
   bool _updateNeeded = false, _keyChanged = false;
 
+  /// S5-4c (ADR-0160): why the files of this sync could not be put, if so.
+  RemoteFailure? _filesFailure;
+
   /// Push, pull and push again until nothing is left (a conflict is merged
   /// by the pull and its merge pushed in the next round).
   Future<SyncReport> sync({int rounds = 4}) async {
     _pushed = _pulled = _merged = _reviews = _failed = _withheld = _refused = 0;
     _updateNeeded = _keyChanged = false;
+    _filesFailure = null;
     final state = await _state();
     if (state == null) throw StateError('sync is not on for this workspace on this device');
     SyncReport report;
@@ -138,7 +142,13 @@ class SyncEngine {
           // Purging can wait for the next sync.
         }
       }
-      report = _report(_updateNeeded ? SyncOutcome.updateNeeded : SyncOutcome.upToDate);
+      // S5-4c: everything else is synced; the sketches wait for their files.
+      final ff = _filesFailure;
+      report = _updateNeeded
+          ? _report(SyncOutcome.updateNeeded)
+          : ff == null
+              ? _report(SyncOutcome.upToDate)
+              : _report(ff.kind == RemoteFailureKind.unavailable ? SyncOutcome.offline : SyncOutcome.failed, 'files: ${ff.detail}');
     } on RemoteFailure catch (e) {
       report = _report(switch (e.kind) {
         RemoteFailureKind.unavailable => SyncOutcome.offline,
@@ -320,14 +330,22 @@ class SyncEngine {
       ));
     }
 
-    // S5-4b (ADR-0159): the files these records name reach the server first;
-    // if one cannot, no record is pushed (the next sync tries again).
+    // S5-4b (ADR-0159): the files these records name reach the server first.
+    // S5-4c (ADR-0160): if one cannot (out of reach, the server not set up
+    // for files, no room), the sketches' records wait here, still pending;
+    // every other record goes. A task never waits for a drawing.
     final f = files;
     if (f != null && space == null) {
-      await f.upload({
-        for (final (_, kind, _, row) in items)
-          if (kind == 'sketch' || kind == 'sketchRevision') ...sketchRowFiles(row),
-      });
+      try {
+        await f.upload({
+          for (final (_, kind, _, row) in items)
+            if (kind == 'sketch' || kind == 'sketchRevision') ...sketchRowFiles(row),
+        });
+      } on RemoteFailure catch (e) {
+        if (e.kind == RemoteFailureKind.signedOut || e.kind == RemoteFailureKind.notYours) rethrow;
+        _filesFailure = e;
+        items.removeWhere((i) => i.$2 == 'sketch' || i.$2 == 'sketchRevision');
+      }
     }
     for (var i = 0; i < items.length; i += maxPushBatch) {
       final batch = items.sublist(i, i + maxPushBatch > items.length ? items.length : i + maxPushBatch);

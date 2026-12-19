@@ -385,6 +385,9 @@ class DriftSyncService implements SyncService {
     final s = await _state();
     if (s == null) return const SyncSetupResult.failed(SyncSetupProblem.notOn);
     try {
+      // S5-4c (ADR-0160): the files first; once the workspace is gone, no one
+      // may reach them any more.
+      await files?.deleteAllFiles(s.workspaceId);
       await remote.deleteWorkspace(s.workspaceId);
     } on RemoteFailure catch (e) {
       if (e.kind != RemoteFailureKind.notYours) return SyncSetupResult.failed(_problemOf(e));

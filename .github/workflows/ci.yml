@@ -98,18 +98,18 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.1.0
-      - name: Start the local database (applies supabase/migrations)
-        run: supabase db start
+      # S5-4c (ADR-0160): with Storage, whose schema the sync files' migration
+      # needs (the database alone has no storage schema).
+      - name: Start the local stack with Storage (applies supabase/migrations)
+        run: supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Database tests (pgTAP, supabase/tests/database)
         run: supabase test db
       # AUTH2 (ADR-0112): Mailpit too, for the emailed 6-digit codes.
       # P04 T2 (ADR-0055): the same contract against the in-memory server and
       # the real REST API, so they cannot drift apart. P04 T6: two devices end
       # to end on the real API (the owner's device checks, real-size records).
-      - name: Start the REST API and sign-in of the local stack
+      - name: The REST API, Storage and sign-in of the local stack
         run: |
-          supabase stop
-          supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
           supabase status -o env | grep -E '^(API_URL|ANON_KEY|INBUCKET_URL|MAILPIT_URL)=' | sed -e 's/^API_URL=/LIFEFLOW_TEST_SUPABASE_URL=/' -e 's/^ANON_KEY=/LIFEFLOW_TEST_SUPABASE_ANON_KEY=/' -e 's/^\(INBUCKET\|MAILPIT\)_URL=/LIFEFLOW_TEST_MAILPIT_URL=/' -e 's/"//g' >> "$GITHUB_ENV"
       - uses: dart-lang/setup-dart@v1
       - name: Sync server contract (memory and local Supabase)
