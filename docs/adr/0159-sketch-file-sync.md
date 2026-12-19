@@ -1,0 +1,22 @@
+# ADR-0159: A sketch's files sync, sealed, files before records (S5-4b)
+- Status: Accepted (S5-4, 2026-12-18; the owner's exception to C3 for sketch files, and the S5-4 design)
+- Date: 2026-12-18
+- Deciders: the owner; implementation
+- Related: [ADR-0157](0157-sketch-rows-sync.md) (the rows), [ADR-0052](0052-sync-backend-and-end-to-end-encryption.md) (sealing), [ADR-0072](0072-encrypted-attachments.md) (the store, C3), [ADR-0154](0154-images-in-sketches.md) (images), the S5-0 contract §7, the S5-4 design
+## Context
+S5-4a sends a sketch's rows; its files (the SKCH file of each revision, and its images) stayed on the device that made them, so another device showed "file not on this device". This stage moves the files, against an in-memory server; Supabase Storage is S5-4c.
+## Decision
+1. **A port of its own**, `RemoteFiles` (application): `putFile`, `getFile`, `missingFiles`, per workspace. Separate from `RemoteGateway`: a server that has no files yet (the real one until S5-4c) is simply not given one, and sketches sync as in S5-4a. `DriftSyncService(files:, fileStore:)` turns it on when both are given. The in-memory server implements it (write once; owner or editor of the workspace; a switch to make files unreachable; a way to damage one, for tests).
+2. **Sealing.** A file is read from the profile's store (decrypted with the device's own key) and sealed with a key derived from the workspace key (`lifeflow sync file v1`): AES-256-GCM, a format byte, its file id as associated data. Its **file id** is a keyed hash of its `sha256:` content hash, so the server cannot tell whether a known picture is there. Opening checks the key, the id, every byte, and that the content is the file it is named for; any failure is `SealBroken` and nothing is kept.
+3. **Files before records** (contract §7 applied to sync). Before a push sends its records, every file its sketch rows name (the SKCH file and the images) that the server has not is put there; one call asks which are missing, so an image shown by many saves and sketches is sent once. If a file cannot be put, **no record is pushed**: the sync reports offline and tries again. A record never reaches another device naming a file the server has not.
+4. **Taking files.** After a pull, the files of the drawings the sketches show now, and their images, are taken at once (the grid card and the page work offline). Older revisions' files and their images are taken **when they are opened** (`DriftSketchService.fetchFile`, from History or an image of an older drawing). A file the server has not (a sketch sent before files synced), one damaged on the server, or files out of reach: the sketch waits ("not on this device"), it is counted in the report, the records sync anyway, and the next sync tries again. What is here is never taken again.
+5. **Report.** `SyncReport` counts `filesUp`, `filesDown`, `filesMissing`.
+6. **Only the personal sync**; a space never holds a sketch (ADR-0157).
+## Tests
+- `infrastructure/sketch_sync_test.dart` (+8, two devices with files): the drawing shown and its image come with the records, an older revision when opened; files out of reach at the sync, taken when the sketch opens; an image of an older drawing when it is shown; nothing taken twice; the server holds only sealed bytes, under ids that are not the hashes; files first (no record without its file); an image sent once; a file damaged on the server is not kept and the sync goes on; a file the server has not; an upload passes over a file not here and sends the ones after it. The S5-4a conflict tests now get their files by sync.
+- `infrastructure/file_sealing_test.dart` (new, 3): the id (keyed, stable, not the hash, per workspace); sealed and opened with a fresh nonce; refused for another key, another id, a changed byte, a file not the one named, a newer format, garbage.
+- **Mutations:** 19. 18 killed (2 after stronger tests: a file not here in the middle of an upload; the count of files out of reach). 1 equivalent and not claimed: the file key derived with the records' label (their associated data differ, so neither opens as the other either way).
+## Not yet
+- **Not wired in the app:** the real server has no files until S5-4c, so the app behaves as after S5-4a. No device check yet.
+- Supabase Storage, its policies and CI (S5-4c); quota, server cleaning, "This device only" and device checks (S5-4d).
+- No progress for large files, no retry back-off of its own (the sync's).

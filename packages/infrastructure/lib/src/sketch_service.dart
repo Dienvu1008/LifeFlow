@@ -40,8 +40,20 @@ class SketchRetention {
 
 class DriftSketchService implements SketchService, SketchQueries {
   DriftSketchService(this.db, this.gateway,
-      {required this.files, this.clock = const SystemClock(), this.deviceId, this.retention = const SketchRetention()})
+      {required this.files, this.clock = const SystemClock(), this.deviceId, this.retention = const SketchRetention(), this.fetchFile})
       : _store = ProfileStore(db);
+
+  /// S5-4b (ADR-0159): takes a file of a sketch from the server when it is not
+  /// on this device (true when it is here then); null where files do not sync.
+  final Future<bool> Function(String hash)? fetchFile;
+
+  /// A file of the store, taken from the server first when it is elsewhere.
+  Future<AttachmentContent> _open(String hash) async {
+    final c = await files.open(hash);
+    final fetch = fetchFile;
+    if (c.availability != AttachmentAvailability.elsewhere || fetch == null || !await fetch(hash)) return c;
+    return files.open(hash);
+  }
 
   final SketchRetention retention;
 
@@ -235,7 +247,7 @@ class DriftSketchService implements SketchService, SketchQueries {
     final row = await (db.select(db.sketchDocuments)..where((s) => s.id.equals(id))).getSingleOrNull();
     // A purged sketch's row is blank: it has no drawing any more.
     if (row == null || row.skch.isEmpty) return null;
-    final c = await files.open(row.skch);
+    final c = await _open(row.skch);
     return SketchContent(
       id: id,
       title: entry.title,
@@ -269,7 +281,7 @@ class DriftSketchService implements SketchService, SketchQueries {
   Future<Uint8List?> revisionContent(String revisionId) async {
     final r = await (db.select(db.sketchRevisions)..where((x) => x.id.equals(revisionId))).getSingleOrNull();
     if (r == null || r.deletedAt != null || r.skch.isEmpty) return null;
-    return (await files.open(r.skch)).bytes;
+    return (await _open(r.skch)).bytes;
   }
 
   @override
@@ -277,7 +289,7 @@ class DriftSketchService implements SketchService, SketchQueries {
     final out = <String, Uint8List>{};
     for (final id in ids) {
       if (out.containsKey(id) || !_imageId.hasMatch(id)) continue;
-      final f = await files.open(id);
+      final f = await _open(id);
       final b = f.bytes;
       if (b != null) out[id] = b;
     }

@@ -84,6 +84,7 @@ export 'src/space_move_handler.dart';
 export 'src/member_card_handler.dart';
 export 'src/sync/space_leaving.dart';
 export 'src/sync/data_licenses.dart';
+export 'src/sync/file_sync.dart';
 export 'src/sync/http_remote.dart';
 export 'src/sync/memory_remote.dart';
 export 'src/sync/passphrase_policy.dart';

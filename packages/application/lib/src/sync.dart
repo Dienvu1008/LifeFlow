@@ -45,6 +45,9 @@ class SyncReport {
       this.failedRecords = 0,
       this.withheld = 0,
       this.notTaken = 0,
+      this.filesUp = 0,
+      this.filesDown = 0,
+      this.filesMissing = 0,
       this.detail = ''});
   final SyncOutcome outcome;
   final int pushed;
@@ -62,6 +65,12 @@ class SyncReport {
   /// P04b T11: changes pulled into a shared space and not taken: a kind
   /// that stays personal (B2), or a record that is not the space's.
   final int notTaken;
+
+  /// S5-4b (ADR-0159): sketch files put on the server, taken from it, and
+  /// not taken (not there yet, damaged, or the files out of reach).
+  final int filesUp;
+  final int filesDown;
+  final int filesMissing;
 
   /// For logs; never content or a key.
   final String detail;

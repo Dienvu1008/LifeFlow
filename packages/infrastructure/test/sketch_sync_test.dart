@@ -30,13 +30,20 @@ class _Clock implements Clock {
 }
 
 class Device {
-  Device(this.db, MemoryRemoteServer server, Directory dir, String name, this.clock)
+  Device(this.db, MemoryRemoteServer server, Directory dir, String name, this.clock, {bool fileSync = true})
       : gw = DriftCommandGateway(db, WorkspaceOwnerAuthorization(db)),
         remote = MemoryRemoteGateway(server, accountId: 'acc') {
     files = DriftAttachmentService(db, folder: Directory('${dir.path}/$name.files'), keys: MemoryKeys()('k-$name'));
-    sketches = DriftSketchService(db, gw, files: files, clock: clock, deviceId: name);
     docs = DriftDocumentService(db, gw);
-    sync = DriftSyncService(db: db, gateway: gw, remote: remote, keyring: WorkspaceKeyring(MemoryKeys().call));
+    // S5-4b (ADR-0159): the files sync too, unless this device is told not to.
+    sync = DriftSyncService(
+        db: db,
+        gateway: gw,
+        remote: remote,
+        keyring: WorkspaceKeyring(MemoryKeys().call),
+        files: fileSync ? remote : null,
+        fileStore: fileSync ? files : null);
+    sketches = DriftSketchService(db, gw, files: files, clock: clock, deviceId: name, fetchFile: fileSync ? sync.fetchFile : null);
   }
   final AppDatabase db;
   final DriftCommandGateway gw;
@@ -85,34 +92,26 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
-  Future<Device> device(String name, _Clock clock) async {
+  Future<Device> device(String name, _Clock clock, {bool fileSync = true}) async {
     final db = AppDatabase(NativeDatabase(File('${dir.path}/$name.db')));
     open.add(db);
     await ProfileStore(db).ensureFirstProfile();
-    return Device(db, server, dir, name, clock);
+    return Device(db, server, dir, name, clock, fileSync: fileSync);
   }
 
   /// A and B sync one workspace (A started with a recovery key).
-  Future<(Device, Device)> pair() async {
-    final a = await device('a', _Clock(_when));
+  Future<(Device, Device)> pair({bool fileSync = true}) async {
+    final a = await device('a', _Clock(_when), fileSync: fileSync);
     final offer = await a.sync.offerRecoveryKey();
     final (p1, p2) = offer.check;
     expect((await a.sync.startWithRecoveryKey((offer.words[p1 - 1], offer.words[p2 - 1]))).problem, isNull);
-    final b = await device('b', _Clock(_when));
+    final b = await device('b', _Clock(_when), fileSync: fileSync);
     expect((await b.sync.join(JoinChoice.mergeThisDevice, recoveryKey: offer.words.join(' '))).problem, isNull);
     return (a, b);
   }
 
-  /// [b] holds the files [a] has for sketch [id] (as S5-4b will bring them).
-  Future<void> copyFiles(Device a, Device b, String id) async {
-    for (final h in await sketchFileHashes(a.db)) {
-      final c = await a.files.open(h);
-      if (c.bytes != null) await b.files.add(c.bytes!, name: 'sketch.skch', mime: 'application/x-lifeflow-sketch');
-    }
-  }
-
-  test('sent: the entry, the content and the revisions reach the other device; there the drawing is on another device', () async {
-    final (a, b) = await pair();
+  test('sent: the entry, the content and the revisions reach the other device; without file sync the drawing is on another device', () async {
+    final (a, b) = await pair(fileSync: false);
     final id = ok(await a.sketches.create('Floor plan'));
     ok(await a.sketches.save(id, skch(id, 2)));
     final r = await a.sync.syncNow();
@@ -147,7 +146,7 @@ void main() {
       final id = ok(await a.sketches.create('Plan'));
       await a.sync.syncNow();
       await b.sync.syncNow();
-      await copyFiles(a, b, id);
+      expect((await b.sketches.sketch(id))!.file, AttachmentAvailability.here, reason: 'the drawing came with its record');
       a.clock.t = _when.add(const Duration(minutes: 1));
       ok(await a.sketches.save(id, skch(id, 1), reason: SketchSaveReason.autosave));
       b.clock.t = _when.add(const Duration(minutes: 2));
@@ -194,7 +193,6 @@ void main() {
       final id = ok(await a.sketches.create('Plan'));
       await a.sync.syncNow();
       await b.sync.syncNow();
-      await copyFiles(a, b, id);
       a.clock.t = _when.add(const Duration(minutes: 1));
       ok(await a.docs.trash(id));
       ok(await DriftShelfService(a.db, a.gw).purge(ShelfKind.document, id));
@@ -321,8 +319,177 @@ void main() {
     expect(await b.db.select(b.db.sketchRevisions).get(), isEmpty);
     expect((await b.sync.reviews()).where((x) => x.reason == SyncReviewKind.unreadable), isNotEmpty);
   });
-}
+  // S5-4b (ADR-0159): the files, sealed, files first.
+  group('files', () {
+    /// A PNG that is only its header (the engine's checks need no more).
+    Uint8List png(int w, int h, [int tag = 0]) {
+      final b = ByteData(33);
+      for (final (i, v) in [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A].indexed) {
+        b.setUint8(i, v);
+      }
+      b.setUint32(8, 13);
+      for (final (i, v) in 'IHDR'.codeUnits.indexed) {
+        b.setUint8(12 + i, v);
+      }
+      b.setUint32(16, w);
+      b.setUint32(20, h);
+      b.setUint8(24, 8);
+      b.setUint8(32, tag);
+      return b.buffer.asUint8List();
+    }
+
+    /// A drawing of [id] showing [image] (its bytes not in the file).
+    Uint8List withImage(String id, Uint8List image) {
+      final a = se.importImage(image).asset!;
+      final scene = se.Scene(
+        layers: [se.Layer(id: 'layer-1', name: 'Layer 1', elementIds: const ['i1'])],
+        elements: {'i1': se.ImageElement(id: 'i1', asset: a.ref, width: 10, height: 10)},
+      );
+      final d = se.SketchDocument(id: id, title: 'x', createdAt: _when, updatedAt: _when, scene: scene, assets: se.AssetStore.empty.put(a));
+      return se.encodeDocumentBinaryWithReport(d, embedAssets: false).$1;
+    }
+
+    String idOf(Uint8List image) => se.importImage(image).asset!.ref.id;
+
+    test('the drawing shown and its image come with the records; an older revision when it is opened', () async {
+      final (a, b) = await pair();
+      final id = ok(await a.sketches.create('Plan'));
+      final p = png(40, 30);
+      ok(await a.sketches.save(id, withImage(id, p), assets: [idOf(p)], newAssets: {idOf(p): p}));
+      final first = (await a.revisions(id)).singleWhere((r) => r.sketchVersion == 1);
+      final r = await a.sync.syncNow();
+      expect(r.filesUp, 3, reason: 'the first drawing, the second, the image');
+      final pulled = await b.sync.syncNow();
+      expect(pulled.filesDown, 2, reason: 'the drawing shown and its image; not the older revision');
+      final there = (await b.sketches.sketch(id))!;
+      expect(there.file, AttachmentAvailability.here);
+      expect(there.bytes, orderedEquals((await a.sketches.sketch(id))!.bytes!));
+      expect((await b.sketches.images([idOf(p)]))[idOf(p)], orderedEquals(p));
+      expect((await b.files.availability(first.skch)), AttachmentAvailability.elsewhere, reason: 'an older revision waits');
+      expect(await b.sketches.revisionContent(first.id), isNotNull, reason: 'taken when it is opened');
+      expect((await b.files.availability(first.skch)), AttachmentAvailability.here);
+    });
+
+    test('a file not taken at the sync is taken when the sketch opens; an image of an older drawing when it is shown', () async {
+      final (a, b) = await pair();
+      final id = ok(await a.sketches.create('Plan'));
+      final p = png(40, 30);
+      ok(await a.sketches.save(id, withImage(id, p), assets: [idOf(p)], newAssets: {idOf(p): p}));
+      a.clock.t = _when.add(const Duration(minutes: 1));
+      ok(await a.sketches.save(id, skch(id, 2)));
+      await a.sync.syncNow();
+      // The files cannot be reached while B syncs: the records come, the files not.
+      server.filesUnavailable = true;
+      final r = await b.sync.syncNow();
+      expect((r.outcome, r.filesDown), (SyncOutcome.upToDate, 0));
+      expect(r.filesMissing, greaterThan(0), reason: 'said in the report');
+      expect(await b.sketches.revisionContent((await b.revisions(id)).first.id), isNull, reason: 'out of reach: nothing, no error');
+      server.filesUnavailable = false;
+      expect((await b.sketches.sketch(id))!.file, AttachmentAvailability.here, reason: 'taken when it opens');
+      expect(await b.files.availability(idOf(p)), AttachmentAvailability.elsewhere, reason: 'the drawing shown has no image');
+      expect((await b.sketches.images([idOf(p)]))[idOf(p)], orderedEquals(p), reason: 'the older drawing\'s image, when shown');
+      expect((await b.sync.syncNow()).filesDown, 0, reason: 'what is here is not taken again');
+    });
+
+    test('upload: a file not on this device is passed over, and the ones after it still go', () async {
+      final (a, _) = await pair();
+      final id = ok(await a.sketches.create('Plan'));
+      final ws = (await a.sketch(id)).workspaceId;
+      final sealer = await RecordSealer.of((await a.sync.keyring.keyOf(ws))!);
+      final up = SketchFileSync(remote: a.remote, store: a.files, sealer: sealer, workspaceId: ws);
+      final here = (await a.sketch(id)).skch;
+      await up.upload(['sha256:${'0' * 64}', here]);
+      expect(server.fileDump(ws).keys, contains(await sealer.fileId(here)));
+      expect(up.counts.up, 1);
+    });
+
+    test('the server holds only sealed bytes, under ids that are not the content hashes', () async {
+      final (a, _) = await pair();
+      final id = ok(await a.sketches.create('Plan'));
+      ok(await a.sketches.save(id, skch(id, 3)));
+      await a.sync.syncNow();
+      final ws = (await a.sketch(id)).workspaceId;
+      final stored = server.fileDump(ws);
+      expect(stored, hasLength(2));
+      final hashes = await sketchFileHashes(a.db);
+      for (final h in hashes) {
+        expect(stored.keys, isNot(contains(h.substring(7))), reason: 'the id is keyed, not the hash');
+        final clear = (await a.files.open(h)).bytes!;
+        for (final sealed in stored.values) {
+          expect(_contains(sealed, clear.sublist(0, 16)), isFalse, reason: 'no plain bytes on the server');
+        }
+      }
+    });
+
+    test('files first: when the files cannot be put, no record is pushed; the next sync sends both', () async {
+      final (a, b) = await pair();
+      final id = ok(await a.sketches.create('Plan'));
+      server.filesUnavailable = true;
+      final r = await a.sync.syncNow();
+      expect(r.outcome, SyncOutcome.offline);
+      expect((await a.sync.status()).pending, greaterThan(0), reason: 'still to send');
+      await b.sync.syncNow();
+      expect(await b.db.select(b.db.sketchDocuments).get(), isEmpty, reason: 'no record without its file');
+      server.filesUnavailable = false;
+      await a.sync.syncNow();
+      await b.sync.syncNow();
+      expect((await b.sketches.sketch(id))!.file, AttachmentAvailability.here);
+    });
+
+    test('an image shown by many saves and sketches is sent once', () async {
+      final (a, _) = await pair();
+      final p = png(40, 30);
+      final one = ok(await a.sketches.create('One'));
+      ok(await a.sketches.save(one, withImage(one, p), assets: [idOf(p)], newAssets: {idOf(p): p}));
+      expect((await a.sync.syncNow()).filesUp, 3);
+      a.clock.t = _when.add(const Duration(minutes: 1));
+      ok(await a.sketches.save(one, withImage(one, p), assets: [idOf(p)], reason: SketchSaveReason.autosave).then((r) async =>
+          r is CommandFailure ? await a.sketches.save(one, skch(one, 1), assets: const []) : r));
+      final two = ok(await a.sketches.create('Two'));
+      ok(await a.sketches.save(two, withImage(two, p), assets: [idOf(p)], newAssets: {idOf(p): p}));
+      final r = await a.sync.syncNow();
+      expect(r.filesUp, 3, reason: 'two new drawings of Two and one of One; the image is there already');
+    });
+
+    test('a file damaged on the server is not kept; the sketch waits for it and the sync goes on', () async {
+      final (a, b) = await pair();
+      final id = ok(await a.sketches.create('Plan'));
+      await a.sync.syncNow();
+      final ws = (await a.sketch(id)).workspaceId;
+      for (final fid in server.fileDump(ws).keys) {
+        server.tamperFile(ws, fid);
+      }
+      final r = await b.sync.syncNow();
+      expect(r.outcome, SyncOutcome.upToDate);
+      expect(r.filesMissing, 1);
+      expect((await b.sketches.sketch(id))!.file, AttachmentAvailability.elsewhere);
+    });
+
+    test('a file the server has not (a sketch sent before files synced): elsewhere, and the sync goes on', () async {
+      final (a, b) = await pair(fileSync: false);
+      final id = ok(await a.sketches.create('Old'));
+      await a.sync.syncNow();
+      final withFiles = DriftSyncService(
+          db: b.db, gateway: b.gw, remote: b.remote, keyring: b.sync.keyring, files: b.remote, fileStore: b.files);
+      final r = await withFiles.syncNow();
+      expect((r.outcome, r.filesMissing), (SyncOutcome.upToDate, 1));
+      expect(await b.db.select(b.db.sketchDocuments).get(), hasLength(1), reason: 'the record is there');
+      expect((await b.files.availability((await b.sketch(id)).skch)), AttachmentAvailability.elsewhere);
+    });
+  });}
 
 extension on AiContextRequest {
   AiContextRequest copyWithNamed(List<RecordRef> named) => AiContextRequest(purpose: purpose, named: named, query: query);
+}
+
+/// Whether [needle] is somewhere in [hay].
+bool _contains(List<int> hay, List<int> needle) {
+  outer:
+  for (var i = 0; i + needle.length <= hay.length; i++) {
+    for (var j = 0; j < needle.length; j++) {
+      if (hay[i + j] != needle[j]) continue outer;
+    }
+    return true;
+  }
+  return false;
 }

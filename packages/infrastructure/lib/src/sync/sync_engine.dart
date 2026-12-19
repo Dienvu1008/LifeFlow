@@ -25,6 +25,7 @@ import 'package:uuid/uuid.dart';
 import '../app_database.dart';
 import '../record_kinds.dart';
 import '../sketch_rows.dart' show sketchRowError;
+import 'file_sync.dart';
 import 'sealing.dart';
 import 'sync_apply_handler.dart';
 
@@ -78,8 +79,13 @@ class SyncEngine {
     required this.deviceId,
     this.pageSize = maxPullPage,
     this.space,
+    this.files,
     DateTime Function()? clock,
   }) : clock = clock ?? DateTime.now;
+
+  /// S5-4b (ADR-0159): the files of sketches, for the personal workspace;
+  /// null where files do not sync (a space; a server without files yet).
+  final SketchFileSync? files;
 
   /// Set for a shared space (P04b T11).
   final SpaceSyncMode? space;
@@ -123,6 +129,8 @@ class SyncEngine {
         settled = conflicts == 0 && (!canPush || await _pendingCount() == 0);
       }
       if (_keyChanged) return await _finish(_report(SyncOutcome.keyChanged));
+      final f = files;
+      if (f != null && space == null) await _takeShownFiles(f);
       if (canPush) {
         try {
           await remote.purge(workspaceId, clock().subtract(const Duration(days: 90)));
@@ -221,6 +229,9 @@ class SyncEngine {
       failedRecords: _failed,
       withheld: _withheld,
       notTaken: _refused,
+      filesUp: files?.counts.up ?? 0,
+      filesDown: files?.counts.down ?? 0,
+      filesMissing: (files?.counts.missing ?? 0) + (files?.counts.broken ?? 0),
       detail: detail);
 
   Future<SyncStateRow?> _state() =>
@@ -309,12 +320,40 @@ class SyncEngine {
       ));
     }
 
+    // S5-4b (ADR-0159): the files these records name reach the server first;
+    // if one cannot, no record is pushed (the next sync tries again).
+    final f = files;
+    if (f != null && space == null) {
+      await f.upload({
+        for (final (_, kind, _, row) in items)
+          if (kind == 'sketch' || kind == 'sketchRevision') ...sketchRowFiles(row),
+      });
+    }
     for (var i = 0; i < items.length; i += maxPushBatch) {
       final batch = items.sublist(i, i + maxPushBatch > items.length ? items.length : i + maxPushBatch);
       conflicts += await _pushBatch(batch);
       if (_keyChanged) break;
     }
     return conflicts;
+  }
+
+  /// S5-4b (ADR-0159): the files of the drawings the sketches show now, and
+  /// their images, taken from the server (older revisions' when opened). A
+  /// file the server cannot give now is tried at the next sync; the records
+  /// are synced either way.
+  Future<void> _takeShownFiles(SketchFileSync f) async {
+    final rows = await (db.select(db.sketchDocuments)
+          ..where((s) => s.workspaceId.equals(workspaceId) & s.deletedAt.isNull()))
+        .get();
+    try {
+      for (final r in rows) {
+        for (final h in sketchRowFiles(r.toJson())) {
+          await f.fetch(h);
+        }
+      }
+    } on RemoteFailure {
+      f.counts.missing++;
+    }
   }
 
   /// P04b T12 (ADR-0064, B3): records that were synced in this workspace and
