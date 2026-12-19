@@ -42,7 +42,8 @@ class Device {
         remote: remote,
         keyring: WorkspaceKeyring(MemoryKeys().call),
         files: fileSync ? remote : null,
-        fileStore: fileSync ? files : null);
+        fileStore: fileSync ? files : null,
+        clock: () => syncTime ?? DateTime.now());
     sketches = DriftSketchService(db, gw, files: files, clock: clock, deviceId: name, fetchFile: fileSync ? sync.fetchFile : null);
   }
   final AppDatabase db;
@@ -53,6 +54,9 @@ class Device {
   late final DriftSketchService sketches;
   late final DriftDocumentService docs;
   late final DriftSyncService sync;
+
+  /// S5-4d: the sync's time (null: now), moved to see the cleaning of files.
+  DateTime? syncTime;
 
   Future<SketchRecord> sketch(String id) => (db.select(db.sketchDocuments)..where((s) => s.id.equals(id))).getSingle();
   Future<List<SketchRevisionRow>> revisions(String id) => (db.select(db.sketchRevisions)..where((r) => r.sketchId.equals(id))).get();
@@ -489,7 +493,152 @@ void main() {
       expect(await b.db.select(b.db.sketchDocuments).get(), hasLength(1), reason: 'the record is there');
       expect((await b.files.availability((await b.sketch(id)).skch)), AttachmentAvailability.elsewhere);
     });
-  });}
+  });
+
+  // S5-4d (ADR-0161): what the server says of files, the room they take, and
+  // the files no record names any more.
+  group('room and cleaning', () {
+    int bytesOf(Map<String, Uint8List> files) => files.values.fold(0, (n, b) => n + b.length);
+    // After the syncs of pair() (on the real clock), so the first look is due.
+    // In whole seconds, as the store keeps times (so 30 days is exactly that).
+    final t0 = DateTime.fromMillisecondsSinceEpoch((DateTime.now().millisecondsSinceEpoch ~/ 1000 + 2 * 86400) * 1000, isUtc: true);
+    Future<List<SyncFileOrphanRow>> orphans(Device d) => d.db.select(d.db.syncFileOrphans).get();
+
+    test('no room on the server: said; the sketch waits here, the rest goes; said until a sync puts it', () async {
+      final (a, b) = await pair();
+      final task = ok(await DriftTaskService(a.db, a.gw).create('Call the bank'));
+      final id = ok(await a.sketches.create('Plan'));
+      server.fileQuotaBytes = 0;
+      Future<DateTime?> checkedAt() async => (await a.db.select(a.db.syncState).getSingle()).filesCheckedAt;
+      final checked = await checkedAt();
+      a.syncTime = t0; // a day after the last look: one would be due
+      final r = await a.sync.syncNow();
+      expect(r.outcome, SyncOutcome.failed);
+      expect(r.filesProblem, SyncFilesProblem.noRoom);
+      final s = await a.sync.status();
+      expect(s.filesProblem, SyncFilesProblem.noRoom);
+      expect(s.pending, greaterThan(0), reason: 'the sketch is still to send');
+      expect(await checkedAt(), checked, reason: 'nothing is counted or cleaned while a sketch waits');
+      expect((await a.sketches.sketch(id))!.file, AttachmentAvailability.here, reason: 'kept on this device');
+      await b.sync.syncNow();
+      expect(await recordKindByName['task']!.readOne(b.db, task), isNotNull, reason: 'a task never waits for a drawing');
+      expect(await b.db.select(b.db.sketchDocuments).get(), isEmpty);
+      // A sync that does not reach the files says nothing new of them.
+      server.unavailable = true;
+      expect((await a.sync.syncNow()).outcome, SyncOutcome.offline);
+      expect((await a.sync.status()).filesProblem, SyncFilesProblem.noRoom, reason: 'still said');
+      server.unavailable = false;
+      server.fileQuotaBytes = null;
+      final again = await a.sync.syncNow();
+      expect(again.outcome, SyncOutcome.upToDate);
+      expect(again.filesProblem, isNull);
+      expect((await a.sync.status()).filesProblem, isNull, reason: 'no longer said');
+      await b.sync.syncNow();
+      expect((await b.sketches.sketch(id))!.file, AttachmentAvailability.here);
+    });
+
+    test('files out of reach, or refused: each said as such', () async {
+      final (a, _) = await pair();
+      ok(await a.sketches.create('Plan'));
+      server.filesUnavailable = true;
+      expect((await a.sync.syncNow()).filesProblem, SyncFilesProblem.unreachable);
+      expect((await a.sync.status()).filesProblem, SyncFilesProblem.unreachable);
+      server.filesUnavailable = false;
+      server.filesRefused = true;
+      expect((await a.sync.syncNow()).filesProblem, SyncFilesProblem.failed);
+      expect((await a.sync.status()).filesProblem, SyncFilesProblem.failed);
+    });
+
+    test('the room the files take is counted after a full sync; not where files do not sync', () async {
+      final (a, _) = await pair();
+      final id = ok(await a.sketches.create('Plan'));
+      ok(await a.sketches.save(id, skch(id, 3)));
+      expect((await a.sync.status()).filesBytes, 0, reason: 'counted when sync started');
+      a.syncTime = t0;
+      await a.sync.syncNow();
+      final ws = (await a.sketch(id)).workspaceId;
+      expect((await a.sync.status()).filesBytes, bytesOf(server.fileDump(ws)));
+      expect(bytesOf(server.fileDump(ws)), greaterThan(0));
+      final plain = DriftSyncService(db: a.db, gateway: a.gw, remote: a.remote, keyring: a.sync.keyring);
+      expect((await plain.status()).filesBytes, isNull);
+    });
+
+    test('a file no record names: noted, kept for the grace (a late push may name it), then removed', () async {
+      final (a, _) = await pair();
+      a.syncTime = t0;
+      final id = ok(await a.sketches.create('Plan'));
+      await a.sync.syncNow();
+      final ws = (await a.sketch(id)).workspaceId;
+      final before = server.fileDump(ws).keys.toSet();
+      expect(before, hasLength(1));
+      expect(await orphans(a), isEmpty, reason: 'named');
+      ok(await a.docs.trash(id));
+      ok(await DriftShelfService(a.db, a.gw).purge(ShelfKind.document, id));
+      a.syncTime = t0.add(const Duration(days: 1));
+      await a.sync.syncNow();
+      expect(server.fileDump(ws).keys.toSet(), before, reason: 'kept for now');
+      expect((await orphans(a)).map((o) => o.fileId).toSet(), before);
+      a.syncTime = t0.add(const Duration(days: 30));
+      await a.sync.syncNow();
+      expect(server.fileDump(ws).keys.toSet(), before, reason: 'noted 29 days ago');
+      a.syncTime = t0.add(const Duration(days: 31));
+      await a.sync.syncNow();
+      expect(server.fileDump(ws), isEmpty);
+      expect(await orphans(a), isEmpty);
+      expect((await a.sync.status()).filesBytes, 0);
+    });
+
+    test('looked at once a day', () async {
+      final (a, _) = await pair();
+      a.syncTime = t0;
+      final id = ok(await a.sketches.create('Plan'));
+      await a.sync.syncNow();
+      ok(await a.docs.trash(id));
+      ok(await DriftShelfService(a.db, a.gw).purge(ShelfKind.document, id));
+      a.syncTime = t0.add(const Duration(hours: 23));
+      await a.sync.syncNow();
+      expect(await orphans(a), isEmpty, reason: 'looked at less than a day ago');
+      a.syncTime = t0.add(const Duration(days: 1));
+      await a.sync.syncNow();
+      expect(await orphans(a), hasLength(1));
+    });
+
+    test('a clock set back: the looking goes on, and an orphan noted "in the future" is noted again now', () async {
+      final (a, _) = await pair();
+      a.syncTime = t0;
+      final id = ok(await a.sketches.create('Plan'));
+      await a.sync.syncNow();
+      final ws = (await a.sketch(id)).workspaceId;
+      ok(await a.docs.trash(id));
+      ok(await DriftShelfService(a.db, a.gw).purge(ShelfKind.document, id));
+      final later = t0.add(const Duration(days: 400));
+      await (a.db.update(a.db.syncState)..where((s) => s.workspaceId.equals(ws))).write(SyncStateCompanion(filesCheckedAt: Value(later)));
+      await a.db.into(a.db.syncFileOrphans).insert(
+          SyncFileOrphansCompanion.insert(workspaceId: ws, fileId: server.fileDump(ws).keys.single, firstSeen: later));
+      a.syncTime = t0.add(const Duration(hours: 1));
+      await a.sync.syncNow();
+      expect(t0.add(const Duration(hours: 1)).difference((await orphans(a)).single.firstSeen).inSeconds, 0, reason: 'noted again now');
+      expect(server.fileDump(ws), hasLength(1), reason: 'kept for the grace from now');
+    });
+
+    test('a noted file named again, or no longer on the server, is not an orphan any more', () async {
+      final (a, _) = await pair();
+      a.syncTime = t0;
+      final id = ok(await a.sketches.create('Plan'));
+      await a.sync.syncNow();
+      final ws = (await a.sketch(id)).workspaceId;
+      final named = server.fileDump(ws).keys.single;
+      final long = t0.subtract(const Duration(days: 60));
+      for (final f in [named, 'f' * 64]) {
+        await a.db.into(a.db.syncFileOrphans).insert(SyncFileOrphansCompanion.insert(workspaceId: ws, fileId: f, firstSeen: long));
+      }
+      a.syncTime = t0.add(const Duration(days: 1));
+      await a.sync.syncNow();
+      expect(server.fileDump(ws).keys, [named], reason: 'a file a record names is never removed');
+      expect(await orphans(a), isEmpty);
+    });
+  });
+}
 
 extension on AiContextRequest {
   AiContextRequest copyWithNamed(List<RecordRef> named) => AiContextRequest(purpose: purpose, named: named, query: query);

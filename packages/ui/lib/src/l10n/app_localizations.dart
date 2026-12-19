@@ -5666,6 +5666,60 @@ abstract class AppLocalizations {
   /// **'Both devices changed this drawing. The newer one is shown; the other is kept in the sketch\'s History as a conflict copy.'**
   String get syReviewSketch;
 
+  /// No description provided for @syFilesNoRoomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No room on the server for drawings'**
+  String get syFilesNoRoomTitle;
+
+  /// No description provided for @syFilesNoRoomBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The server\'s storage is full. Sketches stay on this device and wait; everything else syncs. Sketches deleted for good leave the server 30 days later, or a larger plan gives more room.'**
+  String get syFilesNoRoomBody;
+
+  /// No description provided for @syFilesUnreachableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawings wait to be sent'**
+  String get syFilesUnreachableTitle;
+
+  /// No description provided for @syFilesUnreachableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The server\'s file storage could not be reached. Sketches stay on this device and go at the next sync; everything else synced.'**
+  String get syFilesUnreachableBody;
+
+  /// No description provided for @syFilesFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not take drawings'**
+  String get syFilesFailedTitle;
+
+  /// No description provided for @syFilesFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It may not be set up for files yet. Sketches stay on this device and wait; everything else syncs.'**
+  String get syFilesFailedBody;
+
+  /// No description provided for @syFilesRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawings on the server: {used}'**
+  String syFilesRoom(String used);
+
+  /// No description provided for @syFilesRoomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A free plan holds 1 GB of files in all.'**
+  String get syFilesRoomHint;
+
+  /// No description provided for @syFilesRoomNearlyFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearly full: a free plan holds 1 GB of files in all. Delete sketches you no longer need to make room.'**
+  String get syFilesRoomNearlyFull;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

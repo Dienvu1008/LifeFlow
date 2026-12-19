@@ -3206,6 +3206,39 @@ class AppLocalizationsSv extends AppLocalizations {
       'Båda enheterna ändrade den här teckningen. Den nyare visas; den andra finns kvar i skissens historik som en konfliktkopia.';
 
   @override
+  String get syFilesNoRoomTitle => 'Inget utrymme på servern för teckningar';
+
+  @override
+  String get syFilesNoRoomBody =>
+      'Serverns lagring är full. Skisser stannar på den här enheten och väntar; allt annat synkroniseras. Skisser som raderats för gott lämnar servern 30 dagar senare, eller så ger en större plan mer utrymme.';
+
+  @override
+  String get syFilesUnreachableTitle => 'Teckningar väntar på att skickas';
+
+  @override
+  String get syFilesUnreachableBody =>
+      'Serverns fillagring kunde inte nås. Skisser stannar på den här enheten och skickas vid nästa synkronisering; allt annat synkroniserades.';
+
+  @override
+  String get syFilesFailedTitle => 'Servern tog inte emot teckningar';
+
+  @override
+  String get syFilesFailedBody =>
+      'Den kanske inte är konfigurerad för filer än. Skisser stannar på den här enheten och väntar; allt annat synkroniseras.';
+
+  @override
+  String syFilesRoom(String used) {
+    return 'Teckningar på servern: $used';
+  }
+
+  @override
+  String get syFilesRoomHint => 'En gratisplan rymmer 1 GB filer totalt.';
+
+  @override
+  String get syFilesRoomNearlyFull =>
+      'Nästan fullt: en gratisplan rymmer 1 GB filer totalt. Radera skisser du inte längre behöver för att få plats.';
+
+  @override
   String get navGoals => 'Mål';
 
   @override

@@ -19352,9 +19352,35 @@ class $SyncStateTable extends SyncState
   late final GeneratedColumn<String> lastResult = GeneratedColumn<String>(
       'last_result', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _filesProblemMeta =
+      const VerificationMeta('filesProblem');
   @override
-  List<GeneratedColumn> get $columns =>
-      [workspaceId, deviceId, cursor, lastSyncAt, lastResult];
+  late final GeneratedColumn<String> filesProblem = GeneratedColumn<String>(
+      'files_problem', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _filesBytesMeta =
+      const VerificationMeta('filesBytes');
+  @override
+  late final GeneratedColumn<int> filesBytes = GeneratedColumn<int>(
+      'files_bytes', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _filesCheckedAtMeta =
+      const VerificationMeta('filesCheckedAt');
+  @override
+  late final GeneratedColumn<DateTime> filesCheckedAt =
+      GeneratedColumn<DateTime>('files_checked_at', aliasedName, true,
+          type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        workspaceId,
+        deviceId,
+        cursor,
+        lastSyncAt,
+        lastResult,
+        filesProblem,
+        filesBytes,
+        filesCheckedAt
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -19395,6 +19421,24 @@ class $SyncStateTable extends SyncState
           lastResult.isAcceptableOrUnknown(
               data['last_result']!, _lastResultMeta));
     }
+    if (data.containsKey('files_problem')) {
+      context.handle(
+          _filesProblemMeta,
+          filesProblem.isAcceptableOrUnknown(
+              data['files_problem']!, _filesProblemMeta));
+    }
+    if (data.containsKey('files_bytes')) {
+      context.handle(
+          _filesBytesMeta,
+          filesBytes.isAcceptableOrUnknown(
+              data['files_bytes']!, _filesBytesMeta));
+    }
+    if (data.containsKey('files_checked_at')) {
+      context.handle(
+          _filesCheckedAtMeta,
+          filesCheckedAt.isAcceptableOrUnknown(
+              data['files_checked_at']!, _filesCheckedAtMeta));
+    }
     return context;
   }
 
@@ -19414,6 +19458,12 @@ class $SyncStateTable extends SyncState
           .read(DriftSqlType.dateTime, data['${effectivePrefix}last_sync_at']),
       lastResult: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}last_result']),
+      filesProblem: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}files_problem']),
+      filesBytes: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}files_bytes']),
+      filesCheckedAt: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}files_checked_at']),
     );
   }
 
@@ -19429,12 +19479,24 @@ class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
   final int cursor;
   final DateTime? lastSyncAt;
   final String? lastResult;
+
+  /// S5-4d (schema v31, ADR-0161): why the last sync could not put a
+  /// sketch's files (unreachable | noRoom | failed); null when it could.
+  final String? filesProblem;
+
+  /// S5-4d: the bytes this workspace's files take on the server, when last
+  /// counted, and when that was (the server is cleaned at most once a day).
+  final int? filesBytes;
+  final DateTime? filesCheckedAt;
   const SyncStateRow(
       {required this.workspaceId,
       required this.deviceId,
       required this.cursor,
       this.lastSyncAt,
-      this.lastResult});
+      this.lastResult,
+      this.filesProblem,
+      this.filesBytes,
+      this.filesCheckedAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -19446,6 +19508,15 @@ class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
     }
     if (!nullToAbsent || lastResult != null) {
       map['last_result'] = Variable<String>(lastResult);
+    }
+    if (!nullToAbsent || filesProblem != null) {
+      map['files_problem'] = Variable<String>(filesProblem);
+    }
+    if (!nullToAbsent || filesBytes != null) {
+      map['files_bytes'] = Variable<int>(filesBytes);
+    }
+    if (!nullToAbsent || filesCheckedAt != null) {
+      map['files_checked_at'] = Variable<DateTime>(filesCheckedAt);
     }
     return map;
   }
@@ -19461,6 +19532,15 @@ class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
       lastResult: lastResult == null && nullToAbsent
           ? const Value.absent()
           : Value(lastResult),
+      filesProblem: filesProblem == null && nullToAbsent
+          ? const Value.absent()
+          : Value(filesProblem),
+      filesBytes: filesBytes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(filesBytes),
+      filesCheckedAt: filesCheckedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(filesCheckedAt),
     );
   }
 
@@ -19473,6 +19553,9 @@ class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
       cursor: serializer.fromJson<int>(json['cursor']),
       lastSyncAt: serializer.fromJson<DateTime?>(json['lastSyncAt']),
       lastResult: serializer.fromJson<String?>(json['lastResult']),
+      filesProblem: serializer.fromJson<String?>(json['filesProblem']),
+      filesBytes: serializer.fromJson<int?>(json['filesBytes']),
+      filesCheckedAt: serializer.fromJson<DateTime?>(json['filesCheckedAt']),
     );
   }
   @override
@@ -19484,6 +19567,9 @@ class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
       'cursor': serializer.toJson<int>(cursor),
       'lastSyncAt': serializer.toJson<DateTime?>(lastSyncAt),
       'lastResult': serializer.toJson<String?>(lastResult),
+      'filesProblem': serializer.toJson<String?>(filesProblem),
+      'filesBytes': serializer.toJson<int?>(filesBytes),
+      'filesCheckedAt': serializer.toJson<DateTime?>(filesCheckedAt),
     };
   }
 
@@ -19492,13 +19578,21 @@ class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
           String? deviceId,
           int? cursor,
           Value<DateTime?> lastSyncAt = const Value.absent(),
-          Value<String?> lastResult = const Value.absent()}) =>
+          Value<String?> lastResult = const Value.absent(),
+          Value<String?> filesProblem = const Value.absent(),
+          Value<int?> filesBytes = const Value.absent(),
+          Value<DateTime?> filesCheckedAt = const Value.absent()}) =>
       SyncStateRow(
         workspaceId: workspaceId ?? this.workspaceId,
         deviceId: deviceId ?? this.deviceId,
         cursor: cursor ?? this.cursor,
         lastSyncAt: lastSyncAt.present ? lastSyncAt.value : this.lastSyncAt,
         lastResult: lastResult.present ? lastResult.value : this.lastResult,
+        filesProblem:
+            filesProblem.present ? filesProblem.value : this.filesProblem,
+        filesBytes: filesBytes.present ? filesBytes.value : this.filesBytes,
+        filesCheckedAt:
+            filesCheckedAt.present ? filesCheckedAt.value : this.filesCheckedAt,
       );
   SyncStateRow copyWithCompanion(SyncStateCompanion data) {
     return SyncStateRow(
@@ -19510,6 +19604,14 @@ class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
           data.lastSyncAt.present ? data.lastSyncAt.value : this.lastSyncAt,
       lastResult:
           data.lastResult.present ? data.lastResult.value : this.lastResult,
+      filesProblem: data.filesProblem.present
+          ? data.filesProblem.value
+          : this.filesProblem,
+      filesBytes:
+          data.filesBytes.present ? data.filesBytes.value : this.filesBytes,
+      filesCheckedAt: data.filesCheckedAt.present
+          ? data.filesCheckedAt.value
+          : this.filesCheckedAt,
     );
   }
 
@@ -19520,14 +19622,17 @@ class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
           ..write('deviceId: $deviceId, ')
           ..write('cursor: $cursor, ')
           ..write('lastSyncAt: $lastSyncAt, ')
-          ..write('lastResult: $lastResult')
+          ..write('lastResult: $lastResult, ')
+          ..write('filesProblem: $filesProblem, ')
+          ..write('filesBytes: $filesBytes, ')
+          ..write('filesCheckedAt: $filesCheckedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(workspaceId, deviceId, cursor, lastSyncAt, lastResult);
+  int get hashCode => Object.hash(workspaceId, deviceId, cursor, lastSyncAt,
+      lastResult, filesProblem, filesBytes, filesCheckedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -19536,7 +19641,10 @@ class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
           other.deviceId == this.deviceId &&
           other.cursor == this.cursor &&
           other.lastSyncAt == this.lastSyncAt &&
-          other.lastResult == this.lastResult);
+          other.lastResult == this.lastResult &&
+          other.filesProblem == this.filesProblem &&
+          other.filesBytes == this.filesBytes &&
+          other.filesCheckedAt == this.filesCheckedAt);
 }
 
 class SyncStateCompanion extends UpdateCompanion<SyncStateRow> {
@@ -19545,6 +19653,9 @@ class SyncStateCompanion extends UpdateCompanion<SyncStateRow> {
   final Value<int> cursor;
   final Value<DateTime?> lastSyncAt;
   final Value<String?> lastResult;
+  final Value<String?> filesProblem;
+  final Value<int?> filesBytes;
+  final Value<DateTime?> filesCheckedAt;
   final Value<int> rowid;
   const SyncStateCompanion({
     this.workspaceId = const Value.absent(),
@@ -19552,6 +19663,9 @@ class SyncStateCompanion extends UpdateCompanion<SyncStateRow> {
     this.cursor = const Value.absent(),
     this.lastSyncAt = const Value.absent(),
     this.lastResult = const Value.absent(),
+    this.filesProblem = const Value.absent(),
+    this.filesBytes = const Value.absent(),
+    this.filesCheckedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SyncStateCompanion.insert({
@@ -19560,6 +19674,9 @@ class SyncStateCompanion extends UpdateCompanion<SyncStateRow> {
     this.cursor = const Value.absent(),
     this.lastSyncAt = const Value.absent(),
     this.lastResult = const Value.absent(),
+    this.filesProblem = const Value.absent(),
+    this.filesBytes = const Value.absent(),
+    this.filesCheckedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : workspaceId = Value(workspaceId),
         deviceId = Value(deviceId);
@@ -19569,6 +19686,9 @@ class SyncStateCompanion extends UpdateCompanion<SyncStateRow> {
     Expression<int>? cursor,
     Expression<DateTime>? lastSyncAt,
     Expression<String>? lastResult,
+    Expression<String>? filesProblem,
+    Expression<int>? filesBytes,
+    Expression<DateTime>? filesCheckedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -19577,6 +19697,9 @@ class SyncStateCompanion extends UpdateCompanion<SyncStateRow> {
       if (cursor != null) 'cursor': cursor,
       if (lastSyncAt != null) 'last_sync_at': lastSyncAt,
       if (lastResult != null) 'last_result': lastResult,
+      if (filesProblem != null) 'files_problem': filesProblem,
+      if (filesBytes != null) 'files_bytes': filesBytes,
+      if (filesCheckedAt != null) 'files_checked_at': filesCheckedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -19587,6 +19710,9 @@ class SyncStateCompanion extends UpdateCompanion<SyncStateRow> {
       Value<int>? cursor,
       Value<DateTime?>? lastSyncAt,
       Value<String?>? lastResult,
+      Value<String?>? filesProblem,
+      Value<int?>? filesBytes,
+      Value<DateTime?>? filesCheckedAt,
       Value<int>? rowid}) {
     return SyncStateCompanion(
       workspaceId: workspaceId ?? this.workspaceId,
@@ -19594,6 +19720,9 @@ class SyncStateCompanion extends UpdateCompanion<SyncStateRow> {
       cursor: cursor ?? this.cursor,
       lastSyncAt: lastSyncAt ?? this.lastSyncAt,
       lastResult: lastResult ?? this.lastResult,
+      filesProblem: filesProblem ?? this.filesProblem,
+      filesBytes: filesBytes ?? this.filesBytes,
+      filesCheckedAt: filesCheckedAt ?? this.filesCheckedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -19616,6 +19745,15 @@ class SyncStateCompanion extends UpdateCompanion<SyncStateRow> {
     if (lastResult.present) {
       map['last_result'] = Variable<String>(lastResult.value);
     }
+    if (filesProblem.present) {
+      map['files_problem'] = Variable<String>(filesProblem.value);
+    }
+    if (filesBytes.present) {
+      map['files_bytes'] = Variable<int>(filesBytes.value);
+    }
+    if (filesCheckedAt.present) {
+      map['files_checked_at'] = Variable<DateTime>(filesCheckedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -19630,6 +19768,9 @@ class SyncStateCompanion extends UpdateCompanion<SyncStateRow> {
           ..write('cursor: $cursor, ')
           ..write('lastSyncAt: $lastSyncAt, ')
           ..write('lastResult: $lastResult, ')
+          ..write('filesProblem: $filesProblem, ')
+          ..write('filesBytes: $filesBytes, ')
+          ..write('filesCheckedAt: $filesCheckedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -20137,6 +20278,243 @@ class SyncReviewsCompanion extends UpdateCompanion<SyncReviewRow> {
           ..write('reason: $reason, ')
           ..write('createdAt: $createdAt, ')
           ..write('resolvedAt: $resolvedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncFileOrphansTable extends SyncFileOrphans
+    with TableInfo<$SyncFileOrphansTable, SyncFileOrphanRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncFileOrphansTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _workspaceIdMeta =
+      const VerificationMeta('workspaceId');
+  @override
+  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
+      'workspace_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _fileIdMeta = const VerificationMeta('fileId');
+  @override
+  late final GeneratedColumn<String> fileId = GeneratedColumn<String>(
+      'file_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _firstSeenMeta =
+      const VerificationMeta('firstSeen');
+  @override
+  late final GeneratedColumn<DateTime> firstSeen = GeneratedColumn<DateTime>(
+      'first_seen', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [workspaceId, fileId, firstSeen];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_file_orphans';
+  @override
+  VerificationContext validateIntegrity(Insertable<SyncFileOrphanRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('workspace_id')) {
+      context.handle(
+          _workspaceIdMeta,
+          workspaceId.isAcceptableOrUnknown(
+              data['workspace_id']!, _workspaceIdMeta));
+    } else if (isInserting) {
+      context.missing(_workspaceIdMeta);
+    }
+    if (data.containsKey('file_id')) {
+      context.handle(_fileIdMeta,
+          fileId.isAcceptableOrUnknown(data['file_id']!, _fileIdMeta));
+    } else if (isInserting) {
+      context.missing(_fileIdMeta);
+    }
+    if (data.containsKey('first_seen')) {
+      context.handle(_firstSeenMeta,
+          firstSeen.isAcceptableOrUnknown(data['first_seen']!, _firstSeenMeta));
+    } else if (isInserting) {
+      context.missing(_firstSeenMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {workspaceId, fileId};
+  @override
+  SyncFileOrphanRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncFileOrphanRow(
+      workspaceId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}workspace_id'])!,
+      fileId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}file_id'])!,
+      firstSeen: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}first_seen'])!,
+    );
+  }
+
+  @override
+  $SyncFileOrphansTable createAlias(String alias) {
+    return $SyncFileOrphansTable(attachedDatabase, alias);
+  }
+}
+
+class SyncFileOrphanRow extends DataClass
+    implements Insertable<SyncFileOrphanRow> {
+  final String workspaceId;
+  final String fileId;
+  final DateTime firstSeen;
+  const SyncFileOrphanRow(
+      {required this.workspaceId,
+      required this.fileId,
+      required this.firstSeen});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['workspace_id'] = Variable<String>(workspaceId);
+    map['file_id'] = Variable<String>(fileId);
+    map['first_seen'] = Variable<DateTime>(firstSeen);
+    return map;
+  }
+
+  SyncFileOrphansCompanion toCompanion(bool nullToAbsent) {
+    return SyncFileOrphansCompanion(
+      workspaceId: Value(workspaceId),
+      fileId: Value(fileId),
+      firstSeen: Value(firstSeen),
+    );
+  }
+
+  factory SyncFileOrphanRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncFileOrphanRow(
+      workspaceId: serializer.fromJson<String>(json['workspaceId']),
+      fileId: serializer.fromJson<String>(json['fileId']),
+      firstSeen: serializer.fromJson<DateTime>(json['firstSeen']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'workspaceId': serializer.toJson<String>(workspaceId),
+      'fileId': serializer.toJson<String>(fileId),
+      'firstSeen': serializer.toJson<DateTime>(firstSeen),
+    };
+  }
+
+  SyncFileOrphanRow copyWith(
+          {String? workspaceId, String? fileId, DateTime? firstSeen}) =>
+      SyncFileOrphanRow(
+        workspaceId: workspaceId ?? this.workspaceId,
+        fileId: fileId ?? this.fileId,
+        firstSeen: firstSeen ?? this.firstSeen,
+      );
+  SyncFileOrphanRow copyWithCompanion(SyncFileOrphansCompanion data) {
+    return SyncFileOrphanRow(
+      workspaceId:
+          data.workspaceId.present ? data.workspaceId.value : this.workspaceId,
+      fileId: data.fileId.present ? data.fileId.value : this.fileId,
+      firstSeen: data.firstSeen.present ? data.firstSeen.value : this.firstSeen,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncFileOrphanRow(')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('fileId: $fileId, ')
+          ..write('firstSeen: $firstSeen')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(workspaceId, fileId, firstSeen);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncFileOrphanRow &&
+          other.workspaceId == this.workspaceId &&
+          other.fileId == this.fileId &&
+          other.firstSeen == this.firstSeen);
+}
+
+class SyncFileOrphansCompanion extends UpdateCompanion<SyncFileOrphanRow> {
+  final Value<String> workspaceId;
+  final Value<String> fileId;
+  final Value<DateTime> firstSeen;
+  final Value<int> rowid;
+  const SyncFileOrphansCompanion({
+    this.workspaceId = const Value.absent(),
+    this.fileId = const Value.absent(),
+    this.firstSeen = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncFileOrphansCompanion.insert({
+    required String workspaceId,
+    required String fileId,
+    required DateTime firstSeen,
+    this.rowid = const Value.absent(),
+  })  : workspaceId = Value(workspaceId),
+        fileId = Value(fileId),
+        firstSeen = Value(firstSeen);
+  static Insertable<SyncFileOrphanRow> custom({
+    Expression<String>? workspaceId,
+    Expression<String>? fileId,
+    Expression<DateTime>? firstSeen,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (workspaceId != null) 'workspace_id': workspaceId,
+      if (fileId != null) 'file_id': fileId,
+      if (firstSeen != null) 'first_seen': firstSeen,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncFileOrphansCompanion copyWith(
+      {Value<String>? workspaceId,
+      Value<String>? fileId,
+      Value<DateTime>? firstSeen,
+      Value<int>? rowid}) {
+    return SyncFileOrphansCompanion(
+      workspaceId: workspaceId ?? this.workspaceId,
+      fileId: fileId ?? this.fileId,
+      firstSeen: firstSeen ?? this.firstSeen,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (workspaceId.present) {
+      map['workspace_id'] = Variable<String>(workspaceId.value);
+    }
+    if (fileId.present) {
+      map['file_id'] = Variable<String>(fileId.value);
+    }
+    if (firstSeen.present) {
+      map['first_seen'] = Variable<DateTime>(firstSeen.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncFileOrphansCompanion(')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('fileId: $fileId, ')
+          ..write('firstSeen: $firstSeen, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -29074,6 +29452,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SyncBaseTable syncBase = $SyncBaseTable(this);
   late final $SyncStateTable syncState = $SyncStateTable(this);
   late final $SyncReviewsTable syncReviews = $SyncReviewsTable(this);
+  late final $SyncFileOrphansTable syncFileOrphans =
+      $SyncFileOrphansTable(this);
   late final $SpaceMembersTable spaceMembers = $SpaceMembersTable(this);
   late final $SyncParkedTable syncParked = $SyncParkedTable(this);
   late final $MemberCardsTable memberCards = $MemberCardsTable(this);
@@ -29131,6 +29511,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         syncBase,
         syncState,
         syncReviews,
+        syncFileOrphans,
         spaceMembers,
         syncParked,
         memberCards,
@@ -37870,6 +38251,9 @@ typedef $$SyncStateTableCreateCompanionBuilder = SyncStateCompanion Function({
   Value<int> cursor,
   Value<DateTime?> lastSyncAt,
   Value<String?> lastResult,
+  Value<String?> filesProblem,
+  Value<int?> filesBytes,
+  Value<DateTime?> filesCheckedAt,
   Value<int> rowid,
 });
 typedef $$SyncStateTableUpdateCompanionBuilder = SyncStateCompanion Function({
@@ -37878,6 +38262,9 @@ typedef $$SyncStateTableUpdateCompanionBuilder = SyncStateCompanion Function({
   Value<int> cursor,
   Value<DateTime?> lastSyncAt,
   Value<String?> lastResult,
+  Value<String?> filesProblem,
+  Value<int?> filesBytes,
+  Value<DateTime?> filesCheckedAt,
   Value<int> rowid,
 });
 
@@ -37904,6 +38291,16 @@ class $$SyncStateTableFilterComposer
 
   ColumnFilters<String> get lastResult => $composableBuilder(
       column: $table.lastResult, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get filesProblem => $composableBuilder(
+      column: $table.filesProblem, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get filesBytes => $composableBuilder(
+      column: $table.filesBytes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get filesCheckedAt => $composableBuilder(
+      column: $table.filesCheckedAt,
+      builder: (column) => ColumnFilters(column));
 }
 
 class $$SyncStateTableOrderingComposer
@@ -37929,6 +38326,17 @@ class $$SyncStateTableOrderingComposer
 
   ColumnOrderings<String> get lastResult => $composableBuilder(
       column: $table.lastResult, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get filesProblem => $composableBuilder(
+      column: $table.filesProblem,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get filesBytes => $composableBuilder(
+      column: $table.filesBytes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get filesCheckedAt => $composableBuilder(
+      column: $table.filesCheckedAt,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$SyncStateTableAnnotationComposer
@@ -37954,6 +38362,15 @@ class $$SyncStateTableAnnotationComposer
 
   GeneratedColumn<String> get lastResult => $composableBuilder(
       column: $table.lastResult, builder: (column) => column);
+
+  GeneratedColumn<String> get filesProblem => $composableBuilder(
+      column: $table.filesProblem, builder: (column) => column);
+
+  GeneratedColumn<int> get filesBytes => $composableBuilder(
+      column: $table.filesBytes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get filesCheckedAt => $composableBuilder(
+      column: $table.filesCheckedAt, builder: (column) => column);
 }
 
 class $$SyncStateTableTableManager extends RootTableManager<
@@ -37987,6 +38404,9 @@ class $$SyncStateTableTableManager extends RootTableManager<
             Value<int> cursor = const Value.absent(),
             Value<DateTime?> lastSyncAt = const Value.absent(),
             Value<String?> lastResult = const Value.absent(),
+            Value<String?> filesProblem = const Value.absent(),
+            Value<int?> filesBytes = const Value.absent(),
+            Value<DateTime?> filesCheckedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               SyncStateCompanion(
@@ -37995,6 +38415,9 @@ class $$SyncStateTableTableManager extends RootTableManager<
             cursor: cursor,
             lastSyncAt: lastSyncAt,
             lastResult: lastResult,
+            filesProblem: filesProblem,
+            filesBytes: filesBytes,
+            filesCheckedAt: filesCheckedAt,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -38003,6 +38426,9 @@ class $$SyncStateTableTableManager extends RootTableManager<
             Value<int> cursor = const Value.absent(),
             Value<DateTime?> lastSyncAt = const Value.absent(),
             Value<String?> lastResult = const Value.absent(),
+            Value<String?> filesProblem = const Value.absent(),
+            Value<int?> filesBytes = const Value.absent(),
+            Value<DateTime?> filesCheckedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               SyncStateCompanion.insert(
@@ -38011,6 +38437,9 @@ class $$SyncStateTableTableManager extends RootTableManager<
             cursor: cursor,
             lastSyncAt: lastSyncAt,
             lastResult: lastResult,
+            filesProblem: filesProblem,
+            filesBytes: filesBytes,
+            filesCheckedAt: filesCheckedAt,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -38290,6 +38719,155 @@ typedef $$SyncReviewsTableProcessedTableManager = ProcessedTableManager<
       BaseReferences<_$AppDatabase, $SyncReviewsTable, SyncReviewRow>
     ),
     SyncReviewRow,
+    PrefetchHooks Function()>;
+typedef $$SyncFileOrphansTableCreateCompanionBuilder = SyncFileOrphansCompanion
+    Function({
+  required String workspaceId,
+  required String fileId,
+  required DateTime firstSeen,
+  Value<int> rowid,
+});
+typedef $$SyncFileOrphansTableUpdateCompanionBuilder = SyncFileOrphansCompanion
+    Function({
+  Value<String> workspaceId,
+  Value<String> fileId,
+  Value<DateTime> firstSeen,
+  Value<int> rowid,
+});
+
+class $$SyncFileOrphansTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncFileOrphansTable> {
+  $$SyncFileOrphansTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get fileId => $composableBuilder(
+      column: $table.fileId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get firstSeen => $composableBuilder(
+      column: $table.firstSeen, builder: (column) => ColumnFilters(column));
+}
+
+class $$SyncFileOrphansTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncFileOrphansTable> {
+  $$SyncFileOrphansTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get fileId => $composableBuilder(
+      column: $table.fileId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get firstSeen => $composableBuilder(
+      column: $table.firstSeen, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SyncFileOrphansTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncFileOrphansTable> {
+  $$SyncFileOrphansTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get workspaceId => $composableBuilder(
+      column: $table.workspaceId, builder: (column) => column);
+
+  GeneratedColumn<String> get fileId =>
+      $composableBuilder(column: $table.fileId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get firstSeen =>
+      $composableBuilder(column: $table.firstSeen, builder: (column) => column);
+}
+
+class $$SyncFileOrphansTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $SyncFileOrphansTable,
+    SyncFileOrphanRow,
+    $$SyncFileOrphansTableFilterComposer,
+    $$SyncFileOrphansTableOrderingComposer,
+    $$SyncFileOrphansTableAnnotationComposer,
+    $$SyncFileOrphansTableCreateCompanionBuilder,
+    $$SyncFileOrphansTableUpdateCompanionBuilder,
+    (
+      SyncFileOrphanRow,
+      BaseReferences<_$AppDatabase, $SyncFileOrphansTable, SyncFileOrphanRow>
+    ),
+    SyncFileOrphanRow,
+    PrefetchHooks Function()> {
+  $$SyncFileOrphansTableTableManager(
+      _$AppDatabase db, $SyncFileOrphansTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncFileOrphansTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncFileOrphansTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncFileOrphansTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> workspaceId = const Value.absent(),
+            Value<String> fileId = const Value.absent(),
+            Value<DateTime> firstSeen = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SyncFileOrphansCompanion(
+            workspaceId: workspaceId,
+            fileId: fileId,
+            firstSeen: firstSeen,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String workspaceId,
+            required String fileId,
+            required DateTime firstSeen,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SyncFileOrphansCompanion.insert(
+            workspaceId: workspaceId,
+            fileId: fileId,
+            firstSeen: firstSeen,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$SyncFileOrphansTable, SyncFileOrphanRow>(
+                        table),
+                    BaseReferences<_$AppDatabase, $SyncFileOrphansTable,
+                        SyncFileOrphanRow>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$SyncFileOrphansTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $SyncFileOrphansTable,
+    SyncFileOrphanRow,
+    $$SyncFileOrphansTableFilterComposer,
+    $$SyncFileOrphansTableOrderingComposer,
+    $$SyncFileOrphansTableAnnotationComposer,
+    $$SyncFileOrphansTableCreateCompanionBuilder,
+    $$SyncFileOrphansTableUpdateCompanionBuilder,
+    (
+      SyncFileOrphanRow,
+      BaseReferences<_$AppDatabase, $SyncFileOrphansTable, SyncFileOrphanRow>
+    ),
+    SyncFileOrphanRow,
     PrefetchHooks Function()>;
 typedef $$SpaceMembersTableCreateCompanionBuilder = SpaceMembersCompanion
     Function({
@@ -42703,6 +43281,8 @@ class $AppDatabaseManager {
       $$SyncStateTableTableManager(_db, _db.syncState);
   $$SyncReviewsTableTableManager get syncReviews =>
       $$SyncReviewsTableTableManager(_db, _db.syncReviews);
+  $$SyncFileOrphansTableTableManager get syncFileOrphans =>
+      $$SyncFileOrphansTableTableManager(_db, _db.syncFileOrphans);
   $$SpaceMembersTableTableManager get spaceMembers =>
       $$SpaceMembersTableTableManager(_db, _db.spaceMembers);
   $$SyncParkedTableTableManager get syncParked =>

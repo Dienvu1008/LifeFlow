@@ -80,8 +80,11 @@ class SketchCardThumbnail extends ConsumerWidget {
                 ),
               ),
       ),
-      const SizedBox(height: 4),
-      Text(context.l10n.skThisDeviceOnly, style: quiet, maxLines: 1, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis),
+      // S5-4d (ADR-0161): said only while sync is off.
+      if (!(ref.watch(syncStatusProvider).valueOrNull?.on ?? false)) ...[
+        const SizedBox(height: 4),
+        Text(context.l10n.skThisDeviceOnly, style: quiet, maxLines: 1, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis),
+      ],
     ]);
   }
 }

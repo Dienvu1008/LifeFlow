@@ -3106,6 +3106,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syReviewSketch => '两台设备都修改了此绘图。显示的是较新的版本；另一个作为冲突副本保留在草图的历史记录中。';
 
   @override
+  String get syFilesNoRoomTitle => '服务器没有空间存放绘图';
+
+  @override
+  String get syFilesNoRoomBody =>
+      '服务器存储已满。草图留在此设备上等待；其他内容照常同步。永久删除的草图会在 30 天后从服务器移除，或者更大的套餐可提供更多空间。';
+
+  @override
+  String get syFilesUnreachableTitle => '绘图等待发送';
+
+  @override
+  String get syFilesUnreachableBody =>
+      '无法连接服务器的文件存储。草图留在此设备上，将在下次同步时发送；其他内容已同步。';
+
+  @override
+  String get syFilesFailedTitle => '服务器未接收绘图';
+
+  @override
+  String get syFilesFailedBody => '服务器可能尚未设置文件存储。草图留在此设备上等待；其他内容照常同步。';
+
+  @override
+  String syFilesRoom(String used) {
+    return '服务器上的绘图：$used';
+  }
+
+  @override
+  String get syFilesRoomHint => '免费套餐总共可存放 1 GB 文件。';
+
+  @override
+  String get syFilesRoomNearlyFull => '即将用满：免费套餐总共可存放 1 GB 文件。删除不再需要的草图以腾出空间。';
+
+  @override
   String get navGoals => '目标';
 
   @override

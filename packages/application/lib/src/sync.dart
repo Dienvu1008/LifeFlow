@@ -36,6 +36,15 @@ enum SyncOutcome {
   failed,
 }
 
+/// S5-4d (ADR-0161): why a sketch's files did not reach the server.
+enum SyncFilesProblem {
+  /// The server could not be reached for files (they go at the next sync).
+  unreachable,
+  /// The server has no room for them (its storage is full).
+  noRoom,
+  /// The server refused them (for instance not set up for files yet).
+  failed,
+}
 class SyncReport {
   SyncReport(this.outcome,
       {this.pushed = 0,
@@ -48,6 +57,7 @@ class SyncReport {
       this.filesUp = 0,
       this.filesDown = 0,
       this.filesMissing = 0,
+      this.filesProblem,
       this.detail = ''});
   final SyncOutcome outcome;
   final int pushed;
@@ -71,6 +81,10 @@ class SyncReport {
   final int filesUp;
   final int filesDown;
   final int filesMissing;
+
+  /// S5-4d (ADR-0161): why a sketch's files could not be put; null when they
+  /// could (or none had to be). The sketches wait; everything else synced.
+  final SyncFilesProblem? filesProblem;
 
   /// For logs; never content or a key.
   final String detail;
@@ -167,6 +181,8 @@ class SyncStatus {
     this.reviews = 0,
     this.canUndoJoin = false,
     this.syncing = false,
+    this.filesProblem,
+    this.filesBytes,
   });
   final bool on;
   final SyncOutcome? lastResult;
@@ -181,6 +197,12 @@ class SyncStatus {
 
   /// A sync is running now.
   final bool syncing;
+
+  /// S5-4d (ADR-0161): why the last sync could not put a sketch's files, and
+  /// the bytes this workspace's files take on the server (null: not counted
+  /// yet, or files do not sync).
+  final SyncFilesProblem? filesProblem;
+  final int? filesBytes;
 }
 
 /// D8: when this device syncs (a setting of the device, not synced).

@@ -19,6 +19,10 @@ class FakeSync implements SyncService {
   SyncOutcome? lastResult;
   DateTime? lastSyncAt;
 
+  /// S5-4d: why the sketches wait, and the room their files take.
+  SyncFilesProblem? filesProblem;
+  int? filesBytes;
+
   /// What the next syncNow() reports.
   SyncOutcome next = SyncOutcome.upToDate;
   final reviewItems = <SyncReviewView>[];
@@ -39,6 +43,8 @@ class FakeSync implements SyncService {
         pending: pending,
         reviews: reviewItems.length,
         canUndoJoin: canUndoJoin,
+        filesProblem: filesProblem,
+        filesBytes: filesBytes,
       );
 
   @override

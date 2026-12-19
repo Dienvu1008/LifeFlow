@@ -230,6 +230,51 @@ void main() {
     await tapKey(tester, 'review-other-k');
     expect(sync.calls, contains('resolve:k:other'));
   });
+  // S5-4d (ADR-0161): what the server says of the drawings, and their room.
+  testWidgets('S5-4d: why the sketches wait is said, each problem in its words', (tester) async {
+    final sync = FakeSync(on: true)
+      ..lastResult = SyncOutcome.failed
+      ..filesProblem = SyncFilesProblem.noRoom;
+    await pumpApp(tester, world(), sync);
+    await openSync(tester);
+    expect(find.byKey(const Key('sync-files-notice')), findsOneWidget);
+    expect(find.text('No room on the server for drawings'), findsOneWidget);
+    expect(find.textContaining('everything else syncs'), findsOneWidget);
+    sync
+      ..filesProblem = SyncFilesProblem.unreachable
+      ..changed();
+    await tester.pumpAndSettle();
+    expect(find.text('Drawings wait to be sent'), findsOneWidget);
+    sync
+      ..filesProblem = SyncFilesProblem.failed
+      ..changed();
+    await tester.pumpAndSettle();
+    expect(find.text('The server did not take drawings'), findsOneWidget);
+    sync
+      ..filesProblem = null
+      ..changed();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sync-files-notice')), findsNothing);
+  });
+
+  testWidgets('S5-4d: the room the drawings take; nearly full is said; not counted, no line', (tester) async {
+    final sync = FakeSync(on: true)..lastResult = SyncOutcome.upToDate;
+    await pumpApp(tester, world(), sync);
+    await openSync(tester);
+    expect(find.byKey(const Key('sync-files-room')), findsNothing, reason: 'not counted yet');
+    sync
+      ..filesBytes = 12 * 1024 * 1024 + 300 * 1024
+      ..changed();
+    await tester.pumpAndSettle();
+    expect(find.text('Drawings on the server: 12.3 MB'), findsOneWidget);
+    expect(find.text('A free plan holds 1 GB of files in all.'), findsOneWidget);
+    sync
+      ..filesBytes = 950 * 1024 * 1024
+      ..changed();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nearly full'), findsOneWidget);
+  });
+
   testWidgets('When to sync, Sync now and the update notice', (tester) async {
     final w = world();
     final sync = FakeSync(on: true)

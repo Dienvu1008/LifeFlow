@@ -3226,6 +3226,39 @@ class AppLocalizationsRu extends AppLocalizations {
       'Оба устройства изменили этот рисунок. Показан более новый; другой сохранён в истории наброска как копия при конфликте.';
 
   @override
+  String get syFilesNoRoomTitle => 'На сервере нет места для рисунков';
+
+  @override
+  String get syFilesNoRoomBody =>
+      'Хранилище сервера заполнено. Наброски остаются на этом устройстве и ждут; всё остальное синхронизируется. Наброски, удалённые навсегда, уходят с сервера через 30 дней, а тариф побольше даёт больше места.';
+
+  @override
+  String get syFilesUnreachableTitle => 'Рисунки ждут отправки';
+
+  @override
+  String get syFilesUnreachableBody =>
+      'Не удалось связаться с файловым хранилищем сервера. Наброски остаются на этом устройстве и уйдут при следующей синхронизации; всё остальное синхронизировано.';
+
+  @override
+  String get syFilesFailedTitle => 'Сервер не принял рисунки';
+
+  @override
+  String get syFilesFailedBody =>
+      'Возможно, он ещё не настроен для файлов. Наброски остаются на этом устройстве и ждут; всё остальное синхронизируется.';
+
+  @override
+  String syFilesRoom(String used) {
+    return 'Рисунки на сервере: $used';
+  }
+
+  @override
+  String get syFilesRoomHint => 'Бесплатный тариф вмещает всего 1 ГБ файлов.';
+
+  @override
+  String get syFilesRoomNearlyFull =>
+      'Почти заполнено: бесплатный тариф вмещает всего 1 ГБ файлов. Удалите ненужные наброски, чтобы освободить место.';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

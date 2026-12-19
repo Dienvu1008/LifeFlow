@@ -3121,6 +3121,39 @@ class AppLocalizationsKo extends AppLocalizations {
       '두 기기 모두 이 그림을 변경했습니다. 최신 그림이 표시되고, 다른 하나는 충돌 사본으로 스케치 기록에 보관됩니다.';
 
   @override
+  String get syFilesNoRoomTitle => '서버에 그림을 저장할 공간이 없습니다';
+
+  @override
+  String get syFilesNoRoomBody =>
+      '서버 저장 공간이 가득 찼습니다. 스케치는 이 기기에 남아 대기하며, 나머지는 모두 동기화됩니다. 영구 삭제한 스케치는 30일 후 서버에서 사라지며, 더 큰 요금제를 쓰면 공간이 늘어납니다.';
+
+  @override
+  String get syFilesUnreachableTitle => '그림이 전송을 기다리고 있습니다';
+
+  @override
+  String get syFilesUnreachableBody =>
+      '서버의 파일 저장소에 연결할 수 없었습니다. 스케치는 이 기기에 남아 다음 동기화 때 전송되며, 나머지는 모두 동기화되었습니다.';
+
+  @override
+  String get syFilesFailedTitle => '서버가 그림을 받지 않았습니다';
+
+  @override
+  String get syFilesFailedBody =>
+      '아직 파일용으로 설정되지 않았을 수 있습니다. 스케치는 이 기기에 남아 대기하며, 나머지는 모두 동기화됩니다.';
+
+  @override
+  String syFilesRoom(String used) {
+    return '서버의 그림: $used';
+  }
+
+  @override
+  String get syFilesRoomHint => '무료 요금제는 파일을 모두 합쳐 1GB까지 저장합니다.';
+
+  @override
+  String get syFilesRoomNearlyFull =>
+      '거의 가득 참: 무료 요금제는 파일을 모두 합쳐 1GB까지 저장합니다. 더 이상 필요 없는 스케치를 삭제해 공간을 확보하세요.';
+
+  @override
   String get navGoals => '목표';
 
   @override

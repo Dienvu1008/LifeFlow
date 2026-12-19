@@ -3221,6 +3221,41 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les deux appareils ont modifié ce dessin. Le plus récent est affiché ; l\'autre est gardé dans l\'historique du croquis comme copie en conflit.';
 
   @override
+  String get syFilesNoRoomTitle =>
+      'Plus de place sur le serveur pour les dessins';
+
+  @override
+  String get syFilesNoRoomBody =>
+      'Le stockage du serveur est plein. Les croquis restent sur cet appareil et attendent ; tout le reste se synchronise. Les croquis supprimés définitivement quittent le serveur 30 jours plus tard, ou une offre plus grande donne plus de place.';
+
+  @override
+  String get syFilesUnreachableTitle => 'Des dessins attendent d\'être envoyés';
+
+  @override
+  String get syFilesUnreachableBody =>
+      'Le stockage de fichiers du serveur n\'a pas pu être joint. Les croquis restent sur cet appareil et partiront à la prochaine synchronisation ; tout le reste a été synchronisé.';
+
+  @override
+  String get syFilesFailedTitle => 'Le serveur n\'a pas accepté les dessins';
+
+  @override
+  String get syFilesFailedBody =>
+      'Il n\'est peut-être pas encore configuré pour les fichiers. Les croquis restent sur cet appareil et attendent ; tout le reste se synchronise.';
+
+  @override
+  String syFilesRoom(String used) {
+    return 'Dessins sur le serveur : $used';
+  }
+
+  @override
+  String get syFilesRoomHint =>
+      'Une offre gratuite contient 1 Go de fichiers au total.';
+
+  @override
+  String get syFilesRoomNearlyFull =>
+      'Presque plein : une offre gratuite contient 1 Go de fichiers au total. Supprimez les croquis dont vous n\'avez plus besoin pour faire de la place.';
+
+  @override
   String get navGoals => 'Objectifs';
 
   @override

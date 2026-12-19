@@ -97,6 +97,13 @@ class Services {
 /// Turns a current profile store back into what a build with schema [version]
 /// wrote (for migration tests). Data in the tables that remain is kept.
 Future<void> rewindProfileStore(AppDatabase db, int version) async {
+  if (version < 31) {
+    // S5-4d (ADR-0161): no files problem, room or orphans of the server's files.
+    await db.customStatement('DROP TABLE sync_file_orphans');
+    await db.customStatement('ALTER TABLE sync_state DROP COLUMN files_problem');
+    await db.customStatement('ALTER TABLE sync_state DROP COLUMN files_bytes');
+    await db.customStatement('ALTER TABLE sync_state DROP COLUMN files_checked_at');
+  }
   if (version < 30) {
     // S5-2 (ADR-0150): no sketches.
     await db.customStatement('DROP TABLE sketch_revisions'); // drops its index too

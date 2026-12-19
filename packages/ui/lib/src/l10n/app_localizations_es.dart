@@ -3213,6 +3213,41 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ambos dispositivos cambiaron este dibujo. Se muestra el más reciente; el otro se guarda en el Historial del boceto como copia en conflicto.';
 
   @override
+  String get syFilesNoRoomTitle =>
+      'No hay espacio en el servidor para los dibujos';
+
+  @override
+  String get syFilesNoRoomBody =>
+      'El almacenamiento del servidor está lleno. Los bocetos se quedan en este dispositivo y esperan; todo lo demás se sincroniza. Los bocetos eliminados para siempre salen del servidor 30 días después, o un plan mayor da más espacio.';
+
+  @override
+  String get syFilesUnreachableTitle => 'Los dibujos esperan para enviarse';
+
+  @override
+  String get syFilesUnreachableBody =>
+      'No se pudo acceder al almacenamiento de archivos del servidor. Los bocetos se quedan en este dispositivo y se envían en la próxima sincronización; todo lo demás se sincronizó.';
+
+  @override
+  String get syFilesFailedTitle => 'El servidor no aceptó los dibujos';
+
+  @override
+  String get syFilesFailedBody =>
+      'Puede que aún no esté preparado para archivos. Los bocetos se quedan en este dispositivo y esperan; todo lo demás se sincroniza.';
+
+  @override
+  String syFilesRoom(String used) {
+    return 'Dibujos en el servidor: $used';
+  }
+
+  @override
+  String get syFilesRoomHint =>
+      'Un plan gratuito guarda 1 GB de archivos en total.';
+
+  @override
+  String get syFilesRoomNearlyFull =>
+      'Casi lleno: un plan gratuito guarda 1 GB de archivos en total. Elimina los bocetos que ya no necesites para hacer espacio.';
+
+  @override
   String get navGoals => 'Metas';
 
   @override

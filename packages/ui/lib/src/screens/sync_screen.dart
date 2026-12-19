@@ -21,7 +21,13 @@ import '../widgets/readable_width.dart';
 
 import '../l10n.dart';
 import '../providers.dart';
+import '../documents/document_page.dart' show formatBytes;
 import 'data_card.dart' show saveExportFile;
+
+/// S5-4d (ADR-0161): the files a free plan holds in all, and where the room
+/// line says it is nearly full.
+const freePlanFileBytes = 1024 * 1024 * 1024;
+const nearlyFullFileBytes = freePlanFileBytes * 9 ~/ 10;
 
 /// The sync line under the profile (D9), or null when sync is off or not in
 /// this build.
@@ -200,6 +206,38 @@ class SyncScreen extends ConsumerWidget {
           title: Text(notice.$2, style: TextStyle(color: scheme.onTertiaryContainer)),
           subtitle: Text(notice.$3, style: TextStyle(color: scheme.onTertiaryContainer)),
         ),
+      ));
+    }
+
+    // S5-4d (ADR-0161): why the sketches wait, said until a sync puts them.
+    final files = switch (s.filesProblem) {
+      SyncFilesProblem.noRoom => (Icons.cloud_off, l.syFilesNoRoomTitle, l.syFilesNoRoomBody),
+      SyncFilesProblem.unreachable => (Icons.cloud_queue, l.syFilesUnreachableTitle, l.syFilesUnreachableBody),
+      SyncFilesProblem.failed => (Icons.error_outline, l.syFilesFailedTitle, l.syFilesFailedBody),
+      null => null,
+    };
+    if (files != null) {
+      final scheme = Theme.of(context).colorScheme;
+      out.add(Card(
+        key: const Key('sync-files-notice'),
+        margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        color: scheme.tertiaryContainer,
+        child: ListTile(
+          leading: Icon(files.$1, color: scheme.onTertiaryContainer),
+          title: Text(files.$2, style: TextStyle(color: scheme.onTertiaryContainer)),
+          subtitle: Text(files.$3, style: TextStyle(color: scheme.onTertiaryContainer)),
+        ),
+      ));
+    }
+    // The room this profile's drawings take on the server (counted once a day).
+    final used = s.filesBytes;
+    if (used != null) {
+      final full = used >= nearlyFullFileBytes;
+      out.add(ListTile(
+        key: const Key('sync-files-room'),
+        leading: Icon(full ? Icons.warning_amber : Icons.draw_outlined, color: full ? Theme.of(context).colorScheme.error : null),
+        title: Text(l.syFilesRoom(formatBytes(used))),
+        subtitle: Text(full ? l.syFilesRoomNearlyFull : l.syFilesRoomHint),
       ));
     }
 

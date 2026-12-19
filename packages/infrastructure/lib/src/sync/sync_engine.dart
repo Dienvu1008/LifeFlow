@@ -80,8 +80,15 @@ class SyncEngine {
     this.pageSize = maxPullPage,
     this.space,
     this.files,
+    this.orphanGrace = const Duration(days: 30),
+    this.cleanEvery = const Duration(days: 1),
     DateTime Function()? clock,
   }) : clock = clock ?? DateTime.now;
+
+  /// S5-4d (ADR-0161): a file on the server that no record names is removed
+  /// once it has been so for [orphanGrace], looked at once every [cleanEvery].
+  final Duration orphanGrace;
+  final Duration cleanEvery;
 
   /// S5-4b (ADR-0159): the files of sketches, for the personal workspace;
   /// null where files do not sync (a space; a server without files yet).
@@ -105,12 +112,17 @@ class SyncEngine {
   /// S5-4c (ADR-0160): why the files of this sync could not be put, if so.
   RemoteFailure? _filesFailure;
 
+  /// S5-4d: this sync reached the point where its files are settled (so its
+  /// files problem, or none, replaces the last one said).
+  bool _filesSettled = false;
+
   /// Push, pull and push again until nothing is left (a conflict is merged
   /// by the pull and its merge pushed in the next round).
   Future<SyncReport> sync({int rounds = 4}) async {
     _pushed = _pulled = _merged = _reviews = _failed = _withheld = _refused = 0;
     _updateNeeded = _keyChanged = false;
     _filesFailure = null;
+    _filesSettled = false;
     final state = await _state();
     if (state == null) throw StateError('sync is not on for this workspace on this device');
     SyncReport report;
@@ -144,6 +156,13 @@ class SyncEngine {
       }
       // S5-4c: everything else is synced; the sketches wait for their files.
       final ff = _filesFailure;
+      _filesSettled = true;
+      // S5-4d (ADR-0161): with everything synced, the server's files are
+      // counted and those no record names any more are cleaned.
+      final fc = files;
+      if (fc != null && space == null && ff == null && !_updateNeeded && await _pendingCount() == 0) {
+        await _cleanFiles(fc);
+      }
       report = _updateNeeded
           ? _report(SyncOutcome.updateNeeded)
           : ff == null
@@ -226,9 +245,83 @@ class SyncEngine {
   }
 
   Future<SyncReport> _finish(SyncReport report) async {
-    await (db.update(db.syncState)..where((s) => s.workspaceId.equals(workspaceId)))
-        .write(SyncStateCompanion(lastResult: Value(report.outcome.name)));
+    await (db.update(db.syncState)..where((s) => s.workspaceId.equals(workspaceId))).write(SyncStateCompanion(
+          lastResult: Value(report.outcome.name),
+          // S5-4d (ADR-0161): what the sketches wait for, said until a sync puts them.
+          filesProblem: files == null || space != null || !_filesSettled ? const Value.absent() : Value(report.filesProblem?.name),
+        ));
     return report;
+  }
+
+  SyncFilesProblem? _filesProblem() {
+    final e = _filesFailure;
+    if (e == null) return null;
+    if (e is NoRoomForFiles) return SyncFilesProblem.noRoom;
+    return e.kind == RemoteFailureKind.unavailable ? SyncFilesProblem.unreachable : SyncFilesProblem.failed;
+  }
+
+  /// S5-4d (ADR-0161): the server's files of this workspace: their room
+  /// counted; one no record of this device names is noted, and removed once
+  /// it has been so for [orphanGrace] (so a device's late push that names it
+  /// still finds it); one named again is forgotten. A failure here waits for
+  /// the next day: nothing of the sync depends on it.
+  Future<void> _cleanFiles(SketchFileSync f) async {
+    final now = clock().toUtc();
+    final st = await _state();
+    final last = st?.filesCheckedAt;
+    // A clock set back (the last look after now) does not stop the looking.
+    if (last != null && !now.isBefore(last.toUtc()) && now.difference(last.toUtc()) < cleanEvery) return;
+    final Map<String, int> onServer;
+    try {
+      onServer = await f.remote.listFiles(workspaceId);
+    } on RemoteFailure {
+      return;
+    }
+    final named = <String>{};
+    for (final r in await (db.select(db.sketchDocuments)..where((s) => s.workspaceId.equals(workspaceId))).get()) {
+      for (final h in sketchRowFiles(r.toJson())) {
+        named.add(await sealer.fileId(h));
+      }
+    }
+    for (final r in await (db.select(db.sketchRevisions)..where((s) => s.workspaceId.equals(workspaceId))).get()) {
+      for (final h in sketchRowFiles(r.toJson())) {
+        named.add(await sealer.fileId(h));
+      }
+    }
+    final noted = {
+      for (final o in await (db.select(db.syncFileOrphans)..where((o) => o.workspaceId.equals(workspaceId))).get()) o.fileId: o.firstSeen,
+    };
+    final gone = <String>[];
+    for (final id in onServer.keys) {
+      if (named.contains(id)) continue;
+      final since = noted[id];
+      if (since == null || now.isBefore(since.toUtc())) {
+        // Noted now (a time after now, from a clock set back, is noted again).
+        await db.into(db.syncFileOrphans).insertOnConflictUpdate(SyncFileOrphansCompanion.insert(workspaceId: workspaceId, fileId: id, firstSeen: now));
+      } else if (now.difference(since.toUtc()) >= orphanGrace) {
+        gone.add(id);
+      }
+    }
+    // Named again, or no longer on the server: not an orphan any more.
+    for (final id in noted.keys) {
+      if (named.contains(id) || !onServer.containsKey(id)) {
+        await (db.delete(db.syncFileOrphans)..where((o) => o.workspaceId.equals(workspaceId) & o.fileId.equals(id))).go();
+      }
+    }
+    var bytes = onServer.values.fold(0, (n, s) => n + s);
+    if (gone.isNotEmpty) {
+      try {
+        await f.remote.deleteFiles(workspaceId, gone);
+      } on RemoteFailure {
+        return;
+      }
+      for (final id in gone) {
+        bytes -= onServer[id]!;
+        await (db.delete(db.syncFileOrphans)..where((o) => o.workspaceId.equals(workspaceId) & o.fileId.equals(id))).go();
+      }
+    }
+    await (db.update(db.syncState)..where((s) => s.workspaceId.equals(workspaceId)))
+        .write(SyncStateCompanion(filesBytes: Value(bytes), filesCheckedAt: Value(now)));
   }
 
   SyncReport _report(SyncOutcome o, [String detail = '']) => SyncReport(o,
@@ -242,6 +335,7 @@ class SyncEngine {
       filesUp: files?.counts.up ?? 0,
       filesDown: files?.counts.down ?? 0,
       filesMissing: (files?.counts.missing ?? 0) + (files?.counts.broken ?? 0),
+      filesProblem: _filesProblem(),
       detail: detail);
 
   Future<SyncStateRow?> _state() =>

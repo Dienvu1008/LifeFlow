@@ -3164,6 +3164,39 @@ class AppLocalizationsTh extends AppLocalizations {
       'ทั้งสองอุปกรณ์แก้ไขภาพวาดนี้ แสดงฉบับที่ใหม่กว่า อีกฉบับเก็บไว้ในประวัติของภาพร่างเป็นสำเนาที่ขัดแย้ง';
 
   @override
+  String get syFilesNoRoomTitle => 'เซิร์ฟเวอร์ไม่มีที่ว่างสำหรับภาพวาด';
+
+  @override
+  String get syFilesNoRoomBody =>
+      'พื้นที่จัดเก็บของเซิร์ฟเวอร์เต็มแล้ว ภาพร่างจะอยู่ในอุปกรณ์นี้และรอไว้ ส่วนอื่นทั้งหมดยังซิงค์ ภาพร่างที่ลบถาวรจะออกจากเซิร์ฟเวอร์หลัง 30 วัน หรือแผนที่ใหญ่กว่าจะให้พื้นที่มากขึ้น';
+
+  @override
+  String get syFilesUnreachableTitle => 'ภาพวาดรอการส่ง';
+
+  @override
+  String get syFilesUnreachableBody =>
+      'เชื่อมต่อที่เก็บไฟล์ของเซิร์ฟเวอร์ไม่ได้ ภาพร่างจะอยู่ในอุปกรณ์นี้และส่งในการซิงค์ครั้งถัดไป ส่วนอื่นทั้งหมดซิงค์แล้ว';
+
+  @override
+  String get syFilesFailedTitle => 'เซิร์ฟเวอร์ไม่รับภาพวาด';
+
+  @override
+  String get syFilesFailedBody =>
+      'เซิร์ฟเวอร์อาจยังไม่ได้ตั้งค่าสำหรับไฟล์ ภาพร่างจะอยู่ในอุปกรณ์นี้และรอไว้ ส่วนอื่นทั้งหมดยังซิงค์';
+
+  @override
+  String syFilesRoom(String used) {
+    return 'ภาพวาดบนเซิร์ฟเวอร์: $used';
+  }
+
+  @override
+  String get syFilesRoomHint => 'แผนฟรีเก็บไฟล์ได้รวม 1 GB';
+
+  @override
+  String get syFilesRoomNearlyFull =>
+      'ใกล้เต็มแล้ว: แผนฟรีเก็บไฟล์ได้รวม 1 GB ลบภาพร่างที่ไม่ต้องการแล้วเพื่อเพิ่มที่ว่าง';
+
+  @override
   String get navGoals => 'เป้าหมาย';
 
   @override
