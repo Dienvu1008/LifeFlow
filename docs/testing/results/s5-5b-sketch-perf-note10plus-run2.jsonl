@@ -1,0 +1,16 @@
+﻿{"name":"device","os":"SP1A.210812.016.N975FXXS9HWHB","dpr":4.0,"size":"1440x2980","rss_mb":241}
+{"name":"store_2000","elements":2000,"file_kb":1790,"encode_ms":83,"save_ms":518,"read_ms":437,"decode_ms":80,"card_ms":86,"card_drawn":true,"rss_mb":298}
+{"name":"autosave_2000","encode_and_save_ms":653}
+{"name":"png_2000_1x","ms":2044,"px":"3985x2240","png_kb":420,"clamped":false,"rss_before_mb":292,"rss_after_mb":454}
+{"name":"png_2000_2x","ms":5355,"px":"7970x4480","png_kb":1139,"clamped":false,"rss_before_mb":446,"rss_after_mb":618}
+{"name":"store_10000","elements":10000,"file_kb":8964,"encode_ms":774,"save_ms":4005,"read_ms":2141,"decode_ms":604,"card_ms":0,"card_drawn":false,"rss_mb":369}
+{"name":"autosave_10000","encode_and_save_ms":3416}
+{"name":"png_10000_1x","ms":3678,"px":"3985x2966","png_kb":1127,"clamped":false,"rss_before_mb":395,"rss_after_mb":574}
+{"name":"png_10000_2x","ms":9074,"px":"7970x5932","png_kb":2928,"clamped":false,"rss_before_mb":568,"rss_after_mb":989}
+{"name":"page_open_2000","ms":934,"rss_before_mb":349,"rss_after_mb":500,"elements":2001}
+{"name":"pan_2000_100","frames":160,"total_p50":10.69,"total_p90":17.343,"total_max":34.216,"raster_p50":5.854,"raster_p90":8.903,"rss_mb":362}
+{"name":"pan_2000_fit","frames":154,"total_p50":10.262,"total_p90":17.796,"total_max":31.343,"raster_p50":5.217,"raster_p90":10.078,"rss_mb":363}
+{"name":"page_open_10000","ms":3747,"rss_before_mb":330,"rss_after_mb":673,"elements":10001}
+{"name":"pan_10000_100","frames":108,"total_p50":11.175,"total_p90":30.125,"total_max":111.351,"raster_p50":5.074,"raster_p90":9.003,"rss_mb":594}
+{"name":"pan_10000_fit","frames":109,"total_p50":13.898,"total_p90":26.988,"total_max":87.298,"raster_p50":4.863,"raster_p90":9.309,"rss_mb":585}
+{"name":"done","rss_mb":420}

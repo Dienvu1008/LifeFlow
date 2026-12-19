@@ -58,6 +58,12 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // S5-5b (ADR-0163): a measuring build installs beside the real app,
+        // with its own package and data (LIFEFLOW_ANDROID_ID_SUFFIX=.perf).
+        // Unset, the app is the one users have.
+        System.getenv("LIFEFLOW_ANDROID_ID_SUFFIX")?.takeIf { Regex("^\\.[a-z]+$").matches(it) }?.let {
+            applicationIdSuffix = it
+        }
     }
 
     buildTypes {
