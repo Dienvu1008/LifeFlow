@@ -14,6 +14,7 @@ import 'dart:typed_data';
 
 import 'package:application/application.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_engine/sketch_engine.dart' as se;
 import 'package:sketch_flutter/sketch_flutter.dart' show ImagePlaceholderReason, ShapeFill, SketchCanvas, SketchEditorController, SketchLocalizations, SketchLocalizationsEn, SketchTool;
@@ -26,6 +27,7 @@ import 'package:ui/src/providers.dart' show initialLanguageProvider;
 import 'documents_flow_test.dart' show openDocuments, pumpApp, tapKey, world;
 import 'documents_grid_flow_test.dart' as grid show pumpApp, world;
 import 'fake_sketches.dart' show FakeSketches;
+import 'fake_spaces.dart' show FakeSpaces;
 import 'fake_sync.dart' show FakeSync;
 import 'fake_world.dart' show FakeWorld, appWith;
 
@@ -207,7 +209,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('its menu has History and no links; the history lists what was saved, newest first, with why', (tester) async {
+    testWidgets('its menu has History and links (S5-5a); the history lists what was saved, newest first, with why', (tester) async {
       final w = world();
       await pumpApp(tester, w);
       await openDocuments(tester);
@@ -217,8 +219,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('doc-page-menu')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('doc-links')), findsNothing, reason: 'a sketch takes no links');
-      expect(find.text('Link an item'), findsNothing);
+      expect(find.byKey(const Key('doc-links')), findsOneWidget, reason: 'S5-5a: a sketch takes links');
+      expect(find.text('Link to a task or goal…'), findsOneWidget);
       expect(find.text('History'), findsOneWidget);
       await tester.tapAt(const Offset(5, 600));
       await tester.pumpAndSettle();
@@ -332,6 +334,33 @@ void main() {
       ..changed();
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('sketch-local-only')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('S5-5a: a sketch is never offered "Move to a space…" (its list menu, its page); a text document is', (tester) async {
+    final w = world();
+    final sk = w.sketches.put('Floor plan');
+    final doc = w.documents.put('Notes');
+    final spaces = FakeSpaces(spaces: [
+      const SpaceView(id: 'personal', shared: false, isShown: true),
+      const SpaceView(id: 'fam', shared: true, isShown: false, name: 'Family', role: SpaceRole.editor),
+    ]);
+    await pumpApp(tester, w, spaces: spaces);
+    await openDocuments(tester);
+    await tapKey(tester, 'doc-menu-$doc');
+    expect(find.text('Move to a space…'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'doc-menu-$sk');
+    expect(find.text('Move under…'), findsOneWidget, reason: 'its menu is open');
+    expect(find.text('Move to a space…'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey('doc-$sk')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('doc-page-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('doc-links')), findsOneWidget);
+    expect(find.text('Move to a space…'), findsNothing);
     expect(tester.takeException(), isNull);
   });
   group('the editor\'s words in LifeFlow\'s languages', () {

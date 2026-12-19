@@ -307,11 +307,8 @@ class DocumentCommandHandler implements CommandHandler {
       return outcome('update', {'tombstone': false, 'with': gone.length - 1}, 'DocumentRestored');
     }
     if (doc.deletedAt != null) throw DomainRejection('the document is in the trash');
-    // S5-2: links and pins would sync as records of a sketch that stays on the
-    // device (until S5-4), so a sketch takes none.
-    if (const {'link', 'unlink', 'pin', 'movePin', 'unpin'}.contains(op) && documentKindOfStored(doc.body) == DocumentKind.sketch) {
-      throw DomainRejection('a sketch takes no links or pins');
-    }
+    // S5-5a (ADR-0162): a sketch takes links and pins as any document (S5-2
+    // refused them while it stayed on the device; since S5-4 it syncs).
 
     switch (op) {
       case 'save':

@@ -810,7 +810,8 @@ class _DocMenu extends ConsumerWidget {
         PopupMenuItem(value: _DocAction.sub, child: Text(l.docNewSub)),
         PopupMenuItem(value: _DocAction.move, child: Text(l.docMoveUnder)),
         PopupMenuItem(value: _DocAction.folder, child: Text(l.docMoveToFolder)),
-        if (moveLabel(context, ref) case final m?) PopupMenuItem(value: _DocAction.space, child: Text(m)),
+        // S5-5a (ADR-0162): a sketch never moves into a space (ADR-0157).
+        if (node.kind != DocumentKind.sketch) if (moveLabel(context, ref) case final m?) PopupMenuItem(value: _DocAction.space, child: Text(m)),
         PopupMenuItem(value: _DocAction.archive, child: Text(l.shelfArchive)),
         PopupMenuItem(value: _DocAction.trash, child: Text(l.moveToTrash)),
       ],
