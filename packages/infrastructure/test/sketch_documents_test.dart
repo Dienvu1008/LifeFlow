@@ -17,7 +17,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:application/application.dart';
-import 'package:domain/domain.dart' show DataClassification, DocumentBody, DocumentKind, cloudSyncAllowed;
+import 'package:domain/domain.dart' show BlockType, DataClassification, DocBlock, DocumentBody, DocumentKind, TextRun, cloudSyncAllowed;
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:foundation/foundation.dart';
@@ -337,7 +337,7 @@ void main() {
     expect((await q.document(skid))!.body.kind, DocumentKind.sketch);
   });
 
-  test('personal: its rows sync (Confidential, ADR-0157) but never move into a space; no links or pins', () async {
+  test('personal: its rows sync (Confidential, ADR-0157) but never move into a space; links and pins as any document (S5-5a)', () async {
     final id = ok(await sketches.create('Plan'));
     ok(await sketches.save(id, skch(id, shapes: 1)));
     // The classes: the content and its revisions, as a document and its saved copies.
@@ -354,14 +354,37 @@ void main() {
     final textRow = (await recordKindByName['document']!.readOne(db, text))!;
     expect(isSketchRecord('document', textRow), isFalse, reason: 'a text document is not a sketch');
     expect(sharedSpaceKinds, isNot(contains('sketch')));
-    expect(sharedSpaceKinds, isNot(contains('sketchRevision')));    // Links and pins would be records of a sketch that stays here.
+    expect(sharedSpaceKinds, isNot(contains('sketchRevision')));
+    // S5-5a (ADR-0162): since S5-4 a sketch syncs, so it takes links and pins.
     final task = ok(await DriftTaskService(db, gw).create('T'));
-    refused(await docs.link(id, DocumentItemType.task, task), 'no links or pins');
+    ok(await docs.link(id, DocumentItemType.task, task));
+    expect([for (final x in await q.linksOf(id)) (x.itemType, x.itemId)], [(DocumentItemType.task, task)]);
+    ok(await docs.unlink(id, DocumentItemType.task, task));
+    expect(await q.linksOf(id), isEmpty);
     final day = LocalDate(2026, 12, 21);
-    refused(await docs.pin(id, SchedulePointInput.at(day, TimeOfDayValue(9, 0), 'UTC'), SchedulePointInput.at(day, TimeOfDayValue(10, 0), 'UTC')),
-        'no links or pins');
+    SchedulePointInput at(int h) => SchedulePointInput.at(day, TimeOfDayValue(h, 0), 'UTC');
+    ok(await docs.pin(id, at(9), at(10)));
+    final pin = (await db.select(db.documentPins).get()).single;
+    expect(pin.documentId, id);
+    ok(await docs.movePin(id, pin.id, at(11), at(12)));
+    ok(await docs.unpin(id, pin.id));
+    // The entry is still a sketch, its drawing untouched.
+    expect(isSketchRecord('document', (await recordKindByName['document']!.readOne(db, id))!), isTrue);
+    expect((await sketches.sketch(id))!.bytes, isNotNull);
   });
 
+  test('S5-5a: found by its title; offered after [[; a [[link]] to it shows its title and is a backlink', () async {
+    final id = ok(await sketches.create('Floor plan'));
+    expect([for (final h in (await DriftSearchQueries(db).search('Floor')).documents) h.id], [id]);
+    expect([for (final n in await q.linkCandidates('Floor')) n.id], [id]);
+    final text = ok(await docs.create('Notes'));
+    ok(await docs.save(text,
+        title: 'Notes', body: DocumentBody([DocBlock('b1', BlockType.paragraph, runs: [TextRun('See '), TextRun('Floor plan', doc: id)])])));
+    expect((await q.linkTargets([id]))[id]!.title, 'Floor plan');
+    expect([for (final b in await q.backlinks(id)) b.id], [text]);
+    // The sketch's entry is still a sketch: its body is not text.
+    expect((await q.document(id))!.body.kind, DocumentKind.sketch);
+  });
   test('trash keeps the content and its files; restore brings it back; delete for good blanks it and frees the files', () async {
     final id = ok(await sketches.create('Plan'));
     ok(await sketches.save(id, skch(id, shapes: 1)));

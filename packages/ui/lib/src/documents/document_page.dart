@@ -900,11 +900,11 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
   /// and trash.
   List<MenuOption> _documentOptions(DocumentView d, bool canEdit) {
     final l = context.l10n;
-    // S5-2: a sketch takes no links (it stays on this device).
-    final links = d.body.kind != DocumentKind.sketch;
+    // S5-5a (ADR-0162): a sketch takes links as any document; it never moves
+    // into a space (ADR-0157), so it is not offered.
+    final sketch = d.body.kind == DocumentKind.sketch;
     return [
-      if (links)
-        MenuOption(
+      MenuOption(
           key: const Key('doc-links'),
           label: l.docLinksMenu,
           icon: Icons.link,
@@ -912,9 +912,9 @@ class DocumentPageState extends ConsumerState<DocumentPage> {
         ),
       MenuOption(label: l.docHistory, onSelected: () => _act(_PageAction.history)),
       if (canEdit && !d.isTrashed) ...[
-        if (links) MenuOption(label: l.docLinkItem, onSelected: () => _act(_PageAction.link)),
+        MenuOption(label: l.docLinkItem, onSelected: () => _act(_PageAction.link)),
         MenuOption(key: const Key('doc-move-under'), label: l.docMoveUnder, onSelected: () => _act(_PageAction.moveUnder)),
-        if (moveLabel(context, ref) case final m?) MenuOption(label: m, onSelected: () => _act(_PageAction.space)),
+        if (!sketch) if (moveLabel(context, ref) case final m?) MenuOption(label: m, onSelected: () => _act(_PageAction.space)),
         MenuOption(label: l.shelfArchive, onSelected: () => _act(_PageAction.archive)),
         MenuOption(key: const Key('doc-trash'), label: l.moveToTrash, onSelected: () => _act(_PageAction.trash)),
       ],

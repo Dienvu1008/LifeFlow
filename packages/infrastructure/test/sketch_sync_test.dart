@@ -143,6 +143,22 @@ void main() {
     expect(await DriftDocumentQueries(b.db).document(id), isNotNull);
   });
 
+  test('S5-5a: a sketch\'s links and pins reach the other device, and open the sketch there', () async {
+    final (a, b) = await pair();
+    final id = ok(await a.sketches.create('Plan'));
+    final task = ok(await DriftTaskService(a.db, a.gw).create('Call the bank'));
+    ok(await a.docs.link(id, DocumentItemType.task, task));
+    final day = LocalDate(2026, 12, 21);
+    ok(await a.docs.pin(id, SchedulePointInput.at(day, TimeOfDayValue(9, 0), 'UTC'), SchedulePointInput.at(day, TimeOfDayValue(10, 0), 'UTC')));
+    await a.sync.syncNow();
+    expect((await a.sync.status()).pending, 0);
+    await b.sync.syncNow();
+    expect([for (final x in await DriftDocumentQueries(b.db).linksOf(id)) x.itemId], [task]);
+    expect([for (final p in await b.db.select(b.db.documentPins).get()) p.documentId], [id]);
+    expect((await b.sketches.sketch(id))!.file, AttachmentAvailability.here, reason: 'the drawing came too');
+    expect(isSketchRecord('document', (await recordKindByName['document']!.readOne(b.db, id))!), isTrue);
+  });
+
   group('both devices change one sketch', () {
     /// Both have sketch [id] and its file; A saves 1 shape, then B (later) 2.
     Future<(Device, Device, String, String, String)> bothSave() async {
