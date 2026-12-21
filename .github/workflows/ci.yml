@@ -127,17 +127,29 @@ jobs:
       - name: Infrastructure analyze
         working-directory: packages/infrastructure
         run: dart analyze
-      - name: Infrastructure test (Drift store, FTS, governance kernel)
+      # Phase B2: the tests tagged ff-arch-06, -08 and -09 run once, in their gates below
+      # (a tag is a partition: a test is in the tags or it is not), so this run leaves them out.
+      - name: Infrastructure test (Drift store, FTS, governance kernel; without the fitness-tagged tests)
         working-directory: packages/infrastructure
         # Each failed test becomes an annotation (its name and message).
-        run: dart test -r github --file-reporter json:${{ runner.temp }}/infrastructure.json
+        run: dart test -x ff-arch-06 -x ff-arch-08 -x ff-arch-09 -r github --file-reporter json:${{ runner.temp }}/infrastructure.json
       - name: Test count of infrastructure
         if: ${{ !cancelled() }}
         run: dart run tools/ci/test_summary.dart infrastructure "${{ runner.temp }}/infrastructure.json"
       - name: FF-ARCH-06 + FF-ARCH-09 (atomic set per handler; authorize before domain)
+        env:
+          LF_FF_TEST_JSON_DIR: ${{ runner.temp }}
         run: dart run tools/fitness/ff_arch_06_09.dart
       - name: FF-ARCH-08 (no Restricted item toward cloud AI; the egress checkpoint; ADR-0081)
+        env:
+          LF_FF_TEST_JSON_DIR: ${{ runner.temp }}
         run: dart run tools/fitness/ff_arch_08_ai_egress.dart
+      - name: Test counts of the fitness-tagged tests
+        if: ${{ !cancelled() }}
+        run: |
+          for t in ff-arch-06 ff-arch-09 ff-arch-08; do
+            dart run tools/ci/test_summary.dart $t "${{ runner.temp }}/$t.json"
+          done
   ui:
     runs-on: ubuntu-latest
     timeout-minutes: 40

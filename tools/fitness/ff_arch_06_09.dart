@@ -142,11 +142,18 @@ void _guardGatewayOrder() {
       'writes inside the transaction');
 }
 
+/// CI (docs/adr/0165-ci-performance-plan.md, B2): with LF_FF_TEST_JSON_DIR set, the run also writes
+/// <dir>/<tag>.json (the runner's JSON result), so the CI counts these tests; nothing else changes.
+List<String> _jsonArgs(String tag) {
+  final dir = Platform.environment['LF_FF_TEST_JSON_DIR'];
+  return dir == null || dir.isEmpty ? const [] : ['--file-reporter', 'json:$dir/$tag.json'];
+}
+
 /// Runs the tests with [tag]; returns the number that passed.
 int _runTagged(String tag, {required int atLeast}) {
   final r = Process.runSync(
     'dart',
-    ['test', '-t', tag, '-r', 'expanded'],
+    ['test', '-t', tag, '-r', 'expanded', ..._jsonArgs(tag)],
     workingDirectory: _infra,
     runInShell: true,
   );
