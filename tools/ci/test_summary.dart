@@ -3,7 +3,9 @@
 // `flutter test` writes with `--file-reporter json:<file>`, prints one line
 //   TEST-COUNT suite=<name> total=<n> passed=<n> skipped=<n> failed=<n>
 // adds it to the job's summary page, and fails when no test ran or the file is
-// missing, so a suite that silently stops running tests cannot pass.
+// missing, so a suite that silently stops running tests cannot pass. A failed
+// test is named, with the first line of its error (CI's log needs a sign-in to
+// read; the annotation does not).
 //
 //   dart run tools/ci/test_summary.dart <suite name> <json file> [expected total]
 //
@@ -26,6 +28,8 @@ void main(List<String> args) {
   }
   final names = <int, String>{};
   var passed = 0, skipped = 0, failed = 0;
+  final failedIds = <int>[];
+  final firstError = <int, String>{};
   for (final line in file.readAsLinesSync()) {
     if (!line.startsWith('{')) continue;
     final Map<String, dynamic> e;
@@ -38,13 +42,19 @@ void main(List<String> args) {
       case 'testStart':
         final t = e['test'] as Map<String, dynamic>;
         names[t['id'] as int] = t['name'] as String;
+      case 'error':
+        final id = e['testID'] as int;
+        firstError.putIfAbsent(id, () => (e['error'] as String? ?? '').split('\n').first);
       case 'testDone':
         final name = names[e['testID'] as int] ?? '';
         final result = e['result'] as String?;
         final isLoading = name.startsWith('loading ');
         // A suite that failed to load is a failure; a loaded one is not a test.
         if (isLoading) {
-          if (result != 'success') failed++;
+          if (result != 'success') {
+            failed++;
+            failedIds.add(e['testID'] as int);
+          }
           continue;
         }
         if (e['hidden'] == true) continue;
@@ -54,6 +64,7 @@ void main(List<String> args) {
           passed++;
         } else {
           failed++;
+          failedIds.add(e['testID'] as int);
         }
     }
   }
@@ -65,6 +76,13 @@ void main(List<String> args) {
   final summary = Platform.environment['GITHUB_STEP_SUMMARY'];
   if (summary != null && summary.isNotEmpty) {
     File(summary).writeAsStringSync('- $line`\n', mode: FileMode.append);
+  }
+  for (final id in failedIds) {
+    var what = '${names[id]} :: ${firstError[id] ?? 'no error text'}';
+    if (what.length > 400) what = '${what.substring(0, 400)}...';
+    stdout.writeln('FAILED suite=$suite: $what');
+    if (Platform.environment['GITHUB_ACTIONS'] == 'true') stdout.writeln('::error title=failed test::$suite: $what');
+    if (summary != null && summary.isNotEmpty) File(summary).writeAsStringSync('- failed ($suite): $what\n', mode: FileMode.append);
   }
   if (total == 0) {
     stderr.writeln('no test ran in suite $suite');

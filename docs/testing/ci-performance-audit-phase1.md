@@ -305,3 +305,7 @@ Decisions for the owner:
 | `local-test-timing-infrastructure.txt`, `-ui.txt`, `-app.txt` | per-test-file timing from the JSON reporter [L] |
 | `local-cold-step-timing.txt` | pub get, build_runner, analyze and fitness scripts in a clean clone [L] |
 | `parse_test_json.ps1`, `analyze_runs.ps1` | the scripts that produced them |
+
+## Addendum (2026-12-21, found while doing phase A)
+
+- **Coupling 11:** FF-ARCH-07 reads the pub cache (fonts and notices of the packages named in the app's lock file, including the Git checkout of the Sketch packages). It passes only after a pub get of the Dart packages. The audit listed ten couplings and missed this one; a selection rule built on that list would have been wrong in the same way. See ADR-0165.
