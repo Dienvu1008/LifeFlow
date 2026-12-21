@@ -2,6 +2,11 @@
 # Scaffold skeleton: runs what exists now (pure-package analyze/test + FF-ARCH-01).
 # P01 fills in the remaining stages (integration + behavioral FFs + golden
 # scenarios, migration/sync, Windows+Android builds).
+# CI audit phase 0 (docs/adr/0165-ci-phase0-instrumentation.md): the combined
+# steps are split (pub get, code generation, analyze and test each their own
+# step, so the time of each shows), each suite writes a JSON result that
+# tools/ci/test_summary.dart counts (the count shows on the run's summary page),
+# and each job has a timeout. No check was removed or changed.
 name: ci
 on:
   push:
@@ -11,6 +16,7 @@ on:
 jobs:
   static-and-unit:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: dart-lang/setup-dart@v1
@@ -19,33 +25,47 @@ jobs:
         run: |
           dart pub get
           dart analyze
-          dart test
+          dart test -r github --file-reporter json:${{ runner.temp }}/foundation.json
       - name: Time Kernel analyze + test (DST, schedules; GS-04)
         working-directory: packages/time_kernel
         run: |
           dart pub get
           dart analyze
-          dart test
+          dart test -r github --file-reporter json:${{ runner.temp }}/time_kernel.json
       - name: Domain analyze + test (Task rules, hierarchy, transitions)
         working-directory: packages/domain
         run: |
           dart pub get
           dart analyze
-          dart test
+          dart test -r github --file-reporter json:${{ runner.temp }}/domain.json
       - name: Application analyze + test (command gateway contract)
         working-directory: packages/application
         run: |
           dart pub get
           dart analyze
-          dart test
-      - name: Infrastructure analyze + test (Drift store, FTS, governance kernel)
-        working-directory: packages/infrastructure
+          dart test -r github --file-reporter json:${{ runner.temp }}/application.json
+      - name: Test counts of the pure packages
+        if: ${{ !cancelled() }}
         run: |
-          dart pub get
-          dart run build_runner build
-          dart analyze
-          # Each failed test becomes an annotation (its name and message).
-          dart test -r github
+          for s in foundation time_kernel domain application; do
+            dart run tools/ci/test_summary.dart $s "${{ runner.temp }}/$s.json"
+          done
+      - name: Infrastructure pub get
+        working-directory: packages/infrastructure
+        run: dart pub get
+      - name: Infrastructure code generation (build_runner)
+        working-directory: packages/infrastructure
+        run: dart run build_runner build
+      - name: Infrastructure analyze
+        working-directory: packages/infrastructure
+        run: dart analyze
+      - name: Infrastructure test (Drift store, FTS, governance kernel)
+        working-directory: packages/infrastructure
+        # Each failed test becomes an annotation (its name and message).
+        run: dart test -r github --file-reporter json:${{ runner.temp }}/infrastructure.json
+      - name: Test count of infrastructure
+        if: ${{ !cancelled() }}
+        run: dart run tools/ci/test_summary.dart infrastructure "${{ runner.temp }}/infrastructure.json"
       - name: FF-ARCH-01 (pure domain import scan)
         run: dart run tools/fitness/ff_arch_01_pure_domain.dart
       - name: FF-ARCH-04 (ui depends on application ports only)
@@ -64,6 +84,7 @@ jobs:
   flutter-ui-and-app:
     runs-on: ubuntu-latest
     needs: static-and-unit
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
@@ -76,23 +97,36 @@ jobs:
         with:
           path: ~/.pub-cache/hosted/pub.dev/llamadart-0.20.6/.dart_tool/llamadart
           key: llamadart-0.20.6-${{ runner.os }}
-      - name: UI analyze + widget tests (adaptive shell, flows, storage banner)
+      - name: UI pub get
         working-directory: packages/ui
-        run: |
-          flutter pub get
-          flutter analyze
-          flutter test -r github
-      - name: App analyze + integration tests (real store + gateway behind the UI)
+        run: flutter pub get
+      - name: UI analyze
+        working-directory: packages/ui
+        run: flutter analyze
+      - name: UI widget tests (adaptive shell, flows, storage banner)
+        working-directory: packages/ui
+        run: flutter test -r github --file-reporter json:${{ runner.temp }}/ui.json
+      - name: Test count of ui
+        if: ${{ !cancelled() }}
+        run: dart run tools/ci/test_summary.dart ui "${{ runner.temp }}/ui.json"
+      - name: App pub get
         working-directory: apps/lifeflow_app
-        run: |
-          flutter pub get
-          flutter analyze
-          flutter test -r github
+        run: flutter pub get
+      - name: App analyze
+        working-directory: apps/lifeflow_app
+        run: flutter analyze
+      - name: App integration tests (real store + gateway behind the UI)
+        working-directory: apps/lifeflow_app
+        run: flutter test -r github --file-reporter json:${{ runner.temp }}/app.json
+      - name: Test count of app
+        if: ${{ !cancelled() }}
+        run: dart run tools/ci/test_summary.dart app "${{ runner.temp }}/app.json"
 
   # S5-5b (ADR-0163): the release builds of both platforms, so a change that
   # breaks one of them is seen here and not first on a device.
   release-builds:
     needs: static-and-unit
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -123,6 +157,7 @@ jobs:
   # (RLS, R-PERMISSION) on a local Supabase database in Docker.
   supabase-db:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: supabase/setup-cli@v1
