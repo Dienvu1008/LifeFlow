@@ -274,12 +274,12 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | | | **S5-1: the Sketch packages (ADR-0149); nothing else changes for the user** | | |
 | 227 | Both | Settings → About → Open-source licenses | The list has "Noto Sans (font, bundled by sketch_flutter)" besides the three LifeFlow fonts; the app looks and works as before | **auto (sketch_integration_test) + anh** |
 | | | **S5-2: sketches in Documents (ADR-0150)** | | |
-| 228 | Both | Documents: + then New sketch; give it a title | The sketch editor opens: a toolbar, a white canvas, the words "This device only" above; its words in the app's language | **auto (sketch_documents_test) + anh** |
+| 228 | Both | Documents: + then New sketch; give it a title | The sketch editor opens: a toolbar, a white canvas; with sync off, "This device only" above (S5-4d: not with sync on); its words in the app's language | **auto (sketch_documents_test) + anh** |
 | 229 | Android | Draw with the finger and, if there is one, the S Pen; use undo and redo; pinch to zoom; two fingers to move | It draws smoothly; the pen draws and the finger pans in Sketch mode (touch interacts in Whiteboard mode); nothing is cut off | **anh** |
 | 230 | Android | Add a text and a sticky note: the Samsung keyboard comes up; type with accents (Vietnamese) | The text is where it was put; the keyboard does not cover it; the accents are right | **anh** |
-| 231 | Both | Draw, wait 2 s, leave the page, come back; then draw and switch to another app and back | The drawing is there each time; History is not shown yet (the saves are kept) | **auto + anh** |
-| 232 | Both | Documents: Grid; put the sketch in a folder, in the trash, back; rename it; delete it for good | The card shows the pen icon and "This device only"; a sketch in the trash is shown and cannot be changed; deleted for good it is gone | **auto + anh** |
-| 233 | Both | With sync on and a second device: sync | The other device does not show the sketch (it stays on this device); text documents sync as before | **auto (sync_review_test) + anh** |
+| 231 | Both | Draw, wait 2 s, leave the page, come back; then draw and switch to another app and back | The drawing is there each time (the saves are in History, row 236) | **auto + anh** |
+| 232 | Both | Documents: Grid; put the sketch in a folder, in the trash, back; rename it; delete it for good | The card shows the pen icon (and "This device only" with sync off); a sketch in the trash is shown and cannot be changed; deleted for good it is gone | **auto + anh** |
+| 233 | Both | With sync on and a second device: sync | **Superseded by S5-4 (rows 256, 260): the sketch now syncs.** Text documents sync as before | **auto (sync_review_test) + anh** |
 | | | **S5-3a: a restore keeps the files first (ADR-0151)** | | |
 | 234 | Both | Export with the files (.zip); on a clean install (or after deleting a photo's file) restore it | The documents, photos and sketches are all there and open; nothing says "on another device" | **auto (export_archive_test) + anh** |
 | 235 | Android | Fill the storage nearly full, then restore a large .zip | A message says the files could not be kept and nothing was changed; the data is as it was | **anh** |
@@ -288,7 +288,7 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 237 | Both | In History: open an older version, Restore this version | The sketch is that drawing again, as a new version at the top; nothing was lost | **auto + anh** |
 | 238 | Both | Draw for a long while (more than 20 pauses) | History does not grow without end: the latest 20 autosaves stay, the saves you made stay | **auto + anh** |
 | 239 | Both | Restore a .zip of several hundred MB | It restores, or says it is too large (over 1 GB); on the phone, watch that the app does not close | **anh** |
-| 240 | Both | Documents as a grid with a sketch (a drawing, an empty one) | The sketch card shows its drawing, fitted and centred, with "This device only"; an empty sketch shows the pencil icon; scrolling a grid of many sketches stays smooth | **auto + anh** |
+| 240 | Both | Documents as a grid with a sketch (a drawing, an empty one) | The sketch card shows its drawing, fitted and centred ("This device only" under it with sync off); an empty sketch shows the pencil icon; scrolling a grid of many sketches stays smooth | **auto + anh** |
 | 241 | Both | Open a sketch, draw, go back to the grid (and restore an older version from History) | The card shows the drawing again, up to date, without leaving the grid or reopening the app | **auto (sketch_thumbnail_test) + anh** |
 | 242 | Both | In a sketch: the toolbar's image button, choose a photo | The photo appears in the middle, can be moved and resized; after a pause it is saved; leave and reopen: the photo is still there | **auto (sketch_images_test) + anh** |
 | 243 | Both | Insert a photo over 25 MB, and one over 8,192 px a side; and a file that is not an image | Each is refused with a message in your language; the drawing is unchanged | **auto + anh** |
@@ -304,7 +304,7 @@ The owner's check, on Windows and Android, of the improvements made after P06 (o
 | 253 | Both | Export a profile of more than 100 MB (photos, sketches) | The size is said first; Export goes on, Cancel writes nothing; a note shows while it works | **auto (data_flow_test) + anh** |
 | 254 | Both | Restore a .zip of 1 to 2 GB | It is restored, or says why; the app stays open; note how long it takes and whether the phone slows down | **anh** |
 | 255 | Windows | Export, then look in the app's data folder (exports) | The .zip is not left there after it is saved (or cancelled) | **auto (export_archive_test) + anh** |
-| 256 | Both | With sync on, make a sketch on one device; sync both | The other device lists it (with its title); opening it says the file is not on this device (until S5-4b) | **auto (sketch_sync_test) + anh** |
+| 256 | Both | With sync on, make a sketch on one device; sync both | The other device lists it with its title and opens it with its drawing (since S5-4b the files sync; row 260 has the photo) | **auto (sketch_sync_test) + anh** |
 | 257 | Both | Restore the same backup on two devices, change one sketch on each, sync both | Sync: Changes to review names the sketch; its History shows a "Conflict" version; Take the other shows that drawing | **auto + anh** |
 | 258 | Both | Try to move a sketch into a shared space; ask the assistant about a sketch's title | The move is refused; the assistant does not see the sketch | **auto + anh** |
 | 259 | Both | Delete a document (and a sketch) for good from the Trash; export the profile; restore the file on another device or a clean install | It restores; the deleted items do not come back | **auto (purged_export_test) + anh** |
