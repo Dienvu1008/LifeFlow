@@ -1,0 +1,132 @@
+// CI gate regression drill (docs/adr/0165-ci-performance-plan.md, phase B0):
+// the catalog of deliberate defects, one for each gate. Applying a defect to
+// a working tree must make exactly the CI step named below fail; the drill
+// driver (tools/ci/run_gate_drill.ps1) pushes each defect on its own scratch
+// branch, reads which job and step failed, and compares.
+//
+//   dart run tools/ci/gate_defects.dart list              name, job, step, annotation (tab separated)
+//   dart run tools/ci/gate_defects.dart apply <name>      writes or edits the files of the defect
+//   dart run tools/ci/gate_defects.dart restore <name>    removes the files it made, restores those it edited
+//
+// Run from the repository root. A defect never touches the code a build ships
+// in a way that survives `restore`; a scratch branch with one is never merged.
+import 'dart:io';
+
+typedef Edit = ({String path, String Function(String) change});
+
+class Defect {
+  const Defect(this.name, this.job, this.step, {this.create = const {}, this.edit = const [], this.annotation = ''});
+  final String name;
+
+  /// The CI job and a part of the step that must fail.
+  final String job, step;
+
+  /// Files the defect makes (path -> content), and files it edits.
+  final Map<String, String> create;
+  final List<Edit> edit;
+
+  /// A text that the failure's annotation must carry (a failed test's name).
+  final String annotation;
+}
+
+const _drillMark = 'CI gate drill: a deliberate defect, never merged.';
+
+String _dart(String body) => '// $_drillMark\n$body';
+
+final _failingDartTest = _dart("import 'package:test/test.dart';\nvoid main() => test('drill: deliberate failure', () => expect(1, 2));\n");
+final _failingFlutterTest =
+    _dart("import 'package:flutter_test/flutter_test.dart';\nvoid main() => test('drill: deliberate failure', () => expect(1, 2));\n");
+final _analyzeError = _dart("final int drillDefect = 'a string, not an int';\n");
+
+Defect _analyze(String pkg, String path, String job, String step) => Defect('analyze-$pkg', job, step, create: {path: _analyzeError});
+Defect _test(String pkg, String path, String job, String step, {bool flutter = false}) => Defect('test-$pkg', job, step,
+    create: {path: flutter ? _failingFlutterTest : _failingDartTest}, annotation: 'drill: deliberate failure');
+
+final defects = <Defect>[
+  // The static architecture gates.
+  Defect('ff01', 'fitness-static', 'FF-ARCH-01',
+      create: {'packages/domain/lib/zz_drill_defect.dart': _dart("import 'package:flutter/material.dart';\nclass Drill {}\n")}),
+  Defect('ff04', 'fitness-static', 'FF-ARCH-04',
+      create: {'packages/ui/lib/zz_drill_defect.dart': _dart("import 'package:infrastructure/infrastructure.dart';\nclass Drill {}\n")}),
+  Defect('ff07', 'fitness-static', 'FF-ARCH-07', edit: [
+    (
+      path: 'tools/fitness/license_inventory.txt',
+      change: (t) => t.split('\n').where((l) => !l.startsWith('pub:cryptography ')).join('\n'),
+    ),
+  ]),
+  Defect('ff10', 'fitness-static', 'FF-ARCH-10',
+      create: {'packages/ui/lib/src/zz_drill_defect.dart': _dart("import 'package:flutter/material.dart';\nWidget drill() => const Text('A raw string in the UI');\n")}),
+  Defect('ff06-09', 'infrastructure', 'FF-ARCH-06 + FF-ARCH-09', create: {
+    'packages/infrastructure/lib/src/zz_drill_defect.dart': _dart(
+        "import 'package:application/application.dart';\nclass DrillHandler implements CommandHandler {\n  @override\n  dynamic noSuchMethod(Invocation i) => null;\n}\n"),
+  }),
+  Defect('ff08', 'infrastructure', 'FF-ARCH-08',
+      create: {'packages/infrastructure/lib/src/zz_drill_defect.dart': _dart("const drillLeak = {'untrusted': true};\n")}),
+  // `analyze` of every package.
+  _analyze('foundation', 'packages/foundation/lib/zz_drill_defect.dart', 'pure-packages', 'Foundation analyze + test'),
+  _analyze('time_kernel', 'packages/time_kernel/lib/zz_drill_defect.dart', 'pure-packages', 'Time Kernel analyze + test'),
+  _analyze('domain', 'packages/domain/lib/zz_drill_defect.dart', 'pure-packages', 'Domain analyze + test'),
+  _analyze('application', 'packages/application/lib/zz_drill_defect.dart', 'pure-packages', 'Application analyze + test'),
+  _analyze('infrastructure', 'packages/infrastructure/lib/zz_drill_defect.dart', 'infrastructure', 'Infrastructure analyze'),
+  _analyze('ui', 'packages/ui/lib/zz_drill_defect.dart', 'ui', 'UI analyze'),
+  _analyze('app', 'apps/lifeflow_app/lib/zz_drill_defect.dart', 'app', 'App analyze'),
+  // A failing test in every suite.
+  _test('foundation', 'packages/foundation/test/zz_drill_failing_test.dart', 'pure-packages', 'Foundation analyze + test'),
+  _test('time_kernel', 'packages/time_kernel/test/zz_drill_failing_test.dart', 'pure-packages', 'Time Kernel analyze + test'),
+  _test('domain', 'packages/domain/test/zz_drill_failing_test.dart', 'pure-packages', 'Domain analyze + test'),
+  _test('application', 'packages/application/test/zz_drill_failing_test.dart', 'pure-packages', 'Application analyze + test'),
+  _test('infrastructure', 'packages/infrastructure/test/zz_drill_failing_test.dart', 'infrastructure', 'Infrastructure test'),
+  _test('ui', 'packages/ui/test/zz_drill_failing_test.dart', 'ui', 'UI widget tests', flutter: true),
+  _test('app', 'apps/lifeflow_app/test/zz_drill_failing_test.dart', 'app', 'App integration tests', flutter: true),
+  // An access policy that lets every signed-in account read every record.
+  Defect('rls', 'supabase-db', 'Database tests', create: {
+    'supabase/migrations/20991231000001_zz_drill_defect.sql':
+        '-- $_drillMark\ncreate policy zz_drill_everyone_reads on public.sync_records for select to authenticated using (true);\n',
+  }),
+];
+
+Defect _byName(String name) => defects.firstWhere((d) => d.name == name, orElse: () {
+      stderr.writeln('unknown defect "$name"; known: ${defects.map((d) => d.name).join(', ')}');
+      exit(64);
+    });
+
+void main(List<String> args) {
+  if (args.isEmpty) {
+    stderr.writeln('usage: gate_defects.dart list | apply <name> | restore <name>');
+    exit(64);
+  }
+  switch (args[0]) {
+    case 'list':
+      for (final d in defects) {
+        stdout.writeln('${d.name}\t${d.job}\t${d.step}\t${d.annotation}');
+      }
+    case 'apply':
+      final d = _byName(args[1]);
+      for (final e in d.create.entries) {
+        final f = File(e.key)..parent.createSync(recursive: true);
+        f.writeAsStringSync(e.value);
+      }
+      for (final e in d.edit) {
+        final f = File(e.path);
+        f.writeAsStringSync(e.change(f.readAsStringSync()));
+      }
+      stdout.writeln('applied ${d.name}');
+    case 'restore':
+      final d = _byName(args[1]);
+      for (final p in d.create.keys) {
+        final f = File(p);
+        if (f.existsSync()) f.deleteSync();
+      }
+      for (final e in d.edit) {
+        final r = Process.runSync('git', ['checkout', '--', e.path]);
+        if (r.exitCode != 0) {
+          stderr.writeln('could not restore ${e.path}: ${r.stderr}');
+          exit(1);
+        }
+      }
+      stdout.writeln('restored ${d.name}');
+    default:
+      stderr.writeln('unknown command ${args[0]}');
+      exit(64);
+  }
+}
