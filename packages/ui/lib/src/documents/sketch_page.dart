@@ -134,7 +134,8 @@ class _SketchDocumentEditorState extends ConsumerState<SketchDocumentEditor> wit
     _inFlight = done.future;
     try {
       final snap = c.snapshot();
-      final plan = planSketchSave(snap, _kept);
+      // S5-5b2 (ADR-0164): a large drawing is encoded on another isolate.
+      final plan = await planSketchSaveOffUi(snap, _kept);
       if (plan.lossy && !await _mayLose(plan)) return;
       final r = await _service.save(widget.doc.id, plan.file, reason: reason, assets: plan.assets, newAssets: plan.newAssets);
       if (r is CommandOk || (r is CommandFailure && (r.reason ?? '').contains('nothing changed'))) {
@@ -213,18 +214,21 @@ class _SketchDocumentEditorState extends ConsumerState<SketchDocumentEditor> wit
     c?.removeListener(_onChanged);
     // Leaving the page saves it (S5-0 contract: the editor's close).
     if (c != null && !widget.readOnly && c.isDirty) {
-      final plan = planSketchSave(c.snapshot(), _kept);
+      final snap = c.snapshot();
+      final kept = _kept;
       final previous = _inFlight;
       final id = widget.doc.id;
       final service = _service;
-      // A drawing that would lose an image is not saved over the previous
-      // version unless the person said so (the contract); it cannot be asked now.
-      if (!plan.lossy || _lossy == _Lossy.accepted) {
-        unawaited(() async {
-          if (previous != null) await previous;
-          await service.save(id, plan.file, assets: plan.assets, newAssets: plan.newAssets);
-        }());
-      }
+      final mayLose = _lossy == _Lossy.accepted;
+      unawaited(() async {
+        // S5-5b2: encoded after the page has gone (on another isolate when large).
+        final plan = await planSketchSaveOffUi(snap, kept);
+        // A drawing that would lose an image is not saved over the previous
+        // version unless the person said so (the contract); it cannot be asked now.
+        if (plan.lossy && !mayLose) return;
+        if (previous != null) await previous;
+        await service.save(id, plan.file, assets: plan.assets, newAssets: plan.newAssets);
+      }());
     }
     widget.handle.flush = null;
     widget.handle.controller = null;

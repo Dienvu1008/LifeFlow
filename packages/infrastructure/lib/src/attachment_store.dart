@@ -24,6 +24,7 @@ import 'package:domain/domain.dart' show decodeItemFiles, relationsOf;
 
 import 'app_database.dart';
 import 'local_store.dart' show DatabaseKeyStore;
+import 'off_ui.dart';
 import 'sketch_files.dart';
 
 const _format = 1;
@@ -45,6 +46,10 @@ class DriftAttachmentService implements AttachmentService {
   final DateTime Function() _now;
 
   ({SecretKey seal, SecretKey names})? _keys;
+
+  /// The seal key's bytes, for the work done on another isolate (S5-5b2).
+  List<int>? _sealBytes;
+  Future<List<int>> _sealKey() async => _sealBytes ??= await (await _keysOf())!.seal.extractBytes();
 
   Future<({SecretKey seal, SecretKey names})?> _keysOf({bool create = false}) async {
     if (_keys != null) return _keys;
@@ -81,18 +86,18 @@ class DriftAttachmentService implements AttachmentService {
     final type = RegExp(r'^[a-z0-9.+-]+/[a-z0-9.+-]+$').hasMatch(mime.trim().toLowerCase())
         ? mime.trim().toLowerCase()
         : 'application/octet-stream';
-    final hash = attachmentHashOf(bytes);
+    // S5-5b2 (ADR-0164): hashing and sealing a large file run on another isolate.
+    final hash = await sha256Of(bytes);
     final ref = AttachmentRef(hash: hash, name: n, size: bytes.length, mime: type);
     try {
       if ((await open(hash)).availability == AttachmentAvailability.here) return AttachmentAdded.ok(ref);
       final file = (await _fileOf(hash, create: true))!;
       await folder.create(recursive: true);
-      final box = await _aes.encrypt(bytes, secretKey: (await _keysOf())!.seal, aad: _aad(hash));
+      final sealed = await aesGcmSeal(await _sealKey(), bytes, _aad(hash));
       // Written aside, then renamed: a file is whole or not there.
       final part = File('${file.path}.part');
       // S5-3f (ADR-0156): one byte buffer, not a list of ints (a list of 25 M
       // ints is 200 MB while it lives; a restore keeps files one after another).
-      final sealed = box.concatenation();
       final out = Uint8List(1 + sealed.length)
         ..[0] = _format
         ..setRange(1, 1 + sealed.length, sealed);
@@ -131,15 +136,12 @@ class DriftAttachmentService implements AttachmentService {
     try {
       final raw = await f.readAsBytes();
       if (raw.isEmpty || raw.first != _format) return const AttachmentContent(AttachmentAvailability.unreadable);
-      final box = SecretBox.fromConcatenation(raw.sublist(1), nonceLength: 12, macLength: 16, copy: true);
       // The tag covers the bytes and the hash they were kept under (the
-      // associated data): a file that opens is the file of this hash.
-      final clear = Uint8List.fromList(await _aes.decrypt(box, secretKey: (await _keysOf())!.seal, aad: _aad(hash)));
+      // associated data): a file that opens is the file of this hash. S5-5b2:
+      // a large one is opened on another isolate.
+      final clear = await aesGcmOpen(await _sealKey(), Uint8List.sublistView(raw, 1), _aad(hash));
+      if (clear == null) return const AttachmentContent(AttachmentAvailability.unreadable);
       return AttachmentContent(AttachmentAvailability.here, clear);
-    } on SecretBoxAuthenticationError {
-      return const AttachmentContent(AttachmentAvailability.unreadable);
-    } on ArgumentError {
-      return const AttachmentContent(AttachmentAvailability.unreadable);
     } on FileSystemException {
       return const AttachmentContent(AttachmentAvailability.unreadable);
     }

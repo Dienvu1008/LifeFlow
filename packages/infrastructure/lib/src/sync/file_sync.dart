@@ -8,7 +8,7 @@
 // older revisions' files and images when they are opened.
 import 'dart:typed_data';
 import 'package:application/application.dart';
-import '../attachment_store.dart' show attachmentHashOf;
+import '../off_ui.dart' show sha256Of;
 import '../sketch_files.dart' show sketchAssetHashes;
 import 'sealing.dart';
 
@@ -69,7 +69,7 @@ class SketchFileSync {
     }
     final Uint8List clear;
     try {
-      clear = await sealer.openFile(id, hash, sealed, attachmentHashOf);
+      clear = await sealer.openFile(id, hash, sealed, sha256Of);
     } on SealBroken {
       counts.broken++;
       return false;

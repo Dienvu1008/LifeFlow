@@ -12,6 +12,7 @@
 //   export   a PNG at 1x and 2x
 //   page     from "open" to the canvas, the memory then, and the frames of a
 //            pan at 100% and at "fit" (zoomed out)
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -202,6 +203,32 @@ void main() {
         SchedulerBinding.instance.removeTimingsCallback(collect);
         report('pan_${n}_$label', {...frameStats(timings), 'rss_mb': rssMb()});
       }
+      // S5-5b2 (ADR-0164): the pause a save makes. The page saves after an idle
+      // moment; a timer ticks on the UI isolate every 8 ms meanwhile, so the
+      // longest gap between two ticks is the longest time the UI was held.
+      Future<int> revisions() async {
+        final r = await w.directory.openProfile(profile);
+        final count = (await (r.db.select(r.db.sketchRevisions)..where((x) => x.sketchId.equals(ids[n]!))).get()).length;
+        await r.db.close();
+        return count;
+      }
+
+      final revBefore = await revisions();
+      final ticks = <int>[];
+      final clock = Stopwatch()..start();
+      final beat = Timer.periodic(const Duration(milliseconds: 8), (_) => ticks.add(clock.elapsedMicroseconds));
+      c.rename('Perf $n, renamed');
+      while (clock.elapsed < const Duration(seconds: 9)) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      beat.cancel();
+      final gaps = [for (var i = 1; i < ticks.length; i++) (ticks[i] - ticks[i - 1]) / 1000]..sort();
+      report('save_pause_$n', {
+        'saved': await revisions() > revBefore,
+        'gap_max_ms': gaps.isEmpty ? null : gaps.last,
+        'gaps_over_50ms': gaps.where((g) => g > 50).length,
+        'gaps_over_100ms': gaps.where((g) => g > 100).length,
+      });
       await tester.pageBack();
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 50));

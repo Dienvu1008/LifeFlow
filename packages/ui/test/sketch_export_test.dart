@@ -47,6 +47,12 @@ Future<void> pump(WidgetTester tester, FakeWorld w, {SketchExportLimits? limits}
 Future<void> openAndExport(WidgetTester tester, FakeWorld w, String id, String option) async {
   await openDocuments(tester);
   await tester.tap(find.byKey(ValueKey('doc-$id')));
+  // S5-5b2: a sketch with a large image opens on another isolate, which only
+  // the real event loop moves.
+  for (var i = 0; i < 30 && find.byKey(const Key('sketch-canvas')).evaluate().isEmpty; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 50));
+  }
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('doc-page-menu')));
   await tester.pumpAndSettle();

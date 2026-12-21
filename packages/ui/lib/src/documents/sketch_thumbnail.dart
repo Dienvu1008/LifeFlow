@@ -3,6 +3,7 @@
 // (the same drawing as the page), fitted into the card. No image is stored: the
 // file is read and drawn when the card is, at a low level of detail. A file too
 // large to decode for a card, or one that cannot be read, shows the icon.
+import 'dart:isolate';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import 'package:sketch_engine/sketch_engine.dart' as se;
 import 'package:sketch_flutter/sketch_flutter.dart';
 import '../l10n.dart';
 import '../providers.dart';
+import 'sketch_load.dart' show sketchOffUiBytes;
 
 /// The largest SKCH file a card decodes (bytes). A card is drawn while the
 /// grid scrolls, so a bigger drawing shows the icon; its page is not limited.
@@ -39,8 +41,17 @@ final sketchChangesProvider = StreamProvider.autoDispose<void>((ref) => ref.watc
 final sketchThumbProvider = FutureProvider.autoDispose.family<SketchThumbData?, String>((ref, id) async {
   ref.watch(sketchChangesProvider);
   final c = await ref.watch(sketchQueriesProvider).sketch(id);
-  return sketchThumbOf(c?.bytes, c?.version ?? 0);
+  return sketchThumbOffUi(c?.bytes, c?.version ?? 0);
 });
+
+/// S5-5b2 (ADR-0164): [sketchThumbOf], with a large file decoded on another
+/// isolate (a grid of cards would otherwise hold the UI while it scrolls).
+Future<SketchThumbData?> sketchThumbOffUi(Uint8List? bytes, int version) {
+  if (bytes == null || bytes.length < sketchOffUiBytes || bytes.length > sketchThumbnailMaxBytes) {
+    return Future.sync(() => sketchThumbOf(bytes, version));
+  }
+  return Isolate.run(() => sketchThumbOf(bytes, version));
+}
 
 /// The drawing in [bytes] (a SKCH file); null as above.
 SketchThumbData? sketchThumbOf(Uint8List? bytes, int version, {int maxBytes = sketchThumbnailMaxBytes}) {
