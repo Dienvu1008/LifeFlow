@@ -58,3 +58,13 @@ Met: counts equal; no command lost; a wall time of 7.5 min (target about 7.5). N
 - Scratch branches are never merged and are deleted by the script; the defects live only in the catalog.
 
 Result of the baseline drill (`docs/testing/results/ci-gate-drill-b0-baseline.md`, base `a01c670`, the workflow of phases 0 and A): **21 of 21 defects caught**, each by the job and step named. 3 waves of 7 took about 17 minutes each. One unrelated failure appeared (`supabase-db`, step `Sync server contract`, exit code 69 after 134 s instead of 35 s, in the `analyze-ui` run); it is recorded in the report as an environment failure, to be watched. B0 changes no workflow: the job times, test counts and shard balance of the phase A runs stand as the baseline for the next package.
+
+## B1: release builds by path (`ci/phaseB1-builds-by-path`)
+Rules (owner's P3):
+- **Always build** on `main`, on a tag (`v*`, now also a trigger), on a schedule and on a manual run (`workflow_dispatch`, new).
+- **On a branch or a pull request**, build when a changed path can change a build: `**/pubspec.yaml`, `**/pubspec.lock`, `apps/lifeflow_app/{android,windows,assets}/**`, `packages/**/assets/**`, `packages/ui/fonts/**`, `.github/**`, `tools/licenses/**`, `**/*.arb`, `build.yaml` and `**/build.yaml`, `l10n.yaml` and `**/l10n.yaml`.
+- **Any doubt builds.** `tools/ci/build_paths.dart` turns every error (no `origin/main`, no merge base, a failing git, a thrown exception, an unknown base branch, an empty list of changed files although commits are ahead) into a build. It skips only when the list of changed files was read, is checked, and has no build path, or when no commit is ahead of `origin/main`. The job that uses its answer (`release-builds`) is skipped only if the `changes` job succeeded and its output is exactly `false`; a failed, skipped or missing `changes` job builds.
+- The list is taken against the merge base with `origin/main` (with full history), as `-z` and without rename detection, so a path moved out of a build folder counts, and names with spaces or accents are read correctly.
+- The rules have a self-test (`build_paths.dart --self-test`: 21 paths that build, 19 that do not, and the decisions including every doubt), run in `fitness-static` on every push.
+- Each run says what it decided, and why, on its summary page.
+- Cost: the builds now wait for the `changes` job (about 15 s) before they start.

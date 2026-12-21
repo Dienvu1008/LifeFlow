@@ -15,7 +15,7 @@ import 'dart:io';
 typedef Edit = ({String path, String Function(String) change});
 
 class Defect {
-  const Defect(this.name, this.job, this.step, {this.create = const {}, this.edit = const [], this.annotation = ''});
+  const Defect(this.name, this.job, this.step, {this.create = const {}, this.edit = const [], this.annotation = '', this.expectConclusion = ''});
   final String name;
 
   /// The CI job and a part of the step that must fail.
@@ -27,6 +27,10 @@ class Defect {
 
   /// A text that the failure's annotation must carry (a failed test's name).
   final String annotation;
+
+  /// For a scenario (not a defect): the conclusion every job whose name starts
+  /// with [job] must have ("skipped" or "success"), and no step is looked for.
+  final String expectConclusion;
 }
 
 const _drillMark = 'CI gate drill: a deliberate defect, never merged.';
@@ -37,6 +41,8 @@ final _failingDartTest = _dart("import 'package:test/test.dart';\nvoid main() =>
 final _failingFlutterTest =
     _dart("import 'package:flutter_test/flutter_test.dart';\nvoid main() => test('drill: deliberate failure', () => expect(1, 2));\n");
 final _analyzeError = _dart("final int drillDefect = 'a string, not an int';\n");
+
+String _append(String t, String line) => '${t.endsWith('\n') ? t : '$t\n'}$line\n';
 
 Defect _analyze(String pkg, String path, String job, String step) => Defect('analyze-$pkg', job, step, create: {path: _analyzeError});
 Defect _test(String pkg, String path, String job, String step, {bool flutter = false}) => Defect('test-$pkg', job, step,
@@ -78,6 +84,20 @@ final defects = <Defect>[
   _test('infrastructure', 'packages/infrastructure/test/zz_drill_failing_test.dart', 'infrastructure', 'Infrastructure test'),
   _test('ui', 'packages/ui/test/zz_drill_failing_test.dart', 'ui', 'UI widget tests', flutter: true),
   _test('app', 'apps/lifeflow_app/test/zz_drill_failing_test.dart', 'app', 'App integration tests', flutter: true),
+  // Phase B1: the release builds by path (tools/ci/build_paths.dart). A change that
+  // cannot change a build must skip them; one that can must run them; a broken
+  // build on a build path must fail them.
+  Defect('b1-docs', 'release-builds', '', create: {'docs/zz_drill_note.md': '# $_drillMark\n'}, expectConclusion: 'skipped'),
+  Defect('b1-dart', 'release-builds', '', create: {'packages/domain/lib/zz_drill_ok.dart': _dart('// harmless\n')}, expectConclusion: 'skipped'),
+  Defect('b1-arb', 'release-builds', '', create: {'tools/zz_drill/zz_drill.arb': '{}\n'}, expectConclusion: 'success'),
+  Defect('b1-build-yaml', 'release-builds', '', create: {'tools/zz_drill/build.yaml': '# $_drillMark\n'}, expectConclusion: 'success'),
+  Defect('b1-l10n-yaml', 'release-builds', '', create: {'tools/zz_drill/l10n.yaml': '# $_drillMark\n'}, expectConclusion: 'success'),
+  Defect('b1-assets', 'release-builds', '', create: {'packages/domain/assets/zz_drill.txt': 'x\n'}, expectConclusion: 'success'),
+  Defect('b1-pubspec', 'release-builds', '', edit: [(path: 'packages/foundation/pubspec.yaml', change: (t) => _append(t, '# drill'))], expectConclusion: 'success'),
+  Defect('b1-android-break', 'release-builds (ubuntu-latest, apk)', 'Release build (apk)',
+      edit: [(path: 'apps/lifeflow_app/android/app/build.gradle.kts', change: (t) => _append(t, 'this is not kotlin'))]),
+  Defect('b1-windows-break', 'release-builds (windows-latest, windows)', 'Release build (windows)',
+      edit: [(path: 'apps/lifeflow_app/windows/CMakeLists.txt', change: (t) => _append(t, 'this_is_not_a_cmake_command('))]),
   // An access policy that lets every signed-in account read every record.
   Defect('rls', 'supabase-db', 'Database tests', create: {
     'supabase/migrations/20991231000001_zz_drill_defect.sql':
@@ -98,7 +118,7 @@ void main(List<String> args) {
   switch (args[0]) {
     case 'list':
       for (final d in defects) {
-        stdout.writeln('${d.name}\t${d.job}\t${d.step}\t${d.annotation}');
+        stdout.writeln('${d.name}\t${d.job}\t${d.step}\t${d.annotation}\t${d.expectConclusion}');
       }
     case 'apply':
       final d = _byName(args[1]);
@@ -116,6 +136,10 @@ void main(List<String> args) {
       for (final p in d.create.keys) {
         final f = File(p);
         if (f.existsSync()) f.deleteSync();
+        // The folders the defect made, when they are empty now.
+        for (var dir = f.parent; dir.path != '.' && dir.existsSync() && dir.listSync().isEmpty; dir = dir.parent) {
+          dir.deleteSync();
+        }
       }
       for (final e in d.edit) {
         final r = Process.runSync('git', ['checkout', '--', e.path]);
