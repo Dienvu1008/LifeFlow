@@ -2,21 +2,48 @@
 # Scaffold skeleton: runs what exists now (pure-package analyze/test + FF-ARCH-01).
 # P01 fills in the remaining stages (integration + behavioral FFs + golden
 # scenarios, migration/sync, Windows+Android builds).
-# CI audit phase 0 (docs/adr/0165-ci-phase0-instrumentation.md): the combined
-# steps are split (pub get, code generation, analyze and test each their own
-# step, so the time of each shows), each suite writes a JSON result that
-# tools/ci/test_summary.dart counts (the count shows on the run's summary page),
-# and each job has a timeout. No check was removed or changed.
+#
+# CI performance plan (docs/adr/0165-ci-performance-plan.md):
+# - phase 0: the combined steps are split (pub get, code generation, analyze and
+#   test each their own step, so the time of each shows), each suite writes a
+#   JSON result that tools/ci/test_summary.dart counts (the count shows as an
+#   annotation and on the run's summary page), and each job has a timeout;
+# - phase A: no job waits for another (none uses what another makes), the
+#   Flutter job is split in ui and app, the static checks have their own jobs,
+#   and a newer push to a branch cancels the run of the one before it.
+# No check was removed or changed by either phase: every job runs the commands
+# it ran before.
 name: ci
 on:
   push:
     branches: ["**"]
   pull_request:
-
+# A newer push to a branch replaces the older run of that branch. `main` and
+# tags are never cancelled: each of their runs completes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
 jobs:
-  static-and-unit:
+  # The static architecture checks read files only (no pub get needed).
+  fitness-static:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dart-lang/setup-dart@v1
+      - name: FF-ARCH-01 (pure domain import scan)
+        run: dart run tools/fitness/ff_arch_01_pure_domain.dart
+      - name: FF-ARCH-04 (ui depends on application ports only)
+        run: dart run tools/fitness/ff_arch_04_ui_isolation.dart
+      - name: FF-ARCH-07 (license scan of every shipped package and Android library; ADR-0018/0035)
+        run: |
+          dart run tools/fitness/ff_arch_07_test.dart
+          dart run tools/fitness/ff_arch_07_licenses.dart
+      - name: FF-ARCH-10 (UI strings come from the ARB file; ratchet, ADR-0045)
+        run: dart run tools/fitness/ff_arch_10_ui_strings.dart
+  pure-packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: dart-lang/setup-dart@v1
@@ -50,6 +77,14 @@ jobs:
           for s in foundation time_kernel domain application; do
             dart run tools/ci/test_summary.dart $s "${{ runner.temp }}/$s.json"
           done
+  # The infrastructure tests, and the two behavioral fitness functions that run
+  # tagged tests of this package.
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dart-lang/setup-dart@v1
       - name: Infrastructure pub get
         working-directory: packages/infrastructure
         run: dart pub get
@@ -66,24 +101,33 @@ jobs:
       - name: Test count of infrastructure
         if: ${{ !cancelled() }}
         run: dart run tools/ci/test_summary.dart infrastructure "${{ runner.temp }}/infrastructure.json"
-      - name: FF-ARCH-01 (pure domain import scan)
-        run: dart run tools/fitness/ff_arch_01_pure_domain.dart
-      - name: FF-ARCH-04 (ui depends on application ports only)
-        run: dart run tools/fitness/ff_arch_04_ui_isolation.dart
       - name: FF-ARCH-06 + FF-ARCH-09 (atomic set per handler; authorize before domain)
         run: dart run tools/fitness/ff_arch_06_09.dart
       - name: FF-ARCH-08 (no Restricted item toward cloud AI; the egress checkpoint; ADR-0081)
         run: dart run tools/fitness/ff_arch_08_ai_egress.dart
-      - name: FF-ARCH-07 (license scan of every shipped package and Android library; ADR-0018/0035)
-        run: |
-          dart run tools/fitness/ff_arch_07_test.dart
-          dart run tools/fitness/ff_arch_07_licenses.dart
-      - name: FF-ARCH-10 (UI strings come from the ARB file; ratchet, ADR-0045)
-        run: dart run tools/fitness/ff_arch_10_ui_strings.dart
-
-  flutter-ui-and-app:
+  ui:
     runs-on: ubuntu-latest
-    needs: static-and-unit
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.2
+      - name: UI pub get
+        working-directory: packages/ui
+        run: flutter pub get
+      - name: UI analyze
+        working-directory: packages/ui
+        run: flutter analyze
+      - name: UI widget tests (adaptive shell, flows, storage banner)
+        working-directory: packages/ui
+        run: flutter test -r github --file-reporter json:${{ runner.temp }}/ui.json
+      - name: Test count of ui
+        if: ${{ !cancelled() }}
+        run: dart run tools/ci/test_summary.dart ui "${{ runner.temp }}/ui.json"
+  app:
+    runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
@@ -97,18 +141,6 @@ jobs:
         with:
           path: ~/.pub-cache/hosted/pub.dev/llamadart-0.20.6/.dart_tool/llamadart
           key: llamadart-0.20.6-${{ runner.os }}
-      - name: UI pub get
-        working-directory: packages/ui
-        run: flutter pub get
-      - name: UI analyze
-        working-directory: packages/ui
-        run: flutter analyze
-      - name: UI widget tests (adaptive shell, flows, storage banner)
-        working-directory: packages/ui
-        run: flutter test -r github --file-reporter json:${{ runner.temp }}/ui.json
-      - name: Test count of ui
-        if: ${{ !cancelled() }}
-        run: dart run tools/ci/test_summary.dart ui "${{ runner.temp }}/ui.json"
       - name: App pub get
         working-directory: apps/lifeflow_app
         run: flutter pub get
@@ -121,11 +153,9 @@ jobs:
       - name: Test count of app
         if: ${{ !cancelled() }}
         run: dart run tools/ci/test_summary.dart app "${{ runner.temp }}/app.json"
-
   # S5-5b (ADR-0163): the release builds of both platforms, so a change that
   # breaks one of them is seen here and not first on a device.
   release-builds:
-    needs: static-and-unit
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -152,7 +182,6 @@ jobs:
         run: |
           flutter pub get
           flutter build ${{ matrix.build }} --release
-
   # P04 (p04-plan.md D3): the sync server schema and its allow/deny tests
   # (RLS, R-PERMISSION) on a local Supabase database in Docker.
   supabase-db:

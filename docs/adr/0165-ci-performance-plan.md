@@ -17,3 +17,13 @@ A push took about 15.7 minutes (median critical path 941 s): `static-and-unit` (
 3. Every job has a `timeout-minutes` (30, 40, 40, 20; the default was 360).
 4. Nothing was removed or changed: the same commands run, with `-r github` now on the pure packages too.
 Baseline counts, from a full local run: foundation 18, time_kernel 94, domain 207, application 22, infrastructure 988 passed and 5 skipped, ui 1,067 and 1, app 73 and 2.
+
+Measured in the first phase 0 run (CI, one run; the audit's medians are in parentheses): code generation (`build_runner`) 66 s; infrastructure analyze 8 s; infrastructure tests 173 s; UI pub get 10 s, analyze 24 s, tests 439 s (413 s); app pub get 5 s, analyze 19 s, tests 165 s. So analysis is a small part; the UI tests and `build_runner` are the large ones. The counts equal the local baseline exactly: foundation 18, time_kernel 94, domain 207, application 22, infrastructure 993 (988 passed, 5 skipped), ui 1,068 (1,067, 1), app 75 (73, 2).
+## Phase A: parallel jobs (`ci/phaseA-parallel`)
+1. No job has `needs:` any more. None used what another makes; the old `needs` only made one wait for the other (the audit's bottleneck B1).
+2. `static-and-unit` is split into `fitness-static` (FF-ARCH-01, 04, 07 and its self-test, 10: they read files only), `pure-packages` (foundation, time_kernel, domain, application) and `infrastructure` (its tests, and FF-ARCH-06/09 and 08, which run its tagged tests).
+3. `flutter-ui-and-app` is split into `ui` and `app` (the llamadart cache moves to `app`, the only job that needs it).
+4. A newer push to a branch cancels that branch's older run. `main` and tags are never cancelled.
+5. `release-builds` and `supabase-db` are unchanged apart from losing `needs`. Builds on every push remain until phase B (D1).
+Every command that ran before still runs: a script compares the commands and actions of the two workflow files and finds none missing (60 after, 54 before; the 6 added are the checkout and set-up steps the new jobs each need). The job names changed; the historic test notes that name the old jobs describe past runs.
+Expected: the critical path is the `ui` job (about 32 + 10 + 24 + 439 s), about 8.5 minutes against 15.7. The check of this is in the run of the branch and in the owner's hand-over.
