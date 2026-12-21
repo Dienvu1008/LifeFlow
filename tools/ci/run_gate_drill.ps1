@@ -31,7 +31,7 @@ $headers = @{ 'User-Agent' = 'lifeflow-gate-drill' }
 
 $catalog = @(dart run tools/ci/gate_defects.dart list | ForEach-Object {
     $p = $_ -split "`t"
-    [pscustomobject]@{ Name = $p[0]; Job = $p[1]; Step = $p[2]; Annotation = $(if ($p.Count -gt 3) { $p[3] } else { '' }) }
+    [pscustomobject]@{ Name = $p[0]; Job = $p[1]; Step = $p[2]; Annotation = $(if ($p.Count -gt 3) { $p[3] } else { '' }); Expect = $(if ($p.Count -gt 4) { $p[4].Trim() } else { '' }) }
   })
 # powershell -File hands over "a,b" as one string: split it.
 $Defects = @($Defects | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
@@ -109,6 +109,16 @@ foreach ($names in $waves) {
     $run = $runs[$name]
     if (-not $run -or $run.status -ne 'completed') { $results += [pscustomobject]@{ Defect = $name; Expected = "$($def.Job) / $($def.Step)"; Observed = 'no finished run'; Verdict = 'NO RESULT'; Also = ''; Run = '' }; continue }
     $jobs = (Api "https://api.github.com/repos/$repo/actions/runs/$($run.id)/jobs?per_page=50").jobs
+    if ($def.Expect) {
+      # A scenario: every job named like $def.Job must have the conclusion the catalog says.
+      $named = @($jobs | Where-Object { $_.name -like "$($def.Job)*" })
+      $wrong = @($named | Where-Object { $_.conclusion -ne $def.Expect })
+      $others = ($jobs | Where-Object { $_.conclusion -eq 'failure' -and $_.name -notlike "$($def.Job)*" } | ForEach-Object { $_.name }) -join ', '
+      $obs = ($named | ForEach-Object { "$($_.name): $($_.conclusion)" }) -join '; '
+      $verdict = if ($named.Count -gt 0 -and $wrong.Count -eq 0) { 'AS EXPECTED' } else { 'NOT AS EXPECTED' }
+      $results += [pscustomobject]@{ Defect = $name; Expected = "$($def.Job): $($def.Expect)"; Observed = $obs; Verdict = $verdict; Also = $others; Run = $run.id }
+      continue
+    }
     $job = $jobs | Where-Object { $_.name -eq $def.Job } | Select-Object -First 1
     $failedStep = if ($job) { $job.steps | Where-Object { $_.conclusion -eq 'failure' -and $_.name -like "*$($def.Step)*" } | Select-Object -First 1 } else { $null }
     $others = ($jobs | Where-Object { $_.conclusion -eq 'failure' -and $_.name -ne $def.Job } | ForEach-Object { $_.name }) -join ', '
@@ -125,9 +135,9 @@ foreach ($names in $waves) {
   if (-not $KeepBranches) { foreach ($name in $names) { git push -q origin --delete "drill/$name" 2>&1 | Out-Null } }
 }
 
-$caught = @($results | Where-Object Verdict -eq 'CAUGHT').Count
+$caught = @($results | Where-Object { $_.Verdict -in 'CAUGHT', 'AS EXPECTED' }).Count
 $tick = [char]96
-$md = @("# CI gate drill: $Label", '', ("Base commit {0}{1}{0}. Date {2}. {3} of {4} defects caught." -f $tick, $baseSha, (Get-Date -Format 'yyyy-MM-dd HH:mm'), $caught, $results.Count), '',
+$md = @("# CI gate drill: $Label", '', ("Base commit {0}{1}{0}. Date {2}. {3} of {4} defects caught or as expected." -f $tick, $baseSha, (Get-Date -Format 'yyyy-MM-dd HH:mm'), $caught, $results.Count), '',
   '| Defect | Expected failure (job / step) | Observed | Also failed | Run | Verdict |', '|---|---|---|---|---|---|')
 foreach ($r in $results) { $md += "| $($r.Defect) | $($r.Expected) | $($r.Observed) | $($r.Also) | $($r.Run) | **$($r.Verdict)** |" }
 $out = Join-Path $root "docs/testing/results/ci-gate-drill-$Label.md"

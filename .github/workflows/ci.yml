@@ -17,13 +17,36 @@ name: ci
 on:
   push:
     branches: ["**"]
+    # A release tag runs the whole workflow, builds included (phase B1).
+    tags: ["v*"]
   pull_request:
+  # A manual run builds too.
+  workflow_dispatch:
 # A newer push to a branch replaces the older run of that branch. `main` and
 # tags are never cancelled: each of their runs completes.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
 jobs:
+  # Phase B1 (owner's decision P3): do the release builds run? Always on main, a tag,
+  # a schedule or a manual run; on a branch or a pull request only when a changed
+  # path can change a build (tools/ci/build_paths.dart). Any doubt builds: the
+  # script turns every error into a build, and the builds' condition below runs
+  # them unless this job succeeded and said "false".
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+      reason: ${{ steps.decide.outputs.reason }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: dart-lang/setup-dart@v1
+      - name: Do the release builds run?
+        id: decide
+        run: dart run tools/ci/build_paths.dart
   # The static architecture checks read the repository's files. FF-ARCH-07 also
   # reads the pub cache (the fonts and notices of the packages named in the lock
   # file), so the packages are resolved first, as they were when this check ran
@@ -49,6 +72,8 @@ jobs:
           dart run tools/fitness/ff_arch_07_licenses.dart
       - name: FF-ARCH-10 (UI strings come from the ARB file; ratchet, ADR-0045)
         run: dart run tools/fitness/ff_arch_10_ui_strings.dart
+      - name: Rules of the release-build trigger (phase B1)
+        run: dart run tools/ci/build_paths.dart --self-test
   pure-packages:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -164,6 +189,9 @@ jobs:
   # S5-5b (ADR-0163): the release builds of both platforms, so a change that
   # breaks one of them is seen here and not first on a device.
   release-builds:
+    needs: changes
+    # Skipped only when the changes job succeeded and its answer is exactly "false".
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.build != 'false') }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
