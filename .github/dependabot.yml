@@ -1,0 +1,14 @@
+# Phase C1 (docs/adr/0165-ci-performance-plan.md, owner's decision D5): the
+# actions in .github/workflows are pinned to commit hashes; Dependabot proposes
+# a newer hash (and the tag in the comment) once a week, all in one pull request.
+# Only the actions: the Dart and Flutter packages are updated by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
