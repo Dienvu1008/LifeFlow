@@ -1,4 +1,4 @@
-# ADR-0165: CI performance plan, phases 0 and A
+﻿# ADR-0165: CI performance plan, phases 0 and A
 - Status: Accepted (2026-12-21; the owner approved decisions D1 to D5 of the audit and phases 0 and A)
 - Date: 2026-12-21
 - Deciders: the owner; implementation
@@ -110,4 +110,5 @@ Owner's P1 (S2). The `ui` job runs as 3 shards and the `infrastructure` job as 2
 - **Analyze moved out of the shards:** the job `ui-analyze`; the infrastructure analyze lives in `infrastructure-checks` with the FF-ARCH gates. The tests tagged `ff-arch-06/08/09` are excluded from the shards (`-x`) and run once there (B2).
 - **Local check, full list before and after** (`compare_test_runs.ps1`): ui 1,068 against 1,068 in 3 shards, infrastructure 993 against 993 (2 shards plus the three tagged runs). Both **identical** (same names, same results, none missing or repeated).
 - **Local shard times (12 cores):** ui 61/56/66 s; infrastructure 139/122 s.
-Measured in CI and the drill: see below once recorded.
+Measured in CI (run `50964105586`, head `51a941a`; one run, read as indicative): ui shards **213 / 173 / 175 s**, infrastructure shards **84 / 69 s** (the ui job was 335 to 500 s before, the infrastructure job 167 s). Balance (max-min)/min: ui 23%, infrastructure 22%; (max-min)/max: 19% and 18%. Both are within the 25% target. Counts per shard: ui 352 + 409 + 307 = **1,068**; infrastructure 485 + 458 = **943**, plus `ff-arch-06` 2, `-09` 8, `-08` 40; app 75. All equal the baseline. The whole run took **8.8 min**, with `release-builds` running (this branch changes the workflow, a build path): APK 503 s, Windows 359 s. The longest non-build job was `app` (200 s), then `ui` shard 0 (213 s).
+B5 drill (`docs/testing/results/ci-gate-drill-b5.md`): **7 of 7 defects caught** (ui test, infrastructure test, ui analyze, infrastructure analyze, FF-ARCH-06/09, the tag run, a lost upgrade slice). The two sharding scenarios behaved as expected: a new ui test file and a file with no weight both left every shard green. The drill did not read the total ui count of the new-file case (1,069 expected), so that count is not verified on the runner; the `--check` guard covers that every file lands in exactly one shard.
