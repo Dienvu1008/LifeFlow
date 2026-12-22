@@ -347,7 +347,9 @@ jobs:
           # Phase C2: the Flutter SDK comes from the cache when it is there (the key
           # is the OS, channel, version and CPU). The pub cache is not cached: pub get
           # takes 7 to 11 s, and one key shared by jobs that need other packages helps little.
-          cache: true
+          # On Windows restoring the SDK took longer than a fresh download (66 s
+          # against 49 to 54 s, phase C2), so the Windows build downloads it.
+          cache: ${{ matrix.build != 'windows' }}
           pub-cache: false
       - name: Release build (${{ matrix.build }})
         working-directory: apps/lifeflow_app
