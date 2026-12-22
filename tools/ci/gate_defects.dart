@@ -126,6 +126,14 @@ final defects = <Defect>[
   Defect('generated-crlf', 'generated-files', '', edit: [
     (path: 'packages/infrastructure/lib/src/registry_database.g.dart', change: (t) => t.replaceAll('\r\n', '\n').replaceAll('\n', '\r\n')),
   ], expectConclusion: 'success'),
+  // Phase B4: the 24 schema-upgrade tests are shared by three files. A version
+  // lost from the slices must fail the infrastructure test step (the files do not load).
+  Defect('b4-slice-lost', 'infrastructure', 'Infrastructure test', edit: [
+    (
+      path: 'packages/infrastructure/test/profile_upgrade_cases.dart',
+      change: (t) => t.replaceAll('\r\n', '\n').replaceFirst('[23, 24, 25, 26, 27, 28, 29, 30],', '[23, 24, 25, 26, 27, 28, 29],'),
+    ),
+  ]),
   // An access policy that lets every signed-in account read every record.
   Defect('rls', 'supabase-db', 'Database tests', create: {
     'supabase/migrations/20991231000001_zz_drill_defect.sql':

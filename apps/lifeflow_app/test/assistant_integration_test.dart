@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
 import 'package:application/application.dart';
 
-import 'app_integration_test.dart' show World, finish, pumpApp, settle, tapAddTask;
+import 'support/app_world.dart' show World, finish, pumpApp, settle, tapAddTask;
 
 void main() {
   testWidgets('the assistant from the Calendar, over the real store', (tester) async {

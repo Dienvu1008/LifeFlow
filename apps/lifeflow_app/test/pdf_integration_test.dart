@@ -16,7 +16,7 @@ import 'package:pdfrx/pdfrx.dart' show pdfrxInitialize;
 import 'package:ui/src/documents/document_page.dart' show DocumentPage, DocumentPageState;
 import 'package:ui/src/documents/pdf_page.dart' show PdfPage;
 
-import 'app_integration_test.dart' show World, finish, pumpApp, settle;
+import 'support/app_world.dart' show World, finish, pumpApp, settle;
 
 class _NoHost implements ProfileHost {
   @override

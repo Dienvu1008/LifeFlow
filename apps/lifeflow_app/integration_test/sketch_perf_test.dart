@@ -33,7 +33,7 @@ import 'package:sketch_flutter/sketch_flutter.dart';
 import 'package:ui/src/documents/document_page.dart' show openDocumentPage;
 import 'package:ui/src/documents/sketch_thumbnail.dart' show sketchThumbOf;
 
-import '../test/app_integration_test.dart' show World;
+import '../test/support/app_world.dart' show World;
 
 /// The sizes measured: a page of notes, and the engine's large scene (S4-4).
 const sizes = [2000, 10000];
