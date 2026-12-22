@@ -109,6 +109,23 @@ final defects = <Defect>[
       create: {'packages/infrastructure/test/zz_drill_tagged_failing_test.dart': _taggedFailing('ff-arch-09')}, annotation: 'deliberate failure (tagged)'),
   Defect('tag-ff08', 'infrastructure', 'FF-ARCH-08',
       create: {'packages/infrastructure/test/zz_drill_tagged_failing_test.dart': _taggedFailing('ff-arch-08')}, annotation: 'deliberate failure (tagged)'),
+  // Phase B3: the committed generated files are checked against a fresh
+  // generation, in a job of their own; the tests run on the committed files.
+  Defect('generated-edited', 'generated-files', 'generated files are current', edit: [
+    (path: 'packages/infrastructure/lib/src/registry_database.g.dart', change: (t) => _append(t, '// drill: edited by hand')),
+  ]),
+  Defect('generated-stale', 'generated-files', 'generated files are current', edit: [
+    (
+      path: 'packages/infrastructure/lib/src/schema.dart',
+      change: (t) => t.replaceAll('\r\n', '\n').replaceFirst(
+          '  DateTimeColumn get firstSeen => dateTime()();\n  @override\n  Set<Column> get primaryKey => {workspaceId, fileId};',
+          '  DateTimeColumn get firstSeen => dateTime()();\n  TextColumn get zzDrillColumn => text().nullable()();\n  @override\n  Set<Column> get primaryKey => {workspaceId, fileId};'),
+    ),
+  ]),
+  // Line endings alone must not fail it: the same file with CRLF is still current.
+  Defect('generated-crlf', 'generated-files', '', edit: [
+    (path: 'packages/infrastructure/lib/src/registry_database.g.dart', change: (t) => t.replaceAll('\r\n', '\n').replaceAll('\n', '\r\n')),
+  ], expectConclusion: 'success'),
   // An access policy that lets every signed-in account read every record.
   Defect('rls', 'supabase-db', 'Database tests', create: {
     'supabase/migrations/20991231000001_zz_drill_defect.sql':

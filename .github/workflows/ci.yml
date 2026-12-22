@@ -121,9 +121,9 @@ jobs:
       - name: Infrastructure pub get
         working-directory: packages/infrastructure
         run: dart pub get
-      - name: Infrastructure code generation (build_runner)
-        working-directory: packages/infrastructure
-        run: dart run build_runner build
+      # Phase B3: no code generation here. The tests and the analysis run on the
+      # generated files as committed, which are the code that ships; the job
+      # generated-files checks that they are current.
       - name: Infrastructure analyze
         working-directory: packages/infrastructure
         run: dart analyze
@@ -150,6 +150,45 @@ jobs:
           for t in ff-arch-06 ff-arch-09 ff-arch-08; do
             dart run tools/ci/test_summary.dart $t "${{ runner.temp }}/$t.json"
           done
+  # Phase B3 (owner's decision P2): are the committed generated files current?
+  # build_runner runs on a copy of the checkout that is thrown away with the
+  # runner; nothing is written back, committed or pushed (the job has read
+  # access only and keeps no credentials). A difference fails the job and says
+  # how to fix it by hand. Line endings are not a difference: the comparison
+  # ignores a carriage return at a line's end, and a file made only of such
+  # differences passes.
+  generated-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@v1
+      - name: Infrastructure pub get
+        working-directory: packages/infrastructure
+        run: dart pub get
+      - name: Generate again (build_runner)
+        working-directory: packages/infrastructure
+        run: dart run build_runner build
+      - name: Check that the committed generated files are current
+        run: |
+          status=0
+          if ! git diff --ignore-cr-at-eol --exit-code --stat -- packages/infrastructure; then
+            echo "::error title=generated files are out of date::A committed generated file differs from what build_runner makes now."
+            status=1
+          fi
+          untracked="$(git ls-files --others --exclude-standard -- packages/infrastructure)"
+          if [ -n "$untracked" ]; then
+            echo "::error title=generated files are missing::build_runner makes files that are not committed: $untracked"
+            status=1
+          fi
+          if [ "$status" -ne 0 ]; then
+            echo "To fix it, run 'dart run build_runner build' in packages/infrastructure and commit the files it changes."
+          fi
+          exit $status
   ui:
     runs-on: ubuntu-latest
     timeout-minutes: 40
