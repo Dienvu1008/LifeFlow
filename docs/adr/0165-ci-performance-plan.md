@@ -133,3 +133,21 @@ Owner's D5, plus the Node 20 deprecation warnings.
 - **Dependabot** (`.github/dependabot.yml`): weekly, the GitHub actions only, grouped in one pull request. Dart and Flutter packages are left out on purpose: updates to them change the app and are done by hand.
 Measured in CI (run `51008695933`, head `e02cf80`, one run): all 16 jobs green, no warning annotations left. The whole run took 8.5 min with both builds (APK 477 s, Windows 267 s).
 C1 drill (`docs/testing/results/ci-gate-drill-c1.md`): **4 of 4 caught**: an unpinned action (`actions/checkout@v7`), FF-ARCH-07, the RLS test of the database, and a ui test. `ci-required` failed with each.
+
+## C2: the Flutter SDK and Gradle from the cache (`ci/phaseC2-caches`)
+- **Flutter SDK:** `subosito/flutter-action` with `cache: true` in the ui, ui-analyze and app jobs and in the APK build. The key is the OS, channel, version and CPU, so a new Flutter version means a new cache. The Windows build does not use it: restoring there took 66 s, against 49 to 54 s for a fresh download.
+- **The pub cache is not cached** (`pub-cache: false`). `pub get` takes 7 to 11 s, and the action keys it on every `pubspec.lock` at once, so the ui, app and build jobs would share one entry holding only what the first of them saved. The `llamadart` runtime cache of the app job stays as it was.
+- **Gradle:** `actions/setup-java` with `cache: gradle`, keyed on the Android Gradle files and the wrapper properties.
+- **Not done:** the Dart-only jobs keep no cache, since `setup-dart` takes about 5 s and `pub get` about 5 s. Inside `flutter-action` the cache step is `actions/cache@v5` by tag; the action pins it, not us. The C1 guard checks only our own `uses:` lines.
+- **Risk:** a cache can hide a problem a fresh download would show, such as a dependency that can no longer be fetched. The nightly Deep Validation (C3) runs with cold caches for this reason.
+Measured in CI (one run each, branch `ci/phaseC2-caches`, release builds running in all three):
+
+| | cold (`51026752485`, saves the caches) | warm (`51029371082`) | warm, no SDK cache on Windows (`51031031552`) |
+|---|---|---|---|
+| Flutter setup, Linux jobs | 24 to 33 s (+3 to 11 s to save) | 15 to 24 s | 12 to 30 s |
+| APK job / its build step | 572 s / 485 s | **276 s / 229 s** | 298 s / 225 s |
+| Windows job / Flutter setup | 336 s / 54 s (+55 s to save) | 306 s / 66 s | 316 s / 55 s |
+| Whole run | 10.8 min | **5.6 min** | 5.8 min |
+
+Before C2 (C1's run) the APK job took 477 s (build step 434 s) and the whole run 8.5 min. The largest gain is Gradle in the APK build. The Flutter SDK saves about 10 to 15 s per Linux job.
+C2 drill with warm caches (`docs/testing/results/ci-gate-drill-c2.md`): **4 of 4 caught**: a broken Android build, a broken Windows build, an app test and the ui analyze. `ci-required` failed with each.
