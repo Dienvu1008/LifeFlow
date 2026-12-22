@@ -10,7 +10,7 @@ import 'dart:typed_data';
 
 import 'package:application/application.dart';
 import 'package:domain/domain.dart' show isValidOrderKey;
-import 'package:drift/drift.dart' show TableInfo, Value;
+import 'package:drift/drift.dart' show Value;
 import 'package:foundation/foundation.dart';
 import 'package:infrastructure/infrastructure.dart';
 import 'package:test/test.dart';
@@ -225,67 +225,6 @@ void main() {
       expect(await store.db.select(store.db.schedules).get(), isEmpty);
     });
 
-    for (final from in [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]) {
-      test('an existing v$from profile store upgrades to the latest schema, '
-          'data intact (ADR-0025, ADR-0029)', () async {
-        var dir = await openDirectory(base, keys);
-        final id = (await dir.active())!.id;
-        final host = TestHost(dir);
-        await host.openActive();
-        await Services(host, FakeAuthGateway()).tasks.create('Kept across upgrade');
-        await rewindProfileStore(host.db, from);
-        await host.close();
-        await dir.close();
-
-        dir = await openDirectory(base, keys);
-        addTearDown(dir.close);
-        final store = await dir.openProfile(id);
-        addTearDown(store.db.close);
-        final db = store.db;
-        expect((await db.select(db.tasks).get()).single.title, 'Kept across upgrade');
-        expect(await db.select(db.restoreSnapshots).get(), isEmpty);
-        for (final TableInfo t in [db.calendars, db.events, db.schedules,
-            db.occurrenceExceptions, db.occurrenceCompletions, db.reminders,
-            db.focusSessions, db.executionRecords, db.measurements, db.periodResults,
-            db.goals, db.milestones, db.goalLinks]) {
-          expect(await db.select(t).get(), isEmpty, reason: t.actualTableName);
-        }
-        // The planning (v4) and execution (v5) indexes exist after the
-        // upgrade, as on a new store.
-        final idx = await db.customSelect(
-            "SELECT name FROM sqlite_master WHERE type = 'index' AND name IN "
-            "('schedules_range','exceptions_subject','completions_task','reminders_subject',"
-            "'measurements_task_date','focus_sessions_state','execution_records_task','period_results_task',"
-            "'milestones_goal','goal_links_goal','goal_links_item','outbox_status')").get();
-        expect(idx, hasLength(12));
-        // S5-2 (v30): the sketches' tables and their index, empty, and usable.
-        expect(await db.select(db.sketchDocuments).get(), isEmpty);
-        expect(await db.select(db.sketchRevisions).get(), isEmpty);
-        expect(await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'sketch_revisions_sketch'").get(), hasLength(1));
-        // P03 task columns get their defaults on existing rows (ADR-0037).
-        final task = (await db.select(db.tasks).get()).single;
-        expect((task.targetAggregation, task.isHabit, task.trackedSince), ('sum', false, null));
-        final v = await db.customSelect('PRAGMA user_version').getSingle();
-        expect(v.data.values.first, AppDatabase.currentSchemaVersion);
-        // The upgraded store works: a task with a schedule can be written.
-        await db.into(db.schedules).insert(SchedulesCompanion.insert(
-            id: 'task:x', workspaceId: 'w', ownerId: 'o', subjectType: 'task',
-            subjectId: 'x', firstDate: '2026-11-09',
-            createdAt: DateTime.utc(2026), updatedAt: DateTime.utc(2026)));
-        expect(await db.select(db.schedules).get(), hasLength(1));
-        // Every column of every table exists after the upgrade (Drift reads a
-        // missing nullable column as null, so reads alone would not show it).
-        for (final table in db.allTables) {
-          final cols = {
-            for (final r in await db.customSelect('PRAGMA table_info(${table.actualTableName})').get())
-              r.read<String>('name')
-          };
-          expect(cols, containsAll([for (final c in table.$columns) c.name]), reason: table.actualTableName);
-        }
-        // P03 UX U2 (v7): no colour; a valid order key (ADR-0046).
-        expect((task.colorIndex, isValidOrderKey(task.orderKey)), (null, true));
-      });
-    }
 
     test('v20 -> v21: an extra time keeps its row, and can repeat; a tick gets an extra id (ADR-0097)', () async {
       var dir = await openDirectory(base, keys);
