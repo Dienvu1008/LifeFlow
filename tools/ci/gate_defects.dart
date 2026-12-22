@@ -40,6 +40,8 @@ String _dart(String body) => '// $_drillMark\n$body';
 final _failingDartTest = _dart("import 'package:test/test.dart';\nvoid main() => test('drill: deliberate failure', () => expect(1, 2));\n");
 final _failingFlutterTest =
     _dart("import 'package:flutter_test/flutter_test.dart';\nvoid main() => test('drill: deliberate failure', () => expect(1, 2));\n");
+final _newPassingFlutterTest =
+    _dart("import 'package:flutter_test/flutter_test.dart';\nvoid main() => test('drill: a new test file', () => expect(1, 1));\n");
 final _analyzeError = _dart("final int drillDefect = 'a string, not an int';\n");
 
 String _append(String t, String line) => '${t.endsWith('\n') ? t : '$t\n'}$line\n';
@@ -65,19 +67,19 @@ final defects = <Defect>[
   ]),
   Defect('ff10', 'fitness-static', 'FF-ARCH-10',
       create: {'packages/ui/lib/src/zz_drill_defect.dart': _dart("import 'package:flutter/material.dart';\nWidget drill() => const Text('A raw string in the UI');\n")}),
-  Defect('ff06-09', 'infrastructure', 'FF-ARCH-06 + FF-ARCH-09', create: {
+  Defect('ff06-09', 'infrastructure-checks', 'FF-ARCH-06 + FF-ARCH-09', create: {
     'packages/infrastructure/lib/src/zz_drill_defect.dart': _dart(
         "import 'package:application/application.dart';\nclass DrillHandler implements CommandHandler {\n  @override\n  dynamic noSuchMethod(Invocation i) => null;\n}\n"),
   }),
-  Defect('ff08', 'infrastructure', 'FF-ARCH-08',
+  Defect('ff08', 'infrastructure-checks', 'FF-ARCH-08',
       create: {'packages/infrastructure/lib/src/zz_drill_defect.dart': _dart("const drillLeak = {'untrusted': true};\n")}),
   // `analyze` of every package.
   _analyze('foundation', 'packages/foundation/lib/zz_drill_defect.dart', 'pure-packages', 'Foundation analyze + test'),
   _analyze('time_kernel', 'packages/time_kernel/lib/zz_drill_defect.dart', 'pure-packages', 'Time Kernel analyze + test'),
   _analyze('domain', 'packages/domain/lib/zz_drill_defect.dart', 'pure-packages', 'Domain analyze + test'),
   _analyze('application', 'packages/application/lib/zz_drill_defect.dart', 'pure-packages', 'Application analyze + test'),
-  _analyze('infrastructure', 'packages/infrastructure/lib/zz_drill_defect.dart', 'infrastructure', 'Infrastructure analyze'),
-  _analyze('ui', 'packages/ui/lib/zz_drill_defect.dart', 'ui', 'UI analyze'),
+  _analyze('infrastructure', 'packages/infrastructure/lib/zz_drill_defect.dart', 'infrastructure-checks', 'Infrastructure analyze'),
+  _analyze('ui', 'packages/ui/lib/zz_drill_defect.dart', 'ui-analyze', 'UI analyze'),
   _analyze('app', 'apps/lifeflow_app/lib/zz_drill_defect.dart', 'app', 'App analyze'),
   // A failing test in every suite.
   _test('foundation', 'packages/foundation/test/zz_drill_failing_test.dart', 'pure-packages', 'Foundation analyze + test'),
@@ -103,11 +105,11 @@ final defects = <Defect>[
       edit: [(path: 'apps/lifeflow_app/windows/CMakeLists.txt', change: (t) => _append(t, 'this_is_not_a_cmake_command('))]),
   // Phase B2: a failing test that carries a fitness tag no longer fails the
   // infrastructure run (which leaves the tags out); its gate must fail.
-  Defect('tag-ff06', 'infrastructure', 'FF-ARCH-06 + FF-ARCH-09',
+  Defect('tag-ff06', 'infrastructure-checks', 'FF-ARCH-06 + FF-ARCH-09',
       create: {'packages/infrastructure/test/zz_drill_tagged_failing_test.dart': _taggedFailing('ff-arch-06')}, annotation: 'deliberate failure (tagged)'),
-  Defect('tag-ff09', 'infrastructure', 'FF-ARCH-06 + FF-ARCH-09',
+  Defect('tag-ff09', 'infrastructure-checks', 'FF-ARCH-06 + FF-ARCH-09',
       create: {'packages/infrastructure/test/zz_drill_tagged_failing_test.dart': _taggedFailing('ff-arch-09')}, annotation: 'deliberate failure (tagged)'),
-  Defect('tag-ff08', 'infrastructure', 'FF-ARCH-08',
+  Defect('tag-ff08', 'infrastructure-checks', 'FF-ARCH-08',
       create: {'packages/infrastructure/test/zz_drill_tagged_failing_test.dart': _taggedFailing('ff-arch-08')}, annotation: 'deliberate failure (tagged)'),
   // Phase B3: the committed generated files are checked against a fresh
   // generation, in a job of their own; the tests run on the committed files.
@@ -134,7 +136,11 @@ final defects = <Defect>[
       change: (t) => t.replaceAll('\r\n', '\n').replaceFirst('[23, 24, 25, 26, 27, 28, 29, 30],', '[23, 24, 25, 26, 27, 28, 29],'),
     ),
   ]),
-  // An access policy that lets every signed-in account read every record.
+  // Phase B5: the test files are dealt among shards. A new file is in exactly one shard (no
+  // list to update), and with no weights file the files are still all dealt; both leave every
+  // job green (the counts are read by hand: the suite's total, plus one for the new file).
+  Defect('b5-new-file', 'ui', '', create: {'packages/ui/test/zz_drill_new_test.dart': _newPassingFlutterTest}, expectConclusion: 'success'),
+  Defect('b5-no-weights', 'infrastructure', '', edit: [(path: 'tools/ci/test_weights.txt', change: (t) => '# emptied for the drill\n')], expectConclusion: 'success'),  // An access policy that lets every signed-in account read every record.
   Defect('rls', 'supabase-db', 'Database tests', create: {
     'supabase/migrations/20991231000001_zz_drill_defect.sql':
         '-- $_drillMark\ncreate policy zz_drill_everyone_reads on public.sync_records for select to authenticated using (true);\n',

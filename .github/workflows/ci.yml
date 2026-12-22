@@ -74,6 +74,12 @@ jobs:
         run: dart run tools/fitness/ff_arch_10_ui_strings.dart
       - name: Rules of the release-build trigger (phase B1)
         run: dart run tools/ci/build_paths.dart --self-test
+      # Phase B5: the dealing of the test files among shards (change the counts here with the matrices).
+      - name: Rules of the test shards, and the split of the real tree
+        run: |
+          dart run tools/ci/shard_files.dart --self-test
+          dart run tools/ci/shard_files.dart packages/infrastructure --check 2
+          dart run tools/ci/shard_files.dart packages/ui --check 3
   pure-packages:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -110,9 +116,41 @@ jobs:
           for s in foundation time_kernel domain application; do
             dart run tools/ci/test_summary.dart $s "${{ runner.temp }}/$s.json"
           done
-  # The infrastructure tests, and the two behavioral fitness functions that run
-  # tagged tests of this package.
+  # Phase B5 (owner's P1): the infrastructure tests in shards. A shard runs the test files that
+  # tools/ci/shard_files.dart deals to it: every *_test.dart under test/, found on each run
+  # (a new file is in a shard with no list to update), heaviest first, each to the lightest
+  # shard (weights: tools/ci/test_weights.txt). The index and the count come from the
+  # matrix itself, so the shards always add up to the whole suite; fitness-static proves the
+  # split (every file in one shard, none empty) on every push.
   infrastructure:
+    name: infrastructure (shard ${{ strategy.job-index }} of ${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dart-lang/setup-dart@v1
+      - name: Infrastructure pub get
+        working-directory: packages/infrastructure
+        run: dart pub get
+      # Phase B2: the tests tagged ff-arch-06, -08 and -09 run once, in the gates of the job
+      # infrastructure-checks (a tag is a partition: a test is in the tags or it is not), so the
+      # shards leave them out.
+      - name: Infrastructure test (Drift store, FTS, governance kernel; without the fitness-tagged tests)
+        run: |
+          files="$(dart run tools/ci/shard_files.dart packages/infrastructure ${{ strategy.job-index }} ${{ strategy.job-total }})"
+          [ -n "$files" ] || { echo "::error::this shard has no test file"; exit 1; }
+          cd packages/infrastructure
+          # Each failed test becomes an annotation (its name and message).
+          dart test -x ff-arch-06 -x ff-arch-08 -x ff-arch-09 -r github --file-reporter json:${{ runner.temp }}/infrastructure.json $files
+      - name: Test count of infrastructure (this shard)
+        if: ${{ !cancelled() }}
+        run: dart run tools/ci/test_summary.dart infrastructure-${{ strategy.job-index }} "${{ runner.temp }}/infrastructure.json"
+  # The analysis of the package, and the two behavioral fitness functions that run tagged tests.
+  infrastructure-checks:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -121,21 +159,12 @@ jobs:
       - name: Infrastructure pub get
         working-directory: packages/infrastructure
         run: dart pub get
-      # Phase B3: no code generation here. The tests and the analysis run on the
+      # Phase B3: no code generation here. The analysis and the tests run on the
       # generated files as committed, which are the code that ships; the job
       # generated-files checks that they are current.
       - name: Infrastructure analyze
         working-directory: packages/infrastructure
         run: dart analyze
-      # Phase B2: the tests tagged ff-arch-06, -08 and -09 run once, in their gates below
-      # (a tag is a partition: a test is in the tags or it is not), so this run leaves them out.
-      - name: Infrastructure test (Drift store, FTS, governance kernel; without the fitness-tagged tests)
-        working-directory: packages/infrastructure
-        # Each failed test becomes an annotation (its name and message).
-        run: dart test -x ff-arch-06 -x ff-arch-08 -x ff-arch-09 -r github --file-reporter json:${{ runner.temp }}/infrastructure.json
-      - name: Test count of infrastructure
-        if: ${{ !cancelled() }}
-        run: dart run tools/ci/test_summary.dart infrastructure "${{ runner.temp }}/infrastructure.json"
       - name: FF-ARCH-06 + FF-ARCH-09 (atomic set per handler; authorize before domain)
         env:
           LF_FF_TEST_JSON_DIR: ${{ runner.temp }}
@@ -149,8 +178,7 @@ jobs:
         run: |
           for t in ff-arch-06 ff-arch-09 ff-arch-08; do
             dart run tools/ci/test_summary.dart $t "${{ runner.temp }}/$t.json"
-          done
-  # Phase B3 (owner's decision P2): are the committed generated files current?
+          done  # Phase B3 (owner's decision P2): are the committed generated files current?
   # build_runner runs on a copy of the checkout that is thrown away with the
   # runner; nothing is written back, committed or pushed (the job has read
   # access only and keeps no credentials). A difference fails the job and says
@@ -189,9 +217,9 @@ jobs:
             echo "To fix it, run 'dart run build_runner build' in packages/infrastructure and commit the files it changes."
           fi
           exit $status
-  ui:
+  ui-analyze:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
@@ -204,12 +232,33 @@ jobs:
       - name: UI analyze
         working-directory: packages/ui
         run: flutter analyze
-      - name: UI widget tests (adaptive shell, flows, storage banner)
+  # Phase B5: the widget tests in shards, dealt as for the infrastructure tests above.
+  ui:
+    name: ui (shard ${{ strategy.job-index }} of ${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.2
+      - name: UI pub get
         working-directory: packages/ui
-        run: flutter test -r github --file-reporter json:${{ runner.temp }}/ui.json
-      - name: Test count of ui
+        run: flutter pub get
+      - name: UI widget tests (adaptive shell, flows, storage banner)
+        run: |
+          files="$(dart run tools/ci/shard_files.dart packages/ui ${{ strategy.job-index }} ${{ strategy.job-total }})"
+          [ -n "$files" ] || { echo "::error::this shard has no test file"; exit 1; }
+          cd packages/ui
+          flutter test -r github --file-reporter json:${{ runner.temp }}/ui.json $files
+      - name: Test count of ui (this shard)
         if: ${{ !cancelled() }}
-        run: dart run tools/ci/test_summary.dart ui "${{ runner.temp }}/ui.json"
+        run: dart run tools/ci/test_summary.dart ui-${{ strategy.job-index }} "${{ runner.temp }}/ui.json"
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 40

@@ -40,6 +40,9 @@ if ($Defects.Count -eq 0) { $Defects = $catalog.Name }
 $unknown = $Defects | Where-Object { $catalog.Name -notcontains $_ }
 if ($unknown) { throw "unknown defect(s): $($unknown -join ', ')" }
 
+# A job is named like the catalog says, or, in a matrix, "<name> (...)" (the shards).
+function Is-Job($j, $name) { $j.name -eq $name -or $j.name -like "$name (*" }
+
 function Api($url) {
   for ($i = 0; $i -lt 6; $i++) {
     try { return Invoke-RestMethod $url -Headers $headers } catch {
@@ -113,17 +116,18 @@ foreach ($names in $waves) {
     $jobs = (Api "https://api.github.com/repos/$repo/actions/runs/$($run.id)/jobs?per_page=50").jobs
     if ($def.Expect) {
       # A scenario: every job named like $def.Job must have the conclusion the catalog says.
-      $named = @($jobs | Where-Object { $_.name -like "$($def.Job)*" })
+      $named = @($jobs | Where-Object { Is-Job $_ $def.Job })
       $wrong = @($named | Where-Object { $_.conclusion -ne $def.Expect })
-      $others = ($jobs | Where-Object { $_.conclusion -eq 'failure' -and $_.name -notlike "$($def.Job)*" } | ForEach-Object { $_.name }) -join ', '
+      $others = ($jobs | Where-Object { $_.conclusion -eq 'failure' -and -not (Is-Job $_ $def.Job) } | ForEach-Object { $_.name }) -join ', '
       $obs = ($named | ForEach-Object { "$($_.name): $($_.conclusion)" }) -join '; '
       $verdict = if ($named.Count -gt 0 -and $wrong.Count -eq 0) { 'AS EXPECTED' } else { 'NOT AS EXPECTED' }
       $results += [pscustomobject]@{ Defect = $name; Expected = "$($def.Job): $($def.Expect)"; Observed = $obs; Verdict = $verdict; Also = $others; Run = $run.id }
       continue
     }
-    $job = $jobs | Where-Object { $_.name -eq $def.Job } | Select-Object -First 1
+    $mine = @($jobs | Where-Object { Is-Job $_ $def.Job })
+    $job = ($mine | Where-Object { $_.conclusion -eq 'failure' } | Select-Object -First 1); if (-not $job) { $job = $mine | Select-Object -First 1 }
     $failedStep = if ($job) { $job.steps | Where-Object { $_.conclusion -eq 'failure' -and $_.name -like "*$($def.Step)*" } | Select-Object -First 1 } else { $null }
-    $others = ($jobs | Where-Object { $_.conclusion -eq 'failure' -and $_.name -ne $def.Job } | ForEach-Object { $_.name }) -join ', '
+    $others = ($jobs | Where-Object { $_.conclusion -eq 'failure' -and -not (Is-Job $_ $def.Job) } | ForEach-Object { $_.name }) -join ', '
     $annotationOk = $true
     if ($def.Annotation -and $job) {
       $ann = Api "https://api.github.com/repos/$repo/check-runs/$($job.id)/annotations"
