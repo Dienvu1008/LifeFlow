@@ -109,8 +109,15 @@ void _guardOnlyTheRouterChecks() {
   if (routed != 1) _fail('FF-ARCH-08: expected the router to call checkAiEgress once, found $routed');
   stdout.writeln('  guard 4 ok: only the router builds the assistant\'s requests');
 }
+/// CI (docs/adr/0165-ci-performance-plan.md, B2): with LF_FF_TEST_JSON_DIR set, the run also writes
+/// <dir>/<tag>.json (the runner's JSON result), so the CI counts these tests; nothing else changes.
+List<String> _jsonArgs(String tag) {
+  final dir = Platform.environment['LF_FF_TEST_JSON_DIR'];
+  return dir == null || dir.isEmpty ? const [] : ['--file-reporter', 'json:$dir/$tag.json'];
+}
+
 int _runTagged(String tag, {required int atLeast}) {
-  final r = Process.runSync('dart', ['test', '-t', tag, '-r', 'expanded'], workingDirectory: _infra, runInShell: true);
+  final r = Process.runSync('dart', ['test', '-t', tag, '-r', 'expanded', ..._jsonArgs(tag)], workingDirectory: _infra, runInShell: true);
   final out = '${r.stdout}\n${r.stderr}';
   final passed = RegExp(r'\+(\d+): All tests passed').allMatches(out).lastOrNull;
   if (r.exitCode != 0 || passed == null) {

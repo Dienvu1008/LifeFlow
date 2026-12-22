@@ -75,7 +75,8 @@ $remoteHas = (git branch -r --contains $baseSha 2>$null | Measure-Object).Count
 if ($remoteHas -eq 0) { throw "$Base ($baseSha) is not on the remote; push it first" }
 
 $results = @()
-$waves = for ($i = 0; $i -lt $Defects.Count; $i += $Wave) { , @($Defects[$i..([Math]::Min($i + $Wave, $Defects.Count) - 1)]) }
+# @(...) around the loop: with a single wave the pipeline would unwrap it and each defect would become a wave.
+$waves = @(for ($i = 0; $i -lt $Defects.Count; $i += $Wave) { , @($Defects[$i..([Math]::Min($i + $Wave, $Defects.Count) - 1)]) })
 foreach ($names in $waves) {
   Write-Host "== wave: $($names -join ', ')"
   $pushed = @{}

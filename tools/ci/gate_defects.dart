@@ -44,6 +44,9 @@ final _analyzeError = _dart("final int drillDefect = 'a string, not an int';\n")
 
 String _append(String t, String line) => '${t.endsWith('\n') ? t : '$t\n'}$line\n';
 
+String _taggedFailing(String tag) =>
+    _dart("@Tags(['$tag'])\nlibrary;\nimport 'package:test/test.dart';\nvoid main() => test('drill: deliberate failure (tagged)', () => expect(1, 2));\n");
+
 Defect _analyze(String pkg, String path, String job, String step) => Defect('analyze-$pkg', job, step, create: {path: _analyzeError});
 Defect _test(String pkg, String path, String job, String step, {bool flutter = false}) => Defect('test-$pkg', job, step,
     create: {path: flutter ? _failingFlutterTest : _failingDartTest}, annotation: 'drill: deliberate failure');
@@ -98,6 +101,14 @@ final defects = <Defect>[
       edit: [(path: 'apps/lifeflow_app/android/app/build.gradle.kts', change: (t) => _append(t, 'this is not kotlin'))]),
   Defect('b1-windows-break', 'release-builds (windows-latest, windows)', 'Release build (windows)',
       edit: [(path: 'apps/lifeflow_app/windows/CMakeLists.txt', change: (t) => _append(t, 'this_is_not_a_cmake_command('))]),
+  // Phase B2: a failing test that carries a fitness tag no longer fails the
+  // infrastructure run (which leaves the tags out); its gate must fail.
+  Defect('tag-ff06', 'infrastructure', 'FF-ARCH-06 + FF-ARCH-09',
+      create: {'packages/infrastructure/test/zz_drill_tagged_failing_test.dart': _taggedFailing('ff-arch-06')}, annotation: 'deliberate failure (tagged)'),
+  Defect('tag-ff09', 'infrastructure', 'FF-ARCH-06 + FF-ARCH-09',
+      create: {'packages/infrastructure/test/zz_drill_tagged_failing_test.dart': _taggedFailing('ff-arch-09')}, annotation: 'deliberate failure (tagged)'),
+  Defect('tag-ff08', 'infrastructure', 'FF-ARCH-08',
+      create: {'packages/infrastructure/test/zz_drill_tagged_failing_test.dart': _taggedFailing('ff-arch-08')}, annotation: 'deliberate failure (tagged)'),
   // An access policy that lets every signed-in account read every record.
   Defect('rls', 'supabase-db', 'Database tests', create: {
     'supabase/migrations/20991231000001_zz_drill_defect.sql':
