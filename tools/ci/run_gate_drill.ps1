@@ -23,6 +23,7 @@ param(
 )
 # git writes warnings (line endings, "remote:") to stderr; they are not errors, so exit codes are checked by hand.
 $ErrorActionPreference = 'Continue'
+# The defects are committed byte for byte (no CRLF conversion of this PC): a line-ending defect must stay one.
 function Need($what) { if ($LASTEXITCODE -ne 0) { throw "$what failed (exit $LASTEXITCODE)" } }
 $root = (git rev-parse --show-toplevel).Trim()
 Set-Location $root
@@ -83,12 +84,12 @@ foreach ($names in $waves) {
   foreach ($name in $names) {
     $dir = Join-Path $env:TEMP "drill_wt_$name"
     if (Test-Path $dir) { git worktree remove --force $dir 2>$null }
-    git worktree add -q -b "drill/$name" $dir $baseSha 2>&1 | Out-Null; Need 'git worktree add'
+    git -c core.autocrlf=false worktree add -q -b "drill/$name" $dir $baseSha 2>&1 | Out-Null; Need 'git worktree add'
     try {
       Push-Location $dir
       dart run tools/ci/gate_defects.dart apply $name | Out-Null; Need 'applying the defect'
-      git add -A 2>&1 | Out-Null; Need 'git add'
-      git commit -q -m "drill: $name (a deliberate defect for the CI gate drill; never merged)" 2>&1 | Out-Null; Need 'git commit'
+      git -c core.autocrlf=false add -A 2>&1 | Out-Null; Need 'git add'
+      git -c core.autocrlf=false commit -q -m "drill: $name (a deliberate defect for the CI gate drill; never merged)" 2>&1 | Out-Null; Need 'git commit'
       $sha = (git rev-parse HEAD).Trim()
       git push -q origin "drill/$name" 2>&1 | Out-Null; Need 'git push'
       $pushed[$name] = $sha
