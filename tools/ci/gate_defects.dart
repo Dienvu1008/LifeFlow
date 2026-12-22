@@ -140,6 +140,9 @@ final defects = <Defect>[
   // list to update), and with no weights file the files are still all dealt; both leave every
   // job green (the counts are read by hand: the suite's total, plus one for the new file).
   Defect('b5-new-file', 'ui', '', create: {'packages/ui/test/zz_drill_new_test.dart': _newPassingFlutterTest}, expectConclusion: 'success'),
+  Defect('c1-unpinned', 'fitness-static', 'Every action is pinned to a commit', edit: [
+    (path: '.github/workflows/ci.yml', change: (t) => t.replaceFirst(RegExp(r'actions/checkout@[0-9a-f]{40}[^\r\n]*'), 'actions/checkout@v7')),
+  ]),
   Defect('b5-no-weights', 'infrastructure', '', edit: [(path: 'tools/ci/test_weights.txt', change: (t) => '# emptied for the drill\n')], expectConclusion: 'success'),  // An access policy that lets every signed-in account read every record.
   Defect('rls', 'supabase-db', 'Database tests', create: {
     'supabase/migrations/20991231000001_zz_drill_defect.sql':
