@@ -1,0 +1,178 @@
+# Phase C3 (docs/adr/0165-ci-performance-plan.md, owner's decision D4): the
+# nightly Deep Validation. It checks what the fast push workflow (ci.yml) takes
+# on trust:
+# - cold: no cache at all (no Flutter SDK, pub or Gradle cache), so a package
+#   or a tool that can no longer be fetched fails here;
+# - both operating systems: every test suite on Linux and on Windows;
+# - order: each suite runs twice, in a random order with two seeds; a test that
+#   passes only after another one fails here. The seeds are in the log and on
+#   the run's page, so a failure can be run again in the same order:
+#   `dart test --test-randomize-ordering-seed=<seed>` (or `flutter test`);
+# - no shards and no tag left out: each suite runs whole, in one job;
+# - fresh resolution: every package resolves with `--enforce-lockfile` into an
+#   empty pub cache, then the license scan (FF-ARCH-07) runs on what came down;
+# - artifacts: the tests' JSON results, the outdated-package report and both
+#   release builds, kept 7 days.
+# The run's result is the job `nightly-result`. Phase D2 (reuse of a green
+# result on main) waits until it has been green and stable for a month.
+name: nightly
+on:
+  schedule:
+    # 19:00 UTC, 02:00 in Vietnam.
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+  # A push to a branch named nightly/... runs it on that branch's code.
+  push:
+    branches: ["nightly/**"]
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  tests:
+    name: tests (${{ matrix.suite }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        suite: [pure, infrastructure, ui, app]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.47.2
+          cache: false
+          pub-cache: false
+      - name: Two random seeds
+        run: |
+          s1=$(( (RANDOM << 15) | RANDOM )); s2=$(( (RANDOM << 15) | RANDOM ))
+          [ "$s1" != "$s2" ] || s2=$(( s1 + 1 ))
+          echo "SEED1=$s1" >> "$GITHUB_ENV"; echo "SEED2=$s2" >> "$GITHUB_ENV"
+          echo "::notice title=seeds (${{ matrix.suite }}, ${{ matrix.os }})::$s1 and $s2"
+      - name: Run the suite twice, each in a random order
+        env:
+          SUITE: ${{ matrix.suite }}
+          OUT: ${{ runner.temp }}/results
+          # Phase C3 trial: on the Windows runner the infrastructure suite took about 48 min a
+          # pass. The tests' temporary files go to the job's own temp folder (drive D: there).
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+          PASS_MINUTES: 60
+        run: bash tools/ci/nightly_suite.sh
+      - name: Upload the test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests-${{ matrix.suite }}-${{ matrix.os }}
+          path: ${{ runner.temp }}/results
+          retention-days: 7
+  fresh-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.47.2
+          cache: false
+          pub-cache: false
+      - name: Every package resolves exactly its lock file, into an empty pub cache
+        run: |
+          for lock in $(git ls-files '*pubspec.lock'); do
+            dir=$(dirname "$lock")
+            echo "== $dir"
+            (cd "$dir" && flutter pub get --enforce-lockfile)
+          done
+      - name: FF-ARCH-07 (license scan of what was fetched)
+        run: |
+          dart run tools/fitness/ff_arch_07_test.dart
+          dart run tools/fitness/ff_arch_07_licenses.dart
+      - name: Outdated packages (a report, never a failure)
+        run: |
+          mkdir -p "${{ runner.temp }}/outdated"
+          for lock in $(git ls-files '*pubspec.lock'); do
+            dir=$(dirname "$lock")
+            (cd "$dir" && flutter pub outdated --json > "${{ runner.temp }}/outdated/$(echo "$dir" | tr / _).json") || true
+          done
+      - name: Upload the outdated-package report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: outdated-packages
+          path: ${{ runner.temp }}/outdated
+          retention-days: 7
+  release-builds:
+    name: release-builds (${{ matrix.build }})
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            build: windows
+            artifact: apps/lifeflow_app/build/windows/x64/runner/Release
+          - os: ubuntu-latest
+            build: apk
+            artifact: apps/lifeflow_app/build/app/outputs/flutter-apk/app-release.apk
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.build == 'apk'
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.47.2
+          cache: false
+          pub-cache: false
+      - name: Release build (${{ matrix.build }})
+        working-directory: apps/lifeflow_app
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build ${{ matrix.build }} --release
+      - name: Upload the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-${{ matrix.build }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
+          retention-days: 7
+  # The night's verdict: green only if every job succeeded (nothing here may be skipped).
+  nightly-result:
+    if: ${{ always() }}
+    needs: [tests, fresh-dependencies, release-builds]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job must have succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS"])
+          expected = ["tests", "fresh-dependencies", "release-builds"]
+          bad = [f"{n}: {needs.get(n, {}).get('result', 'missing')}" for n in expected
+                 if needs.get(n, {}).get("result") != "success"]
+          bad += [f"{n}: not in the expected list" for n in needs if n not in expected]
+          if bad:
+              print("::error title=nightly-result::" + "; ".join(bad))
+              sys.exit(1)
+          print("::notice title=nightly-result::all jobs succeeded")
+          PY
