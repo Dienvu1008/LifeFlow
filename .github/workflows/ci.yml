@@ -236,6 +236,11 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.47.2
+          # Phase C2: the Flutter SDK comes from the cache when it is there (the key
+          # is the OS, channel, version and CPU). The pub cache is not cached: pub get
+          # takes 7 to 11 s, and one key shared by jobs that need other packages helps little.
+          cache: true
+          pub-cache: false
       - name: UI pub get
         working-directory: packages/ui
         run: flutter pub get
@@ -257,6 +262,11 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.47.2
+          # Phase C2: the Flutter SDK comes from the cache when it is there (the key
+          # is the OS, channel, version and CPU). The pub cache is not cached: pub get
+          # takes 7 to 11 s, and one key shared by jobs that need other packages helps little.
+          cache: true
+          pub-cache: false
       - name: UI pub get
         working-directory: packages/ui
         run: flutter pub get
@@ -278,6 +288,11 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.47.2
+          # Phase C2: the Flutter SDK comes from the cache when it is there (the key
+          # is the OS, channel, version and CPU). The pub cache is not cached: pub get
+          # takes 7 to 11 s, and one key shared by jobs that need other packages helps little.
+          cache: true
+          pub-cache: false
       # P06 T4 (ADR-0083): the llama.cpp runtime archive that llamadart's
       # build hook downloads for the app's tests (pinned by llamadart's version).
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -319,10 +334,23 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Phase C2: the Gradle caches and wrapper, keyed on the Gradle files.
+          cache: gradle
+          cache-dependency-path: |
+            apps/lifeflow_app/android/*.gradle*
+            apps/lifeflow_app/android/app/*.gradle*
+            apps/lifeflow_app/android/gradle/wrapper/gradle-wrapper.properties
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: 3.47.2
+          # Phase C2: the Flutter SDK comes from the cache when it is there (the key
+          # is the OS, channel, version and CPU). The pub cache is not cached: pub get
+          # takes 7 to 11 s, and one key shared by jobs that need other packages helps little.
+          # On Windows restoring the SDK took longer than a fresh download (66 s
+          # against 49 to 54 s, phase C2), so the Windows build downloads it.
+          cache: ${{ matrix.build != 'windows' }}
+          pub-cache: false
       - name: Release build (${{ matrix.build }})
         working-directory: apps/lifeflow_app
         run: |
