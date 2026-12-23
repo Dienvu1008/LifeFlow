@@ -30,6 +30,10 @@ class _Server {
   /// Stop answering after this many bytes of a response (a dropped line).
   int? cutAfter;
 
+  /// Send this many bytes, then wait (until the server closes): a test that stops a
+  /// download is sure to stop it before the end, however the bytes are read.
+  int? holdAfter;
+
   Future<void> start() async {
     http = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     http.listen((req) async {
@@ -53,6 +57,9 @@ class _Server {
       // In small pieces, as a real download arrives (one piece on some
       // systems otherwise, and a stop would come after the end).
       for (var i = 0; i < body.length; i += 16384) {
+        if (holdAfter != null && i >= holdAfter!) {
+          await Completer<void>().future;
+        }
         req.response.add(body.sublist(i, min(i + 16384, body.length)));
         await req.response.flush();
         await Future<void>.delayed(const Duration(milliseconds: 2));
@@ -142,11 +149,13 @@ void main() {
 
     test('a stopped download resumes with a range request', () async {
       final cancel = AiCancel();
+      server.holdAfter = 131072;
       await expectLater(
           svc.download('tiny', cancel: cancel, onProgress: (got, _) {
             if (got > 100000) cancel.cancel();
           }),
           throwsA(isA<LocalModelFailure>().having((e) => e.kind, 'kind', LocalModelFailureKind.cancelled)));
+      server.holdAfter = null;
       final part = File('${dir.path}/models/tiny.gguf.part');
       final kept = part.lengthSync();
       expect(kept, inExclusiveRange(100000, bytes.length));
@@ -168,11 +177,13 @@ void main() {
 
     test('a server that ignores the range sends the whole file: it starts again', () async {
       final cancel = AiCancel();
+      server.holdAfter = 131072;
       await expectLater(
           svc.download('tiny', cancel: cancel, onProgress: (got, _) {
             if (got > 50000) cancel.cancel();
           }),
           throwsA(isA<LocalModelFailure>()));
+      server.holdAfter = null;
       server.honorRange = false;
       final m = await svc.download('tiny');
       expect(await File(m.path).readAsBytes(), bytes);
