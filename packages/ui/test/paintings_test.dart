@@ -77,7 +77,9 @@ void main() {
     });
 
     testWidgets('the credits are on the licenses page', (tester) async {
-      LicenseRegistry.reset();
+      // The app adds its licenses once per test isolate (router.dart), so the registry is
+      // not reset here: a test before this one may already have built the app (phase C3, a
+      // random order found it).
       final w = fake.FakeWorld(tasks: {'A': []}, profiles: [fake.profile('A', 'Guest')], activeId: 'A');
       addTearDown(w.dispose);
       await tester.pumpWidget(fake.appWith(w));

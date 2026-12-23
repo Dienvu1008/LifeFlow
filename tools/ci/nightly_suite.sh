@@ -28,8 +28,20 @@ for dir in $packages; do
     pass=$((pass + 1))
     json="$OUT/$name-pass$pass.json"
     echo "== $dir, pass $pass, seed $seed"
-    (cd "$dir" && $tool test --test-randomize-ordering-seed="$seed" -r github --file-reporter "json:$json") \
-      || { echo "::error title=$name pass $pass::tests failed in the order of seed $seed"; status=1; }
+    log="$OUT/$name-pass$pass.log"
+    # The expanded reporter names each test as it starts, so a hang shows where it is; the
+    # failed tests' names and messages come from the JSON (test_summary.dart). A pass that
+    # takes longer than PASS_MINUTES is stopped and counted as failed.
+    code=0
+    (cd "$dir" && timeout --kill-after=60 "${PASS_MINUTES:-30}m" $tool test --test-randomize-ordering-seed="$seed" -r expanded --file-reporter "json:$json") > "$log" 2>&1 || code=$?
+    cat "$log"
+    if [ "$code" -ne 0 ]; then
+      status=1
+      [ "$code" -ne 124 ] && [ "$code" -ne 137 ] || echo "::error title=$name pass $pass::stopped after ${PASS_MINUTES:-30} min (seed $seed)"
+      # The end of the output as an annotation: a run's log needs a sign-in to read, an annotation does not.
+      tail_text="$(tail -n 40 "$log" | sed -e 's/\x1b\[[0-9;]*[A-Za-z]//g' -e 's/%/%25/g' -e 's/\r/%0D/g' | awk '{printf "%s%%0A", $0}')"
+      echo "::error title=$name pass $pass (seed $seed)::$tail_text"
+    fi
     line="$(cd "$root" && dart run tools/ci/test_summary.dart "$name-pass$pass" "$json" $first)" || status=1
     echo "$line"
     total="$(echo "$line" | sed -n 's/.*TEST-COUNT .* total=\([0-9]*\).*/\1/p' | head -n 1)"
