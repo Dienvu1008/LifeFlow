@@ -1,0 +1,2 @@
+# Shell scripts run with bash on the Windows runner too (phase C3): keep LF.
+*.sh text eol=lf
