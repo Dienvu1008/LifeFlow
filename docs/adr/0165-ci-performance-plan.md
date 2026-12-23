@@ -151,3 +151,37 @@ Measured in CI (one run each, branch `ci/phaseC2-caches`, release builds running
 
 Before C2 (C1's run) the APK job took 477 s (build step 434 s) and the whole run 8.5 min. The largest gain is Gradle in the APK build. The Flutter SDK saves about 10 to 15 s per Linux job.
 C2 drill with warm caches (`docs/testing/results/ci-gate-drill-c2.md`): **4 of 4 caught**: a broken Android build, a broken Windows build, an app test and the ui analyze. `ci-required` failed with each.
+
+## C3: the nightly Deep Validation (`ci/phaseC3-nightly`)
+Owner's D4. A second workflow, `.github/workflows/nightly.yml`, runs at 19:00 UTC (02:00 in Vietnam), on a manual run, and on a push to a branch named `nightly/...`. It checks what `ci.yml` takes on trust:
+- **Cold:** no cache of any kind (the Flutter SDK, pub and Gradle are fetched fresh).
+- **Both systems:** each suite (pure packages, infrastructure, ui, app) runs on Linux and on Windows, whole, with no shards and no tag left out. That makes 8 jobs.
+- **Random order, twice:** each suite runs two times with two random seeds (`tools/ci/nightly_suite.sh`). The seeds are shown on the run's page, so a failure can be run again in the same order. The second pass must count as many tests as the first.
+- **Time limit per pass:** a pass that runs longer than 60 min is stopped and counted as failed. The end of a failed pass's output becomes an annotation, because a run's log needs a sign-in to read.
+- **Fresh resolution:** every package resolves with `--enforce-lockfile` into an empty pub cache, then FF-ARCH-07 scans the licenses of what came down. `pub outdated` is saved as a report and never fails the run.
+- **Artifacts, kept 7 days:** the tests' JSON and logs, the outdated report, the APK and the Windows build.
+- **The verdict** is the job `nightly-result`, green only if every job succeeded. D2 (reuse of a green result) waits for a month of these.
+- `.gitattributes` keeps `*.sh` at LF, so the script also runs under bash on the Windows runner.
+
+**What the first runs found:**
+1. **A real order dependency in two ui tests** (Linux, seed `811286676`, reproduced on the owner's PC with the same seed): `the credits are on the licenses page` (`paintings_test.dart`) and the font-licenses test in `sketch_integration_test.dart`.
+   - Cause: the app adds its licenses once per test isolate, in a lazy top-level initializer in `router.dart`. Both tests first called `LicenseRegistry.reset()`. When an earlier test in the same file had already built the app, nothing was added again, and the test found no entry.
+   - Fix, in the tests only: drop the `reset()`. What they check (the entry exists, exactly once; the four fonts) holds in any order. The product is unchanged. Checked with the failing seed and 5 others: 15 of 15 pass each time.
+2. **The infrastructure suite on Windows was slow, not hung:** about 48 min a pass on the runner, against 3.6 min on the owner's PC. One test hit its 30 s limit from the slowness (GS-20, the backup .zip). The tests' temporary files were on drive C: of the runner. With `TEMP`/`TMP` set to the job's temp folder (drive D:) the job took **19.5 min for both passes** (96 min before).
+3. **The app suite on Windows failed once,** both passes, before any test ran (no JSON was written; the log was not readable). It passed in the two runs after that, and passes on the owner's PC with the same seed. The cause is not known. The runs since then report the end of the output, so a repeat will show it.
+
+**Measured (run `51233998563`, branch `nightly/c3-trial3`, one run):** all 12 jobs green in **21.2 min**.
+
+| Job | Linux | Windows |
+|---|---|---|
+| pure packages | 74 s | 150 s |
+| infrastructure | 452 s | 1,170 s |
+| ui | 764 s | 1,096 s |
+| app | 250 s | 406 s |
+| release build | APK 465 s | 331 s |
+
+fresh-dependencies took 55 s. Every pass counted the baseline: foundation 18, time_kernel 94, domain 207, application 22, infrastructure 993, ui 1,068, app 75, 0 failed.
+
+**C3 drill** (`docs/testing/results/ci-gate-drill-c3.md`): a test that fails only on Windows (`nightly/drill-c3-windows`). `ci` stayed green (it runs on Linux only), the nightly's `tests (pure, windows-latest)` failed, and so did `nightly-result`. Every other nightly job was green.
+
+**Seen in `ci` on this branch, not caused by it** (the branch changes no step of `ci.yml`): three runs failed, each in a different place and each on a network step. `UI pub get` exited 69 after 5 s, `supabase start` failed after 51 s, and the APK build failed once. The same commit passed on another branch. Earlier ones were noted in phases A to B (exit 69 once, the APK build once). A retry around the network steps (`pub get`, `supabase start`, the Gradle download) is a candidate for a later package. It is not done here.
