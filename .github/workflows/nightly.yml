@@ -62,6 +62,11 @@ jobs:
         env:
           SUITE: ${{ matrix.suite }}
           OUT: ${{ runner.temp }}/results
+          # Phase C3 trial: on the Windows runner the infrastructure suite took about 48 min a
+          # pass. The tests' temporary files go to the job's own temp folder (drive D: there).
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+          PASS_MINUTES: 60
         run: bash tools/ci/nightly_suite.sh
       - name: Upload the test results
         if: ${{ !cancelled() }}
