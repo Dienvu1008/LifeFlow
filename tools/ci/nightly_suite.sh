@@ -21,7 +21,7 @@ esac
 
 for dir in $packages; do
   name="$(basename "$dir")"
-  (cd "$dir" && $tool pub get --enforce-lockfile) || { echo "::error::$dir: pub get --enforce-lockfile failed"; status=1; continue; }
+  (cd "$dir" && bash "$root/tools/ci/retry.sh" 3 69 -- $tool pub get --enforce-lockfile) || { echo "::error::$dir: pub get --enforce-lockfile failed"; status=1; continue; }
   first=""
   pass=0
   for seed in "$SEED1" "$SEED2"; do
