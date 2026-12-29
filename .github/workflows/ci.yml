@@ -65,7 +65,7 @@ jobs:
       - name: Resolve the packages (the pub cache FF-ARCH-07 reads)
         run: |
           for p in foundation time_kernel domain application infrastructure; do
-            (cd packages/$p && dart pub get)
+            (cd packages/$p && bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- dart pub get)
           done
       - name: FF-ARCH-01 (pure domain import scan)
         run: dart run tools/fitness/ff_arch_01_pure_domain.dart
@@ -84,6 +84,8 @@ jobs:
           if [ -n "$bad" ]; then echo "::error title=unpinned action::$bad"; exit 1; fi
       - name: Rules of the release-build trigger (phase B1)
         run: dart run tools/ci/build_paths.dart --self-test
+      - name: Rules of the network retry (tools/ci/retry.sh)
+        run: bash tools/ci/retry_test.sh
       # Phase B5: the dealing of the test files among shards (change the counts here with the matrices).
       - name: Rules of the test shards, and the split of the real tree
         run: |
@@ -99,25 +101,25 @@ jobs:
       - name: Foundation analyze + test
         working-directory: packages/foundation
         run: |
-          dart pub get
+          bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- dart pub get
           dart analyze
           dart test -r github --file-reporter json:${{ runner.temp }}/foundation.json
       - name: Time Kernel analyze + test (DST, schedules; GS-04)
         working-directory: packages/time_kernel
         run: |
-          dart pub get
+          bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- dart pub get
           dart analyze
           dart test -r github --file-reporter json:${{ runner.temp }}/time_kernel.json
       - name: Domain analyze + test (Task rules, hierarchy, transitions)
         working-directory: packages/domain
         run: |
-          dart pub get
+          bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- dart pub get
           dart analyze
           dart test -r github --file-reporter json:${{ runner.temp }}/domain.json
       - name: Application analyze + test (command gateway contract)
         working-directory: packages/application
         run: |
-          dart pub get
+          bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- dart pub get
           dart analyze
           dart test -r github --file-reporter json:${{ runner.temp }}/application.json
       - name: Test counts of the pure packages
@@ -145,7 +147,7 @@ jobs:
       - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
       - name: Infrastructure pub get
         working-directory: packages/infrastructure
-        run: dart pub get
+        run: bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- dart pub get
       # Phase B2: the tests tagged ff-arch-06, -08 and -09 run once, in the gates of the job
       # infrastructure-checks (a tag is a partition: a test is in the tags or it is not), so the
       # shards leave them out.
@@ -168,7 +170,7 @@ jobs:
       - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
       - name: Infrastructure pub get
         working-directory: packages/infrastructure
-        run: dart pub get
+        run: bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- dart pub get
       # Phase B3: no code generation here. The analysis and the tests run on the
       # generated files as committed, which are the code that ships; the job
       # generated-files checks that they are current.
@@ -207,7 +209,7 @@ jobs:
       - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
       - name: Infrastructure pub get
         working-directory: packages/infrastructure
-        run: dart pub get
+        run: bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- dart pub get
       - name: Generate again (build_runner)
         working-directory: packages/infrastructure
         run: dart run build_runner build
@@ -243,7 +245,7 @@ jobs:
           pub-cache: false
       - name: UI pub get
         working-directory: packages/ui
-        run: flutter pub get
+        run: bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- flutter pub get
       - name: UI analyze
         working-directory: packages/ui
         run: flutter analyze
@@ -269,7 +271,7 @@ jobs:
           pub-cache: false
       - name: UI pub get
         working-directory: packages/ui
-        run: flutter pub get
+        run: bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- flutter pub get
       - name: UI widget tests (adaptive shell, flows, storage banner)
         run: |
           files="$(dart run tools/ci/shard_files.dart packages/ui ${{ strategy.job-index }} ${{ strategy.job-total }})"
@@ -301,7 +303,7 @@ jobs:
           key: llamadart-0.20.6-${{ runner.os }}
       - name: App pub get
         working-directory: apps/lifeflow_app
-        run: flutter pub get
+        run: bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- flutter pub get
       - name: App analyze
         working-directory: apps/lifeflow_app
         run: flutter analyze
@@ -353,8 +355,9 @@ jobs:
           pub-cache: false
       - name: Release build (${{ matrix.build }})
         working-directory: apps/lifeflow_app
+        shell: bash
         run: |
-          flutter pub get
+          bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- flutter pub get
           flutter build ${{ matrix.build }} --release
   # P04 (p04-plan.md D3): the sync server schema and its allow/deny tests
   # (RLS, R-PERMISSION) on a local Supabase database in Docker.
@@ -369,7 +372,7 @@ jobs:
       # S5-4c (ADR-0160): with Storage, whose schema the sync files' migration
       # needs (the database alone has no storage schema).
       - name: Start the local stack with Storage (applies supabase/migrations)
-        run: supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        run: RETRY_CLEANUP="supabase stop --no-backup" bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 2 any -- supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Database tests (pgTAP, supabase/tests/database)
         run: supabase test db
       # AUTH2 (ADR-0112): Mailpit too, for the emailed 6-digit codes.
@@ -383,7 +386,7 @@ jobs:
       - name: Sync server contract (memory and local Supabase)
         working-directory: packages/infrastructure
         run: |
-          dart pub get
+          bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- dart pub get
           test -n "$LIFEFLOW_TEST_SUPABASE_URL"
           dart test test/remote_contract_test.dart test/remote_spaces_contract_test.dart test/sync_supabase_e2e_test.dart test/space_sync_supabase_e2e_test.dart test/auth_email_code_e2e_test.dart
   # The one check a branch rule requires (phase B6). Its name stays the same when

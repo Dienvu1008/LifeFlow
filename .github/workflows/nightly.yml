@@ -93,7 +93,7 @@ jobs:
           for lock in $(git ls-files '*pubspec.lock'); do
             dir=$(dirname "$lock")
             echo "== $dir"
-            (cd "$dir" && flutter pub get --enforce-lockfile)
+            (cd "$dir" && bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- flutter pub get --enforce-lockfile)
           done
       - name: FF-ARCH-07 (license scan of what was fetched)
         run: |
@@ -144,7 +144,7 @@ jobs:
       - name: Release build (${{ matrix.build }})
         working-directory: apps/lifeflow_app
         run: |
-          flutter pub get --enforce-lockfile
+          bash "$GITHUB_WORKSPACE/tools/ci/retry.sh" 3 69 -- flutter pub get --enforce-lockfile
           flutter build ${{ matrix.build }} --release
       - name: Upload the build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

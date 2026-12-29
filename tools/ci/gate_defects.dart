@@ -143,6 +143,11 @@ final defects = <Defect>[
   Defect('c1-unpinned', 'fitness-static', 'Every action is pinned to a commit', edit: [
     (path: '.github/workflows/ci.yml', change: (t) => t.replaceFirst(RegExp(r'actions/checkout@[0-9a-f]{40}[^\r\n]*'), 'actions/checkout@v7')),
   ]),
+  // Network retry: a package that does not exist exits 69 like a network failure, so pub get
+  // is tried 3 times, and the step must still fail.
+  Defect('retry-missing-package', 'ui-analyze', 'UI pub get', edit: [
+    (path: 'packages/ui/pubspec.yaml', change: (t) => t.replaceFirst(RegExp(r'^dependencies:\r?\n', multiLine: true), 'dependencies:\n  does_not_exist_lifeflow_xyz: ^1.0.0\n')),
+  ]),
   Defect('b5-no-weights', 'infrastructure', '', edit: [(path: 'tools/ci/test_weights.txt', change: (t) => '# emptied for the drill\n')], expectConclusion: 'success'),  // An access policy that lets every signed-in account read every record.
   Defect('rls', 'supabase-db', 'Database tests', create: {
     'supabase/migrations/20991231000001_zz_drill_defect.sql':
